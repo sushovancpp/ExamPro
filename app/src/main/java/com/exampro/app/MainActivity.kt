@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -25,9 +26,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -50,6 +53,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var subPageBar: LinearLayout
     private lateinit var homeSettingsBtn: TextView
     private lateinit var subSettingsBtn: TextView
+
+    private var pendingApkFile: File? = null
+    private var isDownloadingUpdate = false
 
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
@@ -117,6 +123,11 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        val apk = pendingApkFile
+        if (apk != null && apk.exists() && canInstallApks()) {
+            pendingApkFile = null
+            launchApkInstaller(apk)
         }
     }
 
@@ -285,7 +296,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun clearBengaliTranslation() {
-        CookieManager.getInstance().setCookie("https://exampromax.vercel.app", "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;")
+        CookieManager.getInstance().setCookie(
+            "https://exampromax.vercel.app",
+            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+        )
         CookieManager.getInstance().flush()
         webView.reload()
     }
@@ -335,7 +349,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(typeface, Typeface.BOLD)
         }
 
-        // Toggle: Translate to Bengali
         val translateRow = buildActionRow(
             title = "Translate to Bengali",
             trailingText = if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) "ON" else "OFF"
@@ -346,7 +359,6 @@ class MainActivity : AppCompatActivity() {
             if (next) injectBengaliTranslation(webView) else clearBengaliTranslation()
         }
 
-        // Toggle: Desktop Mode
         val desktopRow = buildActionRow(
             title = "Desktop Mode",
             trailingText = if (prefs.getBoolean(KEY_DESKTOP_MODE, false)) "ON" else "OFF"
@@ -357,7 +369,6 @@ class MainActivity : AppCompatActivity() {
             applyDesktopMode(next, reload = true)
         }
 
-        // Toggle: Keep Screen On
         val keepScreenRow = buildActionRow(
             title = "Keep Screen On",
             trailingText = if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) "ON" else "OFF"
@@ -372,7 +383,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Text Size (A- / A+)
         val zoomValueView = TextView(this).apply {
             text = "${prefs.getInt(KEY_TEXT_ZOOM, 100)}%"
             setTextColor(Color.parseColor("#A1A1AA"))
@@ -424,7 +434,6 @@ class MainActivity : AppCompatActivity() {
             addView(plusBtn)
         }
 
-        // Clear Cache & Sync
         val cacheSizeMb = formatBytes(directorySize(cacheDir))
         val clearCacheRow = buildActionRow(
             title = "Clear Cache & Sync",
@@ -440,7 +449,6 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Syncing fresh content...", Toast.LENGTH_SHORT).show()
         }
 
-        // Update Check with current version right beside it
         val updateCheckRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -660,6 +668,33 @@ class MainActivity : AppCompatActivity() {
             ).apply { topMargin = dp(14) }
         }
 
+        val downloadStatusView = TextView(this).apply {
+            text = ""
+            setTextColor(Color.parseColor("#A1A1AA"))
+            textSize = 12f
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(12) }
+        }
+
+        val downloadProgressBar = ProgressBar(
+            this,
+            null,
+            android.R.attr.progressBarStyleHorizontal
+        ).apply {
+            max = 100
+            progress = 0
+            visibility = View.GONE
+            progressTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#2A2A2A"))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(4)
+            ).apply { topMargin = dp(6) }
+        }
+
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
@@ -675,8 +710,10 @@ class MainActivity : AppCompatActivity() {
             textSize = 14f
             setPadding(dp(14), dp(10), dp(14), dp(10))
             setOnClickListener {
-                prefs.edit().putLong(KEY_IGNORED_VERSION, remoteVersionCode).apply()
-                rootView.removeView(backdrop)
+                if (!isDownloadingUpdate) {
+                    prefs.edit().putLong(KEY_IGNORED_VERSION, remoteVersionCode).apply()
+                    rootView.removeView(backdrop)
+                }
             }
         }
 
@@ -697,14 +734,19 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = dp(10) }
             setOnClickListener {
-                rootView.removeView(backdrop)
-                if (apkUrl.isNotBlank()) {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)))
-                    } catch (_: Exception) {
-                        Toast.makeText(this@MainActivity, "Invalid update URL", Toast.LENGTH_SHORT).show()
-                    }
+                if (isDownloadingUpdate) return@setOnClickListener
+                if (apkUrl.isBlank()) {
+                    Toast.makeText(this@MainActivity, "Update APK URL missing", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
                 }
+                downloadAndInstallApk(
+                    apkUrl = apkUrl,
+                    backdrop = backdrop,
+                    statusView = downloadStatusView,
+                    progressView = downloadProgressBar,
+                    updateBtn = this,
+                    ignoreBtn = ignoreButton
+                )
             }
         }
 
@@ -714,15 +756,164 @@ class MainActivity : AppCompatActivity() {
         card.addView(titleView)
         card.addView(versionLine)
         card.addView(changelogView)
+        card.addView(downloadStatusView)
+        card.addView(downloadProgressBar)
         card.addView(actions)
 
         backdrop.addView(card)
         rootView.addView(backdrop)
     }
 
+    private fun downloadAndInstallApk(
+        apkUrl: String,
+        backdrop: View,
+        statusView: TextView,
+        progressView: ProgressBar,
+        updateBtn: TextView,
+        ignoreBtn: TextView
+    ) {
+        isDownloadingUpdate = true
+        updateBtn.isEnabled = false
+        ignoreBtn.isEnabled = false
+        updateBtn.text = "Downloading..."
+        statusView.visibility = View.VISIBLE
+        statusView.text = "Downloading ExamPro.apk in-app... 0%"
+        progressView.visibility = View.VISIBLE
+        progressView.progress = 0
+
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                val updatesDir = File(cacheDir, "updates").apply {
+                    if (!exists()) mkdirs()
+                }
+                val apkFile = File(updatesDir, "ExamPro-update.apk")
+                if (apkFile.exists()) {
+                    apkFile.delete()
+                }
+
+                connection = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = true
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                    requestMethod = "GET"
+                }
+                connection.connect()
+
+                val code = connection.responseCode
+                if (code !in 200..299) {
+                    throw IllegalStateException("HTTP $code")
+                }
+
+                val totalBytes = connection.contentLengthLong
+                var downloadedBytes = 0L
+
+                connection.inputStream.use { input ->
+                    FileOutputStream(apkFile).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        var lastReportedPercent = -1
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloadedBytes += read
+
+                            if (totalBytes > 0) {
+                                val percent = ((downloadedBytes * 100) / totalBytes)
+                                    .toInt()
+                                    .coerceIn(0, 100)
+                                if (percent != lastReportedPercent) {
+                                    lastReportedPercent = percent
+                                    runOnUiThread {
+                                        progressView.progress = percent
+                                        statusView.text = "Downloading ExamPro.apk... $percent%"
+                                    }
+                                }
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+
+                runOnUiThread {
+                    isDownloadingUpdate = false
+                    progressView.progress = 100
+                    statusView.text = "Download complete. Starting installer..."
+                    val rootView = findViewById<ViewGroup>(android.R.id.content)
+                    rootView.removeView(backdrop)
+                    handleDownloadedApkInstall(apkFile)
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    isDownloadingUpdate = false
+                    updateBtn.isEnabled = true
+                    ignoreBtn.isEnabled = true
+                    updateBtn.text = "Retry"
+                    statusView.text = "Download failed. Tap Retry to try again."
+                }
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun handleDownloadedApkInstall(apkFile: File) {
+        if (!apkFile.exists() || apkFile.length() <= 0L) {
+            Toast.makeText(this, "Downloaded APK is missing or empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!canInstallApks()) {
+            pendingApkFile = apkFile
+            Toast.makeText(
+                this,
+                "Allow 'Install unknown apps' for ExamPro to continue",
+                Toast.LENGTH_LONG
+            ).show()
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))
+            }
+            return
+        }
+
+        launchApkInstaller(apkFile)
+    }
+
+    private fun canInstallApks(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                packageManager.canRequestPackageInstalls()
+    }
+
+    private fun launchApkInstaller(apkFile: File) {
+        try {
+            val authority = "$packageName.fileprovider"
+            val apkUri: Uri = FileProvider.getUriForFile(this, authority, apkFile)
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(installIntent)
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Could not start installer: ${e.message ?: "error"}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (isDownloadingUpdate) return
+
                 val rootView = findViewById<ViewGroup>(android.R.id.content)
                 val popup = rootView.findViewWithTag<View>("centered_update_popup")
                 if (popup != null) {
@@ -752,9 +943,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "1.3.0"
+            info.versionName ?: "1.4.0"
         } catch (_: Exception) {
-            "1.3.0"
+            "1.4.0"
         }
     }
 
