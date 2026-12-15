@@ -174,8 +174,6 @@ class MainActivity : AppCompatActivity() {
         if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        // Note: stale-file cleanup is intentionally NOT run here, otherwise it could
-        // delete the downloaded APK while the user is in the "unknown apps" settings.
         val apk = pendingApkFile
         if (apk != null && apk.exists() && canInstallApks()) {
             pendingApkFile = null
@@ -206,7 +204,6 @@ class MainActivity : AppCompatActivity() {
             ColorDrawable(Color.WHITE)
         )
 
-    /** Springy press feedback: shrinks on touch, bounces back on release. */
     private fun View.pressable(pressedScale: Float = 0.94f) {
         setOnTouchListener { v, e ->
             when (e.actionMasked) {
@@ -241,7 +238,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Overlay layout contract: child 0 = scrim, child 1 = content. */
     private fun showOverlayIn(overlay: FrameLayout, slideUp: Boolean) {
         val scrim = overlay.getChildAt(0)
         val content = overlay.getChildAt(1)
@@ -295,7 +291,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.getRootWindowInsets(rootContainer)
             ?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
 
-    // ───────────────────────────── Splash ─────────────────────────────
+    // ───────────────────────────── Splash (~2.85s max) ─────────────────────────────
 
     private fun playLaunchAnimation(container: FrameLayout, onComplete: () -> Unit) {
         container.findViewWithTag<View>(TAG_SPLASH)?.let { container.removeView(it) }
@@ -375,7 +371,6 @@ class MainActivity : AppCompatActivity() {
             webView.scaleX = 0.97f
             webView.scaleY = 0.97f
 
-            // Phase 1 (~0.82s): letters spring in, watermark fades in, underline sweeps out
             val phase1Anims = mutableListOf<Animator>()
             letterViews.forEachIndexed { idx, (tv, _) ->
                 phase1Anims += AnimatorSet().apply {
@@ -397,7 +392,6 @@ class MainActivity : AppCompatActivity() {
             }
             val phase1 = AnimatorSet().apply { playTogether(phase1Anims) }
 
-            // Phase 2 (~0.92s): brief hold, then X A M R O drop out and E + P slide into "EP"
             val core = letterViews.filter { it.second }.map { it.first }
             val rowW = wordRow.width.toFloat()
             val gap = dp(3).toFloat()
@@ -440,7 +434,6 @@ class MainActivity : AppCompatActivity() {
                 startDelay = 220
             }
 
-            // Phase 3 (~1.11s): holds "EP" + "Build by Sushovan" for 750ms, then fades out (~2.85s total)
             val reveal = AnimatorSet().apply {
                 playTogether(
                     ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f).setDuration(360),
@@ -933,7 +926,6 @@ class MainActivity : AppCompatActivity() {
             ).apply { gravity = Gravity.BOTTOM }
         }
 
-        // Drag handle (also the swipe-to-dismiss grab area)
         val handleArea = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(24)
@@ -1396,7 +1388,7 @@ class MainActivity : AppCompatActivity() {
                     (backdrop as? ViewGroup)?.let { dismissOverlay(it, slideDown = false) }
                     handleDownloadedApkInstall(apkFile)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 runOnUiThread {
                     isDownloadingUpdate = false
                     progressView.isIndeterminate = false
@@ -1405,8 +1397,7 @@ class MainActivity : AppCompatActivity() {
                     updateBtn.text = "Retry"
                     updateBtn.animate().alpha(1f).setDuration(200).start()
                     ignoreBtn.animate().alpha(1f).setDuration(200).start()
-                    statusView.text = "Download failed. Tap Retry to try again."
-                    // Little shake to signal the failure
+                    statusView.text = "Download failed (${e.javaClass.simpleName}). Tap Retry."
                     ObjectAnimator.ofFloat(
                         statusView, View.TRANSLATION_X,
                         0f, -dp(8).toFloat(), dp(8).toFloat(), -dp(5).toFloat(), dp(5).toFloat(), 0f
@@ -1419,8 +1410,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleDownloadedApkInstall(apkFile: File) {
-        if (!apkFile.exists() || apkFile.length() <= 0L) {
-            Toast.makeText(this, "Downloaded APK is missing or empty", Toast.LENGTH_SHORT).show()
+        if (!apkFile.exists() || apkFile.length() < 1024L || !isValidApkHeader(apkFile)) {
+            if (apkFile.exists()) apkFile.delete()
+            Toast.makeText(this, "Downloaded APK is invalid or incomplete", Toast.LENGTH_LONG).show()
             return
         }
 
@@ -1442,6 +1434,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         launchApkInstaller(apkFile)
+    }
+
+    private fun isValidApkHeader(file: File): Boolean {
+        return try {
+            file.inputStream().use { input ->
+                val b0 = input.read()
+                val b1 = input.read()
+                b0 == 'P'.code && b1 == 'K'.code
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun canInstallApks(): Boolean {
@@ -1504,9 +1508,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "1.7.0"
+            info.versionName ?: "2.0.0"
         } catch (_: Exception) {
-            "1.7.0"
+            "2.0.0"
         }
     }
 
