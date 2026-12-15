@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "2.0.0",
+  "versionCode": 10,
+  "versionName": "2.0.1",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v2.0.0: Permanent release signing key for seamless in-app updates, under-3s startup animation, and bottom 'Build by Sushovan' watermark."
+  "changelog": "v2.0.1: Rewrote MainActivity.kt to fix Desktop Mode viewport scaling and Bengali translation."
 }

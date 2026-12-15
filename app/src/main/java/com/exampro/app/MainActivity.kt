@@ -10,6 +10,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -28,8 +29,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.webkit.CookieManager
@@ -63,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         private const val HOME_URL = "https://exampromax.vercel.app/"
         private const val VERSION_JSON_URL =
             "https://raw.githubusercontent.com/sushovancpp/ExamPro/main/version.json"
+
         private const val PREFS_NAME = "exampro_prefs"
         private const val KEY_IGNORED_VERSION = "ignored_version_code"
         private const val KEY_DESKTOP_MODE = "desktop_mode"
@@ -74,7 +76,9 @@ class MainActivity : AppCompatActivity() {
         private const val TAG_SETTINGS = "settings_sheet_overlay"
         private const val TAG_UPDATE = "centered_update_popup"
 
-        // Palette
+        private const val DESKTOP_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
         private const val C_BG = "#000000"
         private const val C_SURFACE = "#111111"
         private const val C_CARD = "#181818"
@@ -89,6 +93,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var subPageBar: LinearLayout
     private lateinit var homeSettingsBtn: TextView
+    private lateinit var defaultUserAgent: String
 
     private var pendingApkFile: File? = null
     private var isDownloadingUpdate = false
@@ -103,6 +108,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         cleanupStaleUpdateFiles()
+        defaultUserAgent = WebSettings.getDefaultUserAgent(this)
 
         rootContainer = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor(C_BG))
@@ -129,13 +135,12 @@ class MainActivity : AppCompatActivity() {
         }
         rootContainer.addView(subPageBar)
 
-        homeSettingsBtn = buildSettingsTrigger(sizeDp = 38, textSp = 18f).apply {
+        homeSettingsBtn = buildSettingsTrigger(sizeDp = 38, textSp = 20f).apply {
             layoutParams = FrameLayout.LayoutParams(dp(38), dp(38)).apply {
                 gravity = Gravity.TOP or Gravity.END
                 topMargin = dp(10)
                 marginEnd = dp(12)
             }
-            elevation = dp(6).toFloat()
             setOnClickListener { openSettingsSheet() }
         }
         rootContainer.addView(homeSettingsBtn)
@@ -181,19 +186,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ───────────────────────────── UI helpers ─────────────────────────────
+    override fun onDestroy() {
+        webView.stopLoading()
+        webView.destroy()
+        super.onDestroy()
+    }
+
+    // ───────────────────────────── UI Helpers ─────────────────────────────
 
     private fun rounded(color: String, radiusDp: Int, strokeColor: String? = null): GradientDrawable =
         GradientDrawable().apply {
             setColor(Color.parseColor(color))
             cornerRadius = dp(radiusDp).toFloat()
-            if (strokeColor != null) setStroke(dp(1), Color.parseColor(strokeColor))
-        }
-
-    private fun circle(color: String, strokeColor: String? = null): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Color.parseColor(color))
             if (strokeColor != null) setStroke(dp(1), Color.parseColor(strokeColor))
         }
 
@@ -224,7 +228,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun staggerIn(views: List<View>, baseDelay: Long = 140L, step: Long = 50L) {
+    private fun staggerIn(views: List<View>, baseDelay: Long = 120L, step: Long = 45L) {
         views.forEach {
             it.alpha = 0f
             it.translationY = dp(14).toFloat()
@@ -232,7 +236,7 @@ class MainActivity : AppCompatActivity() {
         views.forEachIndexed { i, v ->
             v.animate().alpha(1f).translationY(0f)
                 .setStartDelay(baseDelay + i * step)
-                .setDuration(320)
+                .setDuration(300)
                 .setInterpolator(DecelerateInterpolator(1.8f))
                 .start()
         }
@@ -248,17 +252,17 @@ class MainActivity : AppCompatActivity() {
             content.scaleY = 0.9f
         }
         overlay.post {
-            scrim.animate().alpha(1f).setDuration(240).start()
+            scrim.animate().alpha(1f).setDuration(220).start()
             if (slideUp) {
                 content.translationY = content.height.toFloat() + dp(24)
                 content.alpha = 1f
                 content.animate().translationY(0f)
-                    .setDuration(380)
+                    .setDuration(340)
                     .setInterpolator(DecelerateInterpolator(2.2f))
                     .start()
             } else {
                 content.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                    .setDuration(320)
+                    .setDuration(300)
                     .setInterpolator(OvershootInterpolator(1.1f))
                     .start()
             }
@@ -272,19 +276,19 @@ class MainActivity : AppCompatActivity() {
         val scrim = overlay.getChildAt(0)
         val content = overlay.getChildAt(1)
 
-        scrim.animate().alpha(0f).setDuration(220).start()
+        scrim.animate().alpha(0f).setDuration(200).start()
         if (slideDown) {
             content.animate().translationY(content.height.toFloat() + dp(24))
-                .setDuration(240)
+                .setDuration(220)
                 .setInterpolator(AccelerateInterpolator(1.5f))
                 .start()
         } else {
             content.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f)
-                .setDuration(200)
+                .setDuration(180)
                 .setInterpolator(AccelerateInterpolator())
                 .start()
         }
-        overlay.postDelayed({ parent.removeView(overlay) }, 250)
+        overlay.postDelayed({ parent.removeView(overlay) }, 230)
     }
 
     private fun navBarInset(): Int =
@@ -322,7 +326,7 @@ class MainActivity : AppCompatActivity() {
             "P" to true, "R" to false, "O" to false
         )
 
-        val letterViews: List<Pair<TextView, Boolean>> = letters.mapIndexed { idx, (ch, isCore) ->
+        val letterViews = letters.mapIndexed { idx, (ch, isCore) ->
             val tv = TextView(this).apply {
                 text = ch
                 setTextColor(if (isCore) Color.WHITE else Color.parseColor(C_MUTED))
@@ -487,12 +491,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView(wv: WebView) {
         wv.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
-            cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+            cacheMode = WebSettings.LOAD_DEFAULT
             loadWithOverviewMode = true
             useWideViewPort = true
             setSupportZoom(true)
@@ -502,8 +507,9 @@ class MainActivity : AppCompatActivity() {
             textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
         }
 
-        CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+        val cookieManager = CookieManager.getInstance()
+        cookieManager.setAcceptCookie(true)
+        cookieManager.setAcceptThirdPartyCookies(wv, true)
 
         wv.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
@@ -513,12 +519,12 @@ class MainActivity : AppCompatActivity() {
                         progressBar.alpha = 1f
                         progressBar.visibility = View.VISIBLE
                         ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, newProgress)
-                            .setDuration(200).start()
+                            .setDuration(180).start()
                     }
                     newProgress >= 100 -> {
                         ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, 100)
-                            .setDuration(150).start()
-                        progressBar.animate().alpha(0f).setStartDelay(180).setDuration(260)
+                            .setDuration(140).start()
+                        progressBar.animate().alpha(0f).setStartDelay(160).setDuration(240)
                             .withEndAction {
                                 progressBar.visibility = View.GONE
                                 progressBar.progress = 0
@@ -543,7 +549,11 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
-                if (host.contains("exampromax.vercel.app") || host.contains("docs.google.com")) {
+                if (host.contains("exampromax.vercel.app") ||
+                    host.contains("docs.google.com") ||
+                    host.contains("translate.google.com") ||
+                    host.contains("translate.googleapis.com")
+                ) {
                     return false
                 }
 
@@ -555,15 +565,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
-                view?.animate()?.alpha(0.88f)?.setDuration(120)?.start()
+                view?.animate()?.alpha(0.9f)?.setDuration(100)?.start()
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                view?.animate()?.alpha(1f)?.setDuration(260)?.start()
+                view?.animate()?.alpha(1f)?.setDuration(220)?.start()
                 updateNavigationChrome(url)
+                stripTimePillStyling(view)
+
+                if (prefs.getBoolean(KEY_DESKTOP_MODE, false)) {
+                    injectDesktopViewport(view)
+                }
                 if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) {
                     injectBengaliTranslation(view)
                 }
@@ -571,7 +586,154 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ───────────────────────────── Top chrome ─────────────────────────────
+    private fun stripTimePillStyling(view: WebView?) {
+        val js = """
+            (function() {
+                var timeRegex = /^\d{1,2}:\d{2}(\s?[AP]M)?$/i;
+                function clean() {
+                    var nodes = document.querySelectorAll('span, div, p, time');
+                    for (var i = 0; i < nodes.length; i++) {
+                        var el = nodes[i];
+                        if (el.children.length === 0 && timeRegex.test((el.textContent || '').trim())) {
+                            el.style.background = 'transparent';
+                            el.style.backgroundColor = 'transparent';
+                            el.style.border = 'none';
+                            el.style.boxShadow = 'none';
+                            el.style.borderRadius = '0';
+                            el.style.padding = '0';
+                        }
+                    }
+                }
+                clean();
+                setTimeout(clean, 300);
+            })();
+        """.trimIndent()
+        view?.evaluateJavascript(js, null)
+    }
+
+    // ───────────────────────────── Desktop Mode & Bengali Translation ─────────────────────────────
+
+    private fun applySavedPreferences() {
+        applyDesktopMode(prefs.getBoolean(KEY_DESKTOP_MODE, false), reload = false)
+        if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        webView.settings.textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
+        if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) {
+            setBengaliCookie(enabled = true)
+        }
+    }
+
+    private fun applyDesktopMode(enabled: Boolean, reload: Boolean) {
+        webView.settings.userAgentString = if (enabled) DESKTOP_UA else defaultUserAgent
+        webView.settings.useWideViewPort = true
+        webView.settings.loadWithOverviewMode = true
+        webView.setInitialScale(if (enabled) 1 else 0)
+        if (reload) {
+            webView.reload()
+        }
+    }
+
+    private fun injectDesktopViewport(view: WebView?) {
+        val js = """
+            (function() {
+                var meta = document.querySelector('meta[name="viewport"]');
+                if (!meta) {
+                    meta = document.createElement('meta');
+                    meta.name = 'viewport';
+                    document.head.appendChild(meta);
+                }
+                meta.setAttribute('content', 'width=1280, initial-scale=0.35, maximum-scale=5.0, user-scalable=yes');
+                document.documentElement.style.minWidth = '1280px';
+                if (document.body) {
+                    document.body.style.minWidth = '1280px';
+                }
+            })();
+        """.trimIndent()
+        view?.evaluateJavascript(js, null)
+    }
+
+    private fun setBengaliCookie(enabled: Boolean) {
+        val cm = CookieManager.getInstance()
+        val cookieValue = if (enabled) {
+            "googtrans=/en/bn; path=/;"
+        } else {
+            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+        }
+        cm.setCookie("https://exampromax.vercel.app", cookieValue)
+        cm.flush()
+    }
+
+    private fun injectBengaliTranslation(view: WebView?) {
+        val js = """
+            (function() {
+                document.cookie = 'googtrans=/en/bn; path=/';
+
+                if (!document.getElementById('ep-gt-hide-style')) {
+                    var style = document.createElement('style');
+                    style.id = 'ep-gt-hide-style';
+                    style.textContent =
+                        '.goog-te-banner-frame, iframe.goog-te-banner-frame, .skiptranslate > iframe, #goog-gt-tt { display: none !important; visibility: hidden !important; }' +
+                        'body { top: 0px !important; position: static !important; }';
+                    document.head.appendChild(style);
+                }
+
+                if (!document.getElementById('google_translate_element')) {
+                    var holder = document.createElement('div');
+                    holder.id = 'google_translate_element';
+                    holder.style.display = 'none';
+                    document.body.appendChild(holder);
+                }
+
+                function triggerSelect() {
+                    var combo = document.querySelector('select.goog-te-combo');
+                    if (combo) {
+                        if (combo.value !== 'bn') {
+                            combo.value = 'bn';
+                            combo.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                        return true;
+                    }
+                    return false;
+                }
+
+                if (!triggerSelect()) {
+                    window.googleTranslateElementInit = function() {
+                        new google.translate.TranslateElement(
+                            { pageLanguage: 'en', includedLanguages: 'bn', autoDisplay: false },
+                            'google_translate_element'
+                        );
+                        var tries = 0;
+                        var timer = setInterval(function() {
+                            tries++;
+                            if (triggerSelect() || tries > 20) clearInterval(timer);
+                        }, 250);
+                    };
+
+                    if (!document.getElementById('gt-bn-script')) {
+                        var s = document.createElement('script');
+                        s.id = 'gt-bn-script';
+                        s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+                        document.body.appendChild(s);
+                    }
+                }
+            })();
+        """.trimIndent()
+        view?.evaluateJavascript(js, null)
+    }
+
+    private fun clearBengaliTranslation() {
+        setBengaliCookie(enabled = false)
+        webView.evaluateJavascript(
+            "document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';",
+            null
+        )
+        webView.reload()
+    }
+
+    // ───────────────────────────── Top Chrome ─────────────────────────────
 
     private fun animateWebTopMargin(target: Int) {
         val lp = webView.layoutParams as FrameLayout.LayoutParams
@@ -646,7 +808,7 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
             }
 
-            val settingsBtn = buildSettingsTrigger(sizeDp = 34, textSp = 17f).apply {
+            val settingsBtn = buildSettingsTrigger(sizeDp = 34, textSp = 19f).apply {
                 setOnClickListener { openSettingsSheet() }
             }
 
@@ -662,64 +824,13 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             textSize = textSp
             gravity = Gravity.CENTER
-            background = circle("#E6141414", "#2E2E2E")
+            background = null
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
             pressable(0.88f)
-            setOnClickListener {
-                animate().rotationBy(90f).setDuration(320)
-                    .setInterpolator(AccelerateDecelerateInterpolator()).start()
-            }
         }
     }
 
-    // ───────────────────────────── Preferences ─────────────────────────────
-
-    private fun applySavedPreferences() {
-        applyDesktopMode(prefs.getBoolean(KEY_DESKTOP_MODE, false), reload = false)
-        if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-        webView.settings.textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
-    }
-
-    private fun applyDesktopMode(enabled: Boolean, reload: Boolean) {
-        val defaultUa = WebSettings.getDefaultUserAgent(this)
-        val desktopUa =
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-        webView.settings.userAgentString = if (enabled) desktopUa else defaultUa
-        webView.settings.useWideViewPort = true
-        webView.settings.loadWithOverviewMode = true
-        if (reload) webView.reload()
-    }
-
-    private fun injectBengaliTranslation(view: WebView?) {
-        val js = """
-            (function() {
-                if (document.getElementById('gt-bn-script')) return;
-                var s = document.createElement('script');
-                s.id = 'gt-bn-script';
-                s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-                window.googleTranslateElementInit = function() {
-                    new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'bn', autoDisplay: false});
-                };
-                document.body.appendChild(s);
-            })();
-        """.trimIndent()
-        view?.evaluateJavascript(js, null)
-    }
-
-    private fun clearBengaliTranslation() {
-        CookieManager.getInstance().setCookie(
-            "https://exampromax.vercel.app",
-            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-        )
-        CookieManager.getInstance().flush()
-        webView.reload()
-    }
-
-    // ───────────────────────────── Settings sheet ─────────────────────────────
+    // ───────────────────────────── Settings Sheet ─────────────────────────────
 
     private fun buildToggle(initial: Boolean, onChange: (Boolean) -> Unit): FrameLayout {
         var checked = initial
@@ -981,11 +1092,16 @@ class MainActivity : AppCompatActivity() {
             prefs.getBoolean(KEY_TRANSLATE_BN, false)
         ) { next ->
             prefs.edit().putBoolean(KEY_TRANSLATE_BN, next).apply()
-            if (next) injectBengaliTranslation(webView) else clearBengaliTranslation()
+            if (next) {
+                setBengaliCookie(enabled = true)
+                injectBengaliTranslation(webView)
+            } else {
+                clearBengaliTranslation()
+            }
         }
 
         val desktopRow = buildToggleRow(
-            "Desktop Mode", "Request the full desktop site",
+            "Desktop Mode", "Request the full desktop layout",
             prefs.getBoolean(KEY_DESKTOP_MODE, false)
         ) { next ->
             prefs.edit().putBoolean(KEY_DESKTOP_MODE, next).apply()
@@ -1013,7 +1129,7 @@ class MainActivity : AppCompatActivity() {
             webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE
             webView.reload()
             webView.postDelayed({
-                webView.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+                webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
                 cacheValue.text = formatBytes(directorySize(cacheDir))
             }, 1200)
             Toast.makeText(this, "Syncing fresh content...", Toast.LENGTH_SHORT).show()
@@ -1026,7 +1142,7 @@ class MainActivity : AppCompatActivity() {
         }
         val updateRow = buildRow("Check for Updates", null, updateTrailing) {
             dismissOverlay(overlay, slideDown = true)
-            overlay.postDelayed({ checkForUpdates(manualCheck = true) }, 260)
+            overlay.postDelayed({ checkForUpdates(manualCheck = true) }, 240)
         }
 
         val groupToggles = buildGroup(translateRow, desktopRow, keepScreenRow)
@@ -1044,7 +1160,7 @@ class MainActivity : AppCompatActivity() {
         rootView.addView(overlay)
 
         showOverlayIn(overlay, slideUp = true)
-        staggerIn(listOf(header, groupToggles, groupDisplay, groupSystem), baseDelay = 160L)
+        staggerIn(listOf(header, groupToggles, groupDisplay, groupSystem), baseDelay = 140L)
     }
 
     // ───────────────────────────── Updates ─────────────────────────────
@@ -1508,9 +1624,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "2.0.0"
+            info.versionName ?: "2.0.2"
         } catch (_: Exception) {
-            "2.0.0"
+            "2.0.2"
         }
     }
 
