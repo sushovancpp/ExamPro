@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.exampro.app"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.exampro.app"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 2
         versionName = "1.1.0"
 
