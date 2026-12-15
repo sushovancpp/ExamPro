@@ -13,7 +13,7 @@
   --bg: #000000;
   --surface: rgba(28, 28, 30, 0.68);
   --border: rgba(255, 255, 255, 0.09);
-  --border-hi: rgba(255, 255, 255, 0.22);
+  --border-hi: rgba(255, 255, 255, 0.24);
   --t: #f5f5f7;
   --t2: #86868b;
   --t3: #515154;
@@ -23,15 +23,17 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { min-height: 100%; background: var(--bg); }
+html, body {
+  height: 100%;
+  background: var(--bg);
+}
 
 body {
   color: var(--t);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.015em;
-  overflow-x: hidden;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
   background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
   background-size: 28px 28px;
 }
@@ -60,23 +62,32 @@ body {
   100% { transform: translate(24px, 30px) scale(1.14); opacity: 1; }
 }
 
-.w {
+/* Default Minimal Choose Exam Screen */
+.chooser-screen {
   position: relative;
   z-index: 1;
+  width: 100vw;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+.chooser-screen.hidden { display: none; }
+
+.chooser-wrap {
+  width: 100%;
   max-width: 560px;
+  min-height: 100%;
   margin: 0 auto;
-  padding: 10px 18px 80px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-/* Header */
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 0 2px;
-  animation: blurIn 0.6s var(--spring) both;
+.chooser-head {
+  padding: 2px 2px 0;
 }
 .brand {
   font-size: 11px;
@@ -86,7 +97,32 @@ body {
   color: var(--t2);
   margin-bottom: 4px;
 }
-.head h1 {
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 4px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t2);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.18s var(--spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.brand-btn:hover { color: #ffffff; }
+.brand-btn:active { transform: scale(0.95); }
+.brand-btn svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.85;
+}
+.chooser-head h1, .head h1 {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.038em;
@@ -96,55 +132,159 @@ body {
   background-clip: text;
   color: transparent;
 }
-.head p {
+.chooser-head p, .head p {
   font-size: 13px;
   font-weight: 500;
   color: var(--t2);
   margin-top: 4px;
 }
+
+.exam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: auto 0;
+}
+.exam-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.exam-opt.picked {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+.exam-opt-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+.check-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.exam-opt.picked .check-circle {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+.check-circle svg {
+  width: 13px;
+  height: 13px;
+  color: #000000;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.exam-opt.picked .check-circle svg {
+  opacity: 1;
+}
+
+.continue-wrap {
+  padding-top: 6px;
+}
+.btn-continue {
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--t2);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-continue.ready {
+  background: #f5f5f7;
+  border-color: #f5f5f7;
+  color: #000000;
+}
+
+/* Full-Screen Horizontal Exam Pager */
+.pager {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100vw;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pager.hidden { display: none; }
+.pager::-webkit-scrollbar { display: none; }
+
+.page {
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+}
+
+.w {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 18px 24px;
+  will-change: opacity, transform;
+  transform-origin: center top;
+}
+
+/* Workspace Header */
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 0 2px;
+  animation: blurIn 0.55s var(--spring) both;
+}
+.head-left {
+  min-width: 0;
+  flex: 1;
+}
+.head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 38px;
+  flex-shrink: 0;
+}
 .clk {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--t2);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
-  padding: 6px 11px;
-  border-radius: 999px;
-  backdrop-filter: blur(12px);
   white-space: nowrap;
-}
-
-/* Exam Switcher Pills */
-.exam-bar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-bottom: 16px;
-  padding-bottom: 2px;
-  animation: blurIn 0.6s var(--spring) 0.04s both;
-}
-.exam-bar::-webkit-scrollbar { display: none; }
-.exam-pill {
-  flex: 0 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--t2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.22s var(--spring);
-  -webkit-tap-highlight-color: transparent;
-}
-.exam-pill:hover { color: var(--t); border-color: var(--border-hi); }
-.exam-pill.on {
-  background: #f5f5f7;
-  color: #000000;
-  border-color: #f5f5f7;
 }
 
 /* Segmented Control */
@@ -154,7 +294,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 3.5px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   position: relative;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -199,6 +339,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   text-decoration: none;
   color: #e8e8ed;
   padding: 18px 20px;
@@ -229,8 +370,15 @@ body {
   border-color: var(--border-hi);
 }
 .c:active { transform: translateY(0) scale(0.985); transition-duration: 0.1s; }
-.c b { position: relative; z-index: 1; font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
-.c-meta { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+.c-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.c b { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
+.c-meta { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .tag {
   font-size: 10px;
   font-weight: 700;
@@ -324,59 +472,65 @@ body {
 <div class="orb o1"></div>
 <div class="orb o2"></div>
 
-<div class="w">
-  <header class="head">
-    <div>
+<section class="chooser-screen" id="chooserScreen" aria-label="Choose Exam">
+  <div class="chooser-wrap">
+    <header class="chooser-head">
       <div class="brand">ExamPro</div>
-      <h1 id="examTitle">Loading...</h1>
-      <p id="examSub"></p>
+      <h1>Choose Exam</h1>
+      <p>Select one or more exams</p>
+    </header>
+
+    <div class="exam-list" id="examList"></div>
+
+    <div class="continue-wrap">
+      <button type="button" class="btn-continue" id="btnContinue">Continue</button>
     </div>
-    <div class="clk" id="clk">--:--</div>
-  </header>
-
-  <nav class="exam-bar" id="examBar" aria-label="Exams"></nav>
-
-  <div class="tabs b hidden" id="tb" role="tablist">
-    <i></i>
-    <button role="tab" aria-selected="false" data-t="a">Routine</button>
-    <button role="tab" aria-selected="true" class="on" data-t="b">Resources</button>
   </div>
+</section>
 
-  <section class="pane" id="a" role="tabpanel"></section>
-  <section class="pane on" id="b" role="tabpanel"><div class="sb" id="resList"></div></section>
-</div>
+<main class="pager hidden" id="pager" aria-label="Exam Workspace"></main>
 
 <script>
 const ARROW = `<span class="arr"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"/></svg><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>`;
+const CHECK = `<svg fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+const CHEVRON_ICON = `<svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>`;
+const STORAGE_KEY = 'exampro_selected_exams_v1';
 
 let DATA = null;
-let currentExam = null;
+let selectedIds = [];
+let draftIds = [];
+let fadeRaf = null;
 
-function stagger(pane) {
-  pane.querySelectorAll('.c, #a > .r, #a > .grp').forEach((el, i) => {
-    el.style.animation = 'none';
-    el.offsetHeight;
-    el.style.animation = '';
-    el.style.animationDelay = (i * 45) + 'ms';
-  });
+function loadSelectedIds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const validIds = new Set(DATA.exams.map(e => e.id));
+    return parsed.filter(id => validIds.has(id));
+  } catch (_) {
+    return [];
+  }
 }
 
-function setTab(t) {
-  const tb = document.getElementById('tb');
-  tb.classList.toggle('b', t === 'b');
-  tb.querySelectorAll('button').forEach(b => {
-    const on = b.dataset.t === t;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on);
-  });
-  document.querySelectorAll('.pane').forEach(p => {
-    const on = p.id === t;
-    p.classList.toggle('on', on);
-    if (on) stagger(p);
-  });
+function saveSelectedIds(ids) {
+  selectedIds = ids;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
 }
 
-function renderSlot(s, fallbackColor) {
+function renderCardHTML(r, idx) {
+  const num = String(idx + 1).padStart(2, '0');
+  const tag = r.type === 'pdf' ? '<span class="tag">PDF</span>' :
+              r.type === 'external' ? '<span class="tag">EXT</span>' : '';
+  const extAttrs = r.type === 'external' ? 'target="_blank" rel="noopener noreferrer"' : '';
+  return `<a class="c" href="${r.url}" ${extAttrs} style="animation-delay:${idx * 40}ms">
+    <div class="c-main"><b>${r.title}</b></div>
+    <div class="c-meta">${tag}<code>${num}</code>${ARROW}</div>
+  </a>`;
+}
+
+function renderSlotHTML(s, fallbackColor) {
   const c = s.color || fallbackColor || '#3a3a3c';
   return `<div class="r ${s.isBreak ? 'br' : ''}" data-s="${s.start}" data-e="${s.end}" style="--c:${c}">
     <div class="tm">${s.label}</div>
@@ -384,59 +538,184 @@ function renderSlot(s, fallbackColor) {
   </div>`;
 }
 
-function renderExam(id) {
-  const exam = DATA.exams.find(e => e.id === id) || DATA.exams[0];
-  currentExam = exam.id;
-  localStorage.setItem('exampro_last', exam.id);
-
-  document.getElementById('examTitle').textContent = exam.title;
-  document.getElementById('examSub').textContent = exam.subtitle || '';
-
-  document.querySelectorAll('.exam-pill').forEach(p => {
-    p.classList.toggle('on', p.dataset.id === exam.id);
-  });
-
-  // Render Resources
-  const resList = document.getElementById('resList');
-  resList.innerHTML = exam.resources.map((r, i) => {
-    const num = String(i + 1).padStart(2, '0');
-    const tag = r.type === 'pdf' ? '<span class="tag">PDF</span>' :
-                r.type === 'external' ? '<span class="tag">EXT</span>' : '';
-    const extAttrs = r.type === 'external' ? 'target="_blank" rel="noopener noreferrer"' : '';
-    return `<a class="c" href="${r.url}" ${extAttrs}>
-      <b>${r.title}</b>
-      <div class="c-meta">${tag}<code>${num}</code>${ARROW}</div>
-    </a>`;
-  }).join('');
-
-  resList.querySelectorAll('.c').forEach(card => {
+function bindCardGlow(root) {
+  root.querySelectorAll('.c').forEach(card => {
     card.addEventListener('pointermove', e => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--x', (e.clientX - r.left) + 'px');
       card.style.setProperty('--y', (e.clientY - r.top) + 'px');
     });
   });
+}
 
-  // Render Routine
-  const routinePane = document.getElementById('a');
-  const hasRoutine = exam.routine && exam.routine.length > 0;
-  document.getElementById('tb').classList.toggle('hidden', !hasRoutine);
+function setPageTab(pageEl, tabKey) {
+  const tb = pageEl.querySelector('.tabs');
+  if (!tb) return;
+  tb.classList.toggle('b', tabKey === 'b');
+  tb.querySelectorAll('button').forEach(btn => {
+    const on = btn.dataset.t === tabKey;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-selected', on);
+  });
+  pageEl.querySelectorAll('.pane').forEach(pane => {
+    const on = pane.dataset.pane === tabKey;
+    pane.classList.toggle('on', on);
+    if (on) {
+      pane.querySelectorAll('.c, .pane > .r, .pane > .grp').forEach((el, i) => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+        el.style.animationDelay = (i * 40) + 'ms';
+      });
+    }
+  });
+}
 
-  if (hasRoutine) {
-    routinePane.innerHTML = exam.routine.map(item => {
-      if (item.group) {
-        return `<div class="grp">
-          <div class="h">${item.group}</div>
-          ${item.slots.map(s => renderSlot(s, item.color)).join('')}
-        </div>`;
+function updatePagerFade() {
+  fadeRaf = null;
+  const pager = document.getElementById('pager');
+  if (!pager || pager.classList.contains('hidden')) return;
+
+  const width = pager.clientWidth || window.innerWidth || 1;
+  const scrollLeft = pager.scrollLeft;
+  const pages = pager.querySelectorAll('.page');
+
+  pages.forEach((pageEl, idx) => {
+    const inner = pageEl.querySelector('.w');
+    if (!inner) return;
+    const distance = Math.abs((scrollLeft - idx * width) / width);
+    const clamped = Math.min(1, distance);
+    const opacity = Math.max(0, 1 - clamped * 1.15);
+    const scale = 1 - clamped * 0.035;
+    inner.style.opacity = opacity.toFixed(3);
+    inner.style.transform = `scale(${scale.toFixed(4)})`;
+  });
+}
+
+function schedulePagerFade() {
+  if (fadeRaf !== null) return;
+  fadeRaf = requestAnimationFrame(updatePagerFade);
+}
+
+function updateContinueButton() {
+  const btnContinue = document.getElementById('btnContinue');
+  btnContinue.classList.toggle('ready', draftIds.length > 0);
+  btnContinue.textContent = draftIds.length > 1
+    ? `Continue (${draftIds.length})`
+    : 'Continue';
+}
+
+function renderChooserScreen() {
+  const chooser = document.getElementById('chooserScreen');
+  const pager = document.getElementById('pager');
+  const list = document.getElementById('examList');
+
+  pager.classList.add('hidden');
+  chooser.classList.remove('hidden');
+
+  list.innerHTML = DATA.exams.map(exam => {
+    const picked = draftIds.includes(exam.id);
+    return `<div class="exam-opt ${picked ? 'picked' : ''}" data-pick-id="${exam.id}" role="checkbox" aria-checked="${picked}" tabindex="0">
+      <div class="exam-opt-title">${exam.title}</div>
+      <div class="check-circle">${CHECK}</div>
+    </div>`;
+  }).join('');
+
+  updateContinueButton();
+
+  list.querySelectorAll('[data-pick-id]').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const id = opt.dataset.pickId;
+      const isNowPicked = !draftIds.includes(id);
+      if (isNowPicked) {
+        draftIds.push(id);
+      } else {
+        draftIds = draftIds.filter(x => x !== id);
       }
-      return renderSlot(item);
-    }).join('');
-  } else {
-    routinePane.innerHTML = '';
+      opt.classList.toggle('picked', isNowPicked);
+      opt.setAttribute('aria-checked', isNowPicked);
+      updateContinueButton();
+    });
+  });
+}
+
+function buildExamPageHTML(exam, index) {
+  const hasRoutine = Array.isArray(exam.routine) && exam.routine.length > 0;
+  const resourcesHTML = (exam.resources || []).map((r, i) => renderCardHTML(r, i)).join('');
+  const routineHTML = hasRoutine
+    ? exam.routine.map(item => {
+        if (item.group) {
+          return `<div class="grp">
+            <div class="h">${item.group}</div>
+            ${item.slots.map(s => renderSlotHTML(s, item.color)).join('')}
+          </div>`;
+        }
+        return renderSlotHTML(item);
+      }).join('')
+    : '';
+
+  return `<section class="page" data-index="${index}" data-exam-id="${exam.id}">
+    <div class="w">
+      <header class="head">
+        <div class="head-left">
+          <button type="button" class="brand-btn" data-edit-exams aria-label="Choose Exam">ExamPro ${CHEVRON_ICON}</button>
+          <h1>${exam.title}</h1>
+          <p>${exam.subtitle || ''}</p>
+        </div>
+        <div class="head-right">
+          <div class="clk">--:--</div>
+        </div>
+      </header>
+
+      <div class="tabs b ${hasRoutine ? '' : 'hidden'}" role="tablist">
+        <i></i>
+        <button type="button" role="tab" aria-selected="false" data-t="a">Routine</button>
+        <button type="button" role="tab" aria-selected="true" class="on" data-t="b">Resources</button>
+      </div>
+
+      <section class="pane" data-pane="a" role="tabpanel">${routineHTML}</section>
+      <section class="pane on" data-pane="b" role="tabpanel"><div class="sb">${resourcesHTML}</div></section>
+    </div>
+  </section>`;
+}
+
+function renderWorkspace() {
+  if (selectedIds.length === 0) {
+    draftIds = [];
+    renderChooserScreen();
+    return;
   }
 
-  setTab('b');
+  const chooser = document.getElementById('chooserScreen');
+  const pager = document.getElementById('pager');
+
+  chooser.classList.add('hidden');
+  pager.classList.remove('hidden');
+  pager.scrollLeft = 0;
+
+  const activeExams = selectedIds
+    .map(id => DATA.exams.find(e => e.id === id))
+    .filter(Boolean);
+
+  pager.innerHTML = activeExams
+    .map((exam, idx) => buildExamPageHTML(exam, idx))
+    .join('');
+
+  pager.querySelectorAll('[data-edit-exams]').forEach(el => {
+    el.addEventListener('click', () => {
+      draftIds = [...selectedIds];
+      renderChooserScreen();
+    });
+  });
+
+  pager.querySelectorAll('.page').forEach(pageEl => {
+    bindCardGlow(pageEl);
+    pageEl.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => setPageTab(pageEl, btn.dataset.t));
+    });
+  });
+
+  updatePagerFade();
   tick();
 }
 
@@ -444,8 +723,10 @@ function renderExam(id) {
 const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 function tick() {
   const d = new Date();
-  document.getElementById('clk').textContent =
-    d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  document.querySelectorAll('.clk').forEach(el => {
+    el.textContent = timeStr;
+  });
 
   const now = d.getHours() * 60 + d.getMinutes();
   document.querySelectorAll('.r[data-s]').forEach(el => {
@@ -465,25 +746,21 @@ function tick() {
   });
 }
 
-document.getElementById('tb').querySelectorAll('button').forEach(btn => {
-  btn.addEventListener('click', () => setTab(btn.dataset.t));
+document.getElementById('pager').addEventListener('scroll', schedulePagerFade, { passive: true });
+window.addEventListener('resize', schedulePagerFade, { passive: true });
+
+document.getElementById('btnContinue').addEventListener('click', () => {
+  if (draftIds.length === 0) return;
+  saveSelectedIds(draftIds);
+  renderWorkspace();
 });
 
 async function init() {
   const res = await fetch('exams.json', { cache: 'no-cache' });
   DATA = await res.json();
-
-  const bar = document.getElementById('examBar');
-  bar.innerHTML = DATA.exams.map(e =>
-    `<button class="exam-pill" data-id="${e.id}">${e.title}</button>`
-  ).join('');
-
-  bar.querySelectorAll('.exam-pill').forEach(btn => {
-    btn.addEventListener('click', () => renderExam(btn.dataset.id));
-  });
-
-  const saved = localStorage.getItem('exampro_last') || DATA.defaultExam;
-  renderExam(saved);
+  selectedIds = loadSelectedIds();
+  draftIds = [...selectedIds];
+  renderWorkspace();
   setInterval(tick, 30000);
 }
 
