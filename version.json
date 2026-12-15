@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4.0",
+  "versionCode": 6,
+  "versionName": "1.5.0",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v1.4.0: Added in-app APK downloading with progress, unknown-app install permission prompt, and FileProvider installer launch."
+  "changelog": "v1.5.0: Fixed status bar overlap on study screens, added chunked download progress and Retry handling, and cleaned up temporary APK files."
 }

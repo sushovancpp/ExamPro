@@ -28,11 +28,14 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -48,6 +51,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_TRANSLATE_BN = "translate_bn"
     }
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
     private lateinit var subPageBar: LinearLayout
@@ -62,7 +66,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val rootContainer = FrameLayout(this).apply {
+        cleanupStaleUpdateFiles()
+
+        rootContainer = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -111,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(homeSettingsBtn)
 
         setContentView(rootContainer)
-
+        applySystemInsets()
         applySavedPreferences()
         setupBackNavigation()
 
@@ -121,6 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        cleanupStaleUpdateFiles()
         if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
@@ -128,6 +135,31 @@ class MainActivity : AppCompatActivity() {
         if (apk != null && apk.exists() && canInstallApks()) {
             pendingApkFile = null
             launchApkInstaller(apk)
+        }
+    }
+
+    private fun applySystemInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(rootContainer)
+    }
+
+    private fun cleanupStaleUpdateFiles() {
+        try {
+            val updatesDir = File(cacheDir, "updates")
+            if (updatesDir.exists() && updatesDir.isDirectory) {
+                updatesDir.listFiles()?.forEach { file ->
+                    if (file.isFile) {
+                        file.delete()
+                    }
+                }
+            }
+        } catch (_: Exception) {
         }
     }
 
@@ -169,13 +201,13 @@ class MainActivity : AppCompatActivity() {
                 val uri = request?.url ?: return false
                 val url = uri.toString()
 
-                if (url.lowercase().endsWith(".pdf")) {
+                if (url.lowercase(Locale.ROOT).endsWith(".pdf")) {
                     val viewerUrl = "https://docs.google.com/gview?embedded=true&url=${Uri.encode(url)}"
                     view?.loadUrl(viewerUrl)
                     return true
                 }
 
-                val host = uri.host?.lowercase().orEmpty()
+                val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
                 if (host.contains("exampromax.vercel.app") || host.contains("docs.google.com")) {
                     return false
                 }
@@ -779,6 +811,7 @@ class MainActivity : AppCompatActivity() {
         statusView.visibility = View.VISIBLE
         statusView.text = "Downloading ExamPro.apk in-app... 0%"
         progressView.visibility = View.VISIBLE
+        progressView.isIndeterminate = false
         progressView.progress = 0
 
         Thread {
@@ -808,25 +841,42 @@ class MainActivity : AppCompatActivity() {
                 val totalBytes = connection.contentLengthLong
                 var downloadedBytes = 0L
 
+                runOnUiThread {
+                    if (totalBytes <= 0L) {
+                        progressView.isIndeterminate = true
+                    }
+                }
+
                 connection.inputStream.use { input ->
                     FileOutputStream(apkFile).use { output ->
                         val buffer = ByteArray(8 * 1024)
                         var lastReportedPercent = -1
+                        var lastReportedMb = -1.0
                         while (true) {
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
                             downloadedBytes += read
 
-                            if (totalBytes > 0) {
+                            if (totalBytes > 0L) {
                                 val percent = ((downloadedBytes * 100) / totalBytes)
                                     .toInt()
                                     .coerceIn(0, 100)
                                 if (percent != lastReportedPercent) {
                                     lastReportedPercent = percent
                                     runOnUiThread {
+                                        progressView.isIndeterminate = false
                                         progressView.progress = percent
                                         statusView.text = "Downloading ExamPro.apk... $percent%"
+                                    }
+                                }
+                            } else {
+                                val mb = downloadedBytes / (1024.0 * 1024.0)
+                                val roundedMb = String.format(Locale.US, "%.1f", mb).toDouble()
+                                if (roundedMb != lastReportedMb) {
+                                    lastReportedMb = roundedMb
+                                    runOnUiThread {
+                                        statusView.text = "Downloading ExamPro.apk... ${formatBytes(downloadedBytes)}"
                                     }
                                 }
                             }
@@ -837,6 +887,7 @@ class MainActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     isDownloadingUpdate = false
+                    progressView.isIndeterminate = false
                     progressView.progress = 100
                     statusView.text = "Download complete. Starting installer..."
                     val rootView = findViewById<ViewGroup>(android.R.id.content)
@@ -846,6 +897,7 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 runOnUiThread {
                     isDownloadingUpdate = false
+                    progressView.isIndeterminate = false
                     updateBtn.isEnabled = true
                     ignoreBtn.isEnabled = true
                     updateBtn.text = "Retry"
@@ -943,9 +995,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "1.4.0"
+            info.versionName ?: "1.5.0"
         } catch (_: Exception) {
-            "1.4.0"
+            "1.5.0"
         }
     }
 
@@ -974,7 +1026,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun formatBytes(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
-        return String.format("%.1f MB", mb)
+        return String.format(Locale.US, "%.1f MB", mb)
     }
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
