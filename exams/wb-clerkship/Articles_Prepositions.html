@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Articles &amp; Prepositions · Complete Handbook (693+ Preps, 152+ Phrasal Verbs &amp; 100-Q Mock)</title>
+  <style>
+    :root {
+      --bg-desk: #F3F4F6;
+      --bg-paper: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --bg-tint-blue: #EFF6FF;
+      --bg-tint-amber: #FFFBEB;
+      --bg-tint-green: #ECFDF5;
+      --bg-tint-red: #FEF2F2;
+      --border-light: #E5E7EB;
+      --border-med: #D1D5DB;
+      --ink-primary: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6B7280;
+      --accent-navy: #1E3A8A;
+      --accent-blue: #2563EB;
+      --accent-green: #059669;
+      --accent-red: #DC2626;
+      --accent-amber: #B45309;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Cambria, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      font-size: 14.5px;
+      min-height: 100vh;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .tab-switch {
+      display: inline-flex;
+      background: #E5E7EB;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink-primary); }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-print {
+      appearance: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: var(--bg-soft);
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    /* Main Paper Sheet Container (PDF-like) */
+    .page-wrap {
+      max-width: 980px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+
+    .paper {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(17, 24, 39, 0.06);
+      padding: 44px 48px 56px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* PDF Document Header */
+    .doc-header {
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .doc-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-navy);
+      margin-bottom: 6px;
+    }
+
+    .doc-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+    }
+
+    .doc-meta {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .sum-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .sum-num {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-navy);
+    }
+
+    .sum-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    /* Quick TOC */
+    .toc-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+    }
+
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .toc-links a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-navy);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toc-links a:hover {
+      border-color: var(--accent-blue);
+      background: var(--bg-tint-blue);
+    }
+
+    /* Section Headings */
+    .part-banner {
+      margin-top: 40px;
+      margin-bottom: 18px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--ink-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .part-banner h2 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .part-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+    }
+
+    h3.sec-h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+
+    p.lead {
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 3.5px solid var(--accent-blue);
+      background: var(--bg-tint-blue);
+      padding: 13px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 14px 0 18px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .callout.warn {
+      border-left-color: var(--accent-amber);
+      background: var(--bg-tint-amber);
+    }
+
+    .callout.trap {
+      border-left-color: var(--accent-red);
+      background: var(--bg-tint-red);
+    }
+
+    .callout strong { color: var(--ink-primary); }
+
+    /* Rule Grids & Lists */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 14px 0 20px;
+    }
+
+    .rule-card {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+    }
+
+    .rule-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .rule-list {
+      list-style: disc;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .rule-list li strong { color: var(--ink-primary); }
+    .ex { font-style: italic; color: var(--ink-muted); }
+    .ok { color: var(--accent-green); font-weight: 600; }
+    .no { color: var(--accent-red); font-weight: 600; text-decoration: line-through; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 22px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead {
+      background: var(--bg-soft);
+      border-bottom: 1.5px solid var(--border-med);
+    }
+
+    th {
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) { background: #FAFAFB; }
+
+    .prep-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      background: var(--bg-tint-blue);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    /* Dictionary Search, Alpha Bar & Star Weak Feature */
+    .dict-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-med);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .dict-count {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .alpha-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .alpha-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .alpha-btn.active { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    .star-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      cursor: pointer;
+      color: #D1D5DB;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .star-btn.starred { color: #D97706; }
+
+    .weak-toggle {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .weak-toggle.active {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #92400E;
+    }
+
+    /* TAB 2: INTERACTIVE MOCK */
+    .mock-dashboard {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .mock-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+    .pill-btn.active { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      padding: 5px 10px;
+      border-radius: 7px;
+      color: var(--ink-primary);
+    }
+
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    /* Question Cards */
+    .q-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .q-card {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px 20px;
+      background: #FFFFFF;
+    }
+
+    .q-card.answered-correct { border-color: #A7F3D0; }
+    .q-card.answered-wrong { border-color: #FECACA; }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .q-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .q-tags { display: flex; gap: 6px; }
+
+    .q-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      color: var(--ink-muted);
+    }
+
+    .q-stem {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: var(--bg-tint-blue);
+      color: var(--ink-primary);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--ink-secondary);
+    }
+
+    .opt-btn.is-correct {
+      background: var(--bg-tint-green);
+      border-color: var(--accent-green);
+      color: #065F46;
+      font-weight: 600;
+    }
+
+    .opt-btn.is-correct .opt-letter {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.is-wrong {
+      background: var(--bg-tint-red);
+      border-color: var(--accent-red);
+      color: #991B1B;
+      font-weight: 600;
+    }
+
+    .opt-btn.is-wrong .opt-letter {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    .exp-box {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border-left: 3.5px solid var(--accent-blue);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .exp-box.exp-correct { border-left-color: var(--accent-green); background: #F0FDF4; }
+    .exp-box.exp-wrong { border-left-color: var(--accent-red); background: #FEF2F2; }
+    .exp-title { font-weight: 700; color: var(--ink-primary); margin-bottom: 4px; }
+
+    @media (max-width: 768px) {
+      .paper { padding: 26px 18px 36px; }
+      .rule-grid, .options-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .tab-switch { width: 100%; }
+      .tab-btn { flex: 1; text-align: center; }
+    }
+
+    @media print {
+      body { background: #FFFFFF; font-size: 11pt; }
+      .topbar, .dict-controls, .alpha-bar, .toc-box, .star-btn { display: none !important; }
+      .page-wrap { margin: 0; padding: 0; max-width: 100%; }
+      .paper { border: none; box-shadow: none; padding: 0; }
+      .rule-card, tr, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div>
+          <div class="brand-title">Articles &amp; Prepositions Master Compendium</div>
+          <div class="brand-sub">WBPSC Clerkship · 693 Fixed Prepositions · 152 Phrasal Verbs · 100-Q Mock</div>
+        </div>
+      </div>
+
+      <div class="tab-switch" role="tablist" aria-label="View Switcher">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="handbook">1. Handbook (PDF View)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="mock">2. Interactive Mock (100 Qs)</button>
+      </div>
+
+      <button class="btn-print" id="print-btn" type="button">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="paper">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: COMPLETE PDF-STYLE HANDBOOK                        -->
+      <!-- ========================================================= -->
+      <section id="tab-handbook" class="tab-panel active" role="tabpanel">
+        <div class="doc-header">
+          <div class="doc-kicker">Competitive English Grammar · Master Reference Edition</div>
+          <h1 class="doc-title">Complete Handbook of English Articles &amp; Prepositions</h1>
+          <p class="doc-meta">
+            All-in-one printable exam compendium for WBPSC Clerkship, WBCS &amp; SSC: complete Article rules &amp; error traps, Time/Place/Movement prepositions, confusing pairs, same-word root comparisons, prepositional idioms, a searchable 693-entry Fixed Prepositions dictionary, and 152 Phrasal Verbs.
+          </p>
+          <div class="summary-strip">
+            <div class="sum-pill"><div class="sum-num">693</div><div class="sum-lbl">Fixed Prepositions</div></div>
+            <div class="sum-pill"><div class="sum-num">152</div><div class="sum-lbl">Phrasal Verbs</div></div>
+            <div class="sum-pill"><div class="sum-num">45</div><div class="sum-lbl">Prepositional Idioms</div></div>
+            <div class="sum-pill"><div class="sum-num">100</div><div class="sum-lbl">Mock Questions</div></div>
+          </div>
+        </div>
+
+        <nav class="toc-box" aria-label="Handbook Contents">
+          <div class="toc-title">Quick Jump</div>
+          <div class="toc-links">
+            <a href="#sec-articles-core">1. A / An Sound Rules</a>
+            <a href="#sec-articles-the">2. Definite Article (The)</a>
+            <a href="#sec-articles-zero">3. Zero Article &amp; Little/Few</a>
+            <a href="#sec-articles-errors">4. 25 Article Error Traps</a>
+            <a href="#sec-prep-core">5. Time, Place &amp; Movement</a>
+            <a href="#sec-prep-pairs">6. Confusing Pairs (20)</a>
+            <a href="#sec-prep-roots">7. Same Word, Different Preps</a>
+            <a href="#sec-prep-omission">8. No-Preposition Traps</a>
+            <a href="#sec-prep-phrases">9. Prepositional Phrases (45)</a>
+            <a href="#sec-prep-dict">10. Fixed Prepositions (693)</a>
+            <a href="#sec-phrasal">11. Phrasal Verbs (152)</a>
+          </div>
+        </nav>
+
+        <!-- PART I: ARTICLES -->
+        <div class="part-banner" id="sec-articles-core">
+          <h2>Part I · English Articles (A, An, The &amp; Ø)</h2>
+          <span class="part-num">Sections 01 – 04</span>
+        </div>
+
+        <h3 class="sec-h3">1. Indefinite Articles: "A" vs. "An" (Sound-Based, Never Spelling)</h3>
+        <div class="callout">
+          <strong>Golden Rule:</strong> Use <strong>an</strong> before a singular countable noun starting with a <em>vowel sound</em> (a, e, i, o, u sounds). Use <strong>a</strong> before a <em>consonant sound</em>—even if the first letter is a vowel (e.g., <em>u</em> sounding like "yoo", or <em>o</em> sounding like "wa").
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h4>Use "An" (Vowel Sound)</h4>
+            <ul class="rule-list">
+              <li><strong>Silent "h":</strong> an hour, an honest man, an heir, an heiress, an honorary degree, an honorable judge.</li>
+              <li><strong>Vowel-sound abbreviations:</strong> an M.A., an M.L.A., an M.P., an F.I.R., an S.D.O., an L.L.B., an X-ray, an N.C.C. cadet, an R.T.I., an H.M.T. watch.</li>
+              <li><strong>Standard vowel sounds:</strong> an umbrella, an apple, an inkpot, an urgent matter, an elephant.</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h4>Use "A" (Consonant Sound)</h4>
+            <ul class="rule-list">
+              <li><strong>"U / Eu / Ew" = "Yoo":</strong> a university, a union, a useful book, a uniform, a unit, a European, a eulogy, a ewe.</li>
+              <li><strong>"O" = "Wa":</strong> a one-rupee note, a one-eyed man, a one-way street, a one-act play.</li>
+              <li><strong>Aspirated "h":</strong> a hotel, a historical novel, a humble man, a horse, a house, a hero.</li>
+              <li><strong>Consonant-sound abbreviations:</strong> a B.A., a B.Sc., a U.S. citizen, a W.B.C.S. officer, a Ph.D.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sec-h3">Special Uses, Word-Order Rules &amp; Idioms with "A / An"</h3>
+        <ul class="rule-list">
+          <li><strong>Position with Too / So / As / How:</strong> <code>too / so / as / how + adjective + a/an + singular noun</code> → <span class="ok">too heavy a box</span>, <span class="ok">so fine a day</span>, <span class="ok">how tall a tower</span> (NEVER <em>a too heavy box</em>).</li>
+          <li><strong>Position with Such / What / Rather / Quite / Many / Half:</strong> <span class="ok">such a fool</span>, <span class="ok">what a pity</span>, <span class="ok">many a student has failed</span> (singular verb!), <span class="ok">half an hour</span>, <span class="ok">quite a long wait</span>.</li>
+          <li><strong>Rate, Speed &amp; Frequency:</strong> Rs. 120 <strong>a</strong> kilo; 60 km <strong>an</strong> hour; twice <strong>a</strong> week.</li>
+          <li><strong>Must-Know Idioms:</strong> in <strong>a</strong> hurry, in <strong>a</strong> temper, in <strong>a</strong> fix, at <strong>a</strong> loss, at <strong>a</strong> stone's throw, make <strong>a</strong> noise, tell <strong>a</strong> lie (<em>but: speak <strong>the</strong> truth</em>), have <strong>a</strong> headache / <strong>a</strong> cold, take <strong>a</strong> fancy to, as <strong>a</strong> rule.</li>
+        </ul>
+
+        <h3 class="sec-h3" id="sec-articles-the">2. Definite Article: "The" (Comprehensive Rules)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 26%;">Category</th>
+                <th style="width: 44%;">Rule &amp; Usage</th>
+                <th style="width: 30%;">Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Specific / Already Mentioned</strong></td><td>Points to a particular noun known to speaker &amp; listener.</td><td>I bought a pen. <strong>The</strong> pen writes smoothly.</td></tr>
+              <tr><td><strong>Unique Objects</strong></td><td>Heavenly bodies &amp; unique geographical phenomena.</td><td><strong>the</strong> sun, <strong>the</strong> moon, <strong>the</strong> earth, <strong>the</strong> equator, <strong>the</strong> sky.</td></tr>
+              <tr><td><strong>Geography (Water &amp; Ranges)</strong></td><td>Rivers, seas, oceans, canals, deserts, island groups, mountain <em>ranges</em> (NOT single peaks).</td><td><strong>the</strong> Ganga, <strong>the</strong> Bay of Bengal, <strong>the</strong> Himalayas, <strong>the</strong> Andamans, <strong>the</strong> Sahara.</td></tr>
+              <tr><td><strong>Countries (Plural / Political)</strong></td><td>Countries with <em>United, Republic, Kingdom, States</em> or plural names.</td><td><strong>the</strong> USA, <strong>the</strong> UK, <strong>the</strong> UAE, <strong>the</strong> Netherlands, <strong>the</strong> Philippines, <strong>the</strong> Punjab.</td></tr>
+              <tr><td><strong>Superlatives &amp; Ordinals</strong></td><td>Before superlative adjectives and ordinal numbers.</td><td><strong>the</strong> best student, <strong>the</strong> tallest building, <strong>the</strong> first chapter.</td></tr>
+              <tr><td><strong>Double Comparatives</strong></td><td>Parallel increase/decrease &amp; <em>"of the two"</em> selection.</td><td><strong>The</strong> more you read, <strong>the</strong> more you learn. She is <strong>the</strong> wiser of the two.</td></tr>
+              <tr><td><strong>Adjective as Plural Class</strong></td><td><em>The + adjective</em> represents an entire group (plural verb!).</td><td><strong>The</strong> rich should help <strong>the</strong> poor. <strong>The</strong> blind need support.</td></tr>
+              <tr><td><strong>Books, Press, Ships, Monuments</strong></td><td>Holy scriptures, newspapers, trains/ships, historical buildings &amp; events.</td><td><strong>the</strong> Gita, <strong>the</strong> Telegraph, <strong>the</strong> Rajdhani Express, <strong>the</strong> Taj Mahal, <strong>the</strong> Battle of Plassey.</td></tr>
+              <tr><td><strong>Musical Instruments &amp; Inventions</strong></td><td>Playing an instrument or naming an invention as a class.</td><td>She plays <strong>the</strong> sitar. Who invented <strong>the</strong> telephone?</td></tr>
+              <tr><td><strong>Directions &amp; Body Parts</strong></td><td>Directions after a preposition; body parts hit/held.</td><td>in <strong>the</strong> east (<em>walk east</em>). He hit me on <strong>the</strong> head.</td></tr>
+              <tr><td><strong>Proper Noun Comparison</strong></td><td>Comparing one proper noun to a famous archetype.</td><td>Kalidasa is <strong>the</strong> Shakespeare of India.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sec-h3" id="sec-articles-zero">3. Zero Article (Ø), Quantifiers (Little / Few) &amp; Repetition Traps</h3>
+        <div class="callout trap">
+          <strong>Little vs. A Little vs. The Little (Uncountable) &amp; Few vs. A Few vs. The Few (Countable):</strong><br />
+          • <strong>Little / Few</strong> = hardly any (negative sense): <em>There is little hope of rain. Few people know this date.</em><br />
+          • <strong>A little / A few</strong> = some, small positive amount: <em>A little knowledge is dangerous. A few students cleared Part-I.</em><br />
+          • <strong>The little / The few</strong> = not much/many, but <em>all that is available</em>: <em>He spent the little money he had saved.</em>
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h4>Omit Articles Before:</h4>
+            <ul class="rule-list">
+              <li><strong>Uncountable / Abstract / Material Nouns (general):</strong> <span class="ok">Gold</span> is precious; <span class="ok">Honesty</span> is best. (<em>Specific: <strong>The</strong> gold of this mine.</em>)</li>
+              <li><strong>Languages, Subjects &amp; Sports:</strong> speak <span class="ok">English</span>, study <span class="ok">Physics</span>, play <span class="ok">cricket</span>. (<em><strong>The English</strong> = English people.</em>)</li>
+              <li><strong>Meals, Days, Months, Festivals, Seasons:</strong> have <span class="ok">breakfast</span>, on <span class="ok">Monday</span>, in <span class="ok">winter</span>, at <span class="ok">Diwali</span>.</li>
+              <li><strong>Single Peaks, Single Islands, Continents, Lakes:</strong> <span class="ok">Mount Everest</span>, <span class="ok">Sri Lanka</span>, <span class="ok">Asia</span>, <span class="ok">Lake Chilika</span>.</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h4>Primary Purpose &amp; Fixed Omissions:</h4>
+            <ul class="rule-list">
+              <li><strong>School, College, Hospital, Prison, Church, Bed:</strong> NO article for primary purpose (<span class="ok">went to hospital</span> = patient). USE <strong>the</strong> for secondary visit (<span class="ok">went to the hospital</span> to visit).</li>
+              <li><strong>By + Transport:</strong> by bus, by train, by metro, by air, on foot.</li>
+              <li><strong>Kind of / Sort of / Type of:</strong> What kind of <span class="ok">man</span> is he? (NOT <em>kind of a man</em>).</li>
+              <li><strong>Elect / Appoint / Make / Crown:</strong> elected him <span class="ok">Chairman</span> (NO <em>a/the</em>).</li>
+              <li><strong>Diseases:</strong> cholera, cancer, malaria (<em>Exceptions: <strong>the</strong> measles, <strong>the</strong> mumps, <strong>the</strong> flu, <strong>the</strong> plague</em>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sec-h3" id="sec-articles-errors">4. 25 Common Article Error-Spotting Pairs (Wrong vs. Right)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 44%;">Incorrect (Exam Trap)</th>
+                <th style="width: 44%;">Correct Usage</th>
+                <th style="width: 12%;">Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="no">He is a M.L.A. / a F.I.R.</span></td><td><span class="ok">He is an M.L.A. / an F.I.R.</span></td><td>Vowel sound</td></tr>
+              <tr><td><span class="no">She is an European / an university student.</span></td><td><span class="ok">She is a European / a university student.</span></td><td>"Yoo" sound</td></tr>
+              <tr><td><span class="no">Give me an one-rupee note.</span></td><td><span class="ok">Give me a one-rupee note.</span></td><td>"Wa" sound</td></tr>
+              <tr><td><span class="no">The principal and the secretary has come.</span></td><td><span class="ok">The principal and the secretary have come.</span></td><td>2 persons</td></tr>
+              <tr><td><span class="no">A black and a white cow is grazing.</span></td><td><span class="ok">A black and white cow is grazing.</span></td><td>1 animal</td></tr>
+              <tr><td><span class="no">The English is an international language.</span></td><td><span class="ok">English is an international language.</span></td><td>Language</td></tr>
+              <tr><td><span class="no">The Mount Everest is the highest peak.</span></td><td><span class="ok">Mount Everest is the highest peak.</span></td><td>Single peak</td></tr>
+              <tr><td><span class="no">Himalayas lie to the north of India.</span></td><td><span class="ok">The Himalayas lie to the north of India.</span></td><td>Range</td></tr>
+              <tr><td><span class="no">They appointed him the Director.</span></td><td><span class="ok">They appointed him Director.</span></td><td>Post/Title</td></tr>
+              <tr><td><span class="no">What kind of a book is this?</span></td><td><span class="ok">What kind of book is this?</span></td><td>Kind of + Ø</td></tr>
+              <tr><td><span class="no">Never tell truth / speak a lie.</span></td><td><span class="ok">Always speak the truth / tell a lie.</span></td><td>Collocation</td></tr>
+              <tr><td><span class="no">He goes to office by a bus.</span></td><td><span class="ok">He goes to office by bus.</span></td><td>Transport</td></tr>
+              <tr><td><span class="no">She plays harmonium very well.</span></td><td><span class="ok">She plays the harmonium very well.</span></td><td>Instrument</td></tr>
+              <tr><td><span class="no">The gold is a precious metal.</span></td><td><span class="ok">Gold is a precious metal.</span></td><td>General mat.</td></tr>
+              <tr><td><span class="no">Gold of Kolar is famous.</span></td><td><span class="ok">The gold of Kolar is famous.</span></td><td>Specific mat.</td></tr>
+              <tr><td><span class="no">He died of the cholera.</span></td><td><span class="ok">He died of cholera.</span></td><td>Disease</td></tr>
+              <tr><td><span class="no">It is a too difficult problem.</span></td><td><span class="ok">It is too difficult a problem.</span></td><td>Too + adj + a</td></tr>
+              <tr><td><span class="no">More you practice, better you score.</span></td><td><span class="ok">The more you practice, the better you score.</span></td><td>Double comp.</td></tr>
+              <tr><td><span class="no">He is better of the two brothers.</span></td><td><span class="ok">He is the better of the two brothers.</span></td><td>Of the two</td></tr>
+              <tr><td><span class="no">The rich is getting richer.</span></td><td><span class="ok">The rich are getting richer.</span></td><td>Plural class</td></tr>
+              <tr><td><span class="no">Do not make noise in the library.</span></td><td><span class="ok">Do not make a noise in the library.</span></td><td>Idiom</td></tr>
+              <tr><td><span class="no">I am in hurry right now.</span></td><td><span class="ok">I am in a hurry right now.</span></td><td>Idiom</td></tr>
+              <tr><td><span class="no">He is a honest and a humble man.</span></td><td><span class="ok">He is an honest and humble man.</span></td><td>1 person + an</td></tr>
+              <tr><td><span class="no">The man is mortal.</span></td><td><span class="ok">Man is mortal.</span></td><td>Mankind</td></tr>
+              <tr><td><span class="no">He spent a little money he had.</span></td><td><span class="ok">He spent the little money he had.</span></td><td>All available</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PART II: PREPOSITIONS CORE -->
+        <div class="part-banner" id="sec-prep-core">
+          <h2>Part II · Prepositions: Core Rules, Pairs &amp; Omissions</h2>
+          <span class="part-num">Sections 05 – 09</span>
+        </div>
+
+        <h3 class="sec-h3">5. Prepositions of Time, Place &amp; Movement</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 18%;">Preposition</th>
+                <th style="width: 41%;">Time Usage</th>
+                <th style="width: 41%;">Place / Position / Movement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="prep-pill">AT</span></td><td>Clock time &amp; points: <em>at 8 AM, at noon, at night, at dawn, at Diwali</em>.</td><td>Exact point / small place: <em>at the bus stop, at 24 Park Street, at Howrah</em>.</td></tr>
+              <tr><td><span class="prep-pill">ON</span></td><td>Specific days &amp; dates: <em>on Monday, on Dec 26, on Sunday morning</em>.</td><td>Surface / floor / road: <em>on the table, on the 2nd floor, on foot</em>.</td></tr>
+              <tr><td><span class="prep-pill">IN</span></td><td>Months, years, seasons, parts of day: <em>in December, in 2026, in the morning</em>.</td><td>Enclosed area, large city/country: <em>in Kolkata, in India, in the room</em>.</td></tr>
+              <tr><td><span class="prep-pill">SINCE / FOR</span></td><td><strong>Since</strong> = starting point (<em>since 2020</em>). <strong>For</strong> = duration (<em>for 3 hours</em>).</td><td>Used with Perfect / Perfect Continuous tenses.</td></tr>
+              <tr><td><span class="prep-pill">BY / TILL</span></td><td><strong>By</strong> = deadline (<em>by 5 PM</em>). <strong>Until/Till</strong> = continuation up to (<em>wait till 5 PM</em>).</td><td><strong>By</strong> = beside/near (<em>sit by the window</em>) or agent (<em>written by Tagore</em>).</td></tr>
+              <tr><td><span class="prep-pill">IN / INTO</span></td><td><strong>In</strong> = end of future period (<em>in a week</em>); <strong>Within</strong> = before period ends.</td><td><strong>In</strong> = static inside. <strong>Into</strong> = motion from outside to inside.</td></tr>
+              <tr><td><span class="prep-pill">OVER / ABOVE</span></td><td><strong>Over</strong> = more than / during (<em>over 50 people; over the weekend</em>).</td><td><strong>Over</strong> = vertically above / covering. <strong>Above</strong> = higher level/rank.</td></tr>
+              <tr><td><span class="prep-pill">UNDER / BELOW</span></td><td><strong>Under</strong> = less than / process (<em>under 18, under construction</em>).</td><td><strong>Under</strong> = directly beneath. <strong>Below</strong> = lower level/temperature.</td></tr>
+              <tr><td><span class="prep-pill">BETWEEN / AMONG</span></td><td><strong>Between</strong> = 2 points (<em>between 4 PM <strong>and</strong> 6 PM</em> — NEVER <em>to</em>!).</td><td><strong>Between</strong> = 2 items (or mutual pact). <strong>Among</strong> = 3+ items.</td></tr>
+              <tr><td><span class="prep-pill">ACROSS / THROUGH</span></td><td><strong>Through</strong> = start to finish (<em>worked through the night</em>).</td><td><strong>Across</strong> = surface side-to-side. <strong>Through</strong> = inside a 3D space.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sec-h3" id="sec-prep-pairs">6. Top 20 High-Frequency Confusing Preposition Pairs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">Pair / Group</th>
+                <th style="width: 76%;">Exact Distinction &amp; Exam Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Die of / from / in / for</strong></td><td><strong>of</strong> disease (<em>died of cancer</em>); <strong>from</strong> external cause/overwork (<em>died from overeating</em>); <strong>in</strong> accident/battle; <strong>for</strong> country/cause.</td></tr>
+              <tr><td><strong>Agree with / to / on</strong></td><td><strong>with</strong> person; <strong>to</strong> proposal/plan; <strong>on</strong> a point/topic.</td></tr>
+              <tr><td><strong>Angry with / at</strong></td><td><strong>with</strong> person (<em>angry with Ravi</em>); <strong>at</strong> thing/behavior (<em>angry at his rudeness</em>).</td></tr>
+              <tr><td><strong>Deal in / with</strong></td><td><strong>in</strong> trade/business (<em>deals in rice</em>); <strong>with</strong> person/problem/topic.</td></tr>
+              <tr><td><strong>Blind in / to</strong></td><td><strong>in</strong> one eye (physical); <strong>to</strong> faults/reality (figurative).</td></tr>
+              <tr><td><strong>Made of / from</strong></td><td><strong>of</strong> physical change (<em>table made of wood</em>); <strong>from</strong> chemical change (<em>curd made from milk</em>).</td></tr>
+              <tr><td><strong>Beside / Besides</strong></td><td><strong>Beside</strong> = next to; <strong>Besides</strong> = in addition to.</td></tr>
+              <tr><td><strong>By / With</strong></td><td><strong>By</strong> = doer/agent; <strong>With</strong> = instrument/tool (<em>write with a pen</em>, but <em>write <strong>in</strong> ink</em>).</td></tr>
+              <tr><td><strong>Compare to / with</strong></td><td><strong>to</strong> = dissimilar things (<em>life to a stage</em>); <strong>with</strong> = similar things (<em>Kolkata with Mumbai</em>).</td></tr>
+              <tr><td><strong>Differ from / with</strong></td><td><strong>from</strong> = be unlike; <strong>with</strong> = disagree with a person.</td></tr>
+              <tr><td><strong>Part from / with</strong></td><td><strong>from</strong> a person; <strong>with</strong> a thing/possession.</td></tr>
+              <tr><td><strong>Consist of / in</strong></td><td><strong>of</strong> = composed of; <strong>in</strong> = lies in / essence.</td></tr>
+              <tr><td><strong>In time / On time</strong></td><td><strong>On time</strong> = punctual, exact schedule; <strong>In time</strong> = early enough before deadline.</td></tr>
+              <tr><td><strong>At the end / In the end</strong></td><td><strong>At the end</strong> = physical/time conclusion; <strong>In the end</strong> = finally/eventually.</td></tr>
+              <tr><td><strong>Wait for / Wait on</strong></td><td><strong>for</strong> = await; <strong>on</strong> = serve/attend to.</td></tr>
+              <tr><td><strong>Enter (Ø) / Enter into</strong></td><td><strong>Enter (no prep)</strong> = physically go inside; <strong>Enter into</strong> = join an agreement/treaty.</td></tr>
+              <tr><td><strong>Familiar with / to</strong></td><td><strong>with</strong> = having knowledge of; <strong>to</strong> = well known to.</td></tr>
+              <tr><td><strong>Liable to / for</strong></td><td><strong>to</strong> = prone/subject to; <strong>for</strong> = legally responsible for.</td></tr>
+              <tr><td><strong>Known to / for</strong></td><td><strong>to</strong> = recognized by (NEVER <em>known by</em>); <strong>for</strong> = famous for.</td></tr>
+              <tr><td><strong>Good at / Weak in</strong></td><td><strong>good/bad/quick at</strong>; <strong>weak/proficient in</strong>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sec-h3" id="sec-prep-roots">7. Same Word, Different Prepositions (20 High-Confusion Roots)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Root Word</th>
+                <th style="width: 80%;">Preposition Shifts &amp; Meanings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Account</strong></td><td><span class="prep-pill">for</span> explain reason &nbsp;·&nbsp; <span class="prep-pill">to</span> be answerable to a person</td></tr>
+              <tr><td><strong>Appeal</strong></td><td><span class="prep-pill">to</span> a person/authority &nbsp;·&nbsp; <span class="prep-pill">for</span> help/mercy &nbsp;·&nbsp; <span class="prep-pill">against</span> a verdict</td></tr>
+              <tr><td><strong>Apply</strong></td><td><span class="prep-pill">to</span> an authority/person &nbsp;·&nbsp; <span class="prep-pill">for</span> a post/leave</td></tr>
+              <tr><td><strong>Attend</strong></td><td><span class="prep-pill">to</span> pay attention/work &nbsp;·&nbsp; <span class="prep-pill">on/upon</span> serve a patient/guest</td></tr>
+              <tr><td><strong>Born</strong></td><td><span class="prep-pill">of</span> parents &nbsp;·&nbsp; <span class="prep-pill">in</span> a family/place &nbsp;·&nbsp; <span class="prep-pill">to</span> a child born to parents</td></tr>
+              <tr><td><strong>Care</strong></td><td><span class="prep-pill">for</span> like / look after &nbsp;·&nbsp; <span class="prep-pill">about</span> feel concern for</td></tr>
+              <tr><td><strong>Charge</strong></td><td><span class="prep-pill">with</span> formally accuse of crime &nbsp;·&nbsp; <span class="prep-pill">for</span> demand a price</td></tr>
+              <tr><td><strong>Complain</strong></td><td><span class="prep-pill">to</span> authority &nbsp;·&nbsp; <span class="prep-pill">against</span> a person &nbsp;·&nbsp; <span class="prep-pill">of</span> pain/issue</td></tr>
+              <tr><td><strong>Confide</strong></td><td><span class="prep-pill">in</span> trust a person &nbsp;·&nbsp; <span class="prep-pill">to</span> entrust a secret to someone</td></tr>
+              <tr><td><strong>Correspond</strong></td><td><span class="prep-pill">with</span> exchange letters &nbsp;·&nbsp; <span class="prep-pill">to</span> match or agree with</td></tr>
+              <tr><td><strong>Cure</strong></td><td><span class="prep-pill">of</span> (verb: cured of fever) &nbsp;·&nbsp; <span class="prep-pill">for</span> (noun: cure for malaria)</td></tr>
+              <tr><td><strong>Engaged</strong></td><td><span class="prep-pill">in</span> busy with work &nbsp;·&nbsp; <span class="prep-pill">to</span> betrothed to a person</td></tr>
+              <tr><td><strong>Enquire</strong></td><td><span class="prep-pill">into</span> investigate &nbsp;·&nbsp; <span class="prep-pill">after</span> ask about health &nbsp;·&nbsp; <span class="prep-pill">of</span> ask a person</td></tr>
+              <tr><td><strong>Interfere</strong></td><td><span class="prep-pill">in</span> meddle in affairs &nbsp;·&nbsp; <span class="prep-pill">with</span> obstruct or tamper with</td></tr>
+              <tr><td><strong>Live</strong></td><td><span class="prep-pill">on</span> food/income &nbsp;·&nbsp; <span class="prep-pill">by</span> means/profession &nbsp;·&nbsp; <span class="prep-pill">for</span> a noble cause</td></tr>
+              <tr><td><strong>Prevail</strong></td><td><span class="prep-pill">upon</span> persuade someone &nbsp;·&nbsp; <span class="prep-pill">over/against</span> triumph over</td></tr>
+              <tr><td><strong>Provide</strong></td><td><span class="prep-pill">with</span> supply someone &nbsp;·&nbsp; <span class="prep-pill">for</span> support family &nbsp;·&nbsp; <span class="prep-pill">against</span> rainy day</td></tr>
+              <tr><td><strong>Result</strong></td><td><span class="prep-pill">in</span> produce outcome &nbsp;·&nbsp; <span class="prep-pill">from</span> arise from a cause</td></tr>
+              <tr><td><strong>Succeed</strong></td><td><span class="prep-pill">in</span> achieve a goal &nbsp;·&nbsp; <span class="prep-pill">to</span> inherit a throne/property</td></tr>
+              <tr><td><strong>Tired</strong></td><td><span class="prep-pill">of</span> bored/annoyed by &nbsp;·&nbsp; <span class="prep-pill">with</span> physically exhausted from</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sec-h3" id="sec-prep-omission">8. Zero-Preposition Traps (20 Verbs That Take NO Preposition)</h3>
+        <div class="callout warn">
+          <strong>WBPSC Error-Spotting Alert:</strong> Never add redundant prepositions after these transitive verbs in active voice.
+        </div>
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h4>Omit Preposition After:</h4>
+            <ul class="rule-list">
+              <li><strong>Discuss</strong> (<span class="no">discuss about</span> → <span class="ok">discuss the plan</span>)</li>
+              <li><strong>Describe</strong> (<span class="no">describe about</span> → <span class="ok">describe the scene</span>)</li>
+              <li><strong>Order</strong> (<span class="no">order for tea</span> → <span class="ok">order tea</span>)</li>
+              <li><strong>Attack</strong> (<span class="no">attack on India</span> → <span class="ok">attack India</span>)</li>
+              <li><strong>Resemble</strong> (<span class="no">resemble with/to</span> → <span class="ok">resemble her mother</span>)</li>
+              <li><strong>Investigate</strong> (<span class="no">investigate into</span> → <span class="ok">investigate the case</span>)</li>
+              <li><strong>Comprise</strong> (<span class="no">comprise of</span> → <span class="ok">comprise 10 chapters</span>)</li>
+              <li><strong>Await</strong> (<span class="no">await for</span> → <span class="ok">await your reply</span>)</li>
+              <li><strong>Despite</strong> (<span class="no">despite of</span> → <span class="ok">despite the rain</span>)</li>
+              <li><strong>Cope with</strong> (<span class="no">cope up with</span> → <span class="ok">cope with stress</span>)</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h4>More Redundant Traps:</h4>
+            <ul class="rule-list">
+              <li><strong>Reach</strong> (<span class="no">reach at/to Kolkata</span> → <span class="ok">reach Kolkata</span>)</li>
+              <li><strong>Marry (active)</strong> (<span class="no">married with</span> → <span class="ok">Ram married Sita</span>; passive: <em>married <strong>to</strong></em>)</li>
+              <li><strong>Emphasize / Stress</strong> (<span class="no">emphasize on</span> → <span class="ok">emphasize the point</span>)</li>
+              <li><strong>Sign</strong> (<span class="no">sign on the paper</span> → <span class="ok">sign the paper</span>)</li>
+              <li><strong>Obey / Tell / Ask / Answer</strong> (<span class="no">tell to him</span> → <span class="ok">tell him</span>)</li>
+              <li><strong>Recommend / Request</strong> (<span class="no">request to him</span> → <span class="ok">request him</span>)</li>
+              <li><strong>Lack (verb)</strong> (<span class="no">lacks in courage</span> → <span class="ok">lacks courage</span>)</li>
+              <li><strong>Today / Tomorrow / Yesterday</strong> (<span class="no">on yesterday</span> → <span class="ok">yesterday</span>)</li>
+              <li><strong>Home (motion)</strong> (<span class="no">go to home</span> → <span class="ok">go home</span>; <em>go to his home</em>)</li>
+              <li><strong>Prefer / Senior / Junior / Superior / Inferior</strong> → always <strong>to</strong>, NEVER <em>than</em>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sec-h3" id="sec-prep-phrases">9. High-Yield Prepositional Phrases &amp; Idioms (45 Entries)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">Prepositional Phrase</th>
+                <th style="width: 28%;">Meaning</th>
+                <th style="width: 48%;">Exam Example</th>
+              </tr>
+            </thead>
+            <tbody id="phrases-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- PART III: 500+ FIXED PREPOSITIONS DICTIONARY -->
+        <div class="part-banner" id="sec-prep-dict">
+          <h2>Part III · Master Fixed Prepositions Dictionary (A–Z)</h2>
+          <span class="part-num">693 Exam Entries</span>
+        </div>
+
+        <p class="lead">Search any word, filter by letter, or click the star (★) beside tricky entries to build your personal weak-word revision list.</p>
+
+        <div class="dict-controls">
+          <input type="text" id="dict-search" class="search-input" placeholder="Search 693 fixed prepositions (e.g., abstain, junior, of, to)…" aria-label="Search fixed prepositions" />
+          <button type="button" class="weak-toggle" id="fp-weak-btn">★ Starred Only (<span id="fp-star-count">0</span>)</button>
+          <span class="dict-count" id="dict-count">Showing all entries</span>
+        </div>
+
+        <div class="alpha-bar" id="alpha-bar"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%; text-align:center;">★</th>
+                <th style="width: 23%;">Word + Fixed Preposition</th>
+                <th style="width: 27%;">Meaning / Context</th>
+                <th style="width: 45%;">Example Sentence</th>
+              </tr>
+            </thead>
+            <tbody id="dict-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- PART IV: 150+ PHRASAL VERBS -->
+        <div class="part-banner" id="sec-phrasal">
+          <h2>Part IV · Master Phrasal Verbs Dictionary (A–Z)</h2>
+          <span class="part-num">152 Exam Entries</span>
+        </div>
+
+        <div class="dict-controls">
+          <input type="text" id="pv-search" class="search-input" placeholder="Search 152 phrasal verbs (e.g., break, call, look, put)…" aria-label="Search phrasal verbs" />
+          <button type="button" class="weak-toggle" id="pv-weak-btn">★ Starred Only (<span id="pv-star-count">0</span>)</button>
+          <span class="dict-count" id="pv-count">Showing all entries</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%; text-align:center;">★</th>
+                <th style="width: 22%;">Phrasal Verb</th>
+                <th style="width: 30%;">Meaning</th>
+                <th style="width: 43%;">Exam Example</th>
+              </tr>
+            </thead>
+            <tbody id="phrasal-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: 100-QUESTION INTERACTIVE MOCK                      -->
+      <!-- ========================================================= -->
+      <section id="tab-mock" class="tab-panel" role="tabpanel">
+        <div class="doc-header">
+          <div class="doc-kicker">WBPSC Clerkship Level · Instant Reveal Practice</div>
+          <h1 class="doc-title">Articles &amp; Prepositions Interactive Mock (100 Qs)</h1>
+          <p class="doc-meta">
+            Covers Fill in the Blanks, Error Spotting, Sentence Improvement, and Phrasal Verbs. Click any option to immediately reveal the correct answer and grammar rule (+1 correct, −0.25 wrong).
+          </p>
+        </div>
+
+        <div class="mock-dashboard">
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Answered</div>
+              <div class="stat-val" id="stat-answered">0 / 100</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Correct</div>
+              <div class="stat-val" id="stat-correct" style="color: var(--accent-green);">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Wrong</div>
+              <div class="stat-val" id="stat-wrong" style="color: var(--accent-red);">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Net Score</div>
+              <div class="stat-val" id="stat-score" style="color: var(--accent-navy);">0.00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-val" id="stat-acc">0%</div>
+            </div>
+          </div>
+
+          <div class="mock-toolbar">
+            <div class="filter-group" id="mock-filters">
+              <button class="pill-btn active" data-topic="all" type="button">All (100)</button>
+              <button class="pill-btn" data-topic="articles" type="button">Articles (25)</button>
+              <button class="pill-btn" data-topic="prepositions" type="button">Prepositions (45)</button>
+              <button class="pill-btn" data-topic="phrasal" type="button">Phrasal &amp; Idioms (30)</button>
+            </div>
+
+            <div class="action-group">
+              <span class="timer-badge" id="timer-display">00:00</span>
+              <button class="btn-sm" id="timer-toggle-btn" type="button">Start Timer</button>
+              <button class="btn-sm" id="reveal-all-btn" type="button">Reveal Visible</button>
+              <button class="btn-sm" id="reset-mock-btn" type="button">Reset Mock</button>
+            </div>
+          </div>
+
+          <div class="mock-toolbar">
+            <div class="filter-group" id="set-filters">
+              <button class="pill-btn active" data-set="all" type="button">All Sets</button>
+              <button class="pill-btn" data-set="1" type="button">Set 1 (1–25)</button>
+              <button class="pill-btn" data-set="2" type="button">Set 2 (26–50)</button>
+              <button class="pill-btn" data-set="3" type="button">Set 3 (51–75)</button>
+              <button class="pill-btn" data-set="4" type="button">Set 4 (76–100)</button>
+            </div>
+            <div class="filter-group" id="type-filters">
+              <button class="pill-btn active" data-qtype="all" type="button">All Formats</button>
+              <button class="pill-btn" data-qtype="fill" type="button">Fill in Blank</button>
+              <button class="pill-btn" data-qtype="error" type="button">Error Spotting</button>
+              <button class="pill-btn" data-qtype="improve" type="button">Improvement</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-list" id="q-list"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const FIXED_PREPOSITIONS = [["Abide", "by", "obey a rule or decision", "You must abide by the examination rules."], ["Abound", "in", "be rich or plentiful in", "West Bengal abounds in fertile alluvial soil."], ["Abound", "with", "be filled or teeming with", "The river abounds with hilsa during monsoon."], ["Absent", "from", "not present at", "He was absent from the coaching class yesterday."], ["Absolve", "from", "free from duty or obligation", "The committee absolved him from further responsibility."], ["Absolve", "of", "declare free from blame/guilt", "The court absolved her of all allegations."], ["Absorbed", "in", "deeply engrossed in", "She was absorbed in revising Modern History."], ["Abstain", "from", "keep away from a habit/food", "He abstains from alcohol and tobacco."], ["Accede", "to", "agree to a request/proposal", "The principal acceded to the students' demand."], ["Acceptable", "to", "satisfactory to someone", "These terms are acceptable to both parties."], ["Access", "to", "means of entering or reaching", "Every candidate has access to the online portal."], ["Accessible", "to", "easy to reach or approach", "The library is accessible to all residents."], ["Accompanied", "by", "in the company of (person)", "The minister was accompanied by his secretary."], ["Accompanied", "with", "happening together with (thing)", "Heavy rain was accompanied with strong winds."], ["Accomplice", "in", "partner in a crime", "He was an accomplice in the forgery case."], ["Accordance", "with", "in agreement with (in accordance with)", "Act in accordance with the official notification."], ["According", "to", "as stated by", "According to the syllabus, GS carries 40 marks."], ["Account", "for", "explain the cause/reason", "How do you account for this sudden drop in score?"], ["Accountable", "to / for", "answerable to (person) for (act)", "Ministers are accountable to the Parliament for their actions."], ["Accuse", "of", "charge with an offense", "She was accused of leaking the question paper."], ["Accustomed", "to", "used to (+ noun / V-ing)", "He is accustomed to waking up at 6 AM."], ["Acquaint", "with", "make familiar with", "Acquaint yourself with the WBPSC exam pattern."], ["Acquainted", "with", "having knowledge of", "Are you acquainted with the new district map?"], ["Acquiesce", "in", "accept reluctantly without protest", "They acquiesced in the committee's final decision."], ["Acquit", "of", "declare not guilty of", "The judge acquitted him of the charge of theft."], ["Adapt", "to", "adjust to new conditions", "Candidates must adapt to the 90-minute time limit."], ["Addicted", "to", "habitually dependent on", "Many youths are addicted to short-form videos."], ["Adept", "in / at", "highly skilled in", "She is adept at mental arithmetic."], ["Adequate", "to / for", "sufficient for", "Two hours a day is adequate for English revision."], ["Adhere", "to", "stick firmly to", "Adhere strictly to your daily study routine."], ["Adjacent", "to", "next to / adjoining", "The exam center is adjacent to the metro station."], ["Admit", "of", "leave room for (excuse/doubt)", "Your conduct admits of no excuse."], ["Admit", "to / into", "allow entry to", "He was admitted to the hospital last night."], ["Affection", "for", "fondness / love for", "She has deep affection for her younger sister."], ["Affectionate", "to", "showing love toward", "He is very affectionate to his grandparents."], ["Affinity", "with / for", "natural liking or similarity", "She has a strong affinity for classical music."], ["Afflicted", "with", "suffering severely from", "The coastal belt was afflicted with a cyclone."], ["Afraid", "of", "fearful of", "Do not be afraid of General Studies anymore."], ["Agree", "on", "reach consensus on a topic", "All members agreed on the exam date."], ["Agree", "to", "consent to a proposal/plan", "The manager agreed to our leave request."], ["Agree", "with", "hold the same view as (person)", "I agree with you on this point."], ["Aim", "at", "point or strive toward", "Aim at scoring 75+ in Part-I."], ["Akin", "to", "similar in nature to", "His writing style is akin to Tagore's prose."], ["Alarmed", "at / by", "frightened or worried by", "We were alarmed at the rising cutoff."], ["Alien", "to", "unfamiliar or contrary to", "Dishonesty is alien to his character."], ["Alive", "to", "conscious / aware of", "Stay alive to the dangers of negative marking."], ["Allot", "to", "assign a share to", "Five hours were allotted to GS preparation."], ["Allude", "to", "refer indirectly to", "The speaker alluded to the 1905 Partition of Bengal."], ["Aloof", "from", "distant / detached from", "Keep aloof from negative distractions before exams."], ["Alternative", "to", "another choice instead of", "There is no alternative to consistent revision."], ["Amazed", "at", "greatly surprised by", "Everyone was amazed at her calculation speed."], ["Ambition", "for", "strong desire for", "He has a burning ambition for public service."], ["Ambitious", "of", "eager to achieve", "She is ambitious of securing a top-10 rank."], ["Amenable", "to", "willing to accept advice/control", "He is amenable to constructive feedback."], ["Amount", "to", "add up to / be equivalent to", "His silence amounts to an admission of guilt."], ["Amused", "at / by", "entertained by", "The audience was amused at the comedian's wit."], ["Analogous", "to", "comparable / similar to", "The human brain is analogous to a computer."], ["Angry", "at", "annoyed at a thing/behavior", "She was angry at his rude remark."], ["Angry", "with", "annoyed at a person", "The teacher was angry with the careless student."], ["Annoyed", "with / at", "irritated with (person) / at (thing)", "I am annoyed at the repeated power cuts."], ["Answer", "for", "be held responsible for", "You will have to answer for this negligence."], ["Antidote", "to / against", "remedy that counteracts", "Active recall is the best antidote to forgetting."], ["Antipathy", "to / against", "strong dislike toward", "He has a deep antipathy to corruption."], ["Anxious", "about", "worried or uneasy about", "Parents are anxious about their child's result."], ["Anxious", "for", "eagerly desiring", "She is anxious for a stable government job."], ["Apologize", "to / for", "say sorry to (person) for (fault)", "He apologized to the invigilator for arriving late."], ["Appeal", "to / for", "plead to (person) for (help)", "They appealed to the public for flood relief."], ["Appetite", "for", "strong desire or hunger for", "He has an insatiable appetite for history books."], ["Applicable", "to", "relevant or applying to", "This reservation rule is applicable to state residents."], ["Apply", "to / for", "request from (person/org) for (post)", "She applied to WBPSC for the Clerkship post."], ["Appoint", "to", "assign to a post", "He was appointed to the post of Junior Clerk."], ["Apprehensive", "of", "fearful or uneasy about", "Candidates are apprehensive of tough GS questions."], ["Appropriate", "to / for", "suitable for", "Wear attire appropriate to the interview."], ["Approve", "of", "consider good or acceptable", "My father does not approve of procrastination."], ["Apt", "at / in", "clever or quick at", "She is apt at spotting grammatical errors."], ["Aptitude", "for", "natural talent for", "He shows great aptitude for quantitative reasoning."], ["Argue", "with / against", "dispute with (person) / against (idea)", "Do not argue with the umpire over a fair decision."], ["Arrive", "at / in", "at (small place/station), in (city/country)", "The train arrived at Howrah station on time."], ["Ashamed", "of", "feeling shame for", "He felt ashamed of his careless error."], ["Aspire", "after / to", "desire eagerly to attain", "She aspires to a distinguished administrative career."], ["Assent", "to", "give official approval to", "The President assented to the Constitutional Bill."], ["Associated", "with", "connected with", "Which Indian leader is associated with the INA?"], ["Assure", "of", "promise or convince of", "I assure you of my full support."], ["Astonished", "at", "greatly surprised by", "We were astonished at his sudden improvement."], ["Atone", "for", "make amends for a wrong", "He worked hard to atone for wasted months."], ["Attached", "to", "fond of / fastened to", "She is deeply attached to her hometown."], ["Attain", "to", "succeed in reaching", "Through discipline, one attains to mastery."], ["Attend", "on / upon", "wait on / serve", "Two nurses attended on the recovering patient."], ["Attend", "to", "pay attention to / deal with", "Attend to every detail in the question stem."], ["Attentive", "to", "paying close attention to", "Be attentive to the exceptions in grammar rules."], ["Attribute", "to", "regard as caused by", "He attributed his success to daily mock analysis."], ["Authority", "on / over", "on (subject), over (people)", "Dr. Sen is an authority on Medieval Bengal."], ["Avail (oneself)", "of", "make use of (requires reflexive)", "You must avail yourself of this free revision sheet."], ["Averse", "to", "strongly disinclined to", "He is averse to taking blind guesses."], ["Aversion", "to / for", "strong dislike of", "She has an aversion to noisy study rooms."], ["Aware", "of", "having knowledge of", "Be aware of the 0.25 negative marking."], ["Back", "out of", "withdraw from a commitment", "He backed out of the agreement at the last minute."], ["Bad", "at", "not skilled in", "I used to be bad at remembering historical dates."], ["Baffled", "by", "confused or puzzled by", "Many students were baffled by the tricky preposition."], ["Banish", "from", "expel officially from", "The rebel leader was banished from the kingdom."], ["Bargain", "for / with", "expect / negotiate with", "We got a tougher GS set than we bargained for."], ["Bark", "at", "make a barking sound at", "The stray dog barked at the postman."], ["Barred", "from", "officially prevented from", "Electronic gadgets are barred from the exam hall."], ["Based", "on", "founded or grounded upon", "This mock is based on WBPSC Clerkship PYQs."], ["Bask", "in", "enjoy warmth or praise", "He basked in the glory of his top rank."], ["Bear", "with", "be patient with / tolerate", "Please bear with me while I explain the rule."], ["Beg", "for", "ask earnestly for", "The culprit begged for forgiveness."], ["Beg", "of", "ask humbly from a person", "I beg a favor of you."], ["Believe", "in", "have faith or trust in", "Believe in steady daily improvement."], ["Belong", "to", "be owned by / be a member of", "This notebook belongs to the topper."], ["Beneficial", "to", "producing good results for", "Early morning vocab drills are beneficial to recall."], ["Bent", "on", "firmly determined to do", "He is bent on clearing the exam this December."], ["Bereft", "of", "deprived of / lacking", "The essay was bereft of concrete examples."], ["Beset", "with", "troubled persistently by", "The project was beset with financial difficulties."], ["Bestow", "on / upon", "confer an honor/gift upon", "The Bharat Ratna was bestowed upon him."], ["Beware", "of", "be cautious of", "Beware of redundant prepositions in error spotting."], ["Blame", "for", "hold responsible for a fault", "Do not blame luck for poor preparation."], ["Blessed", "with", "fortunate to possess", "She is blessed with sharp analytical skills."], ["Blind", "in", "lacking sight in an eye", "The veteran soldier was blind in the left eye."], ["Blind", "to", "ignoring faults/facts", "Never be blind to your own mock mistakes."], ["Blush", "at / for", "turn red from embarrassment", "She blushed at the unexpected compliment."], ["Boast", "of", "brag proudly about", "Never boast of your speed before the final result."], ["Border", "on", "be very close to", "His confidence borders on arrogance."], ["Born", "in / to", "in (family/place), to (parents)", "Tagore was born in Kolkata in 1861."], ["Born", "of", "descending from (parents)", "He was born of humble and hardworking parents."], ["Borrow", "from", "take temporarily from", "I borrowed a standard Polity book from my friend."], ["Bound", "for", "headed toward a destination", "The Darjeeling Mail is bound for New Jalpaiguri."], ["Brood", "over", "think anxiously/sadly about", "Do not brood over a single low score."], ["Burst", "into", "suddenly start (tears/flames/laughter)", "The hall burst into applause."], ["Burst", "out", "suddenly begin (crying/laughing)", "Everyone burst out laughing at his joke."], ["Busy", "with / in", "occupied with (thing) / in (doing)", "She is busy with her final GS revision."], ["Callous", "to", "insensitive or unfeeling toward", "The officer was callous to the citizens' plight."], ["Candidate", "for", "applicant for a post/exam", "Over five lakh candidates applied for the post."], ["Capable", "of", "having the ability to", "You are fully capable of scoring 25+ in GS."], ["Capacity", "for", "ability to hold or perform", "He has a remarkable capacity for sustained focus."], ["Care", "about", "feel concern or interest for", "She genuinely cares about her students' progress."], ["Care", "for", "like / look after", "He does not care for luxury or comfort."], ["Careful", "of / about", "cautious regarding", "Be careful of silly arithmetic slips."], ["Careless", "of / about", "not paying enough attention to", "Never be careless about filling OMR bubbles."], ["Cause", "for / of", "for (reason/ground), of (origin)", "There is no cause for panic; carelessness is the cause of errors."], ["Cautious", "of", "careful to avoid danger", "Be cautious of double negatives in English."], ["Certain", "of", "completely sure of", "He is certain of qualifying for Part-II."], ["Characteristic", "of", "typical of", "Direct factual questions are characteristic of WBPSC."], ["Charge", "for", "demand a price for", "They charge nothing for this open mock."], ["Charge", "with", "formally accuse of", "He was charged with dereliction of duty."], ["Clamor", "for", "demand loudly", "The citizens clamored for better roads."], ["Clash", "with", "conflict or disagree with", "My exam date does not clash with any other test."], ["Clear", "of", "free from obstruction/blame", "Keep the desk clear of clutter while studying."], ["Cling", "to", "hold tightly to", "The swimmer clung to the floating log."], ["Close", "to", "near to", "Her mock score is very close to 80."], ["Clue", "to", "hint leading to a solution", "Context gives a strong clue to the right preposition."], ["Coincide", "with", "happen at the same time as", "The festival coincides with our revision week."], ["Collaborate", "with", "work jointly with", "Scientists collaborated with ISRO on the payload."], ["Collide", "with", "crash violently into", "The truck collided with a stationary bus."], ["Comment", "on", "express an opinion about", "The official refused to comment on the rumor."], ["Committed", "to", "dedicated to (+ noun/V-ing)", "Stay committed to your 18-day sprint."], ["Common", "to", "shared by", "This error is common to most beginners."], ["Communicate", "with", "exchange information with", "Communicate clearly with the examiner in Part-II."], ["Comparable", "to / with", "similar enough to compare", "Her speed is comparable to a veteran's."], ["Compare", "to", "liken dissimilar things", "Shakespeare compared the world to a stage."], ["Compare", "with", "examine similar things side by side", "Compare today's mock score with Day 1."], ["Compatible", "with", "able to exist harmoniously with", "Late-night gaming is not compatible with 8 AM study."], ["Compensate", "for", "make up for a loss", "High accuracy in Quant compensates for tough GS."], ["Compete", "with / for", "with (rival), for (prize)", "You compete with thousands for a few hundred seats."], ["Competent", "for / in", "having skill for", "She is competent in handling office correspondence."], ["Complain", "to / against / of", "to (authority), against (person), of (pain/issue)", "He complained to the warden of poor lighting."], ["Compliment", "on", "praise politely for", "The mentor complimented her on her neat notes."], ["Comply", "with", "obey rules or orders", "Candidates must comply with all OMR rules."], ["Composed", "of", "made up of", "The Indian Parliament is composed of two Houses and the President."], ["Conceal", "from", "hide from", "Never conceal your weak topics from yourself."], ["Conceive", "of", "imagine or form an idea of", "It is hard to conceive of a world without electricity."], ["Concerned", "about / with", "about (worried), with (involved in)", "This chapter is concerned with Indian Polity."], ["Concur", "with / in", "with (person), in (opinion)", "I concur with the chairperson in this matter."], ["Condemn", "to", "sentence to punishment", "The traitor was condemned to death."], ["Condole", "with", "express sympathy to", "We condoled with him on his grandfather's passing."], ["Conducive", "to", "helping to bring about", "A calm mind is conducive to faster recall."], ["Confer", "on / with", "on (bestow honor), with (consult)", "The university conferred an honorary degree on her."], ["Confide", "in / to", "in (trust a person), to (entrust a secret)", "She confided her exam fears to her mother."], ["Confident", "of", "sure or certain of", "He is confident of crossing 25 in English."], ["Confine", "to", "limit or restrict within", "Confine your revision to standard sources now."], ["Conform", "to", "comply with standards/rules", "The essay must conform to the word limit."], ["Congenial", "to", "pleasant and suited to", "A cool morning is congenial to memorizing vocab."], ["Congratulate", "on", "express joy for success (NEVER 'for')", "I congratulate you on your well-earned rank."], ["Connive", "at", "secretly allow wrongdoing", "The clerk connived at the forged signature."], ["Conscious", "of", "aware of", "Be conscious of the 90-minute exam clock."], ["Consent", "to", "give permission or agree to", "His parents consented to his moving to Kolkata."], ["Consist", "in", "have its essence in", "True education consists in character building."], ["Consist", "of", "be made up of", "The Part-I paper consists of 100 objective questions."], ["Consistent", "with", "in harmony with", "Your daily effort is consistent with your target."], ["Conspicuous", "by / for", "easily noticed for", "He was conspicuous by his absence at the meeting."], ["Contemporary", "of / with", "living at the same time", "Vidyasagar was a contemporary of Michael Madhusudan Dutt."], ["Content", "with", "satisfied with", "Never be content with mediocre accuracy."], ["Contiguous", "to", "sharing a common border with", "Sikkim is contiguous to northern West Bengal."], ["Contrary", "to", "opposite to", "Contrary to rumors, the exam is on schedule."], ["Contrast", "with / to", "differ strikingly from", "His calm demeanor contrasts with his rivals' panic."], ["Contribute", "to", "help bring about / donate to", "Daily MCQ drills contribute greatly to GS retention."], ["Control", "over", "power to direct", "Maintain strict control over your time per section."], ["Conversant", "with", "well informed about", "She is conversant with Bengal's freedom movement."], ["Convert", "into / to", "change form into", "Convert your weak topics into one-liner flashcards."], ["Convict", "of", "declare guilty of", "The accused was convicted of embezzlement."], ["Convince", "of", "persuade someone to believe", "The data convinced him of the need for GS notes."], ["Cope", "with", "handle successfully (NEVER 'cope up with')", "She can easily cope with exam-hall pressure."], ["Correspond", "to", "match or be equivalent to", "The answer key corresponds to Booklet Series A."], ["Correspond", "with", "exchange letters/messages with", "He regularly corresponds with his mentor."], ["Count", "on / upon", "rely or depend on", "You can count on Arithmetic to boost your score."], ["Crave", "for", "long intensely for", "He craves for clarity rather than rote memorization."], ["Credit", "with / to", "attribute achievement to", "Aryabhata is credited with the concept of zero."], ["Cruel", "to", "causing pain to", "Never be cruel to stray animals."], ["Cure", "for", "remedy for (noun)", "Revision is the only cure for forgetting GS facts."], ["Cure", "of", "heal from (verb)", "Proper rest cured him of severe fatigue."], ["Curious", "about", "eager to know", "Stay curious about current affairs."], ["Dabble", "in", "take part casually in", "He dabbles in watercolor painting on Sundays."], ["Deaf", "to", "refusing to listen to", "He was deaf to all warnings about negative marking."], ["Deal", "in", "trade or do business in", "That merchant deals in Darjeeling tea."], ["Deal", "with", "handle a person, problem, or topic", "Chapter 4 deals with Fundamental Rights."], ["Debar", "from", "officially exclude from", "Unfair means will debar a candidate from future exams."], ["Decide", "on / upon", "choose after thought", "Decide on your section attempt order before Dec 25."], ["Dedicated", "to", "devoted wholly to", "This 18-day sprint is dedicated to WBPSC Clerkship."], ["Deduce", "from", "infer logically from", "What do you deduce from the 2019 cutoff trend?"], ["Defend", "from / against", "protect against", "Soldiers defend the border against intrusion."], ["Defer", "to", "yield respectfully to", "I defer to your judgment on this matter."], ["Deficient", "in", "lacking in", "Rickets occurs when a diet is deficient in Vitamin D."], ["Defraud", "of", "cheat someone out of", "The scammer defrauded the investor of five lakhs."], ["Dejected", "at", "sad or depressed at", "Do not feel dejected at one tough practice set."], ["Delight", "in", "take great pleasure in", "She delights in solving ratio problems quickly."], ["Delighted", "with / at", "very pleased with", "Her parents were delighted at her selection."], ["Deliver", "from", "rescue or save from", "Good planning delivers you from last-minute panic."], ["Demand", "for", "strong need or request for (noun)", "There is high demand for concise Bengal GK notes."], ["Depend", "on / upon", "rely on", "Final selection depends on balanced scores across sections."], ["Deprive", "of", "take away something needed", "Lack of sleep deprives the brain of sharp recall."], ["Derive", "from", "obtain or originate from", "Many English words derive from Latin roots."], ["Descend", "from", "be a descendant of", "The dynasty claimed to descend from ancient kings."], ["Deserving", "of", "worthy of", "Her discipline is deserving of high praise."], ["Desire", "for", "strong wish for (noun)", "A genuine desire for learning makes GS enjoyable."], ["Desirous", "of", "wishing for (adjective)", "He is desirous of serving in the state secretariat."], ["Desist", "from", "cease or stop doing", "Desist from checking your phone during study slots."], ["Despair", "of", "lose all hope of", "Never despair of improving your weakest subject."], ["Destined", "for", "fated or meant for", "Hard work ensures you are destined for success."], ["Destitute", "of", "completely lacking", "His argument was destitute of solid evidence."], ["Detach", "from", "separate from", "Detach yourself from distractions for 18 days."], ["Deter", "from", "discourage from doing", "Do not let one low GS score deter you from mocks."], ["Detrimental", "to", "harmful or damaging to", "Overthinking is detrimental to exam speed."], ["Deviate", "from", "stray from a path/rule", "Never deviate from your 11:30 AM mock slot."], ["Devoid", "of", "entirely lacking", "The paragraph was devoid of grammatical errors."], ["Devote", "to", "give time/effort to", "Devote five hours daily to General Studies."], ["Die", "for", "sacrifice life for a noble cause", "Freedom fighters died for the nation's liberty."], ["Die", "from", "die due to external cause/overwork", "He died from exhaustion after the long trek."], ["Die", "of", "die due to a disease", "Millions once died of smallpox before vaccines."], ["Differ", "from", "be unlike", "WBPSC Clerkship differs from banking exams in syllabus."], ["Differ", "with", "disagree with a person", "I differ with you on skipping Ancient History."], ["Different", "from", "not the same as (NEVER 'different than' in British/WBPSC)", "This edition is completely different from the old one."], ["Diffident", "of", "lacking confidence in", "He was diffident of his performance in Static GK."], ["Diligent", "in", "hardworking and careful in", "Be diligent in maintaining your error register."], ["Disagree", "with", "hold a different view from", "I disagree with the idea of skipping mocks."], ["Disappointed", "with / in / at", "with/in (person), at (result)", "He was disappointed at missing the cutoff by 1 mark."], ["Disapprove", "of", "consider wrong or bad", "Examiners disapprove of vague, padded answers."], ["Disgusted", "with / at", "strongly repelled by", "She was disgusted with his dishonest tactics."], ["Dispense", "with", "manage without / do away with", "Dispense with bulky textbooks during the final week."], ["Displeased", "with / at", "annoyed with (person) / at (act)", "The coach was displeased with the team's slackness."], ["Dispose", "of", "get rid of / sell (single 'f')", "Dispose of irrelevant PDFs so you stay focused."], ["Disqualified", "from", "barred from competing in", "Latecomers were disqualified from entering the hall."], ["Dissent", "from", "disagree formally with", "One judge dissented from the majority opinion."], ["Distinguish", "between / from", "tell apart two things", "Distinguish carefully between 'beside' and 'besides'."], ["Distract", "from", "divert attention away from", "Notifications distract you from deep reading."], ["Divert", "from", "turn aside from", "Nothing should divert you from your Dec 26 goal."], ["Divest", "of", "strip of rights or power", "The corrupt officer was divested of his authority."], ["Dominate", "over", "exercise control over", "Do not let exam fear dominate over your preparation."], ["Doubtful", "of / about", "uncertain about", "Leave questions you are doubtful of to save negative marks."], ["Dread", "of", "great fear of (noun)", "Daily reading removes the dread of History dates."], ["Due", "to", "caused by", "The delay was due to dense winter fog."], ["Dwell", "on / upon", "think or speak at length about", "Do not dwell on past mistakes; fix them and move on."], ["Eager", "for", "keenly desirous of", "She is eager for a strong start on Day 1."], ["Easy", "of", "not difficult to (e.g. access)", "The hall is easy of access from the main road."], ["Effective", "in / against", "producing desired result", "Flashcards are effective in memorizing prepositions."], ["Eligible", "for", "meeting requirements for", "Madhyamik-pass candidates are eligible for WBPSC Clerkship."], ["Emerge", "from", "come out of", "A clear pattern emerges from analyzing past papers."], ["Eminent", "for", "famous and respected for", "Kolkata is eminent for its literary heritage."], ["Enamored", "of / with", "filled with love/admiration for", "He was enamored of the beauty of Santiniketan."], ["Encroach", "on / upon", "intrude on territory/time", "Never let leisure encroach upon your mock hours."], ["End", "in", "result or finish in", "Consistent effort always ends in success."], ["Endowed", "with", "naturally gifted with", "India is endowed with diverse natural resources."], ["Engaged", "in", "busy with an activity", "She is engaged in compiling Bengal GK notes."], ["Engaged", "to", "betrothed to a person", "He got engaged to his college classmate."], ["Engrossed", "in", "completely absorbed in", "He was engrossed in solving the arithmetic set."], ["Enquire", "after / about", "ask about health/info", "She enquired after her grandmother's health."], ["Enquire", "into", "investigate a matter", "A panel was formed to enquire into the incident."], ["Enter", "into", "begin an agreement/discussion", "The two states entered into a water-sharing pact."], ["Entitled", "to", "having a legal right to", "Every citizen is entitled to freedom of speech."], ["Entrust", "with / to", "assign responsibility", "The manager entrusted him with the confidential ledger."], ["Envious", "of", "jealous of", "Never grow envious of someone else's mock rank."], ["Envy", "at / of", "feeling of jealousy", "His sudden success aroused envy in his rivals."], ["Equal", "to", "having the same value/ability", "She proved equal to the challenge."], ["Equipped", "with", "supplied with necessary items", "Walk into the hall equipped with calm confidence."], ["Equivalent", "to", "equal in value or meaning", "Four wrong answers are equivalent to losing one full mark."], ["Escape", "from", "break free from", "There is no escape from revising Static GK."], ["Essential", "to / for", "absolutely necessary for", "Regular sleep is essential to memory consolidation."], ["Estranged", "from", "alienated from", "He became estranged from his old habits."], ["Excel", "in / at", "be exceptionally good at", "He excels in quick mental calculations."], ["Exception", "to", "case not following a rule", "Every grammar rule has an exception to watch out for."], ["Exclude", "from", "leave out of", "Do not exclude General Science from your revision."], ["Excuse", "from / for", "exempt from / forgive for", "He was excused from attending the morning parade."], ["Exempt", "from", "freed from an obligation", "Certain categories are exempt from application fees."], ["Expert", "in / at", "highly skilled in", "She is an expert in Indian Constitutional Law."], ["Exposed", "to", "left unprotected against", "The coastal districts are exposed to cyclones."], ["Exult", "at / over", "rejoice greatly at", "The team exulted over their hard-fought victory."], ["Faith", "in", "complete trust in", "Keep faith in your 18-day roadmap."], ["Faithful", "to", "loyal and steadfast to", "Stay faithful to your daily study targets."], ["False", "to", "disloyal to", "Never be false to your own commitments."], ["Familiar", "to", "well known to someone", "This question format is familiar to every aspirant."], ["Familiar", "with", "having good knowledge of", "Become familiar with all 12 Constitutional Schedules."], ["Famous", "for", "well known for", "Bishnupur is famous for its terracotta temples."], ["Fascinated", "by / with", "deeply attracted by", "She was fascinated by the Indus Valley urban planning."], ["Fatal", "to", "causing ruin or death", "Overconfidence is fatal to competitive exam success."], ["Favorable", "to", "helpful or advantageous to", "The exam schedule is favorable to focused revision."], ["Fearful", "of", "afraid of", "Never be fearful of attempting moderate GS questions."], ["Fed up", "with", "tired and annoyed with", "He was fed up with making the same preposition mistake."], ["Feed", "on", "eat regularly as food", "Herbivores feed exclusively on plants."], ["Fertile", "in", "rich or productive in", "Bengal is fertile in artistic and literary talent."], ["Fight", "for / against / with", "struggle for (cause) / against (evil)", "Revolutionaries fought for India's independence."], ["Fill", "with", "make full of", "Fill your error notebook with crisp one-liners."], ["Fit", "for", "suitable or qualified for", "He is physically and mentally fit for the post."], ["Fond", "of", "having a liking for", "She is fond of solving crossword puzzles."], ["Fondness", "for", "affection or liking for", "He has a great fondness for historical biographies."], ["Foreign", "to", "unfamiliar or alien to", "Laziness is foreign to a disciplined aspirant."], ["Free", "from", "without (pain, error, danger)", "Keep your mind free from unnecessary anxiety."], ["Frightened", "of / at", "afraid of", "Do not be frightened of the 40-mark GS section."], ["Fruitful", "in", "producing abundant results", "Timed practice is fruitful in boosting speed."], ["Full", "of", "completely filled with", "This handbook is full of high-yield exam rules."], ["Furnish", "with", "supply or provide with", "Candidates must furnish the office with valid ID proof."], ["Gaze", "at", "look steadily at", "He gazed at the map of West Bengal rivers."], ["Gifted", "with", "naturally endowed with", "She is gifted with a photographic memory."], ["Glad", "of / at / about", "pleased about", "I am glad of your steady progress in English."], ["Glance", "at", "take a brief look at", "Glance at your cheat sheet before sleeping."], ["Glory", "in", "take great pride in", "We glory in the sacrifices of our freedom fighters."], ["Good", "at", "skilled in an activity", "You are already very good at Clerkship Quant."], ["Good", "for", "beneficial to", "A 20-minute afternoon nap is good for focus."], ["Grateful", "to / for", "thankful to (person) for (help)", "I am grateful to my teachers for their guidance."], ["Greedy", "of / for", "having excessive desire for", "A scholar is greedy for knowledge, not wealth."], ["Grieve", "at / for / over", "feel deep sorrow", "The nation grieved at the loss of the great scientist."], ["Grumble", "at / about", "complain in a bad-tempered way", "Do not grumble about the syllabus; master it."], ["Guard", "against", "take precautions against", "Guard against marking the wrong OMR row."], ["Guilty", "of", "responsible for an offense", "He was found guilty of violating exam conduct."], ["Hanker", "after", "crave intensely for", "Do not hanker after viral shortcuts; trust fundamentals."], ["Hard", "of", "deficient in (hearing)", "My grandfather is slightly hard of hearing."], ["Harmful", "to", "causing damage to", "Irregular sleep is harmful to exam performance."], ["Hatred", "for / of", "intense dislike for", "She felt a deep hatred for social injustice."], ["Heedless", "of", "paying no attention to", "He rushed through the paper, heedless of negative marks."], ["Heir", "to", "person legally inheriting", "The eldest son was the heir to the estate."], ["Hesitate", "at / in", "pause in uncertainty", "Do not hesitate at difficult vocabulary; eliminate options."], ["Hinder", "from", "prevent or obstruct from", "Self-doubt can hinder you from reaching your potential."], ["Hint", "at", "suggest indirectly", "The syllabus hints at strong weightage on Bengal GK."], ["Hope", "for", "expect with desire", "Work hard and hope for the best result."], ["Hopeful", "of", "feeling optimistic about", "We are hopeful of crossing 75+ marks."], ["Horrified", "at", "filled with horror by", "Everyone was horrified at the train mishap."], ["Hostile", "to", "unfriendly or opposed to", "The locals were hostile to the unplanned project."], ["Hunger", "for", "strong craving for", "Maintain a constant hunger for learning new facts."], ["Identical", "with / to", "exactly the same as", "This question is identical to the 2020 shift paper."], ["Ignorant", "of", "lacking knowledge of", "Do not remain ignorant of basic Polity Articles."], ["Ill", "with", "suffering from an illness", "He was ill with viral fever last week."], ["Imbued", "with", "filled or inspired with", "The youth were imbued with patriotic zeal."], ["Immune", "to / from", "protected against", "Nobody is immune to careless mistakes without review."], ["Impart", "to", "communicate or give knowledge to", "Good teachers impart clarity to their students."], ["Impatient", "of / for / with", "restless or intolerant", "Do not grow impatient with slow GS improvement."], ["Implicated", "in", "shown to be involved in a crime", "Several officials were implicated in the scam."], ["Impose", "on / upon", "force a rule or burden upon", "Impose a strict 90-minute rule on every mock."], ["Impressed", "with / by", "filled with admiration by", "The panel was impressed by her crisp answers."], ["Incapable", "of", "unable to do", "He is incapable of telling a lie."], ["Incentive", "to", "something that motivates", "A government job is a strong incentive to work hard."], ["Inclined", "to", "having a tendency toward", "She is inclined to solve English first in mocks."], ["Include", "in", "make part of a whole", "Include Current Affairs in your evening slot."], ["Indebted", "to / for", "owing gratitude to (person) for (favor)", "I am indebted to my family for their patience."], ["Independent", "of", "not relying on", "Your preparation should be independent of rumors."], ["Indifferent", "to", "having no interest or concern for", "You cannot afford to be indifferent to Static GK."], ["Indignant", "at / with", "angry at unfairness", "Citizens were indignant at the delay in justice."], ["Indispensable", "to / for", "absolutely necessary", "Mock analysis is indispensable to score improvement."], ["Indulge", "in", "allow oneself pleasure in", "Do not indulge in mindless scrolling during breaks."], ["Infected", "with", "contaminated by disease", "The water supply was infected with bacteria."], ["Infer", "from", "conclude from evidence", "What can we infer from the recent WBPSC trend?"], ["Inferior", "to", "lower in rank/quality (NEVER 'than')", "This paper quality is inferior to the previous batch."], ["Infested", "with", "overrun by pests", "The abandoned house was infested with termites."], ["Inflict", "on / upon", "impose pain or penalty upon", "Careless guessing inflicts heavy damage on your score."], ["Influence", "over / on", "power to affect", "Vidyasagar had immense influence on Bengali prose."], ["Inform", "of / about", "give facts to", "Inform the invigilator of any misprint in your booklet."], ["Infringe", "on / upon", "violate a right or law", "The new rule must not infringe upon fundamental rights."], ["Inherent", "in", "existing as a permanent quality in", "Risk is inherent in blind guessing."], ["Inimical", "to", "hostile or harmful to", "Stress is inimical to clear logical thinking."], ["Innocent", "of", "not guilty of", "He was proved innocent of all allegations."], ["Inquire", "into / about", "investigate / ask about", "The committee will inquire into the discrepancy."], ["Insensible", "to", "unaware or unresponsive to", "He remained insensible to the cold weather."], ["Insist", "on / upon", "demand firmly (+ V-ing)", "She insisted on completing 80 GS MCQs daily."], ["Inspired", "with / by", "filled with creative urge", "Youths are inspired by Netaji's courage."], ["Intent", "on", "determined to achieve", "He is intent on securing a WBPSC Clerkship seat."], ["Interested", "in", "showing curiosity about", "Get genuinely interested in Indian Geography maps."], ["Interfere", "in / with", "meddle in (affairs) / obstruct (work)", "Do not let noise interfere with your mock test."], ["Intimate", "with", "closely acquainted with", "He is intimate with the principal's family."], ["Introduce", "to", "make known to", "Let me introduce you to the fastest ratio trick."], ["Intrude", "on / into", "enter without invitation", "Please do not intrude on my study hours."], ["Inured", "to", "accustomed to hardship", "He is now inured to 10-hour study days."], ["Invest", "in", "put money/time into", "Invest your best morning hours in weak subjects."], ["Invite", "to", "ask someone to attend", "She invited her friends to her graduation dinner."], ["Involved", "in", "connected or taking part in", "Stay involved in active recall, not passive reading."], ["Irrelevant", "to", "not connected with", "Skip topics that are irrelevant to Clerkship Part-I."], ["Irrespective", "of", "without considering", "Follow the routine irrespective of mood."], ["Jealous", "of", "envious of", "Never be jealous of a peer's higher mock score."], ["Jeer", "at", "mock rudely at", "The crowd jeered at the unfair decision."], ["Jest", "at", "joke lightly about", "Do not jest at serious exam timelines."], ["Join", "in / with", "participate in / unite with", "Join in the group quiz only if it saves time."], ["Judge", "by", "form an opinion based on", "Judge your readiness by mock accuracy, not hours logged."], ["Jump", "at", "accept eagerly", "Jump at the chance to solve authentic PYQs."], ["Jump", "to", "reach hastily (a conclusion)", "Never jump to a conclusion before reading all 4 options."], ["Junior", "to", "lower in rank/age (NEVER 'than')", "He is junior to me by three years."], ["Keen", "on", "enthusiastic about", "She is keen on mastering fixed prepositions."], ["Key", "to", "essential means of achieving", "Revision is the key to cracking GK and GS."], ["Kind", "to", "gentle and helpful toward", "Always be kind to people who support your journey."], ["Knock", "at", "tap on a door", "Someone knocked at the door during my mock."], ["Known", "for", "famous for a quality", "Murshidabad is known for its historical monuments."], ["Known", "to", "recognized by (passive — NEVER 'known by')", "His dedication is well known to everyone."], ["Lack", "of", "absence or shortage of (noun)", "Lack of revision causes confusion in exam halls."], ["Lacking", "in", "deficient in (adjective)", "His essay was lacking in concrete statistics."], ["Lame", "in", "crippled in a limb", "The horse was lame in its front right leg."], ["Lament", "for / over", "express deep grief for", "They lamented for the fallen heroes."], ["Languish", "in", "suffer in an unpleasant state", "The old files languished in the dusty archive."], ["Laugh", "at", "mock or find amusing", "Never laugh at someone trying to learn English."], ["Lavish", "of / in", "generous or extravagant in", "He is lavish in his praise for hardworking students."], ["Lead", "to", "result in / guide toward", "Daily discipline leads to predictable success."], ["Lean", "against / on", "rest against (wall) / rely on (person)", "Do not lean against the freshly painted wall."], ["Leaning", "toward / towards", "inclination for", "He has a leaning towards analytical subjects."], ["Level", "with", "at the same height as", "Bring your GS score level with your English score."], ["Liable", "for", "legally responsible for", "The company is liable for any damage in transit."], ["Liable", "to", "likely to experience / subject to", "Hasty candidates are liable to make OMR errors."], ["Liking", "for", "fondness for", "She developed a strong liking for Indian Polity."], ["Limit", "to", "boundary of", "There is a limit to how much you can cram in one night."], ["Listen", "to", "pay attention to sound", "Listen carefully to the invigilator's instructions."], ["Live", "by", "earn livelihood by (means)", "He lives by honest and diligent labor."], ["Live", "for", "devote life to a goal", "Great reformers live for the welfare of society."], ["Live", "on", "subsist on (food/income)", "Most rural families live on agriculture."], ["Long", "for", "desire deeply", "Every aspirant longs for the final merit list."], ["Look", "at / for / after / into", "see / search / care / investigate", "Look into your weak chapters right after the mock."], ["Loyal", "to", "faithful and devoted to", "Stay loyal to your 8 AM–11 PM schedule."], ["Mad", "with / after / about", "with (anger/joy), about (enthusiastic)", "The crowd went mad with joy after the win."], ["Made", "from", "manufactured from (chemical change)", "Paper is made from wood pulp."], ["Made", "of", "constructed from (physical, visible)", "This desk is made of solid teak wood."], ["Marry", "to", "joined in marriage (passive — NEVER 'with')", "She was married to a civil servant."], ["Marvel", "at", "be filled with wonder at", "Tourists marvel at the architecture of Victoria Memorial."], ["Match", "for", "equal rival to", "No shortcut is a match for genuine conceptual clarity."], ["Meddle", "in / with", "interfere uninvited in", "Do not meddle in other people's personal affairs."], ["Meditate", "on / upon", "think deeply about", "Take five minutes to meditate on your daily goal."], ["Meet", "with", "experience unexpectedly (accident/success)", "His sincere effort met with grand success."], ["Menace", "to", "serious threat to", "Fake exam rumors are a menace to serious students."], ["Merciful", "to", "showing compassion to", "A strong leader is always merciful to the weak."], ["Merge", "into / with", "combine into one", "Several small banks merged into larger public banks."], ["Mindful", "of", "conscious and careful of", "Stay mindful of the sectional time budget."], ["Mourn", "for / over", "feel deep sorrow for", "The whole state mourned for the departed poet."], ["Moved", "to / by / with", "stirred emotionally by", "Everyone was moved to tears by her inspiring story."], ["Muse", "on / over", "reflect thoughtfully upon", "He mused over the lessons learned from Mock #1."], ["Natural", "to", "inherent or normal for", "Feeling slight nerves before an exam is natural to all."], ["Necessary", "for / to", "essential for", "A printed admit card is necessary for entry."], ["Need", "for / of", "requirement for (in need of)", "There is an urgent need for concise GS notes."], ["Neglectful", "of", "failing to care for", "Never be neglectful of your sleep schedule."], ["Negligent", "in / of", "careless in duty", "Do not be negligent in checking calculation steps."], ["Nervous", "of / about", "anxious about", "She was nervous about the General Science questions."], ["Noted", "for", "well known for", "Santiniketan is noted for Visva-Bharati University."], ["Notorious", "for", "famous for something bad", "That stretch is notorious for waterlogging."], ["Obedient", "to", "willing to obey", "Be obedient to your own timetable."], ["Object", "to", "express disapproval of (+ V-ing)", "I object to wasting time on out-of-syllabus topics."], ["Objection", "to", "reason for disagreeing", "Nobody raised an objection to the revised key."], ["Obliged", "to / for", "grateful to (person) for (help)", "I am deeply obliged to you for this handbook."], ["Oblivious", "of / to", "unaware of", "He studied on, oblivious of the rain outside."], ["Obsessed", "with", "preoccupied excessively with", "Do not get obsessed with a single tough Quant sum."], ["Obstacle", "to", "barrier blocking progress", "Inconsistency is the biggest obstacle to selection."], ["Occupied", "with / in", "busy with", "She is occupied with revising Medieval History."], ["Occur", "to", "come into one's mind", "A neat shortcut suddenly occurred to him."], ["Offend", "against", "violate a law or rule", "Plagiarism offends against academic ethics."], ["Offended", "with / at", "upset with (person) / at (act)", "He was offended at the sarcastic remark."], ["Open", "to", "receptive to / available to", "Stay open to learning from every wrong mock answer."], ["Opposed", "to", "against / resisting", "He is strongly opposed to rote learning without context."], ["Opposite", "to", "contrary to / facing", "The bank is directly opposite to the post office."], ["Originate", "in / from", "begin or arise from", "The Damodar river originates in the Chota Nagpur Plateau."], ["Overwhelmed", "with / by", "overcome by strong emotion", "She was overwhelmed with joy on seeing her name in the list."], ["Painful", "to", "causing distress to", "Losing marks to silly errors is painful to any aspirant."], ["Parallel", "to", "extending in the same direction", "The canal runs parallel to the national highway."], ["Part", "from", "leave a person", "He parted from his college friends with a heavy heart."], ["Part", "with", "give up a possession/thing", "She could not part with her handwritten GS register."], ["Partake", "of / in", "eat/drink of / take part in", "They partook of a simple lunch before the afternoon slot."], ["Partial", "to", "unfairly biased toward", "An examiner must never be partial to any candidate."], ["Participate", "in", "take part in", "Participate in full-length mocks every day at 11:30 AM."], ["Passion", "for", "intense enthusiasm for", "She has a genuine passion for literature."], ["Patient", "with", "calm and tolerant toward", "Be patient with yourself as your GS score climbs."], ["Peculiar", "to", "unique or characteristic of", "This sweet dish is peculiar to Bardhaman."], ["Penetrate", "into / through", "pierce or enter into", "Sunlight could barely penetrate through the dense canopy."], ["Perish", "by / with / of", "die violently or from hardship", "Many sailors perished by drowning in the storm."], ["Persevere", "in", "continue steadfastly in", "Persevere in your daily routine until Dec 25."], ["Persist", "in", "continue firmly despite difficulty", "If you persist in revising, every date will stick."], ["Pertain", "to", "be relevant or related to", "These questions pertain to the Indian Constitution."], ["Pity", "for / on", "compassion (have pity on / feel pity for)", "Feel pity for no excuse—stay disciplined."], ["Plead", "with / for", "beg earnestly", "The lawyer pleaded with the judge for leniency."], ["Pleased", "with / at", "satisfied with (person/work) / at (news)", "The mentor was pleased with his steady mock curve."], ["Plunge", "into", "dive or throw oneself into", "Plunge into your morning vocab drill right at 8 AM."], ["Point", "at / to", "direct attention toward", "All signs point to a moderately tough GS paper."], ["Polite", "to", "courteous toward", "Always be polite to the exam hall staff."], ["Ponder", "over / on", "think deeply and carefully about", "Ponder over why you missed those 5 questions."], ["Popular", "with", "well liked by", "This concise grammar guide is popular with aspirants."], ["Possessed", "of / by", "owning (of) / controlled by (by)", "He is possessed of remarkable calm under pressure."], ["Precaution", "against", "measure taken to prevent harm", "Carry two extra pens as a precaution against leaks."], ["Prefer", "to", "like better than (NEVER 'than')", "I prefer handwritten notes to scattered screenshots."], ["Preferable", "to", "more desirable than (NEVER 'than')", "Accuracy is preferable to reckless speed."], ["Prejudice", "against", "unfair bias against", "Drop any prejudice against History or Polity."], ["Prejudiced", "against", "biased against", "Do not be prejudiced against unfamiliar topics."], ["Prepare", "for", "get ready for", "Prepare for WBPSC Clerkship with surgical focus."], ["Present", "at / with", "attending (at) / gifted (with)", "She was presented with a gold medal at the convocation."], ["Preside", "over", "act as chairperson of", "The Speaker presides over the Lok Sabha."], ["Presume", "on / upon", "take unfair advantage of", "Never presume upon luck in a competitive exam."], ["Prevail", "over / against", "triumph or win over", "Consistent hard work always prevails over raw talent."], ["Prevail", "upon / with", "persuade someone to do", "I prevailed upon him to take daily 90-minute mocks."], ["Prevent", "from", "stop from happening (+ V-ing)", "A clear strategy prevents you from panicking."], ["Prey", "to", "victim of (fall a prey to)", "Do not fall a prey to last-minute exam rumors."], ["Pride (oneself)", "on / in", "take satisfaction in", "He prides himself on his clean arithmetic speed."], ["Prior", "to", "earlier than / before", "Check your exam center route prior to Dec 26."], ["Proficient", "in", "highly skilled in", "You are already proficient in Clerkship-level Quant."], ["Profit", "by / from", "gain advantage from", "Profit by the mistakes you uncover during analysis."], ["Prohibit", "from", "officially forbid (+ V-ing)", "Smartwatches are strictly prohibited from the venue."], ["Prone", "to", "having a tendency toward", "Tired minds are prone to misreading 'NOT' in questions."], ["Proof", "against", "impervious or resistant to", "A well-revised mind is proof against exam anxiety."], ["Protect", "from / against", "keep safe from", "Regular breaks protect you from mental burnout."], ["Protest", "against", "express strong objection to", "The locals protested against the illegal felling of trees."], ["Proud", "of", "feeling pride in", "Make yourself proud of your 18-day effort."], ["Provide", "with / for / against", "supply (with), plan (for), guard (against)", "Provide yourself with a quiet desk and a stopwatch."], ["Prudent", "in", "wise and careful in", "Be prudent in choosing which GS questions to skip."], ["Qualified", "for", "having the credentials for", "She is fully qualified for the administrative post."], ["Quarrel", "with / over", "argue with (person) over (issue)", "Never quarrel with friends over trivial matters."], ["Quick", "at / of", "fast and clever at", "He is quick at spotting percentage shortcuts."], ["Ready", "for", "prepared for", "By Dec 25, you will be ready for Part-I."], ["Reason", "with / for", "persuade logically (with) / cause (for)", "There is a solid reason for giving GS 5.5 hours daily."], ["Rebel", "against", "rise in opposition against", "The peasants rebelled against oppressive indigo planters."], ["Reckon", "on / with", "rely on / take into account", "You must reckon with negative marking before guessing."], ["Reconcile", "with / to", "restore friendship (with) / accept (to)", "He reconciled himself to studying Geography seriously."], ["Recover", "from", "regain health or balance after", "She quickly recovered from a bout of flu."], ["Reduced", "to", "brought down to a state", "The complex chapter was reduced to two crisp pages."], ["Refer", "to", "consult or direct attention to", "Refer to this handbook whenever a preposition confuses you."], ["Reflect", "on / upon", "think deeply about", "Reflect on your mock timing every afternoon."], ["Refrain", "from", "hold oneself back from (+ V-ing)", "Refrain from marking guesses when unsure of all 4 options."], ["Regard", "for", "respect or esteem for (noun)", "She has immense regard for her college professor."], ["Rejoice", "at / in", "feel great joy at", "We rejoiced at the announcement of the results."], ["Relate", "to", "be connected with", "These facts relate directly to Bengal's geography."], ["Relevant", "to", "closely connected to", "Focus strictly on facts relevant to WBPSC Clerkship."], ["Relieve", "of / from", "free from burden/pain", "Good preparation relieves you of exam-day stress."], ["Rely", "on / upon", "depend with full trust on", "Rely on your own error notebook during the final 48 hours."], ["Remarkable", "for", "worthy of notice for", "His notes are remarkable for their clarity."], ["Remedy", "for", "cure or solution for", "Spaced repetition is the best remedy for forgetting."], ["Remind", "of", "cause someone to remember", "This question reminds me of the 2019 shift paper."], ["Remiss", "in", "careless or negligent in", "Do not be remiss in revising Current Affairs."], ["Remorse", "for", "deep regret for a wrong", "He felt remorse for wasting the earlier months."], ["Render", "into", "translate into another language", "Render this Bengali passage into simple English."], ["Renowned", "for", "famous and respected for", "Bengal is renowned for its rich cultural legacy."], ["Repent", "of", "feel sincere regret for", "He repented of ignoring Static GK earlier."], ["Replete", "with", "abundantly filled with", "Modern Indian History is replete with inspiring stories."], ["Reply", "to", "answer (verb & noun)", "Reply promptly to the official verification email."], ["Repugnant", "to", "extremely distasteful to", "Cheating is repugnant to every honest candidate."], ["Require", "of", "demand or expect from", "The exam requires high accuracy of every candidate."], ["Resign (oneself)", "to", "accept something unavoidable", "Never resign yourself to a low GS score; fix it."], ["Resolve", "on / upon", "decide firmly on", "Resolve on completing every daily target without excuses."], ["Respect", "for", "admiration for (noun)", "Earn respect for your discipline and work ethic."], ["Respectful", "to / of", "showing politeness toward", "Be respectful to everyone at the test center."], ["Respond", "to", "react or answer to", "Your score will quickly respond to daily revision."], ["Responsible", "to / for", "answerable to (person) for (duty)", "You alone are responsible for your daily consistency."], ["Restored", "to", "brought back to former state", "Confidence was restored to him after Mock #6."], ["Restrict", "to", "confine within limits", "Restrict your phone use to breaks only."], ["Result", "from", "arise as a consequence of", "Most silly mistakes result from rushing the last 10 minutes."], ["Result", "in", "cause as an outcome", "Daily mock analysis results in higher accuracy."], ["Retire", "from / to", "leave work (from) / go to rest (to)", "Retire to bed by 11 PM so you wake up fresh at 7:30 AM."], ["Revenge", "on / for", "retaliate against (person) for (act)", "He took revenge on his old weakness by mastering Polity."], ["Rich", "in", "having an abundant supply of", "Citrus fruits are rich in Vitamin C."], ["Rid", "of", "free from (get rid of)", "Get rid of exam fear by practicing under a real timer."], ["Rob", "of", "steal from / deprive of", "Panic can rob you of ten easy marks."], ["Rule", "over", "govern or exercise authority over", "The Pala dynasty ruled over Bengal for four centuries."], ["Sacred", "to", "regarded as holy by", "The Ganga is sacred to millions of Indians."], ["Sanguine", "of", "optimistic and confident of", "She is sanguine of scoring above 80."], ["Satiated", "with", "completely satisfied/full of", "He was satiated with too many unverified PDFs."], ["Satisfied", "with", "content with", "Be satisfied with nothing less than your best effort."], ["Save", "from", "rescue or protect from", "Reading the full question saves you from trap options."], ["Scoff", "at", "mock or speak scornfully of", "Never scoff at easy-looking basic science facts."], ["Search", "for", "look carefully for", "Use the search bar above to search for any preposition."], ["Secure", "from / against", "safe from", "A solid foundation keeps you secure against tricky shifts."], ["Seek", "after / for", "try to find or obtain", "Wise aspirants seek after clarity, not clutter."], ["Senior", "to", "higher in rank/age (NEVER 'than')", "She is senior to him in the department."], ["Sensible", "of", "aware or conscious of", "He is sensible of the urgency of the final 18 days."], ["Sensitive", "to", "easily affected by", "Photographic film is sensitive to light."], ["Sentence", "to", "condemn to punishment", "The court sentenced the fraudster to five years in prison."], ["Separate", "from", "divide or keep apart from", "Keep your study zone separate from your bed."], ["Sequel", "to", "event/work following another", "Part-II Descriptive is the sequel to Part-I Prelims."], ["Shocked", "at / by", "horrified or startled by", "Everyone was shocked at the sudden announcement."], ["Short", "of", "having an insufficient supply of", "Never run short of time in the Quant section."], ["Shrink", "from", "draw back in reluctance from", "Do not shrink from tackling your weakest GS chapters."], ["Sick", "of", "thoroughly tired of", "He was sick of losing marks on fixed prepositions."], ["Side", "with", "support one party in a dispute", "Always side with verified textbook facts."], ["Similar", "to", "resembling closely", "This mock pattern is similar to the actual WBPSC paper."], ["Skilled", "in / at", "having special ability in", "She is skilled in rapid data calculation."], ["Slave", "to", "completely dominated by", "Do not become a slave to mobile notifications."], ["Slow", "at / in / of", "taking a long time to", "He was slow at recalling constitutional amendments."], ["Smile", "at", "greet with a smile / mock", "She smiled at the familiar question on the screen."], ["Smile", "on / upon", "show favor to (fortune)", "Fortune always smiles on the well-prepared."], ["Sneer", "at", "smile or speak contemptuously at", "Never sneer at humble beginnings."], ["Solicitous", "for / about", "anxiously concerned for", "Mentors are solicitous for their students' well-being."], ["Sorry", "for / about", "feeling regret for", "He felt sorry for skipping yesterday's revision."], ["Speak", "of / about / to", "mention / talk with", "Speak clearly to the invigilator if your sheet is torn."], ["Specialize", "in", "concentrate on a specific field", "This workbook specializes in WBPSC English."], ["Stare", "at", "look fixedly at", "Do not stare at one question for three minutes—skip it."], ["Startled", "at / by", "suddenly frightened by", "She was startled at the loud bell."], ["Stick", "to", "adhere firmly to", "Stick to one trusted book per GS subject."], ["Strive", "for / against", "make great effort to achieve", "Strive for 90%+ accuracy in English and Quant."], ["Subject", "to", "dependent on / exposed to", "Exam dates are subject to official commission notices."], ["Submit", "to", "yield or surrender to", "Never submit to self-doubt in the final week."], ["Subscribe", "to", "agree with / pay to receive", "I do not subscribe to the myth that GS cannot be improved."], ["Subsequent", "to", "occurring after", "Subsequent to Part-I, qualified candidates sit for Part-II."], ["Subsist", "on", "survive on minimal food/money", "Many desert creatures subsist on very little water."], ["Succeed", "in", "achieve a desired goal (+ V-ing)", "He succeeded in raising his GS score from 10 to 27."], ["Succeed", "to", "inherit a title or throne", "Humayun succeeded to the Mughal throne after Babur."], ["Succumb", "to", "yield to pressure/illness", "Never succumb to exam-hall panic."], ["Suffer", "from", "experience illness or hardship", "He suffered from eye strain after staring at bright screens."], ["Sufficient", "for", "enough for a purpose", "Eighteen focused days are sufficient for a massive score jump."], ["Suitable", "for / to", "right or appropriate for", "This crisp PDF format is suitable for quick morning scans."], ["Suited", "to / for", "well matched to", "His calm temperament is well suited to civil service."], ["Superior", "to", "higher in quality/rank (NEVER 'than')", "Active recall is far superior to passive highlighting."], ["Supply", "with / to", "provide (someone with something)", "Supply your brain with enough water and sleep."], ["Sure", "of", "certain about", "Mark the OMR only when you are sure of the answer."], ["Surprised", "at / by", "astonished by", "You will be surprised at how fast scores climb with analysis."], ["Surrender", "to", "give up to", "Never surrender to a tough shift—stay steady."], ["Susceptible", "to", "easily harmed or influenced by", "Unrevised facts are susceptible to exam-day confusion."], ["Suspect", "of", "believe guilty without full proof", "The guard suspected the stranger of trespassing."], ["Suspicious", "of", "distrustful of", "Be suspicious of absolute words like 'always' in GS options."], ["Sympathize", "with", "feel pity/understanding for (verb)", "I sympathize with anyone juggling GS from scratch."], ["Sympathy", "for", "feeling of pity (noun)", "We have deep sympathy for the flood-affected families."], ["Synonymous", "with", "having the same meaning as", "Discipline is synonymous with competitive exam success."], ["Take", "after", "resemble a parent/relative", "She takes after her mother in calm determination."], ["Tantamount", "to", "equivalent in effect to", "Skipping mock analysis is tantamount to wasting the mock."], ["Taste", "for", "liking or preference for", "He developed a taste for reading Indian History."], ["Taste", "of", "brief experience of", "Mock #1 gave him a real taste of the 90-minute pace."], ["Tedious", "to", "tiresome to", "Long unorganized lists are tedious to read."], ["Teem", "with", "be full of / swarming with", "The Sundarbans teem with rich mangrove wildlife."], ["Testify", "to", "give evidence confirming", "Her mock trend testifies to her relentless consistency."], ["Thankful", "to / for", "grateful to (person) for (thing)", "Be thankful for every mistake caught before Dec 26."], ["Thirst", "for", "strong desire for", "A true learner has an endless thirst for knowledge."], ["Tide", "over", "overcome a temporary difficulty", "Structured notes will tide you over the GS bottleneck."], ["Tired", "of", "bored or annoyed by", "He was tired of scoring below 15 in GS."], ["Tired", "with", "physically fatigued from", "She was tired with four hours of continuous reading."], ["Tolerant", "of", "willing to accept differences", "A public servant must be tolerant of diverse views."], ["Touch", "upon / on", "mention briefly", "The lecture touched upon the Five-Year Plans."], ["Tremble", "with", "shake from fear or cold", "His hands did not tremble with fear in the exam hall."], ["Trifle", "with", "treat carelessly or lightly", "Never trifle with the final two weeks before prelims."], ["Triumph", "over", "achieve victory over", "Focused strategy triumphs over aimless hard work."], ["True", "to", "faithful or loyal to", "Stay true to your morning 8 AM start."], ["Trust", "in", "have firm belief in", "Trust in the process you have built."], ["Tyrannize", "over", "rule cruelly over", "Colonial landlords tyrannized over poor peasants."], ["Unable", "to", "not having the power to", "Without revision, the mind is unable to recall dates."], ["Unaware", "of", "not knowing about", "Many candidates were unaware of the sectional weightage."], ["Unfit", "for", "not suitable for", "Stale notes are unfit for current affairs prep."], ["Unite", "with / in", "join together with", "All sections unite in building a 75+ total."], ["Used", "to", "accustomed to (+ V-ing/noun)", "Get used to sitting focused for 90 minutes straight."], ["Useful", "to / for", "helpful to (person) for (purpose)", "This handbook is useful to aspirants for daily drills."], ["Vain", "of", "excessively proud of", "Never grow vain of a single high mock score."], ["Valid", "for", "legally or logically acceptable for", "This photo ID is valid for exam entry."], ["Vary", "from / with", "differ from", "Cutoffs vary from year to year based on difficulty."], ["Versed", "in", "experienced or skilled in", "Become well versed in Bengal's rivers and districts."], ["Vest", "in / with", "confer power/authority", "Executive power of the Union is vested in the President."], ["Vexed", "with / at", "annoyed with (person) / at (thing)", "He was vexed at his repeated preposition errors."], ["Victim", "of / to", "harmed by (fall a victim to)", "Do not fall a victim to exam-day overthinking."], ["Vie", "with", "compete eagerly with", "Thousands vie with each other for every vacancy."], ["Vigilant", "against / of", "watchful against danger", "Stay vigilant against trick wording in error spotting."], ["Void", "of", "completely lacking", "The paragraph was void of any logical sequence."], ["Vote", "for / against", "cast ballot in favor/opposition", "Every adult citizen has the right to vote for their representative."], ["Vouch", "for", "confirm the truth/reliability of", "I can vouch for the accuracy of these PYQ rules."], ["Vulnerable", "to", "exposed to harm or weakness", "Unpracticed topics remain vulnerable to negative marking."], ["Wait", "for", "stay until someone/something arrives", "Do not wait for motivation; start at 8 AM sharp."], ["Wait", "on / upon", "serve or attend to", "The staff waited on the guests courteously."], ["Wanting", "in", "lacking in", "His GS preparation was never wanting in sincerity."], ["Warn", "of / against", "caution about danger / bad habit", "I warn you against changing your strategy on Dec 24."], ["Wary", "of", "cautious about possible danger", "Be wary of options that look too obvious at first glance."], ["Weak", "in", "lacking skill in a subject", "Turn your weak area in GS into a reliable 25+ scorer."], ["Weary", "of", "exhausted or tired of", "Never grow weary of reviewing your error log."], ["Welcome", "to", "gladly received at", "You are always welcome to revisit this guide."], ["Wink", "at", "pretend not to notice wrongdoing", "The supervisor refused to wink at late attendance."], ["Wish", "for", "desire strongly", "Do not just wish for a rank—earn it daily."], ["Witness", "to", "person who saw an event", "History is a witness to the power of persistence."], ["Wonder", "at", "feel amazement at", "We wonder at the precision of ancient Indian astronomy."], ["Work", "at / on / for", "put effort into", "Work on your fixed prepositions for 30 minutes daily."], ["Worthy", "of", "deserving of", "Your 18-day effort will be worthy of the final merit list."], ["Wrestle", "with", "struggle hard with a problem", "Do not wrestle with one tough Quant sum for 5 minutes."], ["Write", "in / with", "in (ink/pencil), with (a pen)", "Write your roll number in black ballpoint ink."], ["Yearn", "for", "feel an intense longing for", "He yearns for the day his name appears in the PDF."], ["Yield", "to", "surrender or give way to", "Never yield to distraction during your study slots."], ["Zeal", "for", "great energy or enthusiasm for", "Channel your zeal for improvement into daily mocks."], ["Zealous", "for / in", "passionate and eager for", "She is zealous in perfecting her English grammar."], ["Zest", "for", "great enjoyment and enthusiasm for", "Approach each morning's study block with fresh zest."]];
+    const PHRASAL_VERBS = [["Account for", "explain the reason for / constitute", "GS and English account for 70% of the paper."], ["Act on / upon", "follow advice or information", "Act upon your mock analysis immediately."], ["Add up", "make sense / calculate total", "The figures in the table did not add up."], ["Allow for", "take into consideration", "Allow for 10 minutes of OMR bubbling time."], ["Ask after", "inquire about someone's health", "She asked after your mother's health."], ["Back out (of)", "withdraw from a promise/deal", "He backed out of the project at the last hour."], ["Back up", "support someone / make a copy", "Always back up your study notes."], ["Bear away", "win a prize or honor", "She bore away the first prize in debate."], ["Bear down", "overthrow or crush", "Discipline bears down all exam anxiety."], ["Bear out", "confirm or corroborate", "Recent cutoffs bear out this strategy."], ["Bear up", "endure hardship bravely", "He bore up well despite a tough first mock."], ["Bear with", "be patient with / tolerate", "Please bear with the slow internet for a minute."], ["Blow out", "extinguish a flame", "A gust of wind blew out the candle."], ["Blow up", "explode / lose temper", "The bridge was blown up during the war."], ["Break away", "escape or separate from a group", "A faction broke away from the parent party."], ["Break down", "stop working (machine) / weep", "The bus broke down near Howrah Bridge."], ["Break in / into", "enter forcibly to steal", "Burglars broke into the empty house at night."], ["Break off", "stop suddenly / end relations", "She broke off in the middle of her sentence."], ["Break out", "start suddenly (fire, war, epidemic)", "Dengue broke out after heavy waterlogging."], ["Break through", "force a way through / achieve success", "He finally broke through the 70-mark barrier."], ["Break up", "disperse / end a relationship/meeting", "The meeting broke up at 6 PM."], ["Bring about", "cause to happen", "Vidyasagar brought about widow remarriage reforms."], ["Bring down", "reduce / cause to fall", "Careful reading brings down negative marks."], ["Bring forth", "produce or give rise to", "Hard work brings forth sweet results."], ["Bring in", "introduce / earn income", "The new bill was brought in during the winter session."], ["Bring out", "publish / highlight clearly", "The publisher brought out a revised PYQ book."], ["Bring round", "persuade / restore to consciousness", "Fresh air soon brought the fainted runner round."], ["Bring up", "raise a child / mention a topic", "She was brought up in a disciplined household."], ["Call at", "visit a place briefly", "The train calls at Bardhaman for five minutes."], ["Call for", "require / demand", "The final 18 days call for total focus."], ["Call in", "summon for help (doctor/expert)", "They called in a specialist to review the report."], ["Call off", "cancel an event", "The cricket match was called off due to rain."], ["Call on / upon", "visit a person / formally appeal", "I will call on my mentor after the exam."], ["Call out", "shout / summon to action", "The army was called out for flood rescue."], ["Call up", "remember / telephone", "I could not call up the exact year of the treaty."], ["Carry away", "excite excessively", "Do not get carried away by an easy first section."], ["Carry on", "continue doing", "Carry on with your 8 AM routine without breaks."], ["Carry out", "execute / obey an order or plan", "Carry out your 18-day plan faithfully."], ["Carry through", "bring to a successful finish", "His grit carried him through the toughest phase."], ["Cast aside", "discard / reject", "Cast aside every distraction until Dec 26."], ["Catch on", "become popular / understand", "Short revision flashcards quickly caught on."], ["Catch up (with)", "reach the same level as", "Use the evening slot to catch up with GS."], ["Clear up", "explain / become fine (weather)", "This rule clears up the 'in' vs 'into' confusion."], ["Come about", "happen / take place", "How did this error come about?"], ["Come across", "find or meet by chance", "I came across a brilliant PYQ compilation."], ["Come by", "obtain / acquire (often hard to find)", "Clean, concise notes are hard to come by."], ["Come down", "decrease / fall", "Prices of vegetables came down in winter."], ["Come of", "be the result of / descend from", "She comes of a family of teachers."], ["Come off", "take place / succeed", "The annual convocation came off smoothly."], ["Come out", "be published / become known", "The WBPSC Clerkship result came out on time."], ["Come round", "recover / change one's mind", "He finally came round to daily mock testing."], ["Come up", "arise / be mentioned", "That exact Polity Article came up in Mock #4."], ["Cut down (on)", "reduce consumption or expense", "Cut down on screen time after 11 PM."], ["Cut off", "disconnect / isolate", "Heavy landslides cut off the hill town."], ["Cut out for", "naturally suited for", "He is cut out for administrative work."], ["Do away with", "abolish / eliminate", "The reform did away with outdated paperwork."], ["Do without", "manage without having", "You can easily do without ten different GS books."], ["Draw up", "draft a formal plan or document", "Draw up a crisp one-page formula sheet."], ["Drop in", "visit casually without notice", "A friend dropped in during my lunch break."], ["Drop out", "withdraw from a course/race", "Never drop out of the race after one bad mock."], ["Fall back on", "rely on in an emergency", "You can fall back on Quant and English for 50+ marks."], ["Fall behind", "fail to keep pace", "Do not fall behind on your daily error log."], ["Fall out", "quarrel / argue", "The two partners fell out over profit sharing."], ["Fall through", "fail to happen / collapse", "Their poorly planned venture fell through."], ["Get along (with)", "have a friendly relationship", "She gets along well with all her colleagues."], ["Get at", "reach / imply", "What point is the author trying to get at?"], ["Get away with", "escape punishment for", "You cannot get away with blind guessing in WBPSC."], ["Get by", "manage to survive / pass", "Do not just aim to get by—aim for a safe 75+."], ["Get over", "recover from illness or setback", "He quickly got over his initial fear of History."], ["Get through", "pass an exam / finish a task", "She got through the prelims with flying colors."], ["Give away", "distribute / reveal a secret", "The chief guest gave away the merit certificates."], ["Give in", "surrender / yield", "Never give in when a chapter feels dense."], ["Give off", "emit (smell, heat, light)", "The flowers gave off a pleasant fragrance."], ["Give up", "quit / stop trying", "He gave up late-night movies for exam prep."], ["Go about", "begin or tackle a task", "How should I go about revising Modern History?"], ["Go after", "pursue / chase", "Go after every single mark in English."], ["Go ahead", "proceed / continue", "Go ahead and attempt the 40-question mock."], ["Go by", "pass (time) / judge by", "Eighteen days will go by quickly—use each hour."], ["Go into", "investigate / examine deeply", "We need to go into the causes of your GS errors."], ["Go off", "explode / ring (alarm) / spoil", "My 7:30 AM alarm went off right on time."], ["Go on", "continue", "Go on revising until the facts feel effortless."], ["Go over", "review / examine carefully", "Go over your error notebook before bed."], ["Go through", "read carefully / endure hardship", "Go through the Fixed Prepositions table daily."], ["Hand over", "transfer control or possession", "Hand over your OMR sheet when the bell rings."], ["Hang on", "wait briefly / grip tightly", "Hang on to your composure during tricky sets."], ["Hold back", "restrain / keep secret", "Do not hold back your effort in the final sprint."], ["Hold on", "wait / persevere", "Hold on—success is closer than it looks."], ["Hold up", "delay / rob", "Fog held up the morning express train."], ["Keep on", "continue doing persistently", "Keep on practicing 30 Quant sums every afternoon."], ["Keep up (with)", "maintain pace or standard", "Keep up your daily 10.5-hour rhythm."], ["Lay aside", "save for future / put away", "Lay aside all worries and trust your notes."], ["Lay down", "establish a rule / surrender arms", "The Constitution lays down Fundamental Duties."], ["Lay off", "dismiss workers temporarily", "The factory had to lay off fifty workers."], ["Let down", "disappoint / fail to support", "Consistent revision will never let you down."], ["Look after", "take care of", "Look after your health and sleep before Dec 26."], ["Look down upon", "regard with contempt / despise", "Never look down upon any easy-looking chapter."], ["Look for", "search for", "Look for clue words in sentence-improvement questions."], ["Look forward to", "anticipate eagerly (+ V-ing)", "I look forward to seeing your name on the merit list."], ["Look into", "investigate thoroughly", "A committee will look into the exam discrepancy."], ["Look on", "watch without taking part", "Passersby merely looked on during the argument."], ["Look out", "be vigilant / watch out", "Look out for silent-'h' words in Article questions."], ["Look over", "inspect quickly", "Look over the admit card details twice."], ["Look up", "search for info in a reference / improve", "Look up any unfamiliar preposition in Tab 1."], ["Look up to", "admire and respect", "Students look up to disciplined mentors."], ["Make away with", "steal and escape with", "The thieves made away with cash and jewelry."], ["Make for", "move toward / contribute to", "Daily mocks make for rock-solid exam temperament."], ["Make off", "hurry away / escape", "The pickpocket made off into the crowd."], ["Make out", "understand / decipher", "Could you make out the subtle difference in meaning?"], ["Make up", "invent / compensate / reconcile", "Make up for missed reading during Sunday review."], ["Make up for", "compensate for", "Strong English and Quant make up for tough GS."], ["Pass away", "die peacefully", "The eminent historian passed away at 88."], ["Pass by", "go past / ignore", "Do not let this opportunity pass by."], ["Pass off", "happen / pretend to be", "The examination passed off without any hitch."], ["Pass out", "faint / graduate from academy", "He nearly passed out from dehydration."], ["Pull down", "demolish", "The dilapidated building was pulled down."], ["Pull through", "recover from serious illness/crisis", "With smart strategy, you will pull through easily."], ["Put aside", "save / ignore temporarily", "Put aside your phone during study blocks."], ["Put by", "save money for the future", "Put by a small amount every month."], ["Put down", "write down / suppress", "Put down every wrong GS fact in your notebook."], ["Put off", "postpone", "Never put off today's mock analysis until tomorrow."], ["Put on", "wear / gain weight / pretend", "Put on a sweater; December mornings are chilly."], ["Put out", "extinguish fire/light", "Firefighters put out the blaze swiftly."], ["Put up", "stay temporarily / raise / display", "The notice was put up on the official board."], ["Put up with", "tolerate patiently", "He refused to put up with careless errors."], ["Run across", "meet or find by chance", "I ran across an old WBPSC Clerkship paper."], ["Run after", "chase / pursue", "Do not run after ten books; master one."], ["Run down", "criticize / lose power / hit with vehicle", "The battery ran down before the timer ended."], ["Run into", "meet unexpectedly / encounter trouble", "You may run into tricky preposition pairs."], ["Run out (of)", "exhaust supply of", "Never run out of time before reaching Quant."], ["Run over", "knock down (vehicle) / overflow", "Read carefully so you do not run over the time limit."], ["See off", "accompany someone departing", "His parents came to the station to see him off."], ["See through", "detect a trick / persist to end", "Smart aspirants see through trap options quickly."], ["Set about", "begin a task energetically", "Set about your morning vocab right at 8 AM."], ["Set aside", "reserve / reject legally", "Set aside 30 minutes nightly for pure recall."], ["Set in", "begin and seem likely to continue", "Winter has truly set in across West Bengal."], ["Set off / out", "start a journey", "Leave home early and set out for the exam center."], ["Set up", "establish / start", "Set up a distraction-free study corner."], ["Stand by", "support loyally / be ready", "True friends stand by you during tough prep days."], ["Stand for", "represent / tolerate", "What does the abbreviation 'NITI' stand for?"], ["Stand out", "be noticeably superior", "Clean accuracy makes your score stand out."], ["Take aback", "surprise or shock (passive)", "He was taken aback by the easy Arithmetic section."], ["Take down", "write down / dismantle", "Take down key Constitutional Articles in a table."], ["Take in", "comprehend / deceive", "Do not try to take in too many new topics on Dec 25."], ["Take off", "remove clothes / depart (plane)", "The flight took off from Dum Dum on time."], ["Take over", "assume control of", "She took over as the new section officer."], ["Take to", "develop a habit or liking for", "He took to waking up early within three days."], ["Take up", "begin a hobby/task / occupy time", "Geography maps will not take up much time."], ["Tell upon", "have a noticeable bad effect on", "Lack of sleep soon tells upon memory recall."], ["Turn down", "reject an offer or request", "The board turned down the appeal."], ["Turn out", "prove to be / attend", "The mock turned out to be easier than expected."], ["Turn up", "arrive / appear unexpectedly", "Several PYQ prepositions turned up in the real exam."], ["Work out", "solve / exercise / succeed", "Your 18-day plan will work out brilliantly."]];
+    const PREPOSITIONAL_PHRASES = [["At a loss", "puzzled / not knowing what to do", "He was at a loss when asked about the 73rd Amendment."], ["At a stone's throw", "very near", "The exam center is at a stone's throw from the station."], ["At all events", "whatever happens", "Reach the venue by 9:30 AM at all events."], ["At bay", "kept at a distance", "Daily revision keeps exam anxiety at bay."], ["At daggers drawn", "bitterly hostile", "The two rival factions were at daggers drawn."], ["At ease", "comfortable and relaxed", "Taking 15 mocks will make you feel at ease on Dec 26."], ["At fault", "responsible for an error", "Careless reading, not knowledge, was at fault."], ["At large", "free / uncaptured", "The main suspect is still at large."], ["At loggerheads", "in strong disagreement", "The two committees were at loggerheads over the draft."], ["At one's beck and call", "always ready to obey", "This searchable handbook is at your beck and call."], ["At random", "without a fixed pattern", "Never mark OMR answers at random."], ["At sixes and sevens", "in total disorder", "His notes were at sixes and sevens before he organized them."], ["At stake", "at risk of being lost", "Your merit rank is at stake—stay sharp."], ["At the eleventh hour", "at the very last moment", "Do not start new GS books at the eleventh hour."], ["At variance with", "in disagreement with", "His statement is at variance with the official report."], ["By all means", "certainly / in every possible way", "Use flashcards by all means if they speed up recall."], ["By leaps and bounds", "very rapidly", "His GS score improved by leaps and bounds."], ["By dint of", "by means of hard effort", "She cleared the exam by dint of sheer perseverance."], ["By fits and starts", "irregularly", "Studying by fits and starts never builds retention."], ["By virtue of", "because of / on account of", "He holds the seat by virtue of his seniority."], ["For good", "permanently / forever", "Banish preposition confusion for good."], ["For the sake of", "for the benefit of", "Skip parties for the sake of your December target."], ["In accordance with", "in agreement with rules", "Answer in accordance with the given instructions."], ["In addition to", "besides / as well as", "In addition to Quant, master 150 fixed prepositions."], ["In behalf of / On behalf of", "representing someone", "The secretary spoke on behalf of the entire board."], ["In black and white", "in writing", "Keep your daily study targets in black and white."], ["In cold blood", "deliberately and cruelly", "The witness was attacked in cold blood."], ["In compliance with", "obeying an order/rule", "Carry two photos in compliance with the admit card."], ["In consequence of", "as a result of", "In consequence of heavy fog, the train was delayed."], ["In full swing", "at the highest level of activity", "Your 18-day sprint is now in full swing."], ["In lieu of", "instead of", "He was granted extra leave in lieu of overtime pay."], ["In no time", "very quickly", "You will solve Clerkship Quant in no time."], ["In quest of", "in search of", "Hiuen Tsang traveled to India in quest of Buddhist texts."], ["In spite of", "despite (NEVER 'despite of')", "In spite of starting weak in GS, he scored 27/40."], ["In the long run", "eventually / over time", "Structured reading pays off far more in the long run."], ["In the wake of", "following as a consequence of", "New guidelines were issued in the wake of the review."], ["In vain", "without success", "All his hasty cramming went in vain without revision."], ["In vogue", "in fashion / popular", "Short one-liner GS capsules are in vogue among toppers."], ["On account of", "because of", "The match was delayed on account of a wet outfield."], ["On the brink / verge of", "very close to", "You are on the verge of breaking past 75 marks."], ["Out of the blue", "completely unexpectedly", "A surprise question from Bengal folk dance came out of the blue."], ["Out of sorts", "slightly unwell / irritable", "Take a short walk whenever you feel out of sorts."], ["Under the weather", "feeling slightly ill", "He felt under the weather but still revised light notes."], ["With a view to", "with the aim of (+ V-ing!)", "She revised daily with a view to scoring 25+ in GS."], ["With an eye to", "keeping in mind / aiming at", "Solve mocks with an eye to accuracy, not just attempts."]];
+    const QUESTIONS = [{"id": 1, "topic": "articles", "qtype": "fill", "stem": "He is ______ M.L.A. from a rural constituency in West Bengal.", "options": ["a", "an", "the", "no article"], "ans": 1, "exp": "Abbreviations follow pronunciation, not spelling. 'M.L.A.' starts with the vowel sound 'em', so it takes 'an'."}, {"id": 2, "topic": "articles", "qtype": "fill", "stem": "She is studying at ______ European university this semester.", "options": ["an", "a", "the", "no article"], "ans": 1, "exp": "'European' starts with the consonant sound 'yoo' (/jʊə/), so it takes 'a'."}, {"id": 3, "topic": "articles", "qtype": "fill", "stem": "I found ______ one-rupee coin lying near the gate.", "options": ["an", "the", "a", "no article"], "ans": 2, "exp": "'One' begins with the consonant sound 'wa' (/wʌn/), so it always takes 'a'."}, {"id": 4, "topic": "articles", "qtype": "fill", "stem": "______ rich should always come forward to help ______ poor.", "options": ["A, a", "The, the", "No article, no article", "The, a"], "ans": 1, "exp": "'The + adjective' (the rich, the poor, the blind) represents an entire class as a plural noun."}, {"id": 5, "topic": "articles", "qtype": "fill", "stem": "Kalidasa is often called ______ Shakespeare of India.", "options": ["a", "an", "the", "no article"], "ans": 2, "exp": "When a proper noun is used as a common noun for comparison, it takes 'the'."}, {"id": 6, "topic": "articles", "qtype": "fill", "stem": "After the accident, the injured driver was immediately taken to ______ hospital.", "options": ["a", "the", "an", "no article"], "ans": 3, "exp": "Hospital, school, prison, church, and bed take NO article when visited for their primary purpose."}, {"id": 7, "topic": "articles", "qtype": "fill", "stem": "My friend met with an accident, so I went to ______ hospital to visit him.", "options": ["no article", "the", "a", "an"], "ans": 1, "exp": "Visiting a hospital for a secondary purpose (to meet someone, not as a patient) requires 'the'."}, {"id": 8, "topic": "articles", "qtype": "fill", "stem": "______ higher you climb, ______ cooler it gets.", "options": ["A, a", "The, the", "No article, the", "The, no article"], "ans": 1, "exp": "Double comparative structures showing parallel increase/decrease always use 'the' before both comparatives."}, {"id": 9, "topic": "articles", "qtype": "fill", "stem": "______ Mount Everest is the highest peak in ______ Himalayas.", "options": ["The, the", "No article, the", "The, no article", "No article, no article"], "ans": 1, "exp": "Single peaks (Mount Everest) take NO article, while mountain ranges (the Himalayas) take 'the'."}, {"id": 10, "topic": "articles", "qtype": "fill", "stem": "The committee unanimously elected him ______ Chairman of the board.", "options": ["a", "an", "the", "no article"], "ans": 3, "exp": "After elect, appoint, make, crown, and declare, no article is used before the unique title/post."}, {"id": 11, "topic": "articles", "qtype": "fill", "stem": "He is ______ heir to a vast ancestral estate in Murshidabad.", "options": ["a", "an", "the", "no article"], "ans": 1, "exp": "The 'h' in 'heir' is silent (vowel sound 'air'), so it takes 'an'."}, {"id": 12, "topic": "articles", "qtype": "fill", "stem": "Always speak ______ truth and never tell ______ lie.", "options": ["a, the", "the, a", "the, the", "no article, a"], "ans": 1, "exp": "Fixed English collocations: 'speak the truth' and 'tell a lie'."}, {"id": 13, "topic": "articles", "qtype": "fill", "stem": "She prefers to travel to her office by ______ metro rather than on ______ foot.", "options": ["the, no article", "a, the", "no article, no article", "the, a"], "ans": 2, "exp": "'By + transport' (by metro, by bus) and 'on foot' take NO article."}, {"id": 14, "topic": "articles", "qtype": "fill", "stem": "______ gold found in this mine is of superior quality.", "options": ["No article", "A", "An", "The"], "ans": 3, "exp": "Material nouns take no article in general, but take 'the' when particularized ('The gold found in this mine')."}, {"id": 15, "topic": "articles", "qtype": "fill", "stem": "Of the two candidates, Ritika is clearly ______ more diligent.", "options": ["a", "the", "an", "no article"], "ans": 1, "exp": "In 'of the two' selection structures, the comparative degree takes 'the'."}, {"id": 16, "topic": "articles", "qtype": "fill", "stem": "______ little knowledge is a dangerous thing.", "options": ["A", "The", "An", "No article"], "ans": 0, "exp": "'A little' means 'some (positive sense)'. 'Little' alone means 'hardly any (negative sense)'."}, {"id": 17, "topic": "articles", "qtype": "fill", "stem": "He spent ______ little money he had saved on buying standard books.", "options": ["a", "the", "no article", "an"], "ans": 1, "exp": "'The little' means 'not much, but all that is available' (here defined by the clause 'he had saved')."}, {"id": 18, "topic": "articles", "qtype": "fill", "stem": "It was too heavy ______ box for the child to lift alone.", "options": ["the", "a", "an", "no article"], "ans": 1, "exp": "Structure: 'too / so / how / as + adjective + a/an + singular countable noun' ('too heavy a box')."}, {"id": 19, "topic": "articles", "qtype": "error", "stem": "[Error Spotting] (A) The principal and the secretary / (B) has arrived / (C) to inaugurate the seminar. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 1, "exp": "'The' is repeated before both nouns ('The principal and the secretary'), indicating TWO distinct people, so the verb must be plural: 'have arrived'."}, {"id": 20, "topic": "articles", "qtype": "error", "stem": "[Error Spotting] (A) What kind of a man / (B) would refuse to help / (C) his own neighbor in distress? / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "Do NOT use 'a/an' after 'kind of', 'sort of', or 'type of'. Correct form: 'What kind of man'."}, {"id": 21, "topic": "articles", "qtype": "error", "stem": "[Error Spotting] (A) The English is spoken / (B) as an official language / (C) in many countries across the world. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "Names of languages take NO article ('English is spoken'). 'The English' refers to the English people."}, {"id": 22, "topic": "articles", "qtype": "error", "stem": "[Error Spotting] (A) He is suffering from / (B) the cholera and has been / (C) advised complete bed rest. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 1, "exp": "Names of diseases take NO article ('suffering from cholera'). Exceptions: the measles, the mumps, the flu, the plague."}, {"id": 23, "topic": "articles", "qtype": "improve", "stem": "[Sentence Improvement] She plays [sitar] with remarkable grace every evening.", "options": ["a sitar", "the sitar", "an sitar", "No improvement"], "ans": 1, "exp": "Musical instruments preceded by 'play' always take the definite article 'the' ('plays the sitar')."}, {"id": 24, "topic": "articles", "qtype": "improve", "stem": "[Sentence Improvement] [A black and a white cow] is grazing peacefully in the meadow.", "options": ["A black and white cow", "The black and a white cow", "Black and white cow", "No improvement"], "ans": 0, "exp": "The singular verb 'is grazing' requires ONE cow. Removing the second 'a' ('A black and white cow') makes it singular."}, {"id": 25, "topic": "articles", "qtype": "improve", "stem": "[Sentence Improvement] He lodged [a F.I.R.] at the nearest police station.", "options": ["the F.I.R.", "an F.I.R.", "F.I.R.", "No improvement"], "ans": 1, "exp": "'F.I.R.' begins with the vowel sound 'ef', so it takes 'an' ('an F.I.R.')."}, {"id": 26, "topic": "prepositions", "qtype": "fill", "stem": "The old man died ______ cholera last summer.", "options": ["from", "with", "of", "by"], "ans": 2, "exp": "Use 'die of' for diseases (cholera, cancer, malaria). Use 'die from' for external causes (overwork, wounds)."}, {"id": 27, "topic": "prepositions", "qtype": "fill", "stem": "This silk saree is far superior ______ the one we saw earlier.", "options": ["than", "from", "to", "over"], "ans": 2, "exp": "Latin comparatives ending in '-ior' (superior, inferior, senior, junior, prior) always take 'to', never 'than'."}, {"id": 28, "topic": "prepositions", "qtype": "fill", "stem": "I congratulate you ______ your grand success in the examination.", "options": ["for", "on", "about", "with"], "ans": 1, "exp": "'Congratulate' always takes 'on' (congratulate someone on something), never 'for'."}, {"id": 29, "topic": "prepositions", "qtype": "fill", "stem": "You must avail yourself ______ every opportunity to revise GS.", "options": ["with", "from", "of", "to"], "ans": 2, "exp": "'Avail' takes a reflexive pronoun + 'of' ('avail yourself of')."}, {"id": 30, "topic": "prepositions", "qtype": "fill", "stem": "The father was blind ______ his son's obvious shortcomings.", "options": ["in", "of", "to", "with"], "ans": 2, "exp": "'Blind to' is figurative (ignoring faults). 'Blind in' is physical (blind in one eye)."}, {"id": 31, "topic": "prepositions", "qtype": "fill", "stem": "He deals ______ wholesale rice and pulses in Burrabazar.", "options": ["with", "in", "at", "about"], "ans": 1, "exp": "'Deal in' = trade/business in a commodity. 'Deal with' = handle a person, problem, or topic."}, {"id": 32, "topic": "prepositions", "qtype": "fill", "stem": "The jury acquitted the accused ______ all charges of theft.", "options": ["from", "with", "of", "off"], "ans": 2, "exp": "Both 'accuse' and 'acquit' take the fixed preposition 'of'."}, {"id": 33, "topic": "prepositions", "qtype": "fill", "stem": "She has been preparing for WBPSC Clerkship ______ January.", "options": ["for", "from", "since", "by"], "ans": 2, "exp": "'Since' marks a specific starting point in time (since January); 'for' marks a duration."}, {"id": 34, "topic": "prepositions", "qtype": "fill", "stem": "Distribute these practice sheets ______ the five students sitting in the front row.", "options": ["between", "among", "beside", "into"], "ans": 1, "exp": "'Among' is used for more than two people/items; 'between' is for two."}, {"id": 35, "topic": "prepositions", "qtype": "fill", "stem": "The teacher was angry ______ the boy's disrespectful behavior.", "options": ["with", "on", "at", "upon"], "ans": 2, "exp": "Use 'angry with' a person, but 'angry at' a thing, action, or behavior."}, {"id": 36, "topic": "prepositions", "qtype": "fill", "stem": "We must abide ______ the guidelines issued by the commission.", "options": ["with", "to", "by", "on"], "ans": 2, "exp": "'Abide by' is a fixed preposition meaning to obey rules or decisions."}, {"id": 37, "topic": "prepositions", "qtype": "fill", "stem": "Cheese and butter are made ______ milk.", "options": ["of", "from", "with", "by"], "ans": 1, "exp": "'Made from' is used when the original substance changes form/chemically. 'Made of' is for physical change (table made of wood)."}, {"id": 38, "topic": "prepositions", "qtype": "fill", "stem": "The boy jumped ______ the pond to save the drowning puppy.", "options": ["in", "on", "into", "at"], "ans": 2, "exp": "'Into' denotes motion from outside to inside; 'in' denotes static position."}, {"id": 39, "topic": "prepositions", "qtype": "fill", "stem": "He is confident ______ scoring above 25 in English.", "options": ["for", "to", "of", "about"], "ans": 2, "exp": "'Confident' takes 'of' + noun/gerund ('confident of scoring')."}, {"id": 40, "topic": "prepositions", "qtype": "fill", "stem": "Please refrain ______ making noise inside the reading room.", "options": ["to", "of", "from", "against"], "ans": 2, "exp": "Verbs of restraint (refrain, abstain, prevent, prohibit, debar) take 'from' + V-ing."}, {"id": 41, "topic": "prepositions", "qtype": "fill", "stem": "The doctor advised him to abstain ______ oily food.", "options": ["of", "from", "with", "off"], "ans": 1, "exp": "'Abstain from' means to keep away from a habit, food, or drink."}, {"id": 42, "topic": "prepositions", "qtype": "fill", "stem": "She is very good ______ solving percentage problems quickly.", "options": ["in", "on", "at", "with"], "ans": 2, "exp": "Always use 'good at' / 'bad at' / 'quick at' for skills, and 'weak in' / 'proficient in' for subjects."}, {"id": 43, "topic": "prepositions", "qtype": "fill", "stem": "The tiger was shot dead ______ the hunter ______ a rifle.", "options": ["with, by", "by, with", "by, by", "from, with"], "ans": 1, "exp": "Use 'by' for the agent/doer (by the hunter) and 'with' for the instrument (with a rifle)."}, {"id": 44, "topic": "prepositions", "qtype": "fill", "stem": "______ knowing English and Bengali, she can also speak Hindi fluently.", "options": ["Beside", "Besides", "Between", "Beyond"], "ans": 1, "exp": "'Besides' = in addition to. 'Beside' = next to / by the side of."}, {"id": 45, "topic": "prepositions", "qtype": "fill", "stem": "The manager finally agreed ______ our proposal for flexible hours.", "options": ["with", "to", "on", "for"], "ans": 1, "exp": "'Agree to' a proposal/plan; 'agree with' a person; 'agree on' a point."}, {"id": 46, "topic": "prepositions", "qtype": "fill", "stem": "The office remains open between 10 AM ______ 5 PM.", "options": ["to", "till", "and", "until"], "ans": 2, "exp": "'Between' is ALWAYS paired with 'and', never 'to'."}, {"id": 47, "topic": "prepositions", "qtype": "fill", "stem": "He parted ______ his beloved ancestral watch with a heavy heart.", "options": ["from", "with", "of", "by"], "ans": 1, "exp": "'Part with' = give up a thing/possession. 'Part from' = separate from a person."}, {"id": 48, "topic": "prepositions", "qtype": "fill", "stem": "True happiness consists ______ contentment rather than wealth.", "options": ["of", "in", "with", "on"], "ans": 1, "exp": "'Consist in' means 'lies in / has its essence in'. 'Consist of' means 'is composed of'."}, {"id": 49, "topic": "prepositions", "qtype": "fill", "stem": "A quiet room is highly conducive ______ deep concentration.", "options": ["for", "with", "to", "in"], "ans": 2, "exp": "'Conducive' always takes the fixed preposition 'to'."}, {"id": 50, "topic": "prepositions", "qtype": "fill", "stem": "His careless argument was completely devoid ______ factual proof.", "options": ["from", "with", "of", "in"], "ans": 2, "exp": "'Devoid' always takes 'of' ('devoid of logic/proof')."}, {"id": 51, "topic": "prepositions", "qtype": "fill", "stem": "The team discussed ______ the new strategy for over two hours.", "options": ["about", "on", "over", "no preposition"], "ans": 3, "exp": "'Discuss' is transitive and takes NO preposition in active voice ('discussed the strategy')."}, {"id": 52, "topic": "prepositions", "qtype": "fill", "stem": "He could not cope ______ the sudden surge in workload.", "options": ["up with", "with", "to", "against"], "ans": 1, "exp": "Always 'cope with'—'cope up with' is a classic exam error."}, {"id": 53, "topic": "prepositions", "qtype": "fill", "stem": "Despite ______ heavy traffic, we reached the examination center on time.", "options": ["of", "with", "to", "no preposition"], "ans": 3, "exp": "'Despite' never takes 'of' (it equals 'in spite of')."}, {"id": 54, "topic": "prepositions", "qtype": "fill", "stem": "The candidate is liable ______ any damage caused to the computer terminal.", "options": ["to", "for", "with", "of"], "ans": 1, "exp": "'Liable for' = legally responsible for. 'Liable to' = prone/subject to (e.g., liable to error)."}, {"id": 55, "topic": "prepositions", "qtype": "fill", "stem": "His handwriting is well known ______ every teacher in the school.", "options": ["by", "with", "to", "for"], "ans": 2, "exp": "In passive voice, 'known' always takes 'to' ('known to me'), never 'by'."}, {"id": 56, "topic": "prepositions", "qtype": "fill", "stem": "Please write your roll number ______ black ballpoint ink.", "options": ["with", "by", "in", "from"], "ans": 2, "exp": "Use 'write in ink / in pencil' (material/medium), but 'write with a pen' (instrument)."}, {"id": 57, "topic": "prepositions", "qtype": "fill", "stem": "The accused was convicted ______ financial fraud by the special court.", "options": ["for", "with", "of", "in"], "ans": 2, "exp": "'Convict' takes 'of' ('convicted of fraud'). Compare: 'charged with'."}, {"id": 58, "topic": "prepositions", "qtype": "fill", "stem": "He is well versed ______ the constitutional history of India.", "options": ["at", "in", "with", "on"], "ans": 1, "exp": "'Versed in' means experienced or skilled in a subject."}, {"id": 59, "topic": "prepositions", "qtype": "fill", "stem": "Rickets occurs when a child's diet is deficient ______ Vitamin D.", "options": ["of", "from", "in", "with"], "ans": 2, "exp": "'Deficient' always takes 'in' ('deficient in Vitamin D')."}, {"id": 60, "topic": "prepositions", "qtype": "fill", "stem": "The committee will enquire ______ the cause of the bridge collapse.", "options": ["about", "into", "for", "on"], "ans": 1, "exp": "'Enquire into' means to investigate formally. 'Enquire about/after' means to ask about."}, {"id": 61, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) The committee comprised of / (B) five retired judges / (C) and two senior advocates. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "In active voice, 'comprise' takes NO 'of' ('The committee comprised five judges'). Use 'of' only in passive ('is comprised of') or with 'consist of'."}, {"id": 62, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) She resembles with / (B) her maternal grandmother / (C) in both voice and manners. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "'Resemble' takes NO preposition ('She resembles her maternal grandmother')."}, {"id": 63, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) We ordered for / (B) two cups of Darjeeling tea / (C) during our afternoon break. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "As a verb, 'order' takes NO 'for' ('We ordered two cups of tea'). As a noun, 'an order for tea' is fine."}, {"id": 64, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) The police are investigating into / (B) the mysterious disappearance / (C) of the antique manuscript. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "'Investigate' already means 'look into', so adding 'into' is redundant. Correct: 'investigating the disappearance'."}, {"id": 65, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) He entered into / (B) the examination hall / (C) five minutes before the bell. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "Do not use 'into' with 'enter' for physical spaces ('entered the hall'). Use 'enter into' for agreements or discussions."}, {"id": 66, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) I prefer reading concise notes / (B) than watching long / (C) unfocused video lectures. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 1, "exp": "'Prefer' always takes 'to', never 'than' ('prefer reading... to watching...')."}, {"id": 67, "topic": "prepositions", "qtype": "error", "stem": "[Error Spotting] (A) Ram was married with / (B) a brilliant doctor / (C) from North Kolkata. / (D) No error", "options": ["Part (A)", "Part (B)", "Part (C)", "No error"], "ans": 0, "exp": "In passive voice, 'married' takes 'to', never 'with' ('Ram was married to a doctor'). In active voice, no preposition ('Ram married Sita')."}, {"id": 68, "topic": "prepositions", "qtype": "improve", "stem": "[Sentence Improvement] He disposed [off] all his outdated magazines before moving.", "options": ["of", "away", "out", "No improvement"], "ans": 0, "exp": "'Dispose' always takes single-f 'of' ('disposed of'), never double-f 'off'."}, {"id": 69, "topic": "prepositions", "qtype": "improve", "stem": "[Sentence Improvement] The train arrived [at] Howrah station right on time.", "options": ["in", "to", "on", "No improvement"], "ans": 3, "exp": "'Arrive at' is correct for specific points/stations/airports; 'arrive in' is used for large cities or countries."}, {"id": 70, "topic": "prepositions", "qtype": "improve", "stem": "[Sentence Improvement] I am eagerly awaiting [for] the official WBPSC notification.", "options": ["awaiting to", "awaiting", "waiting", "No improvement"], "ans": 1, "exp": "'Await' = 'wait for', so 'awaiting for' is redundant. Correct: 'awaiting the official notification'."}, {"id": 71, "topic": "phrasal", "qtype": "fill", "stem": "The match had to be called ______ due to incessant rain.", "options": ["out", "on", "off", "up"], "ans": 2, "exp": "'Call off' means to cancel. 'Call on' means to visit someone."}, {"id": 72, "topic": "phrasal", "qtype": "fill", "stem": "I came ______ a rare collection of WBPSC PYQs at College Street.", "options": ["over", "across", "into", "by"], "ans": 1, "exp": "'Come across' means to meet or find unexpectedly by chance."}, {"id": 73, "topic": "phrasal", "qtype": "fill", "stem": "Cholera broke ______ in the flood-hit villages last month.", "options": ["down", "into", "out", "up"], "ans": 2, "exp": "'Break out' means to start suddenly (used for epidemics, fires, wars)."}, {"id": 74, "topic": "phrasal", "qtype": "fill", "stem": "Firefighters worked bravely to put ______ the blaze within an hour.", "options": ["off", "out", "down", "away"], "ans": 1, "exp": "'Put out' = extinguish fire/light. 'Put off' = postpone."}, {"id": 75, "topic": "phrasal", "qtype": "fill", "stem": "Never put ______ until tomorrow what you can revise today.", "options": ["out", "up", "off", "down"], "ans": 2, "exp": "'Put off' means to postpone or delay."}, {"id": 76, "topic": "phrasal", "qtype": "fill", "stem": "I cannot put ______ with such careless attitude during the final sprint.", "options": ["on", "up", "out", "over"], "ans": 1, "exp": "'Put up with' is a fixed phrasal verb meaning to tolerate or endure."}, {"id": 77, "topic": "phrasal", "qtype": "fill", "stem": "The evidence clearly bears ______ the witness's testimony.", "options": ["with", "out", "up", "down"], "ans": 1, "exp": "'Bear out' means to confirm or corroborate a claim/statement."}, {"id": 78, "topic": "phrasal", "qtype": "fill", "stem": "Raja Ram Mohan Roy helped bring ______ major social reforms in Bengal.", "options": ["up", "about", "in", "off"], "ans": 1, "exp": "'Bring about' means to cause something to happen."}, {"id": 79, "topic": "phrasal", "qtype": "fill", "stem": "Never look ______ upon anyone who is still learning the basics.", "options": ["up", "into", "down", "after"], "ans": 2, "exp": "'Look down upon' means to despise or regard someone as inferior."}, {"id": 80, "topic": "phrasal", "qtype": "fill", "stem": "The government must do ______ with outdated bureaucratic delays.", "options": ["out", "away", "off", "over"], "ans": 1, "exp": "'Do away with' means to abolish or get rid of completely."}, {"id": 81, "topic": "phrasal", "qtype": "fill", "stem": "She takes ______ her mother in both appearance and patience.", "options": ["over", "after", "up", "in"], "ans": 1, "exp": "'Take after' means to resemble a parent or older relative."}, {"id": 82, "topic": "phrasal", "qtype": "fill", "stem": "The manager turned ______ his request for an unscheduled transfer.", "options": ["off", "out", "down", "up"], "ans": 2, "exp": "'Turn down' means to reject an offer, application, or request."}, {"id": 83, "topic": "phrasal", "qtype": "fill", "stem": "I could hardly make ______ his scribbled signature at the bottom.", "options": ["up", "out", "for", "off"], "ans": 1, "exp": "'Make out' means to understand or decipher."}, {"id": 84, "topic": "phrasal", "qtype": "fill", "stem": "The two brothers fell ______ over the division of ancestral land.", "options": ["in", "off", "out", "through"], "ans": 2, "exp": "'Fall out' means to quarrel or argue."}, {"id": 85, "topic": "phrasal", "qtype": "fill", "stem": "He soon got ______ the disappointment of his low first mock score.", "options": ["through", "over", "into", "by"], "ans": 1, "exp": "'Get over' means to recover from an illness, shock, or setback."}, {"id": 86, "topic": "phrasal", "qtype": "fill", "stem": "Soldiers are trained to carry ______ orders without hesitation.", "options": ["on", "out", "over", "away"], "ans": 1, "exp": "'Carry out' means to execute or obey an order or plan."}, {"id": 87, "topic": "phrasal", "qtype": "fill", "stem": "She revised daily with a view to ______ 25+ in General Studies.", "options": ["score", "scoring", "scored", "have scored"], "ans": 1, "exp": "The prepositional phrase 'with a view to' is ALWAYS followed by a gerund (V-ing): 'with a view to scoring'."}, {"id": 88, "topic": "phrasal", "qtype": "fill", "stem": "He cleared the tough examination by ______ of sheer perseverance.", "options": ["virtue", "dint", "way", "means"], "ans": 1, "exp": "'By dint of' means 'by means of hard effort'. ('By virtue of' means 'because of a quality/position')."}, {"id": 89, "topic": "phrasal", "qtype": "fill", "stem": "He was granted compensatory leave in ______ of working on Sunday.", "options": ["spite", "lieu", "quest", "wake"], "ans": 1, "exp": "'In lieu of' is a standard prepositional phrase meaning 'instead of'."}, {"id": 90, "topic": "phrasal", "qtype": "fill", "stem": "His disorganized notes were all at ______ and sevens before he built this planner.", "options": ["fives", "sixes", "eights", "nines"], "ans": 1, "exp": "'At sixes and sevens' is an idiom meaning 'in total disorder or confusion'."}, {"id": 91, "topic": "phrasal", "qtype": "fill", "stem": "The thieves broke ______ the locked jewelry store after midnight.", "options": ["out", "down", "into", "off"], "ans": 2, "exp": "'Break into' means to enter a building forcibly (burglary)."}, {"id": 92, "topic": "phrasal", "qtype": "fill", "stem": "Lack of sleep will soon tell ______ your memory recall in the exam.", "options": ["on", "upon", "over", "at"], "ans": 1, "exp": "'Tell upon' means to have a noticeable adverse effect on health or performance."}, {"id": 93, "topic": "phrasal", "qtype": "fill", "stem": "I look forward to ______ your name in the WBPSC merit list.", "options": ["see", "seeing", "seen", "saw"], "ans": 1, "exp": "'Look forward to' ends in the preposition 'to', so it must be followed by a gerund (V-ing): 'seeing'."}, {"id": 94, "topic": "phrasal", "qtype": "fill", "stem": "The bus broke ______ halfway to the examination center.", "options": ["out", "into", "down", "up"], "ans": 2, "exp": "'Break down' means to stop functioning (for vehicles/machines) or lose emotional control."}, {"id": 95, "topic": "phrasal", "qtype": "fill", "stem": "You should cut ______ on late-night mobile usage until December 26.", "options": ["off", "out", "down", "up"], "ans": 2, "exp": "'Cut down (on)' means to reduce consumption or usage."}, {"id": 96, "topic": "phrasal", "qtype": "fill", "stem": "The senior officer will look ______ the complaint immediately.", "options": ["for", "after", "into", "up"], "ans": 2, "exp": "'Look into' means to investigate thoroughly."}, {"id": 97, "topic": "phrasal", "qtype": "fill", "stem": "Winter has firmly set ______ across southern West Bengal.", "options": ["up", "in", "out", "off"], "ans": 1, "exp": "'Set in' means to begin and seem likely to continue (used for seasons/weather)."}, {"id": 98, "topic": "phrasal", "qtype": "fill", "stem": "We were completely taken ______ by the surprisingly simple Arithmetic section.", "options": ["over", "aback", "up", "after"], "ans": 1, "exp": "'Taken aback' (always passive) means shocked or surprised."}, {"id": 99, "topic": "phrasal", "qtype": "improve", "stem": "[Sentence Improvement] He is accustomed to [wake up] at 7:30 AM every morning.", "options": ["waking up", "woke up", "waken up", "No improvement"], "ans": 0, "exp": "'Accustomed to' takes a gerund (V-ing) after the preposition 'to': 'accustomed to waking up'."}, {"id": 100, "topic": "phrasal", "qtype": "improve", "stem": "[Sentence Improvement] [In spite] the dense fog, the morning express arrived on time.", "options": ["Despite of", "In spite of", "Although of", "No improvement"], "ans": 1, "exp": "Always 'In spite of' (three words) or 'Despite' (one word, never 'despite of')."}];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    /* Tab Switching & Print */
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${target}`).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+    /* Prepositional Phrases */
+    function renderPhrases() {
+      document.getElementById("phrases-tbody").innerHTML = PREPOSITIONAL_PHRASES.map(([p, m, e]) => `
+        <tr>
+          <td><strong>${p}</strong></td>
+          <td>${m}</td>
+          <td class="ex">${e}</td>
+        </tr>
+      `).join("");
+    }
+
+    /* Fixed Prepositions Dictionary (500+) */
+    const STORAGE_FP_STARS = "wb_fp_stars_v2";
+    let fpStars = safeLoad(STORAGE_FP_STARS, {});
+    let activeLetter = "ALL";
+    let searchTerm = "";
+    let fpWeakOnly = false;
+
+    function buildAlphaBar() {
+      const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+      document.getElementById("alpha-bar").innerHTML = letters.map(l =>
+        `<button class="alpha-btn ${l === "ALL" ? "active" : ""}" data-letter="${l}" type="button">${l}</button>`
+      ).join("");
+    }
+
+    function renderDictionary() {
+      const tbody = document.getElementById("dict-tbody");
+      const countEl = document.getElementById("dict-count");
+      const starCount = Object.values(fpStars).filter(Boolean).length;
+      document.getElementById("fp-star-count").textContent = String(starCount);
+      const q = searchTerm.trim().toLowerCase();
+
+      const filtered = FIXED_PREPOSITIONS.filter(([word, prep, meaning, ex]) => {
+        const key = `${word}::${prep}`;
+        if (fpWeakOnly && !fpStars[key]) return false;
+        const matchLetter = activeLetter === "ALL" || word.toUpperCase().startsWith(activeLetter);
+        const matchSearch = !q ||
+          word.toLowerCase().includes(q) ||
+          prep.toLowerCase().includes(q) ||
+          meaning.toLowerCase().includes(q) ||
+          ex.toLowerCase().includes(q);
+        return matchLetter && matchSearch;
+      });
+
+      countEl.textContent = `Showing ${filtered.length} of ${FIXED_PREPOSITIONS.length} entries`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 18px; color: var(--ink-muted);">No matching fixed prepositions found. Clear the filter or star items first.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(([word, prep, meaning, ex]) => {
+        const key = `${word}::${prep}`;
+        const starred = Boolean(fpStars[key]);
+        return `
+          <tr>
+            <td style="text-align:center;">
+              <button class="star-btn ${starred ? "starred" : ""}" data-fp-key="${key.replace(/"/g, "&quot;")}" type="button" aria-label="Star ${word} ${prep}">★</button>
+            </td>
+            <td><strong>${word}</strong> <span class="prep-pill">${prep}</span></td>
+            <td>${meaning}</td>
+            <td class="ex">${ex}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("alpha-bar").addEventListener("click", e => {
+      const btn = e.target.closest(".alpha-btn");
+      if (!btn) return;
+      document.querySelectorAll(".alpha-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLetter = btn.dataset.letter;
+      renderDictionary();
+    });
+
+    document.getElementById("dict-search").addEventListener("input", e => {
+      searchTerm = e.target.value;
+      renderDictionary();
+    });
+
+    document.getElementById("fp-weak-btn").addEventListener("click", e => {
+      fpWeakOnly = !fpWeakOnly;
+      e.currentTarget.classList.toggle("active", fpWeakOnly);
+      renderDictionary();
+    });
+
+    document.getElementById("dict-tbody").addEventListener("click", e => {
+      const btn = e.target.closest(".star-btn");
+      if (!btn) return;
+      const key = btn.dataset.fpKey;
+      fpStars[key] = !fpStars[key];
+      safeSave(STORAGE_FP_STARS, fpStars);
+      renderDictionary();
+    });
+
+    /* Phrasal Verbs Dictionary (150+) */
+    const STORAGE_PV_STARS = "wb_pv_stars_v2";
+    let pvStars = safeLoad(STORAGE_PV_STARS, {});
+    let pvSearch = "";
+    let pvWeakOnly = false;
+
+    function renderPhrasalVerbs() {
+      const tbody = document.getElementById("phrasal-tbody");
+      const countEl = document.getElementById("pv-count");
+      const starCount = Object.values(pvStars).filter(Boolean).length;
+      document.getElementById("pv-star-count").textContent = String(starCount);
+      const q = pvSearch.trim().toLowerCase();
+
+      const filtered = PHRASAL_VERBS.filter(([pv, meaning, ex]) => {
+        if (pvWeakOnly && !pvStars[pv]) return false;
+        return !q ||
+          pv.toLowerCase().includes(q) ||
+          meaning.toLowerCase().includes(q) ||
+          ex.toLowerCase().includes(q);
+      });
+
+      countEl.textContent = `Showing ${filtered.length} of ${PHRASAL_VERBS.length} entries`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 18px; color: var(--ink-muted);">No matching phrasal verbs found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(([pv, meaning, ex]) => {
+        const starred = Boolean(pvStars[pv]);
+        return `
+          <tr>
+            <td style="text-align:center;">
+              <button class="star-btn ${starred ? "starred" : ""}" data-pv-key="${pv.replace(/"/g, "&quot;")}" type="button" aria-label="Star ${pv}">★</button>
+            </td>
+            <td><strong>${pv}</strong></td>
+            <td>${meaning}</td>
+            <td class="ex">${ex}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("pv-search").addEventListener("input", e => {
+      pvSearch = e.target.value;
+      renderPhrasalVerbs();
+    });
+
+    document.getElementById("pv-weak-btn").addEventListener("click", e => {
+      pvWeakOnly = !pvWeakOnly;
+      e.currentTarget.classList.toggle("active", pvWeakOnly);
+      renderPhrasalVerbs();
+    });
+
+    document.getElementById("phrasal-tbody").addEventListener("click", e => {
+      const btn = e.target.closest(".star-btn");
+      if (!btn) return;
+      const key = btn.dataset.pvKey;
+      pvStars[key] = !pvStars[key];
+      safeSave(STORAGE_PV_STARS, pvStars);
+      renderPhrasalVerbs();
+    });
+
+    /* Interactive Mock Engine (100 Qs) */
+    const STORAGE_KEY_MOCK = "wb_eng_art_prep_mock_v2";
+    let userAnswers = safeLoad(STORAGE_KEY_MOCK, {});
+    let currentTopic = "all";
+    let currentSet = "all";
+    let currentQType = "all";
+    let timerSec = 0;
+    let timerInterval = null;
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter(q => {
+        if (currentTopic !== "all" && q.topic !== currentTopic) return false;
+        if (currentQType !== "all" && q.qtype !== currentQType) return false;
+        if (currentSet !== "all") {
+          const s = Number(currentSet);
+          const minId = (s - 1) * 25 + 1;
+          const maxId = s * 25;
+          if (q.id < minId || q.id > maxId) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateMockStats() {
+      let answered = 0, correct = 0, wrong = 0;
+      QUESTIONS.forEach(q => {
+        if (userAnswers[q.id] !== undefined) {
+          answered++;
+          if (userAnswers[q.id] === q.ans) correct++;
+          else wrong++;
+        }
+      });
+      const score = (correct - wrong * 0.25).toFixed(2);
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById("stat-answered").textContent = `${answered} / ${QUESTIONS.length}`;
+      document.getElementById("stat-correct").textContent = String(correct);
+      document.getElementById("stat-wrong").textContent = String(wrong);
+      document.getElementById("stat-score").textContent = score;
+      document.getElementById("stat-acc").textContent = `${acc}%`;
+    }
+
+    function formatTopicLabel(t) {
+      if (t === "articles") return "Articles";
+      if (t === "prepositions") return "Prepositions";
+      return "Phrasal & Idioms";
+    }
+
+    function formatTypeLabel(qt) {
+      if (qt === "error") return "Error Spotting";
+      if (qt === "improve") return "Improvement";
+      return "Fill in Blank";
+    }
+
+    function renderQuestions() {
+      const list = document.getElementById("q-list");
+      const letters = ["A", "B", "C", "D"];
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="q-card" style="text-align:center; color: var(--ink-muted);">No questions match this filter combination. Try selecting "All" in one of the filters above.</div>`;
+        updateMockStats();
+        return;
+      }
+
+      list.innerHTML = filtered.map(q => {
+        const picked = userAnswers[q.id];
+        const isAnswered = picked !== undefined;
+        const isCorrect = isAnswered && picked === q.ans;
+        const cardCls = isAnswered ? (isCorrect ? "answered-correct" : "answered-wrong") : "";
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          let optCls = "";
+          if (isAnswered) {
+            if (idx === q.ans) optCls = "is-correct";
+            else if (idx === picked && picked !== q.ans) optCls = "is-wrong";
+          }
+          return `
+            <button class="opt-btn ${optCls}" data-qid="${q.id}" data-idx="${idx}" type="button" ${isAnswered ? "disabled" : ""}>
+              <span class="opt-letter">${letters[idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const expHtml = isAnswered ? `
+          <div class="exp-box ${isCorrect ? "exp-correct" : "exp-wrong"}">
+            <div class="exp-title">
+              ${isCorrect ? "✓ Correct!" : `✕ Incorrect — Correct Answer: (${letters[q.ans]}) ${q.options[q.ans]}`}
+            </div>
+            <div>${q.exp}</div>
+          </div>
+        ` : "";
+
+        return `
+          <article class="q-card ${cardCls}">
+            <div class="q-head">
+              <span class="q-num">Question ${q.id}</span>
+              <div class="q-tags">
+                <span class="q-tag">${formatTopicLabel(q.topic)}</span>
+                <span class="q-tag">${formatTypeLabel(q.qtype)}</span>
+              </div>
+            </div>
+            <div class="q-stem">${q.stem}</div>
+            <div class="options-grid">${optionsHtml}</div>
+            ${expHtml}
+          </article>
+        `;
+      }).join("");
+
+      updateMockStats();
+    }
+
+    document.getElementById("q-list").addEventListener("click", e => {
+      const btn = e.target.closest(".opt-btn");
+      if (!btn || btn.disabled) return;
+      const qid = Number(btn.dataset.qid);
+      const idx = Number(btn.dataset.idx);
+      userAnswers[qid] = idx;
+      safeSave(STORAGE_KEY_MOCK, userAnswers);
+      renderQuestions();
+    });
+
+    document.getElementById("mock-filters").addEventListener("click", e => {
+      const pill = e.target.closest(".pill-btn");
+      if (!pill) return;
+      document.querySelectorAll("#mock-filters .pill-btn").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentTopic = pill.dataset.topic;
+      renderQuestions();
+    });
+
+    document.getElementById("set-filters").addEventListener("click", e => {
+      const pill = e.target.closest(".pill-btn");
+      if (!pill) return;
+      document.querySelectorAll("#set-filters .pill-btn").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentSet = pill.dataset.set;
+      renderQuestions();
+    });
+
+    document.getElementById("type-filters").addEventListener("click", e => {
+      const pill = e.target.closest(".pill-btn");
+      if (!pill) return;
+      document.querySelectorAll("#type-filters .pill-btn").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentQType = pill.dataset.qtype;
+      renderQuestions();
+    });
+
+    document.getElementById("reveal-all-btn").addEventListener("click", () => {
+      getFilteredQuestions().forEach(q => {
+        if (userAnswers[q.id] === undefined) userAnswers[q.id] = q.ans;
+      });
+      safeSave(STORAGE_KEY_MOCK, userAnswers);
+      renderQuestions();
+    });
+
+    document.getElementById("reset-mock-btn").addEventListener("click", () => {
+      userAnswers = {};
+      safeSave(STORAGE_KEY_MOCK, userAnswers);
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-toggle-btn").textContent = "Start Timer";
+      }
+      timerSec = 0;
+      document.getElementById("timer-display").textContent = "00:00";
+      renderQuestions();
+    });
+
+    document.getElementById("timer-toggle-btn").addEventListener("click", () => {
+      const btn = document.getElementById("timer-toggle-btn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Resume Timer";
+      } else {
+        btn.textContent = "Pause Timer";
+        timerInterval = setInterval(() => {
+          timerSec++;
+          const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+          const s = String(timerSec % 60).padStart(2, "0");
+          document.getElementById("timer-display").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    });
+
+    /* Init */
+    renderPhrases();
+    buildAlphaBar();
+    renderDictionary();
+    renderPhrasalVerbs();
+    renderQuestions();
+  </script>
+</body>
+</html>

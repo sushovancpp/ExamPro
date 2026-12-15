@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WBPSC Clerkship · 18-Day Sprint (Dec 8 – Dec 25)</title>
+  <style>
+    :root {
+      --bg-pure: #000000;
+      --bg-elevated: #111113;
+      --bg-card: #161618;
+      --bg-card-hover: #1c1c1f;
+      --bg-pill: rgba(255, 255, 255, 0.08);
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --text-primary: #F5F5F7;
+      --text-secondary: #A1A1A6;
+      --text-tertiary: #6E6E73;
+      --accent-blue: #0A84FF;
+      --accent-green: #30D158;
+      --accent-orange: #FF9F0A;
+      --accent-red: #FF453A;
+      --accent-purple: #BF5AF2;
+      --accent-teal: #64D2FF;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: var(--font-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    /* Header */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4.5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      max-width: 620px;
+    }
+
+    .clock-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .clock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+    }
+
+    /* Target Score Strip */
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .target-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .target-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .target-score {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-note {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.35;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .badge-red { background: rgba(255, 69, 58, 0.16); color: var(--accent-red); }
+    .badge-orange { background: rgba(255, 159, 10, 0.16); color: var(--accent-orange); }
+    .badge-green { background: rgba(48, 209, 88, 0.16); color: var(--accent-green); }
+    .badge-blue { background: rgba(10, 132, 255, 0.16); color: var(--accent-blue); }
+    .badge-purple { background: rgba(191, 90, 242, 0.16); color: var(--accent-purple); }
+
+    /* Apple Segmented Control (Tabs) */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 22px 0 24px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: #1C1C1E;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: #2C2C2E;
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .progress-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-bar-wrap {
+      width: 120px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Allocation Bar */
+    .allocation-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .alloc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .alloc-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+
+    .alloc-seg-gk { background: var(--accent-red); width: 52%; }
+    .alloc-seg-mock { background: var(--accent-blue); width: 24%; }
+    .alloc-seg-eng { background: var(--accent-orange); width: 14%; }
+    .alloc-seg-quant { background: var(--accent-green); width: 10%; }
+
+    .alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Routine Timeline (Tab 1) */
+    .routine-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-family: var(--font-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 165px 1fr auto;
+      gap: 16px;
+      align-items: start;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .slot-card:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .slot-card.is-break {
+      background: #0c0c0e;
+      border-color: var(--border-subtle);
+      padding: 12px 18px;
+    }
+
+    .slot-card.is-now {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.25);
+    }
+
+    .slot-card.is-done {
+      opacity: 0.58;
+    }
+
+    .slot-time {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slot-duration {
+      font-family: var(--font-text);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .slot-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .slot-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .slot-subtasks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .check-btn:hover {
+      border-color: var(--accent-green);
+    }
+
+    .check-btn.checked {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #000000;
+    }
+
+    /* Tab 2: Filters & Day-Wise Cards */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-family: var(--font-text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      color: #000000;
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .days-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .day-card.is-done {
+      opacity: 0.62;
+    }
+
+    .day-card.is-today {
+      border-color: var(--accent-blue);
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .day-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day-date-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-date {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .day-theme {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .day-columns {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+
+    .col-block h4 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .task-list li {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    .task-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+    }
+
+    .task-list li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .tag-gk::before { background: var(--accent-red) !important; }
+    .tag-eng::before { background: var(--accent-orange) !important; }
+    .tag-quant::before { background: var(--accent-green) !important; }
+    .tag-mock::before { background: var(--accent-blue) !important; }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      .targets-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .slot-card {
+        grid-template-columns: 1fr auto;
+      }
+      .slot-time {
+        grid-column: 1 / 2;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+      .slot-body {
+        grid-column: 1 / -1;
+      }
+      .day-columns {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px 14px 56px;
+      }
+      .targets-grid {
+        grid-template-columns: 1fr;
+      }
+      .segmented-control {
+        width: 100%;
+      }
+      .tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">WBPSC Clerkship Part-I · 18-Day Final Sprint</div>
+          <h1>Dec 8 – Dec 25 Study System</h1>
+          <p class="subtitle">
+            Engineered around your profile: heavy GS/GK foundation repair, targeted English Vocab &amp; Prepositions, and speed-only Quant maintenance.
+          </p>
+        </div>
+        <div class="clock-pill" id="live-clock">
+          <span class="clock-dot"></span>
+          <span id="clock-text">Loading IST…</span>
+        </div>
+      </div>
+
+      <div class="targets-grid">
+        <div class="target-card">
+          <div class="target-label">
+            <span>GK &amp; GS</span>
+            <span class="badge badge-red">Priority #1</span>
+          </div>
+          <div class="target-score" style="color: var(--accent-red);">25+ / 40</div>
+          <div class="target-note">Weakest area. ~5.5 hrs/day on structured reading, Bengal GK, Science &amp; MCQs.</div>
+        </div>
+        <div class="target-card">
+          <div class="target-label">
+            <span>English</span>
+            <span class="badge badge-orange">Targeted</span>
+          </div>
+          <div class="target-score" style="color: var(--accent-orange);">25+ / 30</div>
+          <div class="target-note">Daily 1 hr morning drill: Synonyms, Antonyms &amp; Fixed Prepositions.</div>
+        </div>
+        <div class="target-card">
+          <div class="target-label">
+            <span>Arithmetic</span>
+            <span class="badge badge-green">80–90% Ready</span>
+          </div>
+          <div class="target-score" style="color: var(--accent-green);">25+ / 30</div>
+          <div class="target-note">Speed is solid. Maintenance only: 45-min timed drills + mock analysis.</div>
+        </div>
+        <div class="target-card">
+          <div class="target-label">
+            <span>Total Target</span>
+            <span class="badge badge-blue">90 Min Exam</span>
+          </div>
+          <div class="target-score" style="color: var(--text-primary);">75+ / 100</div>
+          <div class="target-note">Daily 90-min full mock at 11:30 AM to lock in exam-hall temperament.</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="nav-bar">
+      <div class="segmented-control" role="tablist" aria-label="Study Planner Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="routine">Daily Routine &amp; Mock</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="plan">18-Day Study Plan (Dec 8–25)</button>
+      </div>
+
+      <div class="progress-summary" id="progress-summary">
+        <span id="progress-label">Today: 0/5 blocks</span>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-fill" id="progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DAILY ROUTINE -->
+    <section id="tab-routine" class="tab-panel active" role="tabpanel">
+      <div class="allocation-card">
+        <div class="alloc-header">
+          <span>Daily Study Allocation · 10.5 Hours Total</span>
+          <span>Exam Weightage Alignment</span>
+        </div>
+        <div class="alloc-bar" aria-hidden="true">
+          <div class="alloc-seg-gk" title="GK &amp; GS (~5.5 hrs)"></div>
+          <div class="alloc-seg-mock" title="Full Mock + Analysis (~2.5 hrs)"></div>
+          <div class="alloc-seg-eng" title="English Vocab &amp; Prepositions (~1.5 hrs)"></div>
+          <div class="alloc-seg-quant" title="Quant Speed Maintenance (~1 hr)"></div>
+        </div>
+        <div class="alloc-legend">
+          <span class="legend-item"><span class="dot" style="background: var(--accent-red);"></span>GK &amp; GS Reading + MCQs (~5.5h)</span>
+          <span class="legend-item"><span class="dot" style="background: var(--accent-blue);"></span>90-Min Mock + Analysis (~2.5h)</span>
+          <span class="legend-item"><span class="dot" style="background: var(--accent-orange);"></span>English Vocab &amp; Prepositions (~1.5h)</span>
+          <span class="legend-item"><span class="dot" style="background: var(--accent-green);"></span>Quant Speed Drill (~1h)</span>
+        </div>
+      </div>
+
+      <div class="routine-controls">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 class="section-title">Daily Schedule</h2>
+        </div>
+        <button class="btn-ghost" id="reset-routine-btn" type="button">Reset Today's Checks</button>
+      </div>
+
+      <div class="timeline" id="routine-timeline"></div>
+    </section>
+
+    <!-- TAB 2: DAY-WISE STUDY PLAN -->
+    <section id="tab-plan" class="tab-panel" role="tabpanel">
+      <div class="filter-row">
+        <div class="filter-pills" id="phase-filters">
+          <button class="filter-pill active" data-phase="all" type="button">All 18 Days</button>
+          <button class="filter-pill" data-phase="1" type="button">Phase 1 · Core Base (Dec 8–13)</button>
+          <button class="filter-pill" data-phase="2" type="button">Phase 2 · Expansion &amp; CA (Dec 14–19)</button>
+          <button class="filter-pill" data-phase="3" type="button">Phase 3 · Final Sprint (Dec 20–25)</button>
+        </div>
+        <button class="btn-ghost" id="reset-plan-btn" type="button">Reset Day Checks</button>
+      </div>
+
+      <div class="days-grid" id="days-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const ROUTINE_SLOTS = [
+      {
+        id: "slot-1",
+        time: "08:00 – 09:00",
+        startMin: 480,
+        endMin: 540,
+        duration: "1 hr · Study 1",
+        title: "English: Vocab & Prepositions",
+        badge: { text: "English · 25+/30", cls: "badge-orange" },
+        isBreak: false,
+        desc: "Fresh morning memory block dedicated strictly to your two English weak spots—skip grammar rules you already know.",
+        chips: [
+          "30–40 Synonyms & Antonyms (root words + pairs)",
+          "20 Fixed Prepositions with examples",
+          "10-min recall of yesterday's vocab list"
+        ]
+      },
+      {
+        id: "break-1",
+        time: "09:00 – 09:30",
+        startMin: 540,
+        endMin: 570,
+        duration: "30 min · Break",
+        title: "Morning Break",
+        isBreak: true,
+        desc: "Breakfast, coffee/tea, step away from screens before the 2-hour GS foundation block."
+      },
+      {
+        id: "slot-2",
+        time: "09:30 – 11:30",
+        startMin: 570,
+        endMin: 690,
+        duration: "2 hrs · Study 2",
+        title: "GK / GS: Core Foundation Reading",
+        badge: { text: "GS Priority #1", cls: "badge-red" },
+        isBreak: false,
+        desc: "Deep, structured reading of today's primary GS subject (History, Polity, Geography, or Science). Build mental timelines & short one-liner notes—no passive skimming.",
+        chips: [
+          "75 min structured theory reading",
+          "30 min short-note & date/article consolidation",
+          "15 min closed-book self-recall"
+        ]
+      },
+      {
+        id: "slot-3a",
+        time: "11:30 – 13:00",
+        startMin: 690,
+        endMin: 780,
+        duration: "1 hr 30 min · Study 3",
+        title: "Full-Length Mock Test (100 Qs)",
+        badge: { text: "Mock · 90 Min", cls: "badge-blue" },
+        isBreak: false,
+        desc: "Exact WBPSC Clerkship Part-I simulation: 40 GS + 30 English + 30 Arithmetic in 90 minutes. Target order: English (15m) → GS (20m) → Quant (45m) → Review (10m).",
+        chips: [
+          "Strict 90-min timer (no pausing)",
+          "Track guesses vs. sure-shot answers",
+          "Simulate OMR / exam pressure"
+        ]
+      },
+      {
+        id: "break-2",
+        time: "13:00 – 16:00",
+        startMin: 780,
+        endMin: 960,
+        duration: "3 hrs · Lunch Break",
+        title: "Lunch & Afternoon Recharge",
+        isBreak: true,
+        desc: "Lunch, 45–60 min rest/nap, light walk. Essential reset so the evening 6-hour push stays sharp."
+      },
+      {
+        id: "slot-3b",
+        time: "16:00 – 18:00",
+        startMin: 960,
+        endMin: 1080,
+        duration: "2 hrs · Study 3 (Part II)",
+        title: "Mock Post-Mortem + Quant Speed Drill",
+        badge: { text: "Analysis + Quant", cls: "badge-green" },
+        isBreak: false,
+        desc: "Dissect every wrong and skipped question from the 11:30 AM mock, then run a fast Arithmetic set to keep calculation speed sharp without wasting hours on basics.",
+        chips: [
+          "70 min Mock Analysis (log every missed GS/Eng fact)",
+          "50 min Quant: 30 mixed Clerkship-level Qs under 35 min",
+          "Review only Quant mistakes"
+        ]
+      },
+      {
+        id: "break-3",
+        time: "18:00 – 19:00",
+        startMin: 1080,
+        endMin: 1140,
+        duration: "1 hr · Dinner Break",
+        title: "Dinner & Evening Reset",
+        isBreak: true,
+        desc: "Early dinner, stretch, hydrate, and clear your desk for the final 4-hour night block."
+      },
+      {
+        id: "slot-4",
+        time: "19:00 – 23:00",
+        startMin: 1140,
+        endMin: 1380,
+        duration: "4 hrs · Study 4",
+        title: "GS Expansion, Current Affairs & Nightly Recall",
+        badge: { text: "GS + CA + Recall", cls: "badge-purple" },
+        isBreak: false,
+        desc: "High-volume GS score-boosting block: secondary GS topic, Bengal GK, 6-month Current Affairs, daily 80-Q GS MCQ practice, and rapid bedtime recall.",
+        chips: [
+          "7:00–8:30 PM: Secondary GS Subject / Static & Bengal GK",
+          "8:30–9:30 PM: Current Affairs + General Science one-liners",
+          "9:30–10:30 PM: 60–80 GS MCQs + Error Notebook update",
+          "10:30–11:00 PM: Rapid flashcard recall (Vocab + GS)"
+        ]
+      }
+    ];
+
+    const STUDY_PLAN = [
+      {
+        day: 1, date: "Dec 8", weekday: "Tue", phase: 1,
+        theme: "Modern History (1857–1919) & Indian Constitution Basics",
+        read: [
+          "<strong>GS (Morning):</strong> Revolt of 1857, Socio-Religious Reformers (Raja Ram Mohan Roy, Vidyasagar, Vivekananda), INC Sessions (1885–1919).",
+          "<strong>GS (Evening):</strong> Polity — Preamble, Sources of Constitution, Schedules (1–12), Fundamental Rights (Art 12–35).",
+          "<strong>English:</strong> 35 High-frequency Synonyms/Antonyms (A–C) + 20 Fixed Prepositions (verb + preposition).",
+          "<strong>Quant:</strong> Percentage & Ratio speed drill (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #1 (11:30 AM) — establish baseline score.",
+          "<strong>GS MCQs:</strong> 60 MCQs on Modern History + Polity Articles.",
+          "<strong>Notebook:</strong> Start a dedicated 'GS Mistake & Date' register."
+        ]
+      },
+      {
+        day: 2, date: "Dec 9", weekday: "Wed", phase: 1,
+        theme: "Gandhian Era (1919–1947) & Parliament / President",
+        read: [
+          "<strong>GS (Morning):</strong> Non-Cooperation, Civil Disobedience, Quit India, Revolutionary Movement in Bengal (Masterda, Khudiram, Netaji).",
+          "<strong>GS (Evening):</strong> Polity — President, Vice-President, PM, Parliament (Lok Sabha/Rajya Sabha), Key Amendments (42nd, 44th, 73rd, 86th).",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (D–F) + 20 Fixed Prepositions (adjective + preposition).",
+          "<strong>Quant:</strong> Profit, Loss & Discount timed set (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #2 + 70-min error analysis.",
+          "<strong>GS MCQs:</strong> 80 MCQs on Freedom Struggle & Parliament.",
+          "<strong>Recall:</strong> Write 15 Freedom Struggle dates from memory at 10:30 PM."
+        ]
+      },
+      {
+        day: 3, date: "Dec 10", weekday: "Thu", phase: 1,
+        theme: "Indian Geography & West Bengal Geography",
+        read: [
+          "<strong>GS (Morning):</strong> India — Himalayas, Peninsular Rivers, Monsoon, Soils, National Parks & Biosphere Reserves.",
+          "<strong>GS (Evening):</strong> West Bengal — Districts, Rivers (Ganga/Hooghly, Teesta, Damodar), Sundarbans, Sanctuaries, Crops & Minerals.",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (G–I) + Confusing Prepositions (in/into, on/upon, by/with, beside/besides).",
+          "<strong>Quant:</strong> Simple & Compound Interest speed drill (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #3.",
+          "<strong>Map Drill:</strong> Locate 10 WB districts, 8 major rivers & 12 National Parks.",
+          "<strong>GS MCQs:</strong> 60 Geography MCQs + review Day 1–2 error notes."
+        ]
+      },
+      {
+        day: 4, date: "Dec 11", weekday: "Fri", phase: 1,
+        theme: "General Science I: Biology (Human Body & Diseases)",
+        read: [
+          "<strong>GS (Morning):</strong> Vitamins & Deficiency Diseases, Blood Groups, Heart/Brain/Kidney, Endocrine Glands & Hormones.",
+          "<strong>GS (Evening):</strong> Viral/Bacterial/Protozoan Diseases, Plant Photosynthesis & Hormones, Cell Organelles.",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (J–L) + 20 Fixed Prepositions (nouns followed by prepositions).",
+          "<strong>Quant:</strong> Time & Work + Pipes & Cisterns (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #4.",
+          "<strong>GS MCQs:</strong> 80 Biology & Everyday Science MCQs.",
+          "<strong>Recall:</strong> Quiz yourself on all Vitamins (A, B-complex, C, D, E, K) & sources."
+        ]
+      },
+      {
+        day: 5, date: "Dec 12", weekday: "Sat", phase: 1,
+        theme: "General Science II: Physics & Chemistry Essentials",
+        read: [
+          "<strong>GS (Morning):</strong> Physics — SI Units, Newton's Laws, Light (Mirrors, Lenses, Defects of Vision), Sound, Electricity basics.",
+          "<strong>GS (Evening):</strong> Chemistry — pH Scale, Common Acids/Bases, Alloys (Brass, Bronze, Solder), Chemical Names (Baking Soda, Bleaching Powder), Metals/Non-metals.",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (M–O) + Phrasal Verbs with Prepositions (look, put, take, break).",
+          "<strong>Quant:</strong> Time, Speed, Distance, Trains & Boats (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #5.",
+          "<strong>GS MCQs:</strong> 70 Physics + Chemistry MCQs.",
+          "<strong>Review:</strong> Revise Days 1–4 Vocab & Prepositions (100 words)."
+        ]
+      },
+      {
+        day: 6, date: "Dec 13", weekday: "Sun", phase: 1,
+        theme: "Polity Completion + Phase 1 Consolidation",
+        read: [
+          "<strong>GS (Morning):</strong> Supreme Court, High Court, Governor, Panchayati Raj (73rd/74th), Election Commission, UPSC, CAG, Emergency Provisions.",
+          "<strong>GS (Evening):</strong> Weekly Revision — Re-read all Day 1–5 GS notes + Bengal Renaissance summary.",
+          "<strong>English:</strong> 40 Synonyms/Antonyms (P–R) + 30 Preposition error-spotting questions.",
+          "<strong>Quant:</strong> Average, Ages & Partnership mixed drill (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #6 (Compare score vs. Day 1).",
+          "<strong>Audit:</strong> Identify which GS subject is still leaking marks.",
+          "<strong>Recall:</strong> Full-week error notebook pass before sleep."
+        ]
+      },
+      {
+        day: 7, date: "Dec 14", weekday: "Mon", phase: 2,
+        theme: "Ancient History & Bengal Ancient/Medieval Roots",
+        read: [
+          "<strong>GS (Morning):</strong> Indus Valley Civilization, Vedic Age, Buddhism & Jainism (Councils, Texts), Mauryan & Gupta Empires.",
+          "<strong>GS (Evening):</strong> Bengal History — Pala & Sena Dynasties, Shashanka, Bakhtiyar Khalji, Iliyas Shahi & Hussain Shahi dynasties.",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (S–T) + Fixed Prepositions (die of/from, agree with/to, angry with/at).",
+          "<strong>Quant:</strong> Number System, Simplification & LCM/HCF speed drill (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #7.",
+          "<strong>GS MCQs:</strong> 75 Ancient History + Bengal Dynasty MCQs.",
+          "<strong>Recall:</strong> Timeline check: IVC → Maurya → Gupta → Pala → Sena."
+        ]
+      },
+      {
+        day: 8, date: "Dec 15", weekday: "Tue", phase: 2,
+        theme: "Medieval History (Delhi Sultanate & Mughals)",
+        read: [
+          "<strong>GS (Morning):</strong> Delhi Sultanate (Slave, Khilji, Tughlaq, Lodi — key rulers & reforms), Bhakti & Sufi Movements.",
+          "<strong>GS (Evening):</strong> Mughal Empire (Babur to Aurangzeb), Battles (Panipat I/II/III, Plassey, Buxar), Architecture & Books.",
+          "<strong>English:</strong> 35 Synonyms/Antonyms (U–Z) + 25 Preposition fill-in-the-blanks.",
+          "<strong>Quant:</strong> Mensuration 2D & 3D (Area, Perimeter, Volume formulas + 25 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #8.",
+          "<strong>GS MCQs:</strong> 80 Medieval History + Important Battles MCQs.",
+          "<strong>Drill:</strong> Memorize 15 famous historical books & authors."
+        ]
+      },
+      {
+        day: 9, date: "Dec 16", weekday: "Wed", phase: 2,
+        theme: "Indian Economy & Five-Year Plans",
+        read: [
+          "<strong>GS (Morning):</strong> Five-Year Plans (1st to 12th), NITI Aayog, RBI & Monetary Policy (Repo, Reverse Repo, CRR, SLR), Banking Reforms.",
+          "<strong>GS (Evening):</strong> Union Budget basics, GST, Poverty & Unemployment indices, Major Central Govt Schemes.",
+          "<strong>English:</strong> One-Word Substitution (50 high-yield) + Prepositions with Adjectives.",
+          "<strong>Quant:</strong> Mixture, Alligation & Data Interpretation (25 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #9.",
+          "<strong>GS MCQs:</strong> 60 Economy MCQs + 20 Polity revision MCQs.",
+          "<strong>Recall:</strong> Write all RBI tools & Five-Year Plan models from memory."
+        ]
+      },
+      {
+        day: 10, date: "Dec 17", weekday: "Thu", phase: 2,
+        theme: "Static GK I: Culture, Organizations & Superlatives",
+        read: [
+          "<strong>GS (Morning):</strong> Classical & Folk Dances (state-wise), Musical Instruments & Maestros, Temples & UNESCO World Heritage Sites in India.",
+          "<strong>GS (Evening):</strong> International Organizations (UN, WHO, IMF, UNESCO, SAARC, BRICS — HQ & heads), First in India / West Bengal.",
+          "<strong>English:</strong> Idioms & Phrases (40) + Synonyms/Antonyms revision from Days 1–5.",
+          "<strong>Quant:</strong> Mixed Arithmetic Mock Set (30 Qs in 30 mins)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #10.",
+          "<strong>GS MCQs:</strong> 80 Static GK MCQs.",
+          "<strong>Recall:</strong> Rapid-fire test on 20 UNESCO sites & 15 HQ cities."
+        ]
+      },
+      {
+        day: 11, date: "Dec 18", weekday: "Fri", phase: 2,
+        theme: "Current Affairs I: Jun – Aug 2026 + Sports & Awards",
+        read: [
+          "<strong>GS (Morning):</strong> Current Affairs (Jun–Aug 2026) — National/International Appointments, Summits, Defence Exercises, GI Tags.",
+          "<strong>GS (Evening):</strong> Awards (Padma, Bharat Ratna, Nobel, Sahitya Akademi, Film) + Sports Tournaments, Cups & Venues.",
+          "<strong>English:</strong> Synonyms/Antonyms (50 PYQ words from WBPSC/SSC) + 20 Fixed Prepositions.",
+          "<strong>Quant:</strong> Weak-topic Quant patch (whichever 2 chapters took longest in mocks)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #11.",
+          "<strong>GS MCQs:</strong> 80 Current Affairs + Awards MCQs.",
+          "<strong>Check:</strong> Ensure GK/GS mock score is trending toward 20+."
+        ]
+      },
+      {
+        day: 12, date: "Dec 19", weekday: "Sat", phase: 2,
+        theme: "Current Affairs II: Sep – Nov 2026 + WB Govt Schemes",
+        read: [
+          "<strong>GS (Morning):</strong> Current Affairs (Sep–Nov 2026) — Economy/Indices, Science & Space (ISRO), Books & Authors, Obituaries.",
+          "<strong>GS (Evening):</strong> West Bengal Current Affairs & Schemes (Lakshmir Bhandar, Kanyashree, Rupashree, Swasthya Sathi, Sabooj Sathi, Yuva Sathi).",
+          "<strong>English:</strong> Spelling Corrections + Vocab (Synonyms/Antonyms) & Prepositions drill.",
+          "<strong>Quant:</strong> Mixed Arithmetic Speed Set (30 Qs)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #12.",
+          "<strong>GS MCQs:</strong> 80 Current Affairs + WB Schemes MCQs.",
+          "<strong>Recall:</strong> Full Phase 2 (Days 7–12) Error Notebook revision."
+        ]
+      },
+      {
+        day: 13, date: "Dec 20", weekday: "Sun", phase: 3,
+        theme: "WBPSC Clerkship PYQ Simulation (2019 & 2020 Shifts)",
+        read: [
+          "<strong>GS (Morning):</strong> Analyze exact WBPSC Clerkship PYQ question style — notice weightage of Bengal History, Science & Polity.",
+          "<strong>GS (Evening):</strong> Rapid 2nd pass of Modern History + Polity Articles & Amendments.",
+          "<strong>English:</strong> WBPSC PYQ Vocab & Prepositions (solve last 5 years' Clerkship/Misc papers).",
+          "<strong>Quant:</strong> Solve 2019/2020 Clerkship Arithmetic papers under 35 mins."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min PYQ Paper Simulation #13.",
+          "<strong>Audit:</strong> Lock in your exam-hall section order & skip rule (never get stuck >45s on 1 Quant Q).",
+          "<strong>GS MCQs:</strong> 60 mixed PYQ GS questions."
+        ]
+      },
+      {
+        day: 14, date: "Dec 21", weekday: "Mon", phase: 3,
+        theme: "High-Yield Revision: Geography + Environment + Science",
+        read: [
+          "<strong>GS (Morning):</strong> 2nd Pass — Indian & West Bengal Geography (Rivers, Dams, Passes, Sanctuaries, Crops).",
+          "<strong>GS (Evening):</strong> 2nd Pass — Physics, Chemistry & Biology one-liner cheat sheets.",
+          "<strong>English:</strong> Revise top 150 Synonyms/Antonyms from your morning notebook + 40 Fixed Prepositions.",
+          "<strong>Quant:</strong> 25-min speed drill (Percentage, Ratio, SI/CI, Profit/Loss)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #14.",
+          "<strong>GS MCQs:</strong> 80 mixed Science & Geography MCQs.",
+          "<strong>Target:</strong> Aim for 23–25+ in GS in today's mock."
+        ]
+      },
+      {
+        day: 15, date: "Dec 22", weekday: "Tue", phase: 3,
+        theme: "High-Yield Revision: History + Economy + Static GK",
+        read: [
+          "<strong>GS (Morning):</strong> 2nd Pass — Ancient, Medieval & Modern History key dates, battles, governors-general & viceroys.",
+          "<strong>GS (Evening):</strong> 2nd Pass — Economy (RBI, Plans, Schemes) + Static GK (Dances, HQs, Books, Currencies/Capitals).",
+          "<strong>English:</strong> 50 Preposition & Phrasal Verb practice Qs + Idioms revision.",
+          "<strong>Quant:</strong> 25-min speed drill (Time & Work, TSD, Mensuration, Averages)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #15.",
+          "<strong>GS MCQs:</strong> 80 History + Static GK MCQs.",
+          "<strong>Recall:</strong> Re-read only highlighted red items in Error Notebook."
+        ]
+      },
+      {
+        day: 16, date: "Dec 23", weekday: "Wed", phase: 3,
+        theme: "Current Affairs & West Bengal Special Final Lock-In",
+        read: [
+          "<strong>GS (Morning):</strong> 6-Month Current Affairs Mega Capsule (Jun–Dec 2026) — Awards, Sports, Appointments, ISRO.",
+          "<strong>GS (Evening):</strong> West Bengal Special — Literature (Tagore, Bankim, Sarat, Nazrul), Rivers, Districts, Schemes, Polity.",
+          "<strong>English:</strong> Full Vocab + Preposition error-log revision (no new words today—only consolidate).",
+          "<strong>Quant:</strong> Formula & shortcut sheet scan + 20 easy-medium speed Qs."
+        ],
+        doList: [
+          "<strong>Mock:</strong> Full 90-min Mock #16 (Final high-intensity full mock).",
+          "<strong>GS MCQs:</strong> 80 Current Affairs + WB Special MCQs.",
+          "<strong>Recall:</strong> Confirm 25+/30 in Eng & Quant, 25+/40 in GS."
+        ]
+      },
+      {
+        day: 17, date: "Dec 24", weekday: "Thu", phase: 3,
+        theme: "Error Notebook Mastery & Confidence Mock",
+        read: [
+          "<strong>GS (Morning):</strong> Read your entire Error Notebook cover-to-cover (every GS fact you missed across Days 1–16).",
+          "<strong>GS (Evening):</strong> Light rapid-fire review of Constitutional Articles, Vitamins, Battles & CA.",
+          "<strong>English:</strong> Quick 45-min pass of your toughest 60 Synonyms/Antonyms & 30 Fixed Prepositions.",
+          "<strong>Quant:</strong> 15-min mental math warm-up (squares, cubes, fraction-to-%)."
+        ],
+        doList: [
+          "<strong>Mock:</strong> 1 Moderate-difficulty Confidence Mock (#17) at 11:30 AM — focus on accuracy, zero silly mistakes.",
+          "<strong>Rule:</strong> No heavy new topics after 8:00 PM."
+        ]
+      },
+      {
+        day: 18, date: "Dec 25", weekday: "Fri", phase: 3,
+        theme: "Calm Pre-Exam Light Revision & Logistics (Exam: Dec 26–27)",
+        read: [
+          "<strong>Morning (Light):</strong> 1-hour calm scan of top-50 GS one-liners, WB Schemes, and your 30 trickiest Prepositions.",
+          "<strong>Afternoon:</strong> ZERO full mocks today. Rest your brain so recall speed is 100% tomorrow.",
+          "<strong>Evening (Light):</strong> 45-min relaxed flip through highlighted notes; stop studying by 8:30 PM."
+        ],
+        doList: [
+          "<strong>Logistics:</strong> Print Admit Card, check 2 passport photos, original Photo ID, black/blue ballpoint pens & center route.",
+          "<strong>Sleep:</strong> Lights out by 10:30 PM for 7.5–8 hours of deep sleep before Dec 26–27."
+        ]
+      }
+    ];
+
+    const STORAGE_KEY_ROUTINE = "wb_clerkship_routine_v1";
+    const STORAGE_KEY_PLAN = "wb_clerkship_plan_v1";
+    let currentPhaseFilter = "all";
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const istOffset = 330; // +05:30 in minutes
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const ist = new Date(utc + istOffset * 60000);
+      return ist.toISOString().slice(0, 10);
+    }
+
+    function getISTMinutes() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const ist = new Date(utc + 330 * 60000);
+      return {
+        minutes: ist.getHours() * 60 + ist.getMinutes(),
+        formatted: ist.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        }) + " IST · " + ist.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short"
+        })
+      };
+    }
+
+    let routineState = safeGetStorage(STORAGE_KEY_ROUTINE, { date: getTodayISO(), done: {} });
+    if (routineState.date !== getTodayISO()) {
+      routineState = { date: getTodayISO(), done: {} };
+      safeSetStorage(STORAGE_KEY_ROUTINE, routineState);
+    }
+
+    let planState = safeGetStorage(STORAGE_KEY_PLAN, {});
+
+    function updateProgressSummary() {
+      const activeTab = document.querySelector(".tab-btn.active").dataset.tab;
+      const label = document.getElementById("progress-label");
+      const bar = document.getElementById("progress-bar");
+
+      if (activeTab === "routine") {
+        const studySlots = ROUTINE_SLOTS.filter(s => !s.isBreak);
+        const doneCount = studySlots.filter(s => routineState.done[s.id]).length;
+        const pct = Math.round((doneCount / studySlots.length) * 100);
+        label.textContent = `Today: ${doneCount}/${studySlots.length} study blocks`;
+        bar.style.width = `${pct}%`;
+      } else {
+        const doneCount = STUDY_PLAN.filter(d => planState[`day-${d.day}`]).length;
+        const pct = Math.round((doneCount / STUDY_PLAN.length) * 100);
+        label.textContent = `Sprint: ${doneCount}/${STUDY_PLAN.length} days`;
+        bar.style.width = `${pct}%`;
+      }
+    }
+
+    function renderRoutine() {
+      const container = document.getElementById("routine-timeline");
+      const { minutes } = getISTMinutes();
+
+      container.innerHTML = ROUTINE_SLOTS.map(slot => {
+        const isDone = !slot.isBreak && Boolean(routineState.done[slot.id]);
+        const isNow = minutes >= slot.startMin && minutes < slot.endMin;
+        const classes = [
+          "slot-card",
+          slot.isBreak ? "is-break" : "",
+          isNow ? "is-now" : "",
+          isDone ? "is-done" : ""
+        ].filter(Boolean).join(" ");
+
+        const badgeHtml = slot.badge
+          ? `<span class="badge ${slot.badge.cls}">${slot.badge.text}</span>`
+          : "";
+        const nowBadge = isNow
+          ? `<span class="badge badge-blue">Now</span>`
+          : "";
+        const chipsHtml = slot.chips
+          ? `<div class="slot-subtasks">${slot.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>`
+          : "";
+        const checkHtml = slot.isBreak
+          ? `<div></div>`
+          : `<button class="check-btn ${isDone ? "checked" : ""}" data-slot-id="${slot.id}" type="button" aria-label="Mark ${slot.title} complete">✓</button>`;
+
+        return `
+          <div class="${classes}">
+            <div class="slot-time">
+              <span>${slot.time}</span>
+              <span class="slot-duration">${slot.duration}</span>
+            </div>
+            <div class="slot-body">
+              <div class="slot-title-row">
+                <span class="slot-name">${slot.title}</span>
+                ${badgeHtml}
+                ${nowBadge}
+              </div>
+              <p class="slot-desc">${slot.desc}</p>
+              ${chipsHtml}
+            </div>
+            ${checkHtml}
+          </div>
+        `;
+      }).join("");
+
+      updateProgressSummary();
+    }
+
+    function renderPlan() {
+      const container = document.getElementById("days-grid");
+      const todayStr = getTodayISO();
+      const filtered = currentPhaseFilter === "all"
+        ? STUDY_PLAN
+        : STUDY_PLAN.filter(d => String(d.phase) === currentPhaseFilter);
+
+      container.innerHTML = filtered.map(item => {
+        const key = `day-${item.day}`;
+        const isDone = Boolean(planState[key]);
+        const isoDate = `2026-12-${String(item.day + 7).padStart(2, "0")}`;
+        const isToday = isoDate === todayStr;
+
+        const phaseBadge = item.phase === 1
+          ? `<span class="badge badge-red">Phase 1 · Base</span>`
+          : item.phase === 2
+            ? `<span class="badge badge-purple">Phase 2 · Expand</span>`
+            : `<span class="badge badge-green">Phase 3 · Sprint</span>`;
+
+        const todayBadge = isToday ? `<span class="badge badge-blue">Today</span>` : "";
+
+        return `
+          <article class="day-card ${isDone ? "is-done" : ""} ${isToday ? "is-today" : ""}">
+            <div class="day-header">
+              <div class="day-title-group">
+                <div class="day-date-row">
+                  <span class="day-date">Day ${item.day} · ${item.date} (${item.weekday})</span>
+                  ${phaseBadge}
+                  ${todayBadge}
+                </div>
+                <div class="day-theme">${item.theme}</div>
+              </div>
+              <button class="check-btn ${isDone ? "checked" : ""}" data-day-key="${key}" type="button" aria-label="Mark Day ${item.day} complete">✓</button>
+            </div>
+            <div class="day-columns">
+              <div class="col-block">
+                <h4>What to Read</h4>
+                <ul class="task-list">
+                  ${item.read.map(r => {
+                    const cls = r.includes("English:") ? "tag-eng" : r.includes("Quant:") ? "tag-quant" : "tag-gk";
+                    return `<li class="${cls}">${r}</li>`;
+                  }).join("")}
+                </ul>
+              </div>
+              <div class="col-block">
+                <h4>What to Do</h4>
+                <ul class="task-list">
+                  ${item.doList.map(d => {
+                    const cls = d.includes("Mock:") ? "tag-mock" : "tag-gk";
+                    return `<li class="${cls}">${d}</li>`;
+                  }).join("")}
+                </ul>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      updateProgressSummary();
+    }
+
+    function updateClock() {
+      const { formatted } = getISTMinutes();
+      document.getElementById("clock-text").textContent = formatted;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+        document.getElementById(`tab-${target}`).classList.add("active");
+        updateProgressSummary();
+      });
+    });
+
+    document.getElementById("routine-timeline").addEventListener("click", e => {
+      const btn = e.target.closest(".check-btn");
+      if (!btn) return;
+      const id = btn.dataset.slotId;
+      routineState.done[id] = !routineState.done[id];
+      safeSetStorage(STORAGE_KEY_ROUTINE, routineState);
+      renderRoutine();
+    });
+
+    document.getElementById("days-grid").addEventListener("click", e => {
+      const btn = e.target.closest(".check-btn");
+      if (!btn) return;
+      const key = btn.dataset.dayKey;
+      planState[key] = !planState[key];
+      safeSetStorage(STORAGE_KEY_PLAN, planState);
+      renderPlan();
+    });
+
+    document.getElementById("phase-filters").addEventListener("click", e => {
+      const pill = e.target.closest(".filter-pill");
+      if (!pill) return;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentPhaseFilter = pill.dataset.phase;
+      renderPlan();
+    });
+
+    document.getElementById("reset-routine-btn").addEventListener("click", () => {
+      routineState = { date: getTodayISO(), done: {} };
+      safeSetStorage(STORAGE_KEY_ROUTINE, routineState);
+      renderRoutine();
+    });
+
+    document.getElementById("reset-plan-btn").addEventListener("click", () => {
+      planState = {};
+      safeSetStorage(STORAGE_KEY_PLAN, planState);
+      renderPlan();
+    });
+
+    updateClock();
+    setInterval(updateClock, 30000);
+    renderRoutine();
+    renderPlan();
+  </script>
+</body>
+</html>

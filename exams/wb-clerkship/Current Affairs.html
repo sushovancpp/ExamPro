@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOOK 3 &mdash; Current Affairs Modules 1&ndash;6 (June 2025 &ndash; November 2026)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --muted: #555555;
+    --accent: #0f3460;       /* Color 1: Deep Navy — Structure & Core Facts */
+    --teal: #0f5257;         /* Color 2: Deep Teal — Statutory Rules & Formulas */
+    --crimson: #9b1c1c;      /* Color 3: Crimson — Exam Traps & Exceptions */
+    --amber-bg: #fef3c7;     /* Color 4: Soft Amber — Highlighter Pen Emphasis */
+    --tint-navy: #f4f7fb;
+    --tint-teal: #f2f9f9;
+    --tint-crimson: #fdf4f4;
+    --border-light: #d1d5db;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+
+  .document {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 36px 40px 60px 40px;
+    background: var(--bg);
+  }
+
+  /* Cover + Single-Page Index */
+  .index-page {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 36px;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .doc-header {
+    border-bottom: 2.5px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  .doc-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 0 0 6px 0;
+  }
+
+  .doc-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+  }
+
+  .doc-subtitle {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .index-title {
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink);
+    margin: 0 0 10px 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .toc-part {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 13px 0 4px 0;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6.5px 0;
+    border-bottom: 1px dotted var(--muted);
+    font-size: 13.6px;
+  }
+
+  .toc-list a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .toc-num {
+    color: var(--accent);
+    font-weight: 800;
+    margin-right: 8px;
+    display: inline-block;
+    width: 24px;
+  }
+
+  .toc-scope {
+    font-size: 11.6px;
+    color: var(--muted);
+    text-align: right;
+    padding-left: 12px;
+  }
+
+  .legend-bar {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-light);
+    background: var(--tint-navy);
+    font-size: 12.2px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .index-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--muted);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 34px;
+  }
+
+  .part-banner {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--teal);
+    border-top: 2px solid var(--ink);
+    padding-top: 8px;
+    margin: 30px 0 14px 0;
+  }
+
+  h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 5px;
+    margin: 0 0 14px 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--teal);
+    margin: 16px 0 8px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 10px 0;
+  }
+
+  ul, ol {
+    margin: 6px 0 12px 0;
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  strong, b {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* 4-Color Inline Highlight Styles */
+  .hl {
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 2px;
+  }
+
+  .mark {
+    background: var(--amber-bg);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 2px;
+  }
+
+  .trap-text {
+    color: var(--crimson);
+    font-weight: 700;
+  }
+
+  .rule-text {
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  /* Compact Wrapped Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px 0;
+    table-layout: fixed;
+    font-size: 13.2px;
+  }
+
+  th, td {
+    border: 1px solid var(--muted);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  th {
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 2px solid var(--ink);
+    background: var(--tint-navy);
+  }
+
+  /* Callout Boxes */
+  .note {
+    border-left: 3.5px solid var(--accent);
+    padding: 9px 13px;
+    margin: 12px 0 14px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--tint-navy);
+  }
+
+  .note-rule {
+    border-left: 3.5px solid var(--teal);
+    padding: 9px 13px;
+    margin: 12px 0 14px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--tint-teal);
+  }
+
+  .note-trap {
+    border-left: 3.5px solid var(--crimson);
+    padding: 9px 13px;
+    margin: 12px 0 14px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--tint-crimson);
+  }
+
+  .note-label {
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 11.5px;
+    letter-spacing: 0.6px;
+    margin-right: 6px;
+  }
+
+  .note-rule .note-label {
+    color: var(--teal);
+  }
+
+  .note-trap .note-label {
+    color: var(--crimson);
+  }
+
+  a.src-link {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+
+  .back-top {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-decoration: none;
+    margin-top: 6px;
+  }
+
+  .back-top:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .document {
+      padding: 20px 16px 40px 16px;
+    }
+    .doc-title {
+      font-size: 20px;
+    }
+    .toc-scope {
+      display: none;
+    }
+    table {
+      font-size: 12.2px;
+    }
+    th, td {
+      padding: 6px;
+    }
+  }
+
+  @media print {
+    body {
+      font-size: 10.5pt;
+    }
+    .document {
+      max-width: 100%;
+      padding: 0;
+    }
+    .index-page {
+      min-height: 95vh;
+      border-bottom: none;
+    }
+    .back-top {
+      display: none;
+    }
+    table, .note, .note-rule, .note-trap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+<a id="top"></a>
+<!-- ==================== MODULE 1 ==================== -->
+<div id="module-1">
+<div class="document" id="m1-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 1 OF 6</p>
+        <h1 class="doc-title">Quarter 1 Digest: June &ndash; August 2025</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 1 Core Sections (June &ndash; August 2025)</p>
+      <ul class="toc-list">
+        <li><a href="#m1-sec-1"><span class="toc-num">01</span>Banking, RBI Monetary Policy &amp; Economy</a><span class="toc-scope">50 bps Repo Cut, 100 bps CRR Cut</span></li>
+        <li><a href="#m1-sec-2"><span class="toc-num">02</span>National News, Heritage &amp; Key Appointments</a><span class="toc-scope">44th UNESCO Site, PFRDA &amp; IRDAI Chiefs</span></li>
+        <li><a href="#m1-sec-3"><span class="toc-num">03</span>International Affairs &amp; Global Summits</a><span class="toc-scope">51st G7 Canada, 17th BRICS Brazil</span></li>
+        <li><a href="#m1-sec-4"><span class="toc-num">04</span>Science, Space &amp; ISRO Historic Milestones</a><span class="toc-scope">Axiom-4 Shubhanshu Shukla, NISAR Launch</span></li>
+        <li><a href="#m1-sec-5"><span class="toc-num">05</span>Sports Champions &amp; Landmark Victories</a><span class="toc-scope">IPL 2025, WTC Final, Tennis, Chess WC</span></li>
+        <li><a href="#m1-sec-6"><span class="toc-num">06</span>20 High-Yield Quarter 1 Rapid Revision One-Liners</a><span class="toc-scope">June &ndash; August 2025 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module1.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 June 2025 &ndash; 31 August 2025</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m1-sec-1">
+    <h2>01. Banking, RBI Monetary Policy &amp; Economy (June &ndash; August 2025)</h2>
+
+    <h3>RBI 55th MPC Resolution (4&ndash;6 June 2025) &mdash; Frontloaded Easing</h3>
+    <ul>
+      <li><strong>50 bps Repo Rate Cut:</strong> The Monetary Policy Committee (MPC) surprised markets by cutting the Policy Repo Rate by <span class="mark">50 bps</span> from 6.00% to <span class="mark">5.50%</span> &mdash; the <strong>third consecutive cut</strong> since February 2025 (cumulative 100 bps cut from 6.50% across Feb, Apr &amp; June 2025) (<a class="src-link" href="https://www.canarabank.bank.in/documents/d/guest/4-rbi-mpc-implications-june-2025">Canara Bank MPC Note</a>; <a class="src-link" href="https://investmentcorner.bajajlifeinsurance.com/rbi-surprises-with-50-bps-repo-cut-crr-reduction-and-stance-shift-to-neutral/">MPC Analysis</a>).</li>
+      <li><strong>Policy Stance Shift:</strong> MPC shifted its monetary policy stance from <em>Accommodative</em> to <span class="hl">Neutral</span> to signal limited space for further aggressive rate cuts.</li>
+      <li><strong>100 bps CRR Cut Announced:</strong> RBI announced a <span class="mark">100 bps reduction in Cash Reserve Ratio (CRR)</span> (from 4.00% down to <strong>3.00%</strong> of NDTL) in phased tranches beginning September 2025 to inject durable primary liquidity into banks.</li>
+    </ul>
+
+    <h3>RBI 56th MPC Resolution (4&ndash;6 August 2025) &mdash; Status Quo</h3>
+    <ul>
+      <li><strong>Unchanged Policy Rate:</strong> MPC unanimously held the Policy Repo Rate steady at <span class="mark">5.50%</span> and retained the <strong>Neutral</strong> stance while confirming the phased CRR cut rollout starting September 2025 (<a class="src-link" href="https://www.caalley.com/news-updates/indian-news/rbi-mpc-meet-what-stayed-the-same-what-changed-in-august-policy-review">CAalley MPC Review</a>).</li>
+    </ul>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m1-sec-2">
+    <h2>02. National News, Cultural Heritage &amp; Key Appointments</h2>
+
+    <h3>India's 44th UNESCO World Heritage Site (July 2025)</h3>
+    <ul>
+      <li><strong>Maratha Military Landscapes of India:</strong> Inscribed in <strong>July 2025</strong> as India's <span class="mark">44th UNESCO World Heritage Site</span> (36th Cultural site).</li>
+      <li><strong>Component Forts (12 Historic Forts):</strong> Comprises <strong>11 forts in Maharashtra</strong> (including <em>Raigad, Shivneri, Pratapgad, Salher, Lohagad, Khanderi, Rajgad, Suvarnadurg, Panhala, Vijaydurg, and Sindhudurg</em>) plus <span class="trap-text">Gingee Fort in Tamil Nadu</span> (classic exam trap &mdash; not all 12 forts are in Maharashtra).</li>
+    </ul>
+
+    <h3>Major Regulatory Appointments (June &ndash; July 2025)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Appointee</th>
+          <th style="width: 24%;">Institution &amp; Role</th>
+          <th style="width: 50%;">Key Exam Details &amp; Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Shri Sivasubramanian Ramann</strong></td>
+          <td>Chairperson, <strong>PFRDA</strong><br>(Assumed charge <span class="mark">20 June 2025</span>)</td>
+          <td>1991-batch IA&amp;AS officer; former SIDBI CMD &amp; Deputy CAG. Appointed for a <strong>5-year term</strong> succeeding Deepak Mohanty (<a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2137941">PIB Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>Shri Ajay Seth</strong></td>
+          <td>Chairperson, <strong>IRDAI</strong><br>(Appointed <span class="mark">24 July 2025</span>)</td>
+          <td>1987-batch IAS officer (Karnataka cadre); former Finance Secretary &amp; Economic Affairs Secretary. Appointed for a <strong>3-year term</strong> (assumed charge 1 Sept 2025, succeeding Debasish Panda) (<a class="src-link" href="https://www.drishtiias.com/state-pcs-current-affairs/ajay-seth-appointed-as-chairman-of-irdai">Drishti IAS</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m1-sec-3">
+    <h2>03. International Affairs &amp; Global Summits (June &ndash; July 2025)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Summit &amp; Dates</th>
+          <th style="width: 24%;">Host &amp; Venue</th>
+          <th style="width: 52%;">Major Declarations &amp; India's Participation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>51st G7 Summit</strong><br>(<span class="mark">16&ndash;17 June 2025</span>)</td>
+          <td><strong>Canada</strong><br>(Kananaskis, Alberta)</td>
+          <td>Chaired by Canadian PM <strong>Mark Carney</strong>. PM Narendra Modi attended as <strong>Outreach Partner</strong>. Adopted two key outcome documents: <strong>The Kananaskis Wildfire Charter</strong> and <strong>The G7 Critical Minerals Action Plan</strong> (<a class="src-link" href="https://www.mea.gov.in/lok-sabha?dtl/39965/QUESTION_NO_3228_G7_SUMMIT">MEA Official</a>; <a class="src-link" href="https://www.consilium.europa.eu/en/meetings/international-summit/2025/06/16-17/">EU Consilium</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>17th BRICS Summit</strong><br>(<span class="mark">6&ndash;7 July 2025</span>)</td>
+          <td><strong>Brazil</strong><br>(Rio de Janeiro)</td>
+          <td>Theme: <em>"Strengthening Global South Cooperation for a More Inclusive and Sustainable Governance."</em> Adopted the <strong>Rio de Janeiro Declaration</strong> and a landmark <strong>BRICS Declaration on Global Governance of AI</strong>. Confirmed <span class="hl">India as 2026 BRICS Chair</span> (<a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2142786">PIB Official</a>; <a class="src-link" href="https://www.mea.gov.in/bilateral-documents?dtl/39770/Rio_de_Janeiro_Declaration_Strengthening_Global_South_Cooperation_for_a_More_Inclusive_and_Sustainable_Governance">MEA</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m1-sec-4">
+    <h2>04. Science, Space &amp; ISRO Historic Milestones (June &ndash; July 2025)</h2>
+
+    <h3>1. Axiom Mission 4 (Ax-04 / Akash Ganga) &mdash; First Indian on the ISS</h3>
+    <ul>
+      <li><strong>Mission Dates:</strong> Launched <span class="mark">25 June 2025</span> aboard SpaceX Falcon-9 / Crew Dragon; returned safely to Earth on <span class="mark">15 July 2025</span> (~18 days, ~282 orbits, ~12 million km) (<a class="src-link" href="https://www.isro.gov.in/Axiom04_mission_successfully_concluded_return_ISRO_Gaganyatri_ShubhanshuShukla.html">ISRO Official</a>; <a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2145153">PIB Cabinet Resolution</a>).</li>
+      <li><strong>Historic Milestone:</strong> IAF Group Captain &amp; ISRO Gaganyatri <span class="mark">Shubhanshu Shukla</span> became the <span class="hl">first Indian astronaut to enter the International Space Station (ISS)</span> &mdash; and the 2nd Indian to travel to space after Wing Commander Rakesh Sharma (1984).</li>
+      <li><strong>Collaboration:</strong> Joint human spaceflight mission involving <strong>ISRO, NASA, and Axiom Space</strong> (Commander: Peggy Whitson, USA), directly building operational experience for India's indigenous <strong>Gaganyaan</strong> mission.</li>
+    </ul>
+
+    <h3>2. Launch of NISAR Satellite (<span class="mark">30 July 2025</span>)</h3>
+    <ul>
+      <li><strong>Full Form &amp; Partners:</strong> <span class="hl">NASA&ndash;ISRO Synthetic Aperture Radar (NISAR)</span> &mdash; first joint Earth-observation satellite developed by NASA (JPL) and ISRO (total estimated cost ~USD 1.5 billion) (<a class="src-link" href="https://www.isro.gov.in/Mission_GSLVF16_NISAR.html">ISRO Official</a>; <a class="src-link" href="https://www.jpl.nasa.gov/news/nasa-isro-satellite-lifts-off-to-track-earths-changing-surfaces/">NASA JPL</a>).</li>
+      <li><strong>Launch Vehicle &amp; Site:</strong> Launched on <strong>30 July 2025 (5:40 PM IST)</strong> aboard <span class="mark">GSLV-F16</span> from <strong>Satish Dhawan Space Centre (SDSC), Sriharikota</strong> into a <strong>743 km Sun-Synchronous Polar Orbit (SSO)</strong> &mdash; marking <span class="hl">GSLV's first-ever mission to Sun-Synchronous Orbit</span>.</li>
+      <li><strong>Key Technical Specs:</strong> Launch mass <strong>2,392 kg</strong>; world's first satellite with <strong>dual-frequency SAR</strong> &mdash; <strong>NASA's L-band</strong> + <strong>ISRO's S-band</strong> &mdash; sharing a <strong>12-metre unfurlable mesh reflector antenna</strong> using <em>SweepSAR</em> technology (242 km swath; all-weather, day-and-night global scan every <strong>12 days</strong>; 5-year mission life).</li>
+    </ul>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m1-sec-5">
+    <h2>05. Sports Champions &amp; Landmark Victories (June &ndash; July 2025)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Tournament &amp; Date</th>
+          <th style="width: 24%;">Champion(s)</th>
+          <th style="width: 50%;">Runner-Up, Venue &amp; Exam Distinctions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TATA IPL 2025</strong><br>(18th Edition; Final <span class="mark">3 June 2025</span>)</td>
+          <td><span class="mark">Royal Challengers Bengaluru (RCB)</span></td>
+          <td>Defeated <strong>Punjab Kings (PBKS)</strong> by 6 runs (190/9 vs 184/7) at <strong>Narendra Modi Stadium, Ahmedabad</strong>. RCB's <strong>maiden IPL title</strong> (Captain: <strong>Rajat Patidar</strong>; Final POTM: <strong>Krunal Pandya</strong>) (<a class="src-link" href="https://www.olympics.com/en/news/ipl-2025-results-cricket-scores-standings-points-table-net-run-rate">Olympics.com</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>ICC WTC Final 2025</strong><br>(<span class="mark">11&ndash;14 June 2025</span>)</td>
+          <td><span class="mark">South Africa</span></td>
+          <td>Defeated defending champions <strong>Australia</strong> by <strong>5 wickets</strong> at <strong>Lord's, London</strong>. South Africa's 1st WTC Mace &amp; 1st ICC senior men's title since 1998 (Captain: <strong>Temba Bavuma</strong>; POTM: <strong>Aiden Markram &mdash; 136</strong>) (<a class="src-link" href="https://www.icc-cricket.com/tournaments/world-test-championship/news/live-south-africa-on-brink-of-wtc25-final-victory-at-lord-s">ICC Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>French Open 2025</strong><br>(Roland-Garros, June 2025)</td>
+          <td>Men: <strong>Carlos Alcaraz</strong> (Spain)<br>Women: <strong>Coco Gauff</strong> (USA)</td>
+          <td>Alcaraz beat Jannik Sinner in a 5-set thriller; Gauff beat Aryna Sabalenka for her maiden Roland-Garros title (<a class="src-link" href="https://www.rolandgarros.com/en-us/page/roland-garros-past-editions-2025-coco-gauff-carlos-alcaraz">Roland-Garros</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>Wimbledon 2025</strong><br>(30 Jun &ndash; 13 Jul 2025)</td>
+          <td>Men: <strong>Jannik Sinner</strong> (Italy)<br>Women: <strong>Iga &#346;wi&#261;tek</strong> (Poland)</td>
+          <td>Sinner beat Carlos Alcaraz (maiden Wimbledon title); &#346;wi&#261;tek beat Amanda Anisimova <strong>6&ndash;0, 6&ndash;0</strong> to become the 1st Polish Wimbledon singles champion in Open Era (<a class="src-link" href="https://www.britannica.com/question/Who-won-Wimbledon-in-2025">Britannica</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>FIDE Women's Chess World Cup 2025</strong><br>(6&ndash;28 July 2025)</td>
+          <td><span class="mark">Divya Deshmukh (India)</span></td>
+          <td>Defeated compatriot <strong>Koneru Humpy</strong> in tiebreaks in an <strong>all-Indian final</strong> at <strong>Batumi, Georgia</strong>; became 3rd Women's World Cup Champion (<a class="src-link" href="https://www.fide.com/divya-deshmukh-becomes-third-womens-world-cup-champion-defeats-humpy-koneru-in-tiebreak/">FIDE Official</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m1-sec-6">
+    <h2>06. 20 High-Yield Quarter 1 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>In its <strong>June 2025 MPC</strong>, RBI cut the Policy Repo Rate by <strong>50 bps to 5.50%</strong> and shifted stance from Accommodative to <strong>Neutral</strong>.</li>
+      <li>RBI also announced a <strong>100 bps CRR cut</strong> (4.00% &rarr; 3.00%) in phased tranches starting September 2025.</li>
+      <li>In its <strong>August 2025 MPC</strong>, RBI kept the Repo Rate unchanged at <strong>5.50%</strong> with a Neutral stance.</li>
+      <li><strong>Maratha Military Landscapes of India</strong> (12 forts: 11 in Maharashtra + Gingee Fort in TN) became India's <strong>44th UNESCO World Heritage Site</strong> in July 2025.</li>
+      <li><strong>Shri Sivasubramanian Ramann</strong> assumed charge as Chairperson of <strong>PFRDA</strong> on <strong>20 June 2025</strong> (5-year term).</li>
+      <li><strong>Shri Ajay Seth</strong> (former Finance Secretary) was appointed Chairperson of <strong>IRDAI</strong> in <strong>July 2025</strong> (assumed charge 1 Sept 2025).</li>
+      <li>The <strong>51st G7 Summit (16&ndash;17 June 2025)</strong> was hosted by <strong>Canada</strong> at <strong>Kananaskis, Alberta</strong> under PM Mark Carney.</li>
+      <li>Key outcomes of G7 Kananaskis: <strong>Kananaskis Wildfire Charter</strong> and <strong>G7 Critical Minerals Action Plan</strong>.</li>
+      <li>The <strong>17th BRICS Summit (6&ndash;7 July 2025)</strong> was hosted by <strong>Brazil</strong> in <strong>Rio de Janeiro</strong> (adopted Rio Declaration &amp; AI Governance Declaration).</li>
+      <li>BRICS Rio 2025 formally confirmed <strong>India</strong> as Chair of the <strong>18th BRICS Summit (2026)</strong>.</li>
+      <li>Group Captain <strong>Shubhanshu Shukla</strong> became the <strong>first Indian astronaut to enter the ISS</strong> aboard <strong>Axiom Mission 4 (25 June &ndash; 15 July 2025)</strong>.</li>
+      <li><strong>NISAR</strong> (NASA&ndash;ISRO Synthetic Aperture Radar) was launched on <strong>30 July 2025</strong> by <strong>GSLV-F16</strong> from Sriharikota.</li>
+      <li>NISAR is the world's first <strong>dual-frequency (L-band + S-band)</strong> SAR satellite and marked <strong>GSLV's first Sun-Synchronous Orbit</strong> mission.</li>
+      <li><strong>Royal Challengers Bengaluru (RCB)</strong> defeated Punjab Kings by 6 runs on 3 June 2025 (Ahmedabad) to win their <strong>maiden IPL title</strong> (Captain: Rajat Patidar).</li>
+      <li><strong>Krunal Pandya</strong> won Player of the Match in the IPL 2025 Final (2/17).</li>
+      <li><strong>South Africa</strong> defeated Australia by 5 wickets at <strong>Lord's, London</strong> (14 June 2025) to win the <strong>2025 ICC World Test Championship Final</strong>.</li>
+      <li><strong>Aiden Markram (136)</strong> was Player of the Match in the WTC 2025 Final; South Africa ended a <strong>27-year ICC trophy drought</strong>.</li>
+      <li><strong>Carlos Alcaraz</strong> (Men's) and <strong>Coco Gauff</strong> (Women's) won the <strong>2025 French Open</strong> singles titles.</li>
+      <li><strong>Jannik Sinner</strong> (Men's) and <strong>Iga &#346;wi&#261;tek</strong> (Women's, 6&ndash;0, 6&ndash;0) won their maiden <strong>Wimbledon 2025</strong> singles titles.</li>
+      <li><strong>Divya Deshmukh</strong> defeated <strong>Koneru Humpy</strong> in an all-Indian final in Batumi, Georgia to win the <strong>2025 FIDE Women's Chess World Cup</strong>.</li>
+    </ol>
+    <a class="back-top" href="#m1-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+<!-- ==================== MODULE 2 ==================== -->
+<div id="module-2">
+<div class="document" id="m2-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 2 OF 6</p>
+        <h1 class="doc-title">Quarter 2 Digest: September &ndash; November 2025</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 2 Core Sections (September &ndash; November 2025)</p>
+      <ul class="toc-list">
+        <li><a href="#m2-sec-1"><span class="toc-num">01</span>Banking, RBI Liquidity &amp; Financial Sector Updates</a><span class="toc-scope">CRR 3.00%, SBI SIF, RBI &amp; IRDAI</span></li>
+        <li><a href="#m2-sec-2"><span class="toc-num">02</span>National Governance &amp; Key Appointments</a><span class="toc-scope">Ajay Seth, S. C. Murmu, Sujalam</span></li>
+        <li><a href="#m2-sec-3"><span class="toc-num">03</span>Major Global Summits (SCO, COP30 &amp; G20)</a><span class="toc-scope">Tianjin, Bel&eacute;m, Johannesburg</span></li>
+        <li><a href="#m2-sec-4"><span class="toc-num">04</span>All 6 Nobel Prizes 2025 (Complete Laureate Table)</a><span class="toc-scope">Peace, Literature, MOFs, Economics</span></li>
+        <li><a href="#m2-sec-5"><span class="toc-num">05</span>Landmark Sports Triumphs (Women's CWC &amp; Chess WC)</a><span class="toc-scope">India's Maiden WWC, FIDE Goa</span></li>
+        <li><a href="#m2-sec-6"><span class="toc-num">06</span>20 High-Yield Quarter 2 Rapid Revision One-Liners</a><span class="toc-scope">Sept &ndash; Nov 2025 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module2.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 September 2025 &ndash; 30 November 2025</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m2-sec-1">
+    <h2>01. Banking, RBI Liquidity &amp; Financial Sector Updates</h2>
+    <ul>
+      <li><strong>CRR Cut Completed to 3.00% (<span class="mark">29 November 2025</span>):</strong> RBI's phased 100 bps reduction in the Cash Reserve Ratio (launched in September 2025) reached its final level of <span class="mark">3.00% of NDTL</span> effective the fortnight beginning 29 November 2025, substantially boosting durable banking liquidity (<a class="src-link" href="https://www.bookofexams.in/notes/crr-and-slr-rate-2026/">CRR/SLR Record</a>).</li>
+      <li><strong>India's First Specialised Investment Fund (SIF) Scheme (1 Oct 2025):</strong> <strong>SBI Mutual Fund</strong> launched the <em>Magnum Hybrid Long Short</em> fund &mdash; the first scheme under SEBI's newly created <strong>Specialised Investment Fund (SIF)</strong> category bridging mutual funds and Portfolio Management Services (PMS) (<a class="src-link" href="https://examgenius.in/wp-content/uploads/2025/11/Genius-OCTOBER-2025-Monthly-Current-Affairs.pdf">Oct 2025 Financial Digest</a>).</li>
+      <li><strong>FinTech SRO Expansion:</strong> <strong>FACE (Fintech Association for Consumer Empowerment)</strong>, recognized by RBI as India's first FinTech Self-Regulatory Organization (SRO-FT), scaled rapidly across digital lenders to strengthen consumer protection and compliance.</li>
+    </ul>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m2-sec-2">
+    <h2>02. National Governance &amp; Key Regulatory Appointments</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Person / Initiative</th>
+          <th style="width: 24%;">Date &amp; Role</th>
+          <th style="width: 48%;">Exam Significance &amp; Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Shri Ajay Seth</strong></td>
+          <td><span class="mark">1 September 2025</span><br>Chairperson, <strong>IRDAI</strong></td>
+          <td>Former Finance &amp; Economic Affairs Secretary assumed office as IRDAI Chairperson for a 3-year term (<a class="src-link" href="https://en.wikipedia.org/wiki/Ajay_Seth">IRDAI / Profile</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>Shri Shirish Chandra Murmu</strong></td>
+          <td><span class="mark">9 October 2025</span><br>Deputy Governor, <strong>RBI</strong></td>
+          <td>Assumed charge as the 67th Deputy Governor of the Reserve Bank of India (<a class="src-link" href="https://rbi.org.in/Content/deputygovernors.html">RBI Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>FSSAI Ayurveda Aahara Window</strong></td>
+          <td>October 2025<br>Food Safety Portal</td>
+          <td>FSSAI launched a dedicated licensing/registration window on its Food Safety Compliance System (FoSCoS) portal for <strong>Ayurveda Aahara</strong> products (<a class="src-link" href="https://examgenius.in/wp-content/uploads/2025/11/Genius-OCTOBER-2025-Monthly-Current-Affairs.pdf">Oct 2025 Digest</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>Sujalam India Summit 2025 &amp; Sujalam Bharat App</strong></td>
+          <td>28&ndash;29 November 2025<br>Water Governance</td>
+          <td>National water-conservation summit and citizen-facing digital app launched to strengthen sustainable water management (<a class="src-link" href="https://thedistrictminds.com/SIP360_December2025_BPSC.html">SIP 360 Digest</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m2-sec-3">
+    <h2>03. Major Global Summits (SCO, COP30 &amp; G20)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Summit &amp; Dates</th>
+          <th style="width: 24%;">Host &amp; Venue</th>
+          <th style="width: 52%;">Key Outcomes &amp; Exam Significance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>25th SCO Summit</strong><br>(<span class="mark">31 Aug &ndash; 1 Sept 2025</span>)</td>
+          <td><strong>China</strong><br>(Tianjin &mdash; Meijiang Convention Centre)</td>
+          <td>25th Council of Heads of State of the Shanghai Cooperation Organisation; PM Narendra Modi participated in Tianjin (<a class="src-link" href="https://www.mea.gov.in/press-releases.htm?dtl/40076/Prime+Minister+participates+in+the+25th+SCO+Summit+in+Tianjin+China+September+01+2025">MEA Official</a>; <a class="src-link" href="https://eng.sectsco.org/20250901/1963431.html">SCO Secretariat</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>UNFCCC COP30</strong><br>(<span class="mark">10&ndash;21 November 2025</span>; Leaders 6&ndash;7 Nov)</td>
+          <td><span class="mark">Brazil</span><br>(<strong>Bel&eacute;m</strong>, Amazon)</td>
+          <td>Framed as the <em>"Implementation COP"</em> in the Brazilian Amazon; closed with agreement to step up climate finance and support for developing nations while reaffirming the 1.5&deg;C goal (<a class="src-link" href="https://unfccc.int/cop30">UNFCCC</a>; <a class="src-link" href="https://www.un.org/en/climatechange/cop30">UN</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>20th G20 Summit</strong><br>(<span class="mark">22&ndash;23 November 2025</span>)</td>
+          <td><span class="mark">South Africa</span><br>(<strong>Johannesburg</strong>)</td>
+          <td>Historic <span class="hl">first-ever G20 Leaders' Summit hosted on the African continent</span> (followed Brazil 2024; preceded USA 2026) (<a class="src-link" href="https://www.consilium.europa.eu/en/meetings/international-summit/2025/11/22-23/">EU Consilium</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m2-sec-4">
+    <h2>04. All 6 Nobel Prizes 2025 (Announced October 2025)</h2>
+    <p>Source: <a class="src-link" href="https://www.nobelprize.org/all-nobel-prizes-2025/">NobelPrize.org (Official 2025 Laureates)</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 30%;">Nobel Category</th>
+          <th style="width: 70%;">2025 Laureate(s) &amp; Key Citation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Nobel Peace Prize 2025</strong></td><td><span class="mark">Mar&iacute;a Corina Machado</span></td></tr>
+        <tr><td><strong>Nobel Prize in Literature 2025</strong></td><td><span class="mark">L&aacute;szl&oacute; Krasznahorkai</span></td></tr>
+        <tr><td><strong>Economic Sciences 2025</strong></td><td><span class="mark">Joel Mokyr, Philippe Aghion &amp; Peter Howitt</span></td></tr>
+        <tr><td><strong>Nobel Prize in Physics 2025</strong></td><td><strong>John Clarke, Michel H. Devoret &amp; John M. Martinis</strong></td></tr>
+        <tr><td><strong>Nobel Prize in Chemistry 2025</strong></td><td><strong>Susumu Kitagawa, Richard Robson &amp; Omar M. Yaghi</strong> &mdash; for development of <span class="hl">Metal-Organic Frameworks (MOFs)</span> (<a class="src-link" href="https://www.pmfias.com/nobel-prize-2025/">PMF IAS</a>).</td></tr>
+        <tr><td><strong>Physiology or Medicine 2025</strong></td><td><strong>Mary E. Brunkow, Fred Ramsdell &amp; Shimon Sakaguchi</strong></td></tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m2-sec-5">
+    <h2>05. Landmark Sports Triumphs (October &ndash; November 2025)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Tournament &amp; Date</th>
+          <th style="width: 22%;">Champion</th>
+          <th style="width: 50%;">Venue, Runner-Up &amp; Historic Records</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ICC Women's Cricket World Cup 2025</strong><br>(13th Edition; Final <span class="mark">2 Nov 2025</span>)</td>
+          <td><span class="mark">INDIA</span><br>(Captain: Harmanpreet Kaur)</td>
+          <td>Hosts India defeated <strong>South Africa</strong> by <strong>52 runs</strong> at <strong>Dr. DY Patil Sports Academy, Navi Mumbai</strong> (after beating defending champions Australia in the semi-final) to clinch India's <span class="hl">historic maiden Women's Cricket World Cup title</span>. Star performers: <strong>Deepti Sharma</strong> &amp; <strong>Shafali Verma</strong> (<a class="src-link" href="https://www.icc-cricket.com/media-releases/india-clinch-historic-first-icc-women-s-cricket-world-cup-title">ICC Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>FIDE Chess World Cup 2025</strong><br>(November 2025)</td>
+          <td><span class="mark">Javokhir Sindarov</span></td>
+          <td>Hosted by <span class="hl">Goa, India</span>; Sindarov defeated <strong>Wei Yi</strong> in final tiebreaks to win the 2025 Open World Cup (<a class="src-link" href="https://worldcup2025.fide.com/">FIDE Goa</a>; <a class="src-link" href="https://en.wikipedia.org/wiki/Chess_World_Cup_2025">Chess World Cup 2025</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m2-sec-6">
+    <h2>06. 20 High-Yield Quarter 2 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>RBI's phased 100 bps CRR cut concluded on <strong>29 November 2025</strong>, bringing CRR down to <strong>3.00% of NDTL</strong>.</li>
+      <li><strong>SBI Mutual Fund</strong> launched India's first scheme (<em>Magnum Hybrid Long Short</em>) under SEBI's <strong>Specialised Investment Fund (SIF)</strong> category in Oct 2025.</li>
+      <li><strong>Shri Ajay Seth</strong> assumed charge as Chairperson of <strong>IRDAI</strong> on <strong>1 September 2025</strong> (3-year term).</li>
+      <li><strong>Shri Shirish Chandra Murmu</strong> assumed charge as <strong>RBI Deputy Governor</strong> on <strong>9 October 2025</strong>.</li>
+      <li><strong>FSSAI</strong> launched a dedicated licensing window on its FoSCoS portal for <strong>Ayurveda Aahara</strong> products in Oct 2025.</li>
+      <li>The <strong>Sujalam India Summit 2025</strong> and <strong>Sujalam Bharat App</strong> were launched on 28&ndash;29 November 2025.</li>
+      <li>The <strong>25th SCO Summit (31 Aug &ndash; 1 Sept 2025)</strong> was hosted by <strong>China</strong> in <strong>Tianjin</strong>.</li>
+      <li><strong>UNFCCC COP30 (10&ndash;21 Nov 2025)</strong> was hosted by <strong>Brazil</strong> in <strong>Bel&eacute;m</strong> (Brazilian Amazon), billed as the <em>"Implementation COP"</em>.</li>
+      <li>The <strong>20th G20 Summit (22&ndash;23 Nov 2025)</strong> was hosted by <strong>South Africa</strong> in <strong>Johannesburg</strong> &mdash; the first G20 Summit in Africa.</li>
+      <li><strong>Mar&iacute;a Corina Machado</strong> won the <strong>2025 Nobel Peace Prize</strong>.</li>
+      <li><strong>L&aacute;szl&oacute; Krasznahorkai</strong> won the <strong>2025 Nobel Prize in Literature</strong>.</li>
+      <li><strong>Joel Mokyr, Philippe Aghion, and Peter Howitt</strong> won the <strong>2025 Nobel Prize in Economic Sciences</strong>.</li>
+      <li><strong>John Clarke, Michel H. Devoret, and John M. Martinis</strong> won the <strong>2025 Nobel Prize in Physics</strong>.</li>
+      <li><strong>Susumu Kitagawa, Richard Robson, and Omar M. Yaghi</strong> won the <strong>2025 Nobel Prize in Chemistry</strong> for <strong>Metal-Organic Frameworks (MOFs)</strong>.</li>
+      <li><strong>Mary E. Brunkow, Fred Ramsdell, and Shimon Sakaguchi</strong> won the <strong>2025 Nobel Prize in Physiology or Medicine</strong>.</li>
+      <li><strong>India</strong> won its <strong>maiden ICC Women's Cricket World Cup (13th edition)</strong> on <strong>2 November 2025</strong>.</li>
+      <li>India defeated <strong>South Africa by 52 runs</strong> in the Women's CWC 2025 Final at <strong>DY Patil Stadium, Navi Mumbai</strong>.</li>
+      <li><strong>Deepti Sharma</strong> and <strong>Shafali Verma</strong> were India's standout performers in the 2025 Women's World Cup Final (after India beat Australia in the semi-final).</li>
+      <li><strong>Goa, India</strong> hosted the <strong>FIDE Chess World Cup 2025</strong> in November 2025.</li>
+      <li><strong>Javokhir Sindarov</strong> defeated Wei Yi in tiebreaks to win the <strong>2025 FIDE Chess World Cup</strong> in Goa.</li>
+    </ol>
+    <a class="back-top" href="#m2-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+<!-- ==================== MODULE 3 ==================== -->
+<div id="module-3">
+<div class="document" id="m3-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 3 OF 6</p>
+        <h1 class="doc-title">Quarter 3 Digest: December 2025 &ndash; February 2026</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 3 Core Sections (December 2025 &ndash; February 2026)</p>
+      <ul class="toc-list">
+        <li><a href="#m3-sec-1"><span class="toc-num">01</span>Union Budget 2026&ndash;27 &amp; RBI MPC (Dec 2025 &amp; Feb 2026)</a><span class="toc-scope">4.3% Deficit, &#8377;12.2L Cr CapEx, 5.25% Repo</span></li>
+        <li><a href="#m3-sec-2"><span class="toc-num">02</span>Sabka Bima Sabki Raksha Act 2025 (100% Insurance FDI)</a><span class="toc-scope">Passed Dec 2025, Commenced Feb 2026</span></li>
+        <li><a href="#m3-sec-3"><span class="toc-num">03</span>West Bengal Interim Budget 2026&ndash;27 Highlights</a><span class="toc-scope">Lakshmir Bhandar Hike, 4% DA, 7th Pay Comm.</span></li>
+        <li><a href="#m3-sec-4"><span class="toc-num">04</span>National Legislation, UNESCO Deepavali &amp; 77th Republic Day</a><span class="toc-scope">Census 2027, 16th ICH Element, EU Guests</span></li>
+        <li><a href="#m3-sec-5"><span class="toc-num">05</span>Padma Awards 2026 (Complete Top Awardees)</a><span class="toc-scope">131 Total, All 5 Padma Vibhushan</span></li>
+        <li><a href="#m3-sec-6"><span class="toc-num">06</span>25 High-Yield Quarter 3 Rapid Revision One-Liners</a><span class="toc-scope">Dec 2025 &ndash; Feb 2026 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module3.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 December 2025 &ndash; 28 February 2026</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m3-sec-1">
+    <h2>01. Union Budget 2026&ndash;27 &amp; RBI MPC (Dec 2025 &amp; Feb 2026)</h2>
+
+    <h3>RBI Monetary Policy (December 2025 &amp; February 2026)</h3>
+    <ul>
+      <li><strong>5 December 2025 MPC:</strong> RBI cut the Policy Repo Rate by <span class="mark">25 bps</span> from 5.50% to <span class="mark">5.25%</span> amid record-low monthly inflation while keeping a <strong>Neutral</strong> stance (<a class="src-link" href="https://www.ndtvprofit.com/economy/rbi-monetary-policy-mpc-cuts-repo-rate-by-25-basis-points-to-525-percent-governor-sanjay-malhotra-announcement-cpi-inflation-gdp-forecast-neutral-stance-9754610">NDTV Profit</a>).</li>
+      <li><strong>4&ndash;6 February 2026 MPC:</strong> RBI unanimously held the Policy Repo Rate unchanged at <span class="mark">5.25%</span> (<a class="src-link" href="https://productgrowth.in/numbers/rbi-repo-rate-india/">RBI Rate Record</a>).</li>
+    </ul>
+
+    <h3>Union Budget 2026&ndash;27 (Tabled 1 February 2026 by FM Nirmala Sitharaman)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 38%;">Budget Parameter</th>
+          <th style="width: 28%;">RE 2025&ndash;26</th>
+          <th style="width: 34%;">BE 2026&ndash;27</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Total Expenditure</strong></td><td>&#8377;49.6 Lakh Crore</td><td><span class="mark">&#8377;53.5 Lakh Crore</span> (&#8377;53,47,315 Cr)</td></tr>
+        <tr><td><strong>Non-Debt Receipts</strong></td><td>&#8377;34.0 Lakh Crore</td><td><span class="hl">&#8377;36.5 Lakh Crore</span></td></tr>
+        <tr><td><strong>Centre's Net Tax Receipts</strong></td><td>&#8377;26.7 Lakh Crore</td><td><span class="hl">&#8377;28.7 Lakh Crore</span></td></tr>
+        <tr><td><strong>Public Capital Expenditure (CapEx)</strong></td><td>~&#8377;11.0 Lakh Crore</td><td><span class="mark">&#8377;12.2 Lakh Crore</span></td></tr>
+        <tr><td><strong>Fiscal Deficit (% of GDP)</strong></td><td>4.4% of GDP</td><td><span class="mark">4.3% of GDP</span></td></tr>
+        <tr><td><strong>Debt-to-GDP Ratio</strong></td><td>56.1% of GDP</td><td><span class="mark">55.6% of GDP</span></td></tr>
+        <tr><td><strong>Market Borrowings</strong></td><td>&mdash;</td><td>Gross: <strong>&#8377;17.2L Cr</strong> | Net Dated G-Secs: <strong>&#8377;11.7L Cr</strong></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Key Takeaways:</strong> Personal income tax slabs remained <strong>unchanged</strong> for AY 2026&ndash;27; India announced hosting the <strong>first-ever Global Big Cat Summit</strong> (<a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221455">PIB Highlights</a>; <a class="src-link" href="https://www.indiabudget.gov.in/doc/bh1.pdf">India Budget</a>).</p>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m3-sec-2">
+    <h2>02. Sabka Bima Sabki Raksha Act, 2025 (100% Insurance FDI)</h2>
+    <ul>
+      <li><strong>Timeline:</strong> Passed by Parliament on <span class="mark">17 December 2025</span>, published 21 Dec 2025, commenced on <span class="mark">5 February 2026</span>, followed by DPIIT Press Note 1 on <strong>9 February 2026</strong> amending Consolidated FDI Policy (<a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2206011&reg=3&lang=1">PIB Official</a>; <a class="src-link" href="https://www.legal500.com/intelligence/india/insurance/insurance-20-%7C-ndi-rules-amended-to-allow-100-percent-foreign-investment-in-insurers">Legal 500</a>).</li>
+      <li><strong>100% FDI Cap:</strong> Raised foreign investment cap in Indian insurance companies from 74% to <span class="mark">100% under the automatic route</span> (at least one of Chairperson, MD, or CEO must be a resident Indian citizen). <span class="trap-text">LIC FDI cap remains 20%.</span></li>
+      <li><strong>Policyholder &amp; Ease-of-Doing-Business Reforms:</strong> Created a dedicated <strong>Policyholders' Education and Protection Fund</strong>, introduced <strong>one-time licensing</strong> for intermediaries (with suspension option instead of outright cancellation), and mandated consultative regulation-making SOPs.</li>
+    </ul>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m3-sec-3">
+    <h2>03. West Bengal Interim Budget 2026&ndash;27 (5 February 2026)</h2>
+    <ul>
+      <li><strong>Presented By:</strong> West Bengal Finance Minister <strong>Chandrima Bhattacharya</strong> tabled a <strong>&#8377;4.06 Lakh Crore</strong> Interim Budget for FY 2026&ndash;27 on <span class="mark">5 February 2026</span> ahead of the State Assembly elections (<a class="src-link" href="https://m.economictimes.com/news/elections/assembly-elections/west-bengal/west-bengal-budget-mamata-govt-proposes-rs-500-monthly-addition-in-lakshmi-bhandar-scheme-under-rs-4-06-lakh-cr-interim-budget/articleshow/127929170.cms">Economic Times</a>; <a class="src-link" href="https://www.drishtiias.com/state-pcs-current-affairs/west-bengal-budget-2026-27">Drishti IAS</a>).</li>
+      <li><strong>Lakshmir Bhandar Hike:</strong> Proposed a <span class="mark">&#8377;500/month increase</span> effective February 2026 (raising General women's grant from &#8377;1,000 to <strong>&#8377;1,500/month</strong> and SC/ST women's grant from &#8377;1,200 to <strong>&#8377;1,700/month</strong>).</li>
+      <li><strong>Employee &amp; Youth Proposals:</strong> Announced a <strong>4% Dearness Allowance (DA)</strong> hike for state government employees, formation of the <strong>7th State Pay Commission</strong>, and a new youth allowance proposal (<a class="src-link" href="https://www.etvbharat.com/en/state/west-bengal-budget-2026-mamata-hikes-lakshmir-bhandar-unveils-youth-allowance-and-seventh-pay-commission-ahead-of-polls-enn26020506960">ETV Bharat</a>).</li>
+    </ul>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m3-sec-4">
+    <h2>04. National Legislation, UNESCO Deepavali &amp; 77th Republic Day</h2>
+
+    <h3>1. Deepavali Inscribed on UNESCO Intangible Cultural Heritage List (<span class="mark">10 Dec 2025</span>)</h3>
+    <ul>
+      <li>Adopted during the <strong>20th Session of UNESCO's Intergovernmental Committee for Safeguarding ICH</strong> hosted by India for the <em>first time</em> at <strong>Red Fort, New Delhi</strong> (8&ndash;13 December 2025) (<a class="src-link" href="https://www.unesco.org/en/articles/deepavali-inscribed-unescos-representative-list-intangible-cultural-heritage-humanity">UNESCO Official</a>; <a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2201375">PIB</a>).</li>
+      <li>Deepavali became India's <span class="mark">16th element</span> on the UNESCO ICH Representative List (joining <em>Durga Puja in Kolkata, Garba of Gujarat, Kumbh Mela, Yoga, Chhau Dance</em>, etc.).</li>
+    </ul>
+
+    <h3>2. 77th Republic Day Parade Chief Guests (<span class="mark">26 January 2026</span>)</h3>
+    <ul>
+      <li>Joint Chief Guests representing the <strong>European Union (EU)</strong>: <span class="mark">Ant&oacute;nio Costa</span> (President of the European Council) and <span class="mark">Ursula von der Leyen</span> (President of the European Commission), celebrating the <strong>65th anniversary of India&ndash;EU diplomatic relations</strong> (<a class="src-link" href="https://www.ndtv.com/india-news/republic-day-2026-all-about-chief-guests-special-guests-and-theme-10882593">NDTV</a>).</li>
+    </ul>
+
+    <h3>3. Major December 2025 National &amp; Green Infrastructure Milestones</h3>
+    <ul>
+      <li><strong>Census 2027 Approved (12 Dec 2025):</strong> Approved as <span class="hl">India's first-ever Digital Census</span> (<a class="src-link" href="https://thedistrictminds.com/SIP360_December2025_BPSC.html">SIP 360 Digest</a>).</li>
+      <li><strong>Key December 2025 Laws:</strong> <strong>SHANTI Bill 2025</strong> (opens nuclear energy to private sector participation) and <strong>VB-G RAM G Act 2025</strong> (passed 18 Dec 2025, replacing MGNREGA).</li>
+      <li><strong>Governance &amp; Defence:</strong> PMO renamed <strong>Sewa Tirth</strong> (3 Dec 2025); <strong>Indian Maritime Doctrine 2025 (IMD 2025)</strong> released (2 Dec 2025); CJI Justice Surya Kant called for a <strong>National Judicial Policy</strong> (2 Dec 2025); <strong>DRDO</strong> conducted Rocket Sled Test of indigenous aircraft ejection system.</li>
+      <li><strong>Green Transport &amp; Aviation Firsts (Dec 2025):</strong> <strong>India became the world's 3rd largest domestic aviation market</strong>; <strong>Delhi IGIA</strong> became India's first <em>Water-Positive Airport</em>; India's 1st <strong>Hydrogen Fuel Cell Passenger Vessel</strong> launched at <strong>Varanasi</strong> (11 Dec); 1st <strong>Zero-Emission Electric Tug</strong> at <strong>Kandla Port</strong> (3 Dec); Nature-Themed Airport Terminal inaugurated at <strong>Guwahati</strong> (20 Dec); <strong>Uttar Pradesh</strong> became the 1st state to launch a Carbon Credit Scheme for farmers.</li>
+    </ul>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m3-sec-5">
+    <h2>05. Padma Awards 2026 (Announced 25 January 2026)</h2>
+    <p>Total <span class="mark">131 Padma Awards</span> announced on Republic Day eve: <strong>5 Padma Vibhushan</strong>, <strong>13 Padma Bhushan</strong>, and <strong>113 Padma Shri</strong> (includes <strong>19 women</strong> awardees) (<a class="src-link" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2218547">PIB Official</a>).</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Padma Vibhushan 2026 Awardee</th>
+          <th style="width: 66%;">Exam Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Dharmendra</strong></td><td><span class="hl">Posthumous</span> (Veteran Indian Cinema Icon)</td></tr>
+        <tr><td><strong>2. K. T. Thomas</strong></td><td>Public Affairs / Former Supreme Court Judge</td></tr>
+        <tr><td><strong>3. N. Rajam</strong></td><td>Art (Hindustani Classical Violinist)</td></tr>
+        <tr><td><strong>4. P. Narayanan</strong></td><td>Literature &amp; Education / Journalism</td></tr>
+        <tr><td><strong>5. V. S. Achuthanandan</strong></td><td><span class="hl">Posthumous</span> (Former Chief Minister of Kerala)</td></tr>
+      </tbody>
+    </table>
+    <p>Source: <a class="src-link" href="https://en.wikipedia.org/wiki/List_of_Padma_Vibhushan_award_recipients">Padma Vibhushan Official Recipients List</a>.</p>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m3-sec-6">
+    <h2>06. 25 High-Yield Quarter 3 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>On <strong>5 December 2025</strong>, RBI cut the Policy Repo Rate by <strong>25 bps to 5.25%</strong> (held unchanged in Feb 2026 MPC).</li>
+      <li><strong>Union Budget 2026&ndash;27</strong> (1 Feb 2026) pegged total expenditure at <strong>&#8377;53.5 Lakh Crore</strong> and public CapEx at <strong>&#8377;12.2 Lakh Crore</strong>.</li>
+      <li><strong>Fiscal Deficit BE 2026&ndash;27</strong> is estimated at <strong>4.3% of GDP</strong> (down from 4.4% in RE 2025&ndash;26).</li>
+      <li>Central <strong>Debt-to-GDP ratio</strong> is projected at <strong>55.6%</strong> in BE 2026&ndash;27 (vs 56.1% in RE 2025&ndash;26).</li>
+      <li>Union Budget 2026&ndash;27 kept personal income tax slabs <strong>unchanged</strong> and announced the <strong>1st Global Big Cat Summit</strong> in India.</li>
+      <li><strong>Sabka Bima Sabki Raksha Act, 2025</strong> (passed 17 Dec 2025; commenced 5 Feb 2026) raised insurance FDI to <strong>100% (automatic route)</strong>.</li>
+      <li>FDI cap in <strong>LIC</strong> remains at <strong>20%</strong>; the 2025 Act also created a <strong>Policyholders' Education and Protection Fund</strong>.</li>
+      <li>West Bengal FM <strong>Chandrima Bhattacharya</strong> presented a <strong>&#8377;4.06 Lakh Cr Interim Budget</strong> on 5 Feb 2026.</li>
+      <li>WB Interim Budget 2026&ndash;27 proposed a <strong>&#8377;500/month hike in Lakshmir Bhandar</strong> (to &#8377;1,500 Gen / &#8377;1,700 SC-ST), 4% DA, and 7th Pay Commission.</li>
+      <li><strong>Deepavali</strong> was inscribed on UNESCO's <strong>Intangible Cultural Heritage (ICH) List</strong> on <strong>10 December 2025</strong> as India's <strong>16th element</strong>.</li>
+      <li>India hosted the <strong>20th UNESCO ICH Committee Session</strong> for the first time at <strong>Red Fort, New Delhi</strong> (8&ndash;13 Dec 2025).</li>
+      <li><strong>Ant&oacute;nio Costa</strong> (EU Council President) and <strong>Ursula von der Leyen</strong> (EU Commission President) were joint Chief Guests at India's <strong>77th Republic Day (26 Jan 2026)</strong>.</li>
+      <li><strong>Census 2027</strong> was approved on 12 Dec 2025 as India's <strong>first Digital Census</strong>.</li>
+      <li>The <strong>SHANTI Bill 2025</strong> opened India's nuclear energy sector to private participation.</li>
+      <li>The <strong>VB-G RAM G Act 2025</strong> (passed 18 Dec 2025) replaced MGNREGA.</li>
+      <li>The Prime Minister's Office (PMO) was renamed <strong>Sewa Tirth</strong> on 3 December 2025.</li>
+      <li><strong>Indian Maritime Doctrine 2025 (IMD 2025)</strong> was released on 2 December 2025.</li>
+      <li><strong>Delhi IGIA</strong> became India's first <strong>Water-Positive Airport</strong> in December 2025.</li>
+      <li>India became the <strong>world's 3rd largest domestic aviation market</strong> in December 2025.</li>
+      <li>India's first <strong>Hydrogen Fuel Cell Passenger Vessel</strong> was launched in <strong>Varanasi</strong> (11 Dec 2025).</li>
+      <li>India's first <strong>Zero-Emission Electric Tug</strong> was inducted at <strong>Kandla Port</strong> (3 Dec 2025).</li>
+      <li>A new <strong>Nature-Themed Airport Terminal</strong> was inaugurated at <strong>Guwahati</strong> (20 Dec 2025).</li>
+      <li><strong>Uttar Pradesh</strong> became the 1st Indian state to roll out a <strong>Carbon Credit Scheme for Farmers</strong> (Dec 2025).</li>
+      <li><strong>Padma Awards 2026</strong> conferred <strong>131 honours</strong> (5 Padma Vibhushan, 13 Padma Bhushan, 113 Padma Shri; 19 women).</li>
+      <li>All 5 <strong>Padma Vibhushan 2026</strong> winners: <strong>Dharmendra (P), K. T. Thomas, N. Rajam, P. Narayanan, and V. S. Achuthanandan (P)</strong>.</li>
+    </ol>
+    <a class="back-top" href="#m3-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+<!-- ==================== MODULE 4 ==================== -->
+<div id="module-4">
+<div class="document" id="m4-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 4 OF 6</p>
+        <h1 class="doc-title">Quarter 4 Digest: March &ndash; May 2026</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 4 Core Sections (March &ndash; May 2026)</p>
+      <ul class="toc-list">
+        <li><a href="#m4-sec-1"><span class="toc-num">01</span>Banking, RBI Policy &amp; 100% Insurance FDI Final Notification</a><span class="toc-scope">April MPC, NDI Rules, Rohit Jain</span></li>
+        <li><a href="#m4-sec-2"><span class="toc-num">02</span>West Bengal State Affairs: 18th Assembly &amp; New Leadership</a><span class="toc-scope">May 2026 Transition, CM &amp; Speaker</span></li>
+        <li><a href="#m4-sec-3"><span class="toc-num">03</span>National Governance, Science/ISRO &amp; International News</a><span class="toc-scope">FSSAI Lifetime, CE20 Test, Chile</span></li>
+        <li><a href="#m4-sec-4"><span class="toc-num">04</span>98th Academy Awards (Oscars 2026) Highlights</a><span class="toc-scope">Best Picture, New Casting Oscar</span></li>
+        <li><a href="#m4-sec-5"><span class="toc-num">05</span>Historic Cricket Triumphs: T20 World Cup 2026 &amp; IPL 2026</a><span class="toc-scope">India's 3rd Title, RCB Back-to-Back</span></li>
+        <li><a href="#m4-sec-6"><span class="toc-num">06</span>20 High-Yield Quarter 4 Rapid Revision One-Liners</a><span class="toc-scope">March &ndash; May 2026 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module4.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 March 2026 &ndash; 31 May 2026</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m4-sec-1">
+    <h2>01. Banking, RBI Policy &amp; 100% Insurance FDI Final Notification</h2>
+    <ul>
+      <li><strong>RBI April 2026 MPC (6&ndash;8 April 2026):</strong> The Monetary Policy Committee kept the Policy Repo Rate unchanged at <span class="mark">5.25%</span> (<a class="src-link" href="https://productgrowth.in/numbers/rbi-repo-rate-india/">RBI Rate Record</a>).</li>
+      <li><strong>100% Insurance FDI NDI Rules Notified (<span class="mark">2 May 2026</span>):</strong> The Government of India amended the <strong>Foreign Exchange Management (Non-Debt Instruments) Rules, 2019</strong>, completing the final legal step allowing <span class="mark">100% FDI in Indian insurance companies</span> under the automatic route (at least one of Chairperson, MD, or CEO must be a resident Indian citizen; LIC remains capped at <strong>20%</strong>) (<a class="src-link" href="https://www.caalley.com/news-updates/indian-news/govt-notifies-100-fdi-in-insurance-sector-under-automatic-route-rules">CAalley</a>; <a class="src-link" href="https://www.legal500.com/intelligence/india/insurance/insurance-20-%7C-ndi-rules-amended-to-allow-100-percent-foreign-investment-in-insurers">Legal 500</a>).</li>
+      <li><strong>New RBI Deputy Governor (<span class="mark">4 May 2026</span>):</strong> <strong>Shri Rohit Jain</strong> assumed charge as the <strong>68th Deputy Governor</strong> of the Reserve Bank of India (<a class="src-link" href="https://rbi.org.in/Content/deputygovernors.html">RBI Official</a>).</li>
+    </ul>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m4-sec-2">
+    <h2>02. West Bengal State Affairs: 18th Assembly &amp; New Leadership (May 2026)</h2>
+    <ul>
+      <li><strong>2026 West Bengal Legislative Assembly Transition (4 May 2026):</strong> Following the 2026 state assembly elections (results declared 4 May 2026), the Bharatiya Janata Party (BJP) crossed the majority mark in the 294-member Assembly, ending the 15-year Trinamool Congress government (<a class="src-link" href="https://www.thehindu.com/elections/west-bengal-assembly/west-bengal-election-results-live-updates-may-4-2026/article70934929.ece">The Hindu</a>).</li>
+      <li><strong>New Chief Minister of West Bengal (<span class="mark">9 May 2026</span>):</strong> <span class="mark">Shri Suvendu Adhikari</span> assumed office as Chief Minister of West Bengal on 9 May 2026, succeeding Mamata Banerjee (<a class="src-link" href="https://en.wikipedia.org/wiki/Chief_Minister_of_West_Bengal">WB Chief Minister Record</a>; <a class="src-link" href="https://en.wikipedia.org/wiki/West_Bengal_Legislative_Assembly">WB Assembly</a>).</li>
+      <li><strong>New Speaker of WB Legislative Assembly (<span class="mark">15 May 2026</span>):</strong> <strong>Rathindra Bose</strong> took charge as Speaker of the 18th West Bengal Legislative Assembly (<a class="src-link" href="https://en.wikipedia.org/wiki/West_Bengal_Legislative_Assembly">WB Assembly</a>).</li>
+    </ul>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m4-sec-3">
+    <h2>03. National Governance, Science/ISRO &amp; International News</h2>
+    <ul>
+      <li><strong>Lifetime Validity for FSSAI Licences (March 2026):</strong> Union Health Ministry granted <strong>lifetime validity</strong> to FSSAI licences and abolished dual licensing requirements for street food vendors (<a class="src-link" href="https://currentaffairs.anujjindal.in/14th-16th-march-2026/">March 2026 Digest</a>).</li>
+      <li><strong>ISRO CE20 Cryogenic Engine Ground Test (March 2026):</strong> ISRO conducted a successful ground test of its indigenous <strong>CE20 Cryogenic Engine</strong> powering the LVM3 heavy-lift launch vehicle.</li>
+      <li><strong>Assam Waterways &amp; Purple Fest (March 2026):</strong> PM Modi launched <strong>&#8377;526 Crore</strong> Assam Waterways projects and dedicated an Elevated Port Corridor in Guwahati; Rashtrapati Bhavan hosted <strong>Purple Fest</strong> celebrating Divyangjan talent.</li>
+      <li><strong>International &amp; Defence (March 2026):</strong> <strong>Jos&eacute; Antonio Kast Rist</strong> took oath as President of <strong>Chile</strong>; the United States and South Korea conducted their joint military exercise <strong>Freedom Shield</strong>.</li>
+    </ul>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m4-sec-4">
+    <h2>04. 98th Academy Awards (Oscars 2026 &mdash; 15 March 2026)</h2>
+    <p>Held at Dolby Theatre, Los Angeles; hosted by Conan O'Brien (<a class="src-link" href="https://testbook.com/ias-preparation/oscar-award-list">Testbook Oscars 2026</a>; <a class="src-link" href="https://www.mocksutra.com/current-affairs/awards/march-2026">MockSutra</a>):</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Oscar Category</th>
+          <th style="width: 66%;">2026 Winner &amp; Exam Distinction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Best Picture</strong></td><td><span class="mark">One Battle After Another</span></td></tr>
+        <tr><td><strong>Best Actress</strong></td><td><strong>Jessie Buckley</strong> (<em>Hamnet</em>)</td></tr>
+        <tr><td><strong>Best International Feature Film</strong></td><td><strong>Sentimental Value</strong> (<span class="hl">Norway's first-ever Academy Award</span>)</td></tr>
+        <tr><td><strong>Best Casting (NEW Category)</strong></td><td><strong>Cassandra Kulukundis</strong> (<em>One Battle After Another</em>) &mdash; <span class="mark">first new Oscar category since 2001</span></td></tr>
+        <tr><td><strong>India Highlight</strong></td><td><strong>Homebound</strong> became only the 5th Indian film ever shortlisted for Best International Feature Film</td></tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m4-sec-5">
+    <h2>05. Historic Cricket Triumphs: T20 World Cup 2026 &amp; IPL 2026</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Tournament &amp; Date</th>
+          <th style="width: 22%;">Champion</th>
+          <th style="width: 52%;">Final Details, Awards &amp; Records</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ICC Men's T20 World Cup 2026</strong><br>(10th Edition; Final <span class="mark">8 March 2026</span>)</td>
+          <td><span class="mark">INDIA</span><br>(3rd Title: 2007, 2024, 2026)</td>
+          <td>Co-hosted by <strong>India &amp; Sri Lanka</strong> (20 teams). India defeated <strong>New Zealand</strong> in the final at <strong>Narendra Modi Stadium, Ahmedabad</strong> to become the <span class="hl">first team in history to win back-to-back T20 World Cups</span> and win on home soil. <strong>Player of the Tournament:</strong> <span class="mark">Sanju Samson</span> (321 runs, avg 80.25). <strong>Player of the Final:</strong> <span class="mark">Jasprit Bumrah</span> (4/15 in 4 overs) (<a class="src-link" href="https://www.icc-cricket.com/tournaments/mens-t20-world-cup-2026/news/sanju-samson-adjudged-t20-world-cup-player-of-the-tournament">ICC Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>TATA IPL 2026</strong><br>(19th Edition; Final <span class="mark">31 May 2026</span>)</td>
+          <td><span class="mark">Royal Challengers Bengaluru (RCB)</span><br>(2nd Title)</td>
+          <td>Defeated <strong>Gujarat Titans (GT)</strong> by <strong>5 wickets</strong> (GT 155/8 vs RCB 161/5 in 18 overs) at <strong>Narendra Modi Stadium, Ahmedabad</strong>. <strong>Virat Kohli</strong> scored <strong>75* off 42 balls</strong>. RCB became only the <strong>3rd team</strong> in IPL history to win back-to-back titles (2025 &amp; 2026) (<a class="src-link" href="https://www.olympics.com/en/news/rcb-vs-gt-ipl-2026-final-match-report-scorecard">Olympics.com</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m4-sec-6">
+    <h2>06. 20 High-Yield Quarter 4 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>In its <strong>April 2026 MPC</strong>, RBI kept the Policy Repo Rate unchanged at <strong>5.25%</strong>.</li>
+      <li>On <strong>2 May 2026</strong>, the Government amended FEMA NDI Rules to operationalize <strong>100% FDI in Indian insurance companies</strong> (automatic route).</li>
+      <li>FDI in <strong>LIC</strong> remains capped at <strong>20%</strong>, and insurers with FDI must have at least one resident Indian citizen as Chairperson, MD, or CEO.</li>
+      <li><strong>Shri Rohit Jain</strong> assumed charge as the <strong>68th RBI Deputy Governor</strong> on <strong>4 May 2026</strong>.</li>
+      <li><strong>Shri Suvendu Adhikari</strong> took office as <strong>Chief Minister of West Bengal</strong> on <strong>9 May 2026</strong>.</li>
+      <li><strong>Rathindra Bose</strong> became <strong>Speaker of the 18th West Bengal Legislative Assembly</strong> on <strong>15 May 2026</strong>.</li>
+      <li>The Health Ministry granted <strong>lifetime validity to FSSAI licences</strong> and ended dual licensing for street food vendors (March 2026).</li>
+      <li><strong>ISRO</strong> successfully ground-tested its indigenous <strong>CE20 Cryogenic Engine</strong> in March 2026.</li>
+      <li>PM Modi dedicated an Elevated Port Corridor in <strong>Guwahati</strong> and &#8377;526 Cr Assam Waterways projects (March 2026).</li>
+      <li><strong>Rashtrapati Bhavan</strong> hosted <strong>Purple Fest</strong> in March 2026 to honour Divyangjan talent.</li>
+      <li><strong>Jos&eacute; Antonio Kast Rist</strong> was sworn in as President of <strong>Chile</strong> (March 2026); USA &amp; South Korea held exercise <strong>Freedom Shield</strong>.</li>
+      <li><strong>One Battle After Another</strong> won <strong>Best Picture</strong> at the <strong>98th Academy Awards (Oscars 2026)</strong>.</li>
+      <li><strong>Jessie Buckley</strong> won Best Actress at Oscars 2026 for <em>Hamnet</em>; Norway's <em>Sentimental Value</em> won Best International Feature.</li>
+      <li>Oscars 2026 debuted <strong>Best Casting</strong> (first new category since 2001), won by Cassandra Kulukundis; India's <em>Homebound</em> was shortlisted.</li>
+      <li><strong>India</strong> defeated <strong>New Zealand</strong> on <strong>8 March 2026</strong> in Ahmedabad to win the <strong>10th ICC Men's T20 World Cup</strong> (co-hosted by India &amp; Sri Lanka).</li>
+      <li>India became the <strong>first team ever</strong> to win <strong>back-to-back Men's T20 World Cups</strong> (2024 &amp; 2026) and win on home soil.</li>
+      <li><strong>Sanju Samson</strong> (321 runs) was named <strong>Player of the Tournament</strong> in T20 World Cup 2026.</li>
+      <li><strong>Jasprit Bumrah (4/15)</strong> won <strong>Player of the Final</strong> in T20 World Cup 2026.</li>
+      <li><strong>Royal Challengers Bengaluru (RCB)</strong> beat <strong>Gujarat Titans</strong> by 5 wickets on <strong>31 May 2026</strong> to win <strong>IPL 2026</strong> (back-to-back titles).</li>
+      <li><strong>Virat Kohli (75* off 42)</strong> starred in the IPL 2026 Final at Ahmedabad.</li>
+    </ol>
+    <a class="back-top" href="#m4-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+<!-- ==================== MODULE 5 ==================== -->
+<div id="module-5">
+<div class="document" id="m5-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 5 OF 6</p>
+        <h1 class="doc-title">Quarter 5 Digest: June &ndash; August 2026</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 5 Core Sections (June &ndash; August 2026)</p>
+      <ul class="toc-list">
+        <li><a href="#m5-sec-1"><span class="toc-num">01</span>Banking, RBI MPC (June &amp; Aug 2026) &amp; Global Summit (52nd G7)</a><span class="toc-scope">5.25% Repo, &Eacute;vian France</span></li>
+        <li><a href="#m5-sec-2"><span class="toc-num">02</span>Full West Bengal Budget 2026&ndash;27 &amp; Annapurna Bhandar Scheme</a><span class="toc-scope">&#8377;3.84L Cr Outlay, &#8377;3,000/mo Scheme</span></li>
+        <li><a href="#m5-sec-3"><span class="toc-num">03</span>FIFA World Cup 2026: Champions &amp; Complete Individual Awards</a><span class="toc-scope">Spain, Rodri, Mbapp&eacute;, 48 Teams</span></li>
+        <li><a href="#m5-sec-4"><span class="toc-num">04</span>23rd Commonwealth Games 2026 (Glasgow) &mdash; India's Campaign</a><span class="toc-scope">39 Medals (4th), Boxing &amp; Judo Records</span></li>
+        <li><a href="#m5-sec-5"><span class="toc-num">05</span>ICC Women's T20 World Cup 2026 &amp; Commonwealth Table Tennis</a><span class="toc-scope">Australia 7th Title, India 6/7 TT Golds</span></li>
+        <li><a href="#m5-sec-6"><span class="toc-num">06</span>20 High-Yield Quarter 5 Rapid Revision One-Liners</a><span class="toc-scope">June &ndash; August 2026 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module5.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 June 2026 &ndash; 31 August 2026</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m5-sec-1">
+    <h2>01. Banking, RBI MPC (June &amp; Aug 2026) &amp; 52nd G7 Summit</h2>
+    <ul>
+      <li><strong>RBI June 2026 MPC (3&ndash;5 June 2026) &amp; 62nd MPC (3&ndash;5 August 2026):</strong> Under Governor Sanjay Malhotra, the MPC unanimously kept the Policy Repo Rate steady at <span class="mark">5.25%</span> across both meetings before tightening in October 2026 (<a class="src-link" href="https://productgrowth.in/numbers/rbi-repo-rate-india/">RBI Rate Record</a>; <a class="src-link" href="https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63287">RBI Press Release</a>).</li>
+      <li><strong>52nd G7 Summit (<span class="mark">15&ndash;17 June 2026</span>):</strong> Hosted by <strong>France</strong> at <strong>&Eacute;vian-les-Bains</strong> (making &Eacute;vian the first French town to host a G7/G8 summit twice, after 2003). PM Narendra Modi participated alongside G7 leaders (<a class="src-link" href="https://www.consilium.europa.eu/en/meetings/international-summit/2026/06/15-17/">EU Consilium</a>; <a class="src-link" href="https://www.drishtiias.com/daily-updates/daily-news-analysis/india-at-the-g7-summit-2026">Drishti IAS</a>).</li>
+    </ul>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m5-sec-2">
+    <h2>02. Full West Bengal Budget 2026&ndash;27 &amp; Annapurna Bhandar Scheme</h2>
+    <p>Key fiscal and welfare highlights from the full West Bengal Budget 2026&ndash;27 analyzed by <a class="src-link" href="https://prsindia.org/budgets/states/west-bengal-budget-analysis-2026-27">PRS India (June 2026)</a>:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 38%;">West Bengal Budget Parameter</th>
+          <th style="width: 62%;">2026&ndash;27 Budget Estimate (BE) &amp; Key Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Total Expenditure (excl. debt repayment)</strong></td><td><span class="mark">&#8377;3,84,169 Crore</span> (+23% over RE 2025&ndash;26)</td></tr>
+        <tr><td><strong>Revenue Expenditure</strong></td><td><strong>&#8377;3,42,469 Crore</strong> (+20% over RE 2025&ndash;26)</td></tr>
+        <tr><td><strong>Capital Outlay</strong></td><td><span class="hl">&#8377;40,930 Crore</span> (+55% jump over RE 2025&ndash;26)</td></tr>
+        <tr><td><strong>State's Own Tax Revenue</strong></td><td><strong>&#8377;1,30,670 Crore</strong> (6.1% of GSDP)</td></tr>
+        <tr><td><strong>Committed Expenditure</strong></td><td><strong>&#8377;1,62,190 Crore</strong> (51% of revenue receipts: 26% salaries, 8% pension, 17% interest)</td></tr>
+        <tr><td><strong>Annapurna Bhandar Scheme</strong></td><td><span class="mark">Replaced Lakshmir Bhandar</span> &mdash; provides <span class="mark">&#8377;3,000/month</span> cash transfer to eligible women; <strong>&#8377;36,000 Crore</strong> budgeted (11% of revenue receipts).</td></tr>
+        <tr><td><strong>Jai Bangla Old Age Pension</strong></td><td><strong>&#8377;8,151 Crore</strong> allocated for 2026&ndash;27.</td></tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m5-sec-3">
+    <h2>03. FIFA World Cup 2026: Champions &amp; Individual Awards (June&ndash;July 2026)</h2>
+    <ul>
+      <li><strong>Historic Format &amp; Hosts:</strong> First-ever <span class="mark">48-team</span> FIFA World Cup, co-hosted by <strong>Canada, Mexico, and the United States</strong> (<a class="src-link" href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026">FIFA Official</a>).</li>
+      <li><strong>Final Result (<span class="mark">19 July 2026</span>):</strong> <span class="mark">SPAIN</span> defeated defending champions <strong>Argentina 1&ndash;0 in extra time</strong> to lift their 2nd FIFA World Cup trophy (<a class="src-link" href="https://www.aljazeera.com/sports/2026/7/20/mbappe-takes-home-second-golden-boot-spain-sweeps-world-cup-awards">Al Jazeera</a>).</li>
+    </ul>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">FIFA World Cup 2026 Award</th>
+          <th style="width: 66%;">Winner &amp; Country</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Golden Ball (Best Player)</strong></td><td><span class="mark">Rodri</span> (Spain Captain) &mdash; edged Lionel Messi &amp; Kylian Mbapp&eacute; (<a class="src-link" href="https://www.olympics.com/en/news/fifa-world-cup-2026-messi-mbappe-bellingham-rodri-golden-ball-football">Olympics.com</a>)</td></tr>
+        <tr><td><strong>Golden Boot (Top Scorer)</strong></td><td><span class="mark">Kylian Mbapp&eacute;</span> (France &mdash; 2nd career World Cup Golden Boot)</td></tr>
+        <tr><td><strong>Golden Glove (Best Goalkeeper)</strong></td><td><strong>Unai Sim&oacute;n</strong> (Spain)</td></tr>
+        <tr><td><strong>Best Young Player</strong></td><td><strong>Pau Cubars&iacute;</strong> (Spain) (<a class="src-link" href="https://www.olympics.com/en/news/fifa-world-cup-2026-golden-ball-golden-boot-golden-glove-complete-list-of-all-awards">Olympics.com Awards</a>)</td></tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m5-sec-4">
+    <h2>04. 23rd Commonwealth Games 2026 (Glasgow: 23 July &ndash; 2 August 2026)</h2>
+    <ul>
+      <li><strong>Overview:</strong> Hosted by <strong>Glasgow, Scotland</strong> (74 nations, 11 sports). India sent a <strong>122-member contingent</strong> across 8 able-bodied sports and 5 integrated para sports (<a class="src-link" href="https://www.thehindu.com/sport/commonwealth-games-2026-medal-tally-india-complete-winners-list-and-table/article71271524.ece">The Hindu</a>).</li>
+      <li><strong>India's Final Standing &amp; Medal Tally:</strong> <span class="mark">4th Place Overall</span> with <span class="mark">39 Medals (13 Gold, 17 Silver, 9 Bronze)</span>.</li>
+      <li><strong>Indian Flag &amp; Baton Bearers:</strong> Opening Flag Bearer: <strong>Mirabai Chanu</strong> | Baton Bearer: <strong>Lovlina Borgohain</strong> | Closing Flag Bearer: <strong>Jaismine Lamboria</strong> (<a class="src-link" href="https://en.wikipedia.org/wiki/India_at_the_2026_Commonwealth_Games">India at CWG 2026</a>).</li>
+      <li><strong>Historic Indian Milestones at Glasgow 2026:</strong>
+        <ul>
+          <li><strong>Boxing (10 Medals: 7 Gold, 3 Silver):</strong> India won <span class="hl">7 boxing golds &mdash; the most by any nation in boxing at a single CWG</span> (including Preeti Pawar 54 kg Gold, Sakshi Chaudhary; Lovlina Borgohain 75 kg Silver) (<a class="src-link" href="https://www.olympics.com/en/news/commonwealth-games-2026-india-medals-tally-winners-table-cwg">Olympics.com</a>).</li>
+          <li><strong>Weightlifting:</strong> <strong>Mirabai Chanu</strong> (Women's 48 kg Gold) achieved a historic <span class="mark">hat-trick of 3 successive CWG golds</span> (only 2nd Indian woman after Vinesh Phogat).</li>
+          <li><strong>Judo:</strong> <strong>Asmita Dey</strong> became India's <strong>first-ever CWG Judo Gold medallist</strong>, quickly joined by <strong>Harsh Singh</strong> (Gold).</li>
+          <li><strong>Athletics:</strong> <strong>Gulveer Singh</strong> became the 1st Indian track &amp; field athlete to win 2 individual medals at a single CWG (10,000m Silver + 5,000m Bronze); <strong>Tejaswin Shankar</strong> won India's <strong>1st CWG Decathlon medal</strong> (Bronze); <strong>Neeraj Chopra</strong> won Men's Javelin Silver.</li>
+        </ul>
+      </li>
+    </ul>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m5-sec-5">
+    <h2>05. ICC Women's T20 World Cup 2026 &amp; Commonwealth Table Tennis</h2>
+    <ul>
+      <li><strong>ICC Women's T20 World Cup 2026 (10th Edition; 12 June &ndash; 5 July 2026, England &amp; Wales):</strong> Expanded to 12 teams. <span class="mark">AUSTRALIA</span> (captained by <strong>Sophie Molineux</strong>) defeated hosts <strong>England</strong> by <strong>7 wickets</strong> at <strong>Lord's, London</strong> (5 July 2026) to win their <strong>record 7th title</strong> (<a class="src-link" href="https://www.icc-cricket.com/tournaments/womens-t20-worldcup-2026/news/england-australia-final-womens-t20-world-cup-2026">ICC Official</a>). <strong>Danni Wyatt-Hodge</strong> (England) became the 1st player to score 300+ runs (302) in a single Women's T20WC. <strong>India</strong> secured qualification for <strong>LA 2028 Olympics Cricket</strong> as top Asian team.</li>
+      <li><strong>Commonwealth Table Tennis Championships 2026 (27 July &ndash; 2 Aug 2026, New Delhi):</strong> India dominated on home soil, winning <span class="mark">6 of 7 gold medals</span> including both Men's and Women's Team titles (<a class="src-link" href="https://www.olympics.com/en/news/commonwealth-table-tennis-championships-2026-india-results-winners-list">Olympics.com</a>).</li>
+    </ul>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m5-sec-6">
+    <h2>06. 20 High-Yield Quarter 5 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>In both its <strong>June 2026</strong> and <strong>August 2026 (62nd) MPC meetings</strong>, RBI held the Policy Repo Rate unchanged at <strong>5.25%</strong>.</li>
+      <li>The <strong>52nd G7 Summit (15&ndash;17 June 2026)</strong> was hosted by <strong>France</strong> at <strong>&Eacute;vian-les-Bains</strong>.</li>
+      <li>Full <strong>West Bengal Budget 2026&ndash;27</strong> pegged total expenditure (excl. debt repayment) at <strong>&#8377;3,84,169 Crore</strong> and Capital Outlay at <strong>&#8377;40,930 Crore</strong> (+55%).</li>
+      <li>West Bengal launched the <strong>Annapurna Bhandar Scheme</strong> (replacing Lakshmir Bhandar), providing <strong>&#8377;3,000/month</strong> to eligible women (&#8377;36,000 Cr budgeted).</li>
+      <li>West Bengal budgeted <strong>&#8377;8,151 Crore</strong> for old-age pensions under <strong>Jai Bangla</strong> for 2026&ndash;27.</li>
+      <li><strong>FIFA World Cup 2026</strong> was the first <strong>48-team</strong> edition, co-hosted by <strong>Canada, Mexico, and the United States</strong>.</li>
+      <li><strong>Spain</strong> defeated defending champions <strong>Argentina 1&ndash;0</strong> (extra time) on 19 July 2026 to win <strong>FIFA World Cup 2026</strong>.</li>
+      <li>Spain's captain <strong>Rodri</strong> won the <strong>FIFA 2026 Golden Ball</strong>; France's <strong>Kylian Mbapp&eacute;</strong> won the <strong>Golden Boot</strong>.</li>
+      <li><strong>Unai Sim&oacute;n</strong> (Golden Glove) and <strong>Pau Cubars&iacute;</strong> (Best Young Player) completed Spain's FIFA 2026 awards sweep.</li>
+      <li>The <strong>23rd Commonwealth Games 2026</strong> were hosted by <strong>Glasgow, Scotland</strong> (23 July &ndash; 2 August 2026).</li>
+      <li>India finished <strong>4th overall</strong> at Glasgow CWG 2026 with <strong>39 medals: 13 Gold, 17 Silver, and 9 Bronze</strong>.</li>
+      <li><strong>Mirabai Chanu</strong> was India's Opening Flag Bearer at CWG 2026; <strong>Jaismine Lamboria</strong> was Closing Flag Bearer.</li>
+      <li>Indian boxers won a single-Games CWG world record of <strong>7 Golds (10 medals total)</strong> at Glasgow 2026.</li>
+      <li><strong>Mirabai Chanu (48 kg)</strong> won her <strong>3rd consecutive CWG Gold</strong> (only 2nd Indian woman after Vinesh Phogat).</li>
+      <li><strong>Asmita Dey</strong> and <strong>Harsh Singh</strong> won India's <strong>first-ever Commonwealth Games Gold medals in Judo</strong>.</li>
+      <li><strong>Gulveer Singh</strong> became the 1st Indian track &amp; field athlete to win <strong>2 individual medals</strong> at a single CWG (10,000m Silver + 5,000m Bronze).</li>
+      <li><strong>Tejaswin Shankar</strong> won India's first-ever CWG Decathlon medal (Bronze); <strong>Neeraj Chopra</strong> won Javelin Silver at Glasgow 2026.</li>
+      <li><strong>Australia</strong> (captained by Sophie Molineux) beat England by 7 wickets at <strong>Lord's</strong> (5 July 2026) to win their <strong>7th ICC Women's T20 World Cup</strong>.</li>
+      <li>England's <strong>Danni Wyatt-Hodge (302 runs)</strong> became the 1st player to pass 300 runs in a single Women's T20 World Cup; <strong>India</strong> qualified for LA 2028 Olympics Cricket.</li>
+      <li>India won <strong>6 of 7 gold medals</strong> at the <strong>Commonwealth Table Tennis Championships 2026</strong> in New Delhi.</li>
+    </ol>
+    <a class="back-top" href="#m5-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+<!-- ==================== MODULE 6 ==================== -->
+<div id="module-6">
+<div class="document" id="m6-top">
+
+  <!-- ==================== SINGLE-PAGE INDEX ==================== -->
+  <div class="index-page">
+    <div>
+      <div class="doc-header">
+        <p class="doc-tag">BOOK 3: 18-MONTH CURRENT AFFAIRS (JUNE 2025 &ndash; NOV 2026) &bull; MODULE 6 OF 6 (FINAL MODULE)</p>
+        <h1 class="doc-title">Quarter 6 Digest: September &ndash; November 2026</h1>
+        <p class="doc-subtitle">Verified Current Affairs for IBPS/SBI/RBI/LIC &amp; WBCS/WBPSC Clerkship/Panchayat Exams &bull; Print-Ready Edition</p>
+      </div>
+
+      <p class="index-title">Table of Contents (Index)</p>
+
+      <p class="toc-part">Quarter 6 Core Sections (September &ndash; November 2026)</p>
+      <ul class="toc-list">
+        <li><a href="#m6-sec-1"><span class="toc-num">01</span>Banking &amp; RBI Policy: 63rd MPC Rate Hike &amp; 99% CRR Rule</a><span class="toc-scope">Repo 5.50%, Calibrated Tightening</span></li>
+        <li><a href="#m6-sec-2"><span class="toc-num">02</span>National Law &amp; Global Summits: 18th BRICS &amp; COP31</a><span class="toc-scope">New Delhi BRICS, Antalya COP31</span></li>
+        <li><a href="#m6-sec-3"><span class="toc-num">03</span>Major 2026 Awards: Nobel Prizes 2026 &amp; Booker Prize 2026</a><span class="toc-scope">All 6 Nobels, M. John Harrison</span></li>
+        <li><a href="#m6-sec-4"><span class="toc-num">04</span>20th Asian Games 2026 (Aichi-Nagoya, Japan) &mdash; India's Campaign</a><span class="toc-scope">85 Medals (4th), 21 Golds</span></li>
+        <li><a href="#m6-sec-5"><span class="toc-num">05</span>Women's Asia Cup 2026 &amp; US Open 2026 Tennis Champions</a><span class="toc-scope">India's 8th Title, Zverev &amp; Rybakina</span></li>
+        <li><a href="#m6-sec-6"><span class="toc-num">06</span>20 High-Yield Quarter 6 Rapid Revision One-Liners</a><span class="toc-scope">Sept &ndash; Nov 2026 Capsule</span></li>
+      </ul>
+
+      <div class="legend-bar">
+        <span><strong>Color Key:</strong></span>
+        <span><span class="hl">Navy Underline</span> = Core Fact</span>
+        <span><span class="mark">Amber Highlight</span> = Must-Memorize Data</span>
+        <span><span class="rule-text">Teal</span> = Statute / Detail</span>
+        <span><span class="trap-text">Crimson</span> = Exam Trap / Distinction</span>
+      </div>
+    </div>
+
+    <div class="index-footer">
+      <span><strong>File:</strong> book3_module6.html &bull; Print-Ready (Ctrl+P &rarr; Save as PDF)</span>
+      <span><strong>Period Covered:</strong> 1 September 2026 &ndash; 24 November 2026</span>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="m6-sec-1">
+    <h2>01. Banking &amp; RBI Policy: 63rd MPC Rate Hike &amp; 99% CRR Rule</h2>
+    <ul>
+      <li><strong>63rd RBI MPC Resolution (<span class="mark">7 October 2026</span>):</strong> Chaired by Governor <strong>Shri Sanjay Malhotra</strong>, the MPC unanimously voted to increase the Policy Repo Rate by <strong>25 bps</strong> from 5.25% to <span class="mark">5.50%</span> and shifted its stance to <span class="hl">Calibrated Tightening</span> (<a class="src-link" href="https://rbi.org.in/scripts/NotificationUser.aspx?Id=13727&Mode=0">RBI Notification</a>).</li>
+      <li><strong>Revised Rates (Oct&ndash;Nov 2026):</strong> <strong>SDF</strong> = <span class="mark">5.25%</span> | <strong>MSF &amp; Bank Rate</strong> = <span class="mark">5.75%</span> | <strong>Fixed Reverse Repo</strong> = 3.35% | <strong>CRR</strong> = <span class="mark">3.00%</span> | <strong>SLR</strong> = <span class="mark">18.00%</span>.</li>
+      <li><strong>Tighter Daily CRR Maintenance (<span class="mark">16 October 2026</span>):</strong> RBI raised banks' minimum daily CRR maintenance requirement from 90% to <span class="mark">99%</span> of prescribed fortnightly balances (<a class="src-link" href="https://www.bookofexams.in/notes/crr-and-slr-rate-2026/">CRR/SLR Update</a>).</li>
+      <li><strong>NBFC &amp; HFC Cyber Governance Directive (23 November 2026):</strong> Governor Sanjay Malhotra instructed NBFC/HFC boards to directly oversee cyber/IT risks, adopt API security practices, and expand CKYCR onboarding (<a class="src-link" href="https://bfsi.eletsonline.com/rbi-governor-nbfc-cybersecurity/">BFSI Elets</a>).</li>
+    </ul>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="m6-sec-2">
+    <h2>02. National Legislation &amp; Global Summits (18th BRICS &amp; COP31)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Event / Law</th>
+          <th style="width: 24%;">Date &amp; Venue</th>
+          <th style="width: 50%;">Key Details &amp; Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>18th BRICS Summit 2026</strong></td>
+          <td><span class="mark">12&ndash;13 September 2026</span><br><strong>Bharat Mandapam, New Delhi</strong></td>
+          <td>India's <strong>4th BRICS Chairship</strong> (marking 20 years of BRICS). Theme: <em>"Building for Resilience, Innovation, Cooperation and Sustainability"</em> (<a class="src-link" href="https://www.brics2026.gov.in/">BRICS 2026 Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>Vande Mataram Bill Becomes Law</strong></td>
+          <td>September 2026<br>Presidential Assent</td>
+          <td><em>Prevention of Insults to National Honour (Amendment) Bill, 2026</em> grants National Song <strong>Vande Mataram</strong> the same legal protection against intentional disruption as the National Anthem <em>Jana Gana Mana</em> (<a class="src-link" href="https://www.rcreddyiasstudycircle.com/public/images/Current_Affairs_GR-1_2_(TGPSC_APPSC)_September_2026_MAGAZINE.pdf">Sept 2026 CA</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>UNFCCC COP31</strong></td>
+          <td><span class="mark">9&ndash;22 November 2026</span><br><strong>Antalya, T&uuml;rkiye</strong></td>
+          <td>2026 UN Climate Change Conference hosted under T&uuml;rkiye's COP31 Presidency (after diplomatic compromise with Australia) (<a class="src-link" href="https://www.un.org/en/climatechange/cop31">UN Climate Change</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="m6-sec-3">
+    <h2>03. Major 2026 Awards: Nobel Prizes 2026 &amp; Booker Prize 2026</h2>
+
+    <h3>All 6 Nobel Prizes 2026 (Announced October 2026)</h3>
+    <p>Source: <a class="src-link" href="https://www.nobelprize.org/all-nobel-prizes-2026/">NobelPrize.org (Official 2026 List)</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">Nobel Prize Category</th>
+          <th style="width: 68%;">2026 Laureate(s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Nobel Peace Prize 2026</strong></td><td><span class="mark">Navi Pillay</span></td></tr>
+        <tr><td><strong>Nobel Prize in Literature 2026</strong></td><td><span class="mark">Anne Carson</span></td></tr>
+        <tr><td><strong>Economic Sciences 2026</strong></td><td><span class="mark">Robert E. Hall &amp; Michael Woodford</span></td></tr>
+        <tr><td><strong>Nobel Prize in Physics 2026</strong></td><td><strong>Francis Halzen</strong></td></tr>
+        <tr><td><strong>Nobel Prize in Chemistry 2026</strong></td><td><strong>Henri B. Kagan &amp; Kenso Soai</strong></td></tr>
+        <tr><td><strong>Physiology or Medicine 2026</strong></td><td><strong>Karl Deisseroth, Peter Hegemann &amp; Georg Nagel</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Booker Prize 2026 (<span class="mark">9 November 2026</span>, Old Billingsgate, London)</h3>
+    <ul>
+      <li><strong>Winner:</strong> British novelist <span class="mark">M. John Harrison</span> for his 13th novel, <span class="hl"><em>The End of Everything</em></span> (&#163;50,000 prize) (<a class="src-link" href="https://thebookerprizes.com/media-centre/press-releases/the-end-of-everything-by-m-john-harrison-wins-the-booker-prize-2026">The Booker Prizes</a>; <a class="src-link" href="https://www.drishtiias.com/state-pcs-current-affairs/m-john-harrison-wins-booker-prize-2026-for-the-end-of-everything">Drishti IAS</a>).</li>
+      <li><strong>Twin Historic Records:</strong> At age <strong>81</strong>, Harrison became the <strong>oldest-ever Booker Prize winner</strong>, and <em>The End of Everything</em> became the <strong>first science-fiction novel</strong> to win the Booker Prize.</li>
+    </ul>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="m6-sec-4">
+    <h2>04. 20th Asian Games 2026 (Aichi-Nagoya, Japan: 19 Sept &ndash; 4 Oct 2026)</h2>
+    <ul>
+      <li><strong>Host &amp; Scale:</strong> Co-hosted by <strong>Aichi Prefecture &amp; Nagoya, Japan</strong> across 46 nations and 43 sports (469 gold events). India sent <strong>495 athletes</strong> in 36 sports (<a class="src-link" href="https://www.insightsonindia.com/2026/10/07/the-asian-games-2026/">Insights IAS</a>; <a class="src-link" href="https://en.wikipedia.org/wiki/India_at_the_2026_Asian_Games">India at Asian Games 2026</a>).</li>
+      <li><strong>India's Final Standing &amp; Medal Tally:</strong> <span class="mark">4th Place Overall</span> with <span class="mark">85 Medals (21 Gold, 27 Silver, 37 Bronze)</span> &mdash; India's <strong>2nd-highest Asian Games medal tally ever</strong> (after 106/107 in Hangzhou 2023) (<a class="src-link" href="https://www.thehindu.com/infographics/2026-10-05/asian-games-2026-india-medal-winners-full-list/index.html">The Hindu</a>; <a class="src-link" href="https://ddindia.co.in/2026/10/fact-sheet-indias-85-medal-campaign-at-asian-games-2026/">DD India</a>).</li>
+      <li><strong>Indian Flag Bearers:</strong> Opening Ceremony: <strong>Manu Bhaker</strong> (Shooting) &amp; <strong>Pawan Sehrawat</strong> (Kabaddi) | Closing Ceremony: <strong>Neeru Dhanda</strong> (won Women's Trap Shooting Gold).</li>
+      <li><strong>Standout Highlights:</strong> India's <strong>Women's Hockey Team</strong> clinched Gold; Athletics contributed <strong>24 medals</strong> (1 Gold, 9 Silver, 14 Bronze).</li>
+    </ul>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="m6-sec-5">
+    <h2>05. Women's Asia Cup 2026 &amp; US Open 2026 Tennis Champions</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Tournament &amp; Date</th>
+          <th style="width: 26%;">Champion(s)</th>
+          <th style="width: 46%;">Final Highlights &amp; Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Women's Asia Cup 2026 (Cricket)</strong><br>(<span class="mark">13 September 2026</span>)</td>
+          <td><span class="mark">INDIA</span><br>(Record 8th Title)</td>
+          <td>Shafali Verma &amp; Smriti Mandhana powered India to 183/5 before Indian spinners dismantled <strong>Sri Lanka</strong> in the final to win a <strong>record-extending 8th Women's Asia Cup</strong> (<a class="src-link" href="https://www.icc-cricket.com/news/india-cruise-to-record-extending-eighth-women-s-asia-cup-title">ICC Official</a>).</td>
+        </tr>
+        <tr>
+          <td><strong>US Open 2026 (Tennis)</strong><br>(September 2026, New York)</td>
+          <td>Men: <strong>Alexander Zverev</strong> (Germany)<br>Women: <strong>Elena Rybakina</strong> (Kazakhstan)</td>
+          <td>Rybakina defeated 2-time defending champion Aryna Sabalenka (6&ndash;4, 5&ndash;7, 6&ndash;2) to win her maiden US Open crown (<a class="src-link" href="https://www.usopen.org/en_US/news/articles/2026-09-12/who_won_the_2026_us_open.html">USOpen.org</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section id="m6-sec-6">
+    <h2>06. 20 High-Yield Quarter 6 Rapid Revision One-Liners</h2>
+    <ol>
+      <li>In its <strong>63rd MPC meeting (7 Oct 2026)</strong>, RBI hiked the Policy Repo Rate by <strong>25 bps to 5.50%</strong> and shifted stance to <strong>Calibrated Tightening</strong>.</li>
+      <li>Post-Oct 2026 RBI rates: <strong>SDF = 5.25%, MSF &amp; Bank Rate = 5.75%, CRR = 3.00%, SLR = 18.00%</strong>.</li>
+      <li>Effective <strong>16 October 2026</strong>, RBI tightened banks' daily minimum <strong>CRR maintenance floor from 90% to 99%</strong>.</li>
+      <li>On <strong>23 November 2026</strong>, RBI Governor Sanjay Malhotra urged NBFCs/HFCs to strengthen board-level cybersecurity and API governance.</li>
+      <li><strong>India</strong> hosted the <strong>18th BRICS Summit (12&ndash;13 Sept 2026)</strong> at <strong>Bharat Mandapam, New Delhi</strong> (India's 4th Chairship).</li>
+      <li>Theme of India's 2026 BRICS Chairship: <em>"Building for Resilience, Innovation, Cooperation and Sustainability."</em></li>
+      <li>The <strong>Vande Mataram Bill (2026)</strong> received Presidential assent in Sept 2026, giving the National Song equal legal protection to <em>Jana Gana Mana</em>.</li>
+      <li><strong>UNFCCC COP31 (9&ndash;22 Nov 2026)</strong> was hosted by <strong>T&uuml;rkiye</strong> in <strong>Antalya</strong>.</li>
+      <li><strong>Navi Pillay</strong> won the <strong>2026 Nobel Peace Prize</strong>; <strong>Anne Carson</strong> won the <strong>2026 Nobel Prize in Literature</strong>.</li>
+      <li><strong>Robert E. Hall &amp; Michael Woodford</strong> won the <strong>2026 Nobel Prize in Economic Sciences</strong>.</li>
+      <li><strong>Francis Halzen</strong> (Physics), <strong>Henri B. Kagan &amp; Kenso Soai</strong> (Chemistry), and <strong>Karl Deisseroth, Peter Hegemann &amp; Georg Nagel</strong> (Medicine) won the 2026 Science Nobels.</li>
+      <li>British author <strong>M. John Harrison (81)</strong> won the <strong>Booker Prize 2026</strong> for <em>The End of Everything</em>.</li>
+      <li>Harrison became the <strong>oldest Booker winner ever</strong>, and <em>The End of Everything</em> became the <strong>1st sci-fi novel</strong> to win the Booker Prize.</li>
+      <li>The <strong>20th Asian Games 2026</strong> were co-hosted by <strong>Aichi Prefecture &amp; Nagoya, Japan</strong> (19 Sept &ndash; 4 Oct 2026).</li>
+      <li>India finished <strong>4th overall</strong> at Asian Games 2026 with <strong>85 medals: 21 Gold, 27 Silver, and 37 Bronze</strong> (2nd-best haul ever).</li>
+      <li><strong>Manu Bhaker</strong> and <strong>Pawan Sehrawat</strong> were India's Opening Flag Bearers at Asian Games 2026; <strong>Neeru Dhanda</strong> was Closing Flag Bearer.</li>
+      <li>India's <strong>Women's Hockey Team</strong> won Gold and Athletics contributed <strong>24 medals</strong> at Aichi-Nagoya 2026.</li>
+      <li><strong>India</strong> defeated <strong>Sri Lanka</strong> on 13 September 2026 to win a <strong>record-extending 8th Women's Asia Cup</strong> in cricket.</li>
+      <li><strong>Alexander Zverev</strong> (Germany) won the <strong>US Open 2026 Men's Singles</strong> title.</li>
+      <li><strong>Elena Rybakina</strong> (Kazakhstan) defeated Aryna Sabalenka to win the <strong>US Open 2026 Women's Singles</strong> title.</li>
+    </ol>
+    <a class="back-top" href="#m6-top">&uarr; Back to Index</a>
+  </section>
+
+</div>
+</div>
+</body>
+</html>
