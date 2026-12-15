@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Synonyms &amp; Antonyms Dictionary (641 Entries) &amp; Interactive Mock</title>
+  <style>
+    :root {
+      --bg-desk: #F3F4F6;
+      --bg-paper: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --bg-tint-blue: #EFF6FF;
+      --bg-tint-green: #ECFDF5;
+      --bg-tint-red: #FEF2F2;
+      --border-light: #E5E7EB;
+      --border-med: #D1D5DB;
+      --ink-primary: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6B7280;
+      --accent-navy: #1E3A8A;
+      --accent-blue: #2563EB;
+      --accent-green: #059669;
+      --accent-red: #DC2626;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Cambria, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      font-size: 14.5px;
+      min-height: 100vh;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .tab-switch {
+      display: inline-flex;
+      background: #E5E7EB;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink-primary); }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-print {
+      appearance: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: var(--bg-soft);
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    /* Main White Paper Container */
+    .page-wrap {
+      max-width: 1020px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+
+    .paper {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(17, 24, 39, 0.06);
+      padding: 40px 44px 52px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Part Banner (Exact Match to Part III Format) */
+    .part-banner {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .part-banner h1, .part-banner h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 3.5vw, 28px);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .part-num {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+    }
+
+    p.lead {
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    /* Search, Starred Only & A-Z Bar */
+    .dict-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 13px;
+      border: 1px solid var(--border-med);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .weak-toggle {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .weak-toggle.active {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #92400E;
+    }
+
+    .dict-count {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .alpha-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .alpha-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .alpha-btn.active { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead {
+      background: var(--bg-soft);
+      border-bottom: 1.5px solid var(--border-med);
+    }
+
+    th {
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) { background: #FAFAFB; }
+
+    .word-cell {
+      font-weight: 700;
+      color: var(--accent-navy);
+      font-size: 14px;
+    }
+
+    .syn-text { color: #065F46; }
+    .ant-text { color: #991B1B; }
+
+    .star-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      cursor: pointer;
+      color: #D1D5DB;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .star-btn.starred { color: #D97706; }
+
+    /* TAB 2: INTERACTIVE MOCK */
+    .mock-dashboard {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .mock-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+    .pill-btn.active { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { background: var(--ink-primary); color: #FFFFFF; border-color: var(--ink-primary); }
+
+    .q-list { display: flex; flex-direction: column; gap: 15px; }
+
+    .q-card {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px 20px;
+      background: #FFFFFF;
+    }
+
+    .q-card.answered-correct { border-color: #A7F3D0; }
+    .q-card.answered-wrong { border-color: #FECACA; }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .q-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      color: var(--ink-muted);
+    }
+
+    .q-stem {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 13px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: var(--bg-tint-blue);
+      color: var(--ink-primary);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.is-correct {
+      background: var(--bg-tint-green);
+      border-color: var(--accent-green);
+      color: #065F46;
+      font-weight: 600;
+    }
+
+    .opt-btn.is-correct .opt-letter {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.is-wrong {
+      background: var(--bg-tint-red);
+      border-color: var(--accent-red);
+      color: #991B1B;
+      font-weight: 600;
+    }
+
+    .opt-btn.is-wrong .opt-letter {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    .exp-box {
+      margin-top: 13px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border-left: 3.5px solid var(--accent-blue);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .exp-box.exp-correct { border-left-color: var(--accent-green); background: #F0FDF4; }
+    .exp-box.exp-wrong { border-left-color: var(--accent-red); background: #FEF2F2; }
+    .exp-title { font-weight: 700; color: var(--ink-primary); margin-bottom: 3px; }
+
+    @media (max-width: 768px) {
+      .paper { padding: 24px 16px 36px; }
+      .options-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .tab-switch { width: 100%; }
+      .tab-btn { flex: 1; text-align: center; }
+    }
+
+    @media print {
+      body { background: #FFFFFF; font-size: 10.5pt; }
+      .topbar, .dict-controls, .alpha-bar, .star-btn { display: none !important; }
+      .page-wrap { margin: 0; padding: 0; max-width: 100%; }
+      .paper { border: none; box-shadow: none; padding: 0; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div>
+          <div class="brand-title">Master Synonyms &amp; Antonyms Dictionary</div>
+          <div class="brand-sub">WBPSC Clerkship · 641 Exam Entries (A–Z) · 60-Q Mock</div>
+        </div>
+      </div>
+
+      <div class="tab-switch" role="tablist" aria-label="View Switcher">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dict">1. Dictionary (641)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="mock">2. Interactive Mock (60 Qs)</button>
+      </div>
+
+      <button class="btn-print" id="print-btn" type="button">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="paper">
+
+      <!-- TAB 1: 500+ SYNONYMS & ANTONYMS DICTIONARY (EXACT PART III FORMAT) -->
+      <section id="tab-dict" class="tab-panel active" role="tabpanel">
+        <div class="part-banner">
+          <h1>Master Synonyms &amp; Antonyms Dictionary (A–Z)</h1>
+          <span class="part-num">641 Exam Entries</span>
+        </div>
+
+        <p class="lead">
+          Search any word, filter by letter, or click the star (★) beside tricky entries to build your personal weak-word revision list.
+        </p>
+
+        <div class="dict-controls">
+          <input type="text" id="vocab-search" class="search-input" placeholder="Search 641 synonyms &amp; antonyms (e.g., abhor, acme, lucid, frugal)…" aria-label="Search synonyms and antonyms" />
+          <button type="button" class="weak-toggle" id="vocab-weak-btn">★ Starred Only (<span id="vocab-star-count">0</span>)</button>
+          <span class="dict-count" id="vocab-count">Showing 641 of 641 entries</span>
+        </div>
+
+        <div class="alpha-bar" id="alpha-bar"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%; text-align:center;">★</th>
+                <th style="width: 17%;">Word</th>
+                <th style="width: 24%;">Meaning</th>
+                <th style="width: 27%;">Synonyms</th>
+                <th style="width: 27%;">Antonyms</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: INTERACTIVE MOCK (60 QS) -->
+      <section id="tab-mock" class="tab-panel" role="tabpanel">
+        <div class="part-banner">
+          <h2>Synonyms &amp; Antonyms Interactive Mock (60 Qs)</h2>
+          <span class="part-num">Instant Reveal · +1 / −0.25</span>
+        </div>
+
+        <p class="lead">
+          Click any option to immediately reveal whether you got it right along with the word's meaning, synonyms, and antonyms.
+        </p>
+
+        <div class="mock-dashboard">
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-label">Answered</div><div class="stat-val" id="stat-answered">0 / 60</div></div>
+            <div class="stat-box"><div class="stat-label">Correct</div><div class="stat-val" id="stat-correct" style="color: var(--accent-green);">0</div></div>
+            <div class="stat-box"><div class="stat-label">Wrong</div><div class="stat-val" id="stat-wrong" style="color: var(--accent-red);">0</div></div>
+            <div class="stat-box"><div class="stat-label">Net Score</div><div class="stat-val" id="stat-score" style="color: var(--accent-navy);">0.00</div></div>
+            <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-val" id="stat-acc">0%</div></div>
+          </div>
+
+          <div class="mock-toolbar">
+            <div class="filter-group" id="mock-filters">
+              <button class="pill-btn active" data-topic="all" type="button">All (60)</button>
+              <button class="pill-btn" data-topic="synonym" type="button">Synonyms (30)</button>
+              <button class="pill-btn" data-topic="antonym" type="button">Antonyms (30)</button>
+            </div>
+
+            <div class="action-group">
+              <span class="timer-badge" id="timer-display">00:00</span>
+              <button class="btn-sm" id="timer-toggle-btn" type="button">Start Timer</button>
+              <button class="btn-sm" id="reveal-all-btn" type="button">Reveal Visible</button>
+              <button class="btn-sm" id="reset-mock-btn" type="button">Reset Mock</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-list" id="q-list"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const VOCAB_DATA = [["Abandon", "leave permanently / give up", "Forsake, Desert, Renounce, Relinquish", "Retain, Keep, Pursue, Maintain"], ["Abash", "make embarrassed or ashamed", "Disconcert, Humiliate, Confound", "Encourage, Embolden, Reassure"], ["Abate", "become less intense or widespread", "Subside, Diminish, Dwindle, Lessen", "Intensify, Escalate, Aggravate"], ["Abdicate", "give up a throne or responsibility", "Renounce, Relinquish, Resign", "Claim, Assume, Retain, Usurp"], ["Aberration", "departure from what is normal", "Anomaly, Deviation, Oddity", "Normality, Conformity, Regularity"], ["Abhor", "regard with disgust and hatred", "Detest, Loathe, Despise, Execrate", "Admire, Cherish, Adore, Love"], ["Abject", "extremely bad, miserable, or humble", "Wretched, Miserable, Contemptible", "Noble, Exalted, Dignified, Proud"], ["Abjure", "solemnly renounce a belief or claim", "Renounce, Forswear, Recant", "Embrace, Espouse, Assert, Uphold"], ["Abortive", "failing to produce intended result", "Futile, Fruitless, Unsuccessful, Vain", "Successful, Fruitful, Effective"], ["Abridge", "shorten a text without losing sense", "Condense, Shorten, Curtail, Truncate", "Expand, Lengthen, Elaborate"], ["Abrogate", "repeal or abolish a law formally", "Repeal, Revoke, Annul, Abolish", "Enact, Ratify, Institute, Uphold"], ["Abrupt", "sudden and unexpected", "Sudden, Hasty, Curt, Precipitous", "Gradual, Smooth, Courteous"], ["Abscond", "leave hurriedly and secretly", "Flee, Decamp, Escape, Bolted", "Remain, Stay, Surrender, Appear"], ["Absolve", "declare free from guilt or blame", "Acquit, Exonerate, Pardon, Vindicate", "Condemn, Convict, Blame, Charge"], ["Abstain", "restrain oneself from doing/having", "Refrain, Desist, Forbear, Shun", "Indulge, Partake, Yield, Persist"], ["Abstemious", "moderate in eating and drinking", "Temperate, Moderate, Frugal, Spartan", "Gluttonous, Indulgent, Greedy"], ["Abstruse", "difficult to understand / obscure", "Obscure, Esoteric, Arcane, Cryptic", "Clear, Lucid, Plain, Obvious"], ["Abundant", "existing in large quantities", "Plentiful, Copious, Ample, Profuse", "Scarce, Meager, Sparse, Scanty"], ["Acclaim", "praise enthusiastically and publicly", "Applaud, Praise, Extol, Hail", "Criticize, Condemn, Denounce"], ["Accord", "agreement or harmony", "Harmony, Agreement, Consensus", "Discord, Conflict, Disagreement"], ["Accrue", "accumulate or receive over time", "Accumulate, Amass, Gather, Collect", "Dissipate, Diminish, Lose"], ["Acerbic", "sharp and forthright / sour", "Biting, Caustic, Sharp, Mordant", "Mild, Gentle, Sweet, Bland"], ["Acme", "the highest point of achievement", "Peak, Summit, Zenith, Pinnacle", "Nadir, Bottom, Base, Trough"], ["Acquiesce", "accept reluctantly without protest", "Comply, Assent, Yield, Concur", "Resist, Protest, Refuse, Dissent"], ["Acrimonious", "angry and bitter in speech", "Bitter, Caustic, Rancorous, Hostile", "Cordial, Amicable, Gentle, Sweet"], ["Acumen", "ability to make good judgments quickly", "Astuteness, Shrewdness, Insight", "Stupidity, Ignorance, Obtuseness"], ["Acute", "sharp, severe, or perceptive", "Sharp, Severe, Keen, Shrewd", "Dull, Mild, Blunt, Chronic"], ["Adamant", "refusing to be persuaded", "Inflexible, Unyielding, Stubborn", "Flexible, Yielding, Pliant"], ["Adept", "very skilled or proficient", "Skilled, Proficient, Dexterous, Adroit", "Inept, Clumsy, Unskilled, Amateur"], ["Adhere", "stick fast / follow closely", "Cling, Stick, Comply, Abide", "Detach, Separate, Violate"], ["Adjacent", "next to or adjoining", "Adjoining, Neighboring, Contiguous", "Distant, Remote, Separate"], ["Admonish", "warn or reprimand firmly", "Reprimand, Rebuke, Chide, Warn", "Praise, Commend, Applaud"], ["Adroit", "clever or skillful in using hands/mind", "Skillful, Adept, Dexterous, Deft", "Clumsy, Awkward, Inept, Maladroit"], ["Adulation", "excessive admiration or praise", "Flattery, Worship, Sycophancy", "Criticism, Condemnation, Abuse"], ["Adversity", "difficulties or misfortune", "Misfortune, Hardship, Calamity", "Prosperity, Fortune, Success"], ["Affable", "friendly, good-natured, easy to talk to", "Friendly, Amiable, Genial, Cordial", "Hostile, Aloof, Unfriendly, Surly"], ["Affluent", "having a great deal of money", "Wealthy, Prosperous, Opulent, Rich", "Poor, Indigent, Impoverished"], ["Aggravate", "make a problem or offense worse", "Worsen, Exacerbate, Intensify", "Alleviate, Mitigate, Soothe"], ["Agile", "able to move quickly and easily", "Nimble, Spry, Lithe, Brisk", "Clumsy, Sluggish, Stiff, Lethargic"], ["Alacrity", "brisk and cheerful readiness", "Eagerness, Readiness, Promptness", "Reluctance, Apathy, Hesitation"], ["Alleviate", "make suffering or problem less severe", "Ease, Relieve, Mitigate, Assuage", "Aggravate, Worsen, Intensify"], ["Altruistic", "showing selfless concern for others", "Selfless, Benevolent, Philanthropic", "Selfish, Egoistic, Greedy"], ["Baffle", "totally bewilder or perplex", "Perplex, Puzzle, Confound, Mystify", "Clarify, Enlighten, Explain"], ["Baleful", "threatening harm / menacing", "Menacing, Sinister, Malevolent", "Benevolent, Benign, Friendly"], ["Banal", "so lacking in originality as to be boring", "Trite, Hackneyed, Commonplace", "Original, Fresh, Novel, Unique"], ["Bane", "a cause of great distress or annoyance", "Curse, Scourge, Plight, Ruin", "Boon, Blessing, Benefit"], ["Barbarous", "extremely brutal or uncivilized", "Savage, Brutal, Cruel, Ferocious", "Civilized, Humane, Gentle, Refined"], ["Barren", "too poor to produce vegetation", "Infertile, Sterile, Unproductive", "Fertile, Fruitful, Productive"], ["Bashful", "reluctant to draw attention to oneself", "Shy, Timid, Coy, Diffident", "Bold, Confident, Brazen, Impudent"], ["Beguile", "charm or enchant, often deceptively", "Deceive, Charm, Captivate, Delude", "Repel, Warn, Disillusion"], ["Belittle", "make someone/something seem unimportant", "Disparage, Denigrate, Deprecate", "Praise, Extol, Magnify, Glorify"], ["Belligerent", "hostile and aggressive", "Hostile, Pugnacious, Combative", "Peaceful, Pacific, Amicable"], ["Benevolent", "well-meaning and kindly", "Kind, Charitable, Benign, Generous", "Malevolent, Cruel, Selfish"], ["Benign", "gentle and kindly / not harmful", "Gentle, Kind, Mild, Harmless", "Malignant, Harsh, Hostile"], ["Berate", "scold or criticize angrily", "Scold, Rebuke, Chastise, Upbraid", "Praise, Compliment, Applaud"], ["Bereft", "deprived of or lacking something", "Deprived, Destitute, Devoid", "Endowed, Blessed, Replete, Full"], ["Beseech", "ask urgently and fervently", "Implore, Entreat, Beg, Supplicate", "Demand, Command, Order"], ["Bias", "prejudice in favor of or against", "Prejudice, Partiality, Favoritism", "Impartiality, Fairness, Neutrality"], ["Bizarre", "very strange or unusual", "Strange, Eccentric, Peculiar, Odd", "Ordinary, Normal, Conventional"], ["Bland", "lacking strong features / mild", "Mild, Insipid, Dull, Tasteless", "Spicy, Pungent, Exciting, Vivid"], ["Blasphemy", "act of speaking sacrilegiously", "Profanity, Irreverence, Sacrilege", "Reverence, Piety, Devotion"], ["Blatant", "done openly and unashamedly", "Flagrant, Glaring, Brazen, Obvious", "Subtle, Covert, Discreet, Hidden"], ["Bleak", "cold, miserable, lacking encouragement", "Dismal, Gloomy, Dreary, Grim", "Cheerful, Bright, Promising"], ["Bliss", "perfect happiness / great joy", "Ecstasy, Euphoria, Felicity, Joy", "Misery, Sorrow, Agony, Woe"], ["Blithe", "showing casual and cheerful indifference", "Carefree, Cheerful, Lighthearted", "Somber, Gloomy, Anxious, Morose"], ["Blunt", "not sharp / uncompromisingly forthright", "Dull, Candid, Outspoken, Curt", "Sharp, Tactful, Polite, Diplomatic"], ["Boisterous", "noisy, energetic, and cheerful", "Noisy, Rowdy, Clamorous, Lively", "Quiet, Calm, Restrained, Placid"], ["Bolster", "support or strengthen", "Strengthen, Reinforce, Support", "Weaken, Undermine, Sabotage"], ["Bombastic", "high-sounding with little meaning", "Pompous, Pretentious, Grandiloquent", "Simple, Plain, Humble, Modest"], ["Boon", "a thing that is helpful or beneficial", "Blessing, Benefit, Windfall, Gift", "Bane, Curse, Hindrance, Misfortune"], ["Boorish", "rough and bad-mannered", "Rude, Coarse, Uncouth, Churlish", "Polite, Refined, Courteous, Urbane"], ["Brazen", "bold and without shame", "Shameless, Impudent, Audacious", "Timid, Shy, Modest, Bashful"], ["Brevity", "concise and exact use of words", "Conciseness, Succinctness, Shortness", "Verbosity, Lengthiness, Prolixity"], ["Brittle", "hard but liable to break easily", "Fragile, Breakable, Delicate", "Tough, Resilient, Flexible, Sturdy"], ["Cajole", "persuade by sustained coaxing/flattery", "Coax, Persuade, Wheedle, Flatter", "Dissuade, Deter, Coerce, Bully"], ["Calamity", "an event causing great sudden damage", "Disaster, Catastrophe, Tragedy", "Blessing, Fortune, Prosperity"], ["Callous", "insensitive and cruel disregard for others", "Insensitive, Heartless, Unfeeling", "Compassionate, Sensitive, Kind"], ["Calumny", "false and defamatory statements", "Slander, Defamation, Libel, Vilification", "Praise, Eulogy, Acclaim, Tribute"], ["Candid", "truthful and straightforward", "Frank, Honest, Outspoken, Sincere", "Deceptive, Evasive, Insincere"], ["Capricious", "given to sudden unaccountable mood shifts", "Fickle, Whimsical, Erratic, Volatile", "Steady, Consistent, Reliable"], ["Captivate", "attract and hold interest/attention", "Charm, Fascinate, Enchant, Enthrall", "Repel, Bore, Disgust, Alienate"], ["Castigate", "reprimand severely", "Reprimand, Chastise, Berate, Censure", "Praise, Commend, Exonerate"], ["Catastrophe", "sudden great disaster", "Calamity, Disaster, Debacle, Ruin", "Triumph, Success, Miracle, Boon"], ["Caustic", "sarcastic in a scathing and bitter way", "Biting, Mordant, Acerbic, Scathing", "Mild, Gentle, Complimentary"], ["Censure", "express severe disapproval formally", "Condemn, Criticize, Reproach", "Praise, Approve, Commend, Laud"], ["Chagrin", "distress or embarrassment at failure", "Vexation, Mortification, Annoyance", "Delight, Pride, Satisfaction"], ["Chaste", "pure, modest, abstaining from vice", "Pure, Virtuous, Modest, Immaculate", "Impure, Corrupt, Lewd, Immoral"], ["Chastise", "rebuke or reprimand severely", "Punish, Scold, Reprimand, Discipline", "Reward, Praise, Pardon, Commend"], ["Churlish", "rude in a mean-spirited way", "Rude, Boorish, Surly, Impolite", "Polite, Gracious, Courteous"], ["Circumspect", "wary and unwilling to take risks", "Cautious, Prudent, Wary, Vigilant", "Reckless, Rash, Careless, Bold"], ["Clandestine", "kept secret or done secretively", "Secret, Covert, Furtive, Stealthy", "Open, Overt, Public, Transparent"], ["Clemency", "mercy or lenience", "Mercy, Lenience, Compassion, Pardon", "Cruelty, Harshness, Severity"], ["Coalesce", "come together to form one mass", "Merge, Unite, Combine, Fuse", "Separate, Divide, Scatter, Split"], ["Coerce", "persuade an unwilling person by force", "Compel, Force, Pressurize, Intimidate", "Persuade, Coax, Allow, Free"], ["Cogent", "clear, logical, and convincing", "Convincing, Compelling, Persuasive", "Weak, Unconvincing, Vague, Flimsy"], ["Coherent", "logical and consistent", "Logical, Consistent, Lucid, Clear", "Incoherent, Confused, Muddled"], ["Colossal", "extremely large or great", "Huge, Gigantic, Mammoth, Enormous", "Tiny, Minute, Miniature, Puny"], ["Combative", "ready or eager to fight", "Belligerent, Aggressive, Pugnacious", "Peaceful, Conciliatory, Mild"], ["Commend", "praise formally or officially", "Praise, Applaud, Extol, Acclaim", "Criticize, Censure, Condemn"], ["Commensurate", "corresponding in size or degree", "Proportionate, Equivalent, Matching", "Disproportionate, Unequal"], ["Commodious", "roomy and comfortable", "Spacious, Roomy, Capacious, Ample", "Cramped, Narrow, Confined"], ["Compassion", "sympathetic pity and concern", "Sympathy, Empathy, Pity, Mercy", "Cruelty, Indifference, Callousness"], ["Complacent", "smug and uncritically self-satisfied", "Smug, Self-satisfied, Unconcerned", "Anxious, Humble, Dissatisfied"], ["Compliant", "inclined to agree with others/rules", "Obedient, Submissive, Docile, Pliant", "Defiant, Obstinate, Rebellious"], ["Concise", "giving much info clearly in few words", "Brief, Succinct, Terse, Pithy", "Verbose, Wordy, Prolix, Lengthy"], ["Concur", "be of the same opinion / agree", "Agree, Assent, Coincide, Accord", "Disagree, Dissent, Differ, Oppose"], ["Condone", "accept or allow morally wrong behavior", "Overlook, Excuse, Pardon, Forgive", "Condemn, Punish, Censure, Forbid"], ["Confound", "cause surprise or confusion", "Baffle, Perplex, Bewilder, Puzzle", "Clarify, Explain, Enlighten"], ["Congenial", "pleasant because of shared qualities", "Pleasant, Agreeable, Amiable, Friendly", "Unpleasant, Hostile, Uncongenial"], ["Conspicuous", "clearly visible / attracting notice", "Obvious, Prominent, Noticeable", "Inconspicuous, Hidden, Obscure"], ["Contempt", "feeling that something is worthless", "Scorn, Disdain, Derision, Disrespect", "Respect, Admiration, Esteem"], ["Contentious", "causing or likely to cause argument", "Controversial, Quarrelsome, Disputable", "Agreeable, Peaceful, Uncontroversial"], ["Contrite", "feeling or expressing remorse", "Remorseful, Penitent, Repentant", "Unrepentant, Defiant, Shameless"], ["Copious", "abundant in supply or quantity", "Abundant, Plentiful, Ample, Profuse", "Scarce, Scanty, Sparse, Meager"], ["Cordial", "warm and friendly", "Warm, Friendly, Genial, Affable", "Hostile, Cold, Aloof, Unfriendly"], ["Corroborate", "confirm or give support to a statement", "Confirm, Verify, Substantiate, Validate", "Contradict, Refute, Disprove"], ["Credulous", "too ready to believe things", "Gullible, Naive, Trusting", "Skeptical, Suspicious, Cynical"], ["Cryptic", "having a hidden or obscure meaning", "Obscure, Enigmatic, Mysterious", "Clear, Explicit, Plain, Obvious"], ["Dainty", "delicately small and pretty", "Delicate, Exquisite, Refined, Elegant", "Coarse, Clumsy, Bulky, Rough"], ["Dauntless", "showing fearlessness and determination", "Fearless, Brave, Intrepid, Valiant", "Timid, Cowardly, Fearful"], ["Dearth", "a scarcity or lack of something", "Scarcity, Shortage, Deficiency, Lack", "Abundance, Plenty, Surplus, Excess"], ["Debacle", "a sudden and ignominious failure", "Fiasco, Disaster, Collapse, Failure", "Triumph, Success, Victory"], ["Debilitate", "make someone very weak and infirm", "Weaken, Enfeeble, Exhaust, Sap", "Strengthen, Invigorate, Fortify"], ["Deceit", "action of deceiving someone", "Fraud, Duplicity, Trickery, Guile", "Honesty, Candor, Integrity, Truth"], ["Decorum", "behavior in keeping with good taste", "Propriety, Etiquette, Dignity, Grace", "Impropriety, Rudeness, Indecency"], ["Decry", "publicly denounce", "Denounce, Condemn, Disparage, Belittle", "Praise, Extol, Applaud, Acclaim"], ["Defer", "put off to a later time / yield", "Postpone, Delay, Adjourn, Yield", "Expedite, Advance, Haste, Defy"], ["Deference", "humble submission and respect", "Respect, Reverence, Regard, Esteem", "Disrespect, Contempt, Defiance"], ["Defiant", "showing bold disobedience", "Rebellious, Insolent, Recalcitrant", "Obedient, Submissive, Compliant"], ["Defile", "damage the purity or appearance of", "Pollute, Contaminate, Corrupt, Taint", "Purify, Cleanse, Sanctify"], ["Deft", "neatly skillful and quick", "Skillful, Adroit, Dexterous, Nimble", "Clumsy, Awkward, Inept"], ["Defunct", "no longer existing or functioning", "Obsolete, Extinct, Inoperative, Dead", "Active, Operative, Functioning"], ["Dejected", "sad and depressed / dispirited", "Depressed, Downcast, Despondent", "Elated, Cheerful, Joyful, Upbeat"], ["Deleterious", "causing harm or damage", "Harmful, Detrimental, Injurious, Toxic", "Beneficial, Helpful, Salubrious"], ["Deliberate", "done consciously and intentionally", "Intentional, Planned, Calculated", "Accidental, Unintentional, Hasty"], ["Delineate", "describe or portray precisely", "Describe, Outline, Depict, Sketch", "Confuse, Distort, Obscure"], ["Delude", "impose a misleading belief upon", "Deceive, Mislead, Trick, Beguile", "Enlighten, Inform, Guide"], ["Demeanor", "outward behavior or bearing", "Conduct, Behavior, Bearing, Manner", "Misbehavior, Indecorum"], ["Demise", "a person's death / end of existence", "Death, Passing, Extinction, End", "Birth, Beginning, Creation, Survival"], ["Demure", "reserved, modest, and shy", "Modest, Shy, Reserved, Coy", "Bold, Brazen, Shameless, Loud"], ["Denigrate", "criticize unfairly / disparage", "Disparage, Belittle, Defame, Vilify", "Praise, Extol, Glorify, Commend"], ["Deplete", "use up the supply or resources of", "Exhaust, Drain, Diminish, Consume", "Replenish, Restore, Augment, Fill"], ["Deplore", "feel or express strong disapproval of", "Lament, Condemn, Regret, Bemoan", "Approve, Praise, Applaud, Rejoice"], ["Depraved", "morally corrupt / wicked", "Corrupt, Wicked, Vicious, Immoral", "Virtuous, Moral, Noble, Righteous"], ["Deride", "express contempt for / ridicule", "Mock, Ridicule, Scoff, Jeer", "Praise, Respect, Admire, Commend"], ["Desolate", "bleak, empty, and unhappy", "Barren, Lonely, Forlorn, Bleak", "Populous, Cheerful, Lush, Fertile"], ["Despicable", "deserving hatred and contempt", "Contemptible, Vile, Base, Loathsome", "Admirable, Noble, Honorable"], ["Despondent", "in low spirits from loss of hope", "Dejected, Hopeless, Forlorn, Gloomy", "Hopeful, Cheerful, Optimistic"], ["Destitute", "without the basic necessities of life", "Impoverished, Penniless, Indigent", "Wealthy, Affluent, Prosperous"], ["Deter", "discourage from doing something", "Discourage, Dissuade, Hinder, Prevent", "Encourage, Urge, Incite, Prompt"], ["Detrimental", "tending to cause harm", "Harmful, Damaging, Injurious, Adverse", "Beneficial, Helpful, Advantageous"], ["Devious", "showing skillful use of underhand tactics", "Cunning, Sly, Crafty, Deceitful", "Honest, Straightforward, Candid"], ["Dexterous", "showing skill, especially with hands", "Skillful, Adroit, Deft, Adept", "Clumsy, Awkward, Inept"], ["Diffident", "modest or shy due to lack of confidence", "Shy, Timid, Bashful, Hesitant", "Confident, Bold, Assertive"], ["Eccentric", "unconventional and slightly strange", "Quirky, Peculiar, Bizarre, Odd", "Conventional, Normal, Ordinary"], ["Ecstasy", "overwhelming feeling of great happiness", "Bliss, Euphoria, Elation, Rapture", "Misery, Agony, Despair, Sorrow"], ["Edify", "instruct or improve morally/intellectually", "Enlighten, Educate, Instruct, Uplift", "Corrupt, Mislead, Confuse"], ["Efface", "erase from a surface / make indistinct", "Erase, Obliterate, Wipe out, Expunge", "Preserve, Retain, Inscribe"], ["Efficacious", "successful in producing desired result", "Effective, Potent, Fruitful, Useful", "Ineffective, Futile, Useless"], ["Effrontery", "insolent or impertinent behavior", "Audacity, Impudence, Cheek, Gall", "Modesty, Timidity, Politeness"], ["Egalitarian", "believing in equal rights for all", "Equal, Democratic, Fair, Impartial", "Elitist, Biased, Autocratic"], ["Egregious", "outstandingly bad / shocking", "Flagrant, Glaring, Appalling, Gross", "Minor, Trivial, Admirable, Mild"], ["Elated", "ecstatically happy", "Overjoyed, Thrilled, Exultant, Gleeful", "Dejected, Depressed, Miserable"], ["Eloquent", "fluent or persuasive in speaking/writing", "Articulate, Fluent, Expressive", "Inarticulate, Halting, Tongue-tied"], ["Elucidate", "make something clear / explain", "Clarify, Explain, Illuminate, Expound", "Obscure, Confuse, Complicate"], ["Elusive", "difficult to find, catch, or achieve", "Evasive, Slippery, Intangible, Fleeting", "Accessible, Tangible, Definite"], ["Emaciated", "abnormally thin or weak", "Gaunt, Skeletal, Starved, Wasted", "Plump, Healthy, Robust, Stout"], ["Emancipate", "set free from legal/social restrictions", "Liberate, Free, Release, Deliver", "Enslave, Subjugate, Confine"], ["Eminent", "famous and respected within a sphere", "Distinguished, Renowned, Prominent", "Obscure, Unknown, Ordinary"], ["Empathy", "ability to understand another's feelings", "Compassion, Sympathy, Understanding", "Apathy, Indifference, Callousness"], ["Emulate", "match or surpass by imitation", "Imitate, Follow, Rival, Copy", "Neglect, Ignore, Disregard"], ["Enervate", "cause someone to feel drained of energy", "Weaken, Exhaust, Debilitate, Sap", "Energize, Invigorate, Strengthen"], ["Enigmatic", "difficult to interpret / mysterious", "Mysterious, Cryptic, Puzzling, Obscure", "Clear, Plain, Obvious, Explicit"], ["Enmity", "state of active opposition or hostility", "Hostility, Animosity, Hatred, Malice", "Friendship, Amity, Goodwill"], ["Enormous", "very large in size or quantity", "Huge, Immense, Gigantic, Colossal", "Tiny, Minute, Small, Insignificant"], ["Ephemeral", "lasting for a very short time", "Transient, Fleeting, Momentary, Brief", "Permanent, Eternal, Enduring"], ["Equanimity", "mental calmness and composure", "Composure, Poise, Serenity, Calm", "Agitation, Anxiety, Panic"], ["Equivocal", "open to more than one interpretation", "Ambiguous, Vague, Evasive, Unclear", "Clear, Explicit, Unequivocal"], ["Eradicate", "destroy completely / put an end to", "Eliminate, Abolish, Exterminate, Uproot", "Preserve, Establish, Create, Foster"], ["Erudite", "having or showing great knowledge", "Scholarly, Learned, Educated, Wise", "Ignorant, Uneducated, Illiterate"], ["Esoteric", "understood by only a small specialized group", "Obscure, Arcane, Abstruse, Cryptic", "Common, Familiar, Simple, Popular"], ["Eulogy", "speech or text praising someone highly", "Praise, Tribute, Panegyric, Encomium", "Criticism, Condemnation, Tirade"], ["Euphoria", "feeling of intense excitement and joy", "Elation, Ecstasy, Bliss, Jubilation", "Despair, Gloom, Melancholy"], ["Evanescent", "soon passing out of sight/memory", "Fleeting, Ephemeral, Transitory", "Permanent, Enduring, Lasting"], ["Exacerbate", "make a problem or bad feeling worse", "Aggravate, Worsen, Intensify, Inflame", "Alleviate, Mitigate, Soothe"], ["Exonerate", "absolve from blame for a fault/wrong", "Acquit, Absolve, Vindicate, Clear", "Convict, Blame, Condemn, Incriminate"], ["Fabricate", "invent or concoct, typically to deceive", "Invent, Forge, Concoct, Falsify", "Verify, Prove, Demolish, Destroy"], ["Facade", "deceptive outward appearance / front", "Front, Exterior, Veneer, Pretense", "Interior, Reality, Substance"], ["Facetious", "treating serious issues with flippant humor", "Flippant, Frivolous, Jocular, Witty", "Serious, Earnest, Grave, Solemn"], ["Facilitate", "make an action or process easy", "Assist, Aid, Ease, Expedite, Help", "Hinder, Impede, Obstruct, Delay"], ["Fallacious", "based on a mistaken belief", "False, Erroneous, Misleading, Invalid", "True, Valid, Sound, Accurate"], ["Fastidious", "very attentive to accuracy and detail", "Meticulous, Fussy, Particular, Scrupulous", "Careless, Sloppy, Indifferent"], ["Fatuous", "silly and pointless", "Foolish, Inane, Absurd, Silly", "Sensible, Intelligent, Wise"], ["Feasible", "possible to do easily or conveniently", "Practicable, Viable, Achievable", "Impossible, Impractical, Unfeasible"], ["Feeble", "lacking physical strength or force", "Weak, Frail, Fragile, Faint", "Strong, Robust, Sturdy, Vigorous"], ["Feign", "pretend to be affected by", "Pretend, Simulate, Fake, Sham", "Be genuine, Reveal, Confess"], ["Felicity", "intense happiness / apt expression", "Bliss, Happiness, Joy, Delight", "Sorrow, Misery, Unhappiness"], ["Ferocious", "savagely fierce, cruel, or violent", "Fierce, Savage, Brutal, Vicious", "Gentle, Mild, Tame, Docile"], ["Fervent", "having or displaying passionate intensity", "Passionate, Ardent, Zealous, Intense", "Apathetic, Indifferent, Cool"], ["Fickle", "changing frequently in loyalties/moods", "Capricious, Changeable, Inconstant", "Constant, Steady, Loyal, Firm"], ["Fidelity", "faithfulness to a person or cause", "Loyalty, Faithfulness, Devotion", "Infidelity, Treachery, Disloyalty"], ["Flagrant", "conspicuously or obviously offensive", "Blatant, Glaring, Egregious, Brazen", "Subtle, Concealed, Discreet"], ["Flamboyant", "attracting attention by exuberance", "Showy, Ostentatious, Flashy, Ornate", "Modest, Plain, Restrained, Simple"], ["Fleeting", "lasting for a very short time", "Brief, Ephemeral, Transient, Momentary", "Lasting, Permanent, Enduring"], ["Flimsy", "comparatively light and insubstantial", "Fragile, Weak, Frail, Unconvincing", "Sturdy, Strong, Solid, Sound"], ["Flourish", "grow or develop in a healthy way", "Thrive, Prosper, Bloom, Succeed", "Wither, Decline, Fade, Fail"], ["Fluctuate", "rise and fall irregularly", "Vary, Waver, Oscillate, Shift", "Stabilize, Remain steady, Persist"], ["Foment", "instigate or stir up undesirable feelings", "Incite, Provoke, Instigate, Stir up", "Quell, Pacify, Suppress, Calm"], ["Forbearance", "patient self-control / tolerance", "Patience, Tolerance, Restraint", "Impatience, Intolerance, Anger"], ["Formidable", "inspiring fear or respect through size/power", "Daunting, Intimidating, Dreadful", "Weak, Trivial, Feeble, Harmless"], ["Fortitude", "courage in pain or adversity", "Courage, Bravery, Grit, Resilience", "Cowardice, Timidity, Weakness"], ["Frivolous", "not having any serious purpose/value", "Trivial, Silly, Superficial, Flippant", "Serious, Important, Grave, Earnest"], ["Frugal", "sparing or economical with money/food", "Thrifty, Economical, Sparing, Prudent", "Extravagant, Lavish, Wasteful"], ["Futile", "incapable of producing any useful result", "Vain, Fruitless, Useless, Pointless", "Effective, Fruitful, Useful, Successful"], ["Garrulous", "excessively talkative on trivial matters", "Talkative, Loquacious, Verbose, Chatty", "Taciturn, Reticent, Silent, Quiet"], ["Gaunt", "lean and haggard from hunger/age", "Emaciated, Thin, Skeletal, Haggard", "Plump, Stout, Robust, Chubby"], ["Genial", "friendly and cheerful", "Friendly, Affable, Cordial, Warm", "Hostile, Surly, Cold, Unfriendly"], ["Genuine", "truly what something is said to be", "Authentic, Real, Sincere, Bona fide", "Fake, Counterfeit, Spurious, Bogus"], ["Glib", "fluent and voluble but insincere/shallow", "Slick, Smooth, Superficial, Facile", "Sincere, Earnest, Thoughtful"], ["Gloomy", "dark, poorly lit, or depressed", "Dismal, Bleak, Somber, Melancholy", "Bright, Cheerful, Sunny, Joyful"], ["Glut", "an excessively abundant supply", "Surplus, Excess, Oversupply, Surfeit", "Dearth, Scarcity, Shortage, Lack"], ["Grandiose", "impressive and imposing / overly ambitious", "Magnificent, Pompous, Pretentious", "Modest, Humble, Simple, Plain"], ["Gratuitous", "uncalled for / done without good reason", "Unwarranted, Unjustified, Free", "Justified, Warranted, Necessary"], ["Gregarious", "fond of company / sociable", "Sociable, Outgoing, Convivial", "Introverted, Reclusive, Solitary"], ["Grievous", "very severe or serious", "Severe, Grave, Serious, Painful", "Minor, Trivial, Mild, Slight"], ["Guile", "sly or cunning intelligence", "Cunning, Deceit, Craftiness, Artifice", "Candor, Honesty, Naivety, Sincerity"], ["Gullible", "easily persuaded to believe something", "Credulous, Naive, Trusting", "Skeptical, Cynical, Astute, Shrewd"], ["Hackneyed", "lacking significance through overuse", "Trite, Banal, Cliché, Stale", "Original, Fresh, Novel, Creative"], ["Haggard", "looking exhausted and unwell", "Gaunt, Drawn, Emaciated, Worn", "Fresh, Healthy, Vigorous, Robust"], ["Hapless", "unfortunate / unlucky", "Unlucky, Unfortunate, Ill-fated", "Lucky, Fortunate, Blessed"], ["Harbinger", "person/thing announcing approach of another", "Forerunner, Herald, Omen, Precursor", "Follower, Sequel, Aftermath"], ["Haughty", "arrogantly superior and disdainful", "Arrogant, Proud, Supercilious, Snobbish", "Humble, Modest, Meek, Unassuming"], ["Hazardous", "risky / dangerous", "Dangerous, Perilous, Risky, Unsafe", "Safe, Secure, Harmless"], ["Hegemony", "leadership or dominance by one group", "Dominance, Supremacy, Leadership", "Subordination, Weakness, Dependence"], ["Heinous", "utterly odious or wicked", "Atrocious, Wicked, Monstrous, Abominable", "Noble, Admirable, Praiseworthy"], ["Heresy", "opinion profoundly at odds with accepted belief", "Blasphemy, Dissent, Unorthodoxy", "Orthodoxy, Conformity, Faith"], ["Hiatus", "a pause or gap in a sequence", "Pause, Break, Interval, Interruption", "Continuity, Continuation, Flow"], ["Hinder", "create difficulties resulting in delay", "Impede, Obstruct, Hamper, Thwart", "Help, Facilitate, Assist, Promote"], ["Hoard", "amass and hide or store away", "Accumulate, Stockpile, Amass, Store", "Squander, Spend, Distribute"], ["Homogeneous", "of the same kind / alike", "Uniform, Identical, Alike, Similar", "Heterogeneous, Diverse, Varied"], ["Hostile", "unfriendly / antagonistic", "Antagonistic, Adverse, Unfriendly", "Friendly, Amicable, Cordial"], ["Humane", "having or showing compassion", "Compassionate, Kind, Benevolent", "Cruel, Brutal, Inhumane, Savage"], ["Humble", "having a modest estimate of one's importance", "Modest, Meek, Unassuming, Lowly", "Arrogant, Haughty, Proud, Vain"], ["Humdrum", "lacking excitement or variety", "Monotonous, Dull, Boring, Mundane", "Exciting, Lively, Stimulating"], ["Hypocrisy", "pretending to have higher standards than real", "Insincerity, Duplicity, Deceit, Cant", "Sincerity, Honesty, Candor"], ["Iconoclast", "person who attacks cherished beliefs", "Rebel, Critic, Nonconformist, Skeptic", "Conformist, Traditionalist, Believer"], ["Idiosyncrasy", "distinctive or peculiar habit", "Quirk, Eccentricity, Peculiarity", "Normality, Conformity, Regularity"], ["Ignominious", "deserving or causing public disgrace", "Shameful, Disgraceful, Humiliating", "Honorable, Glorious, Dignified"], ["Illicit", "forbidden by law, rules, or custom", "Illegal, Unlawful, Prohibited, Banned", "Legal, Lawful, Licit, Legitimate"], ["Immaculate", "perfectly clean, neat, or tidy", "Spotless, Flawless, Pure, Unblemished", "Dirty, Flawed, Stained, Impure"], ["Imminent", "about to happen very soon", "Impending, Approaching, Looming", "Distant, Remote, Unlikely"], ["Immutable", "unchanging over time", "Unchangeable, Permanent, Fixed", "Mutable, Changeable, Variable"], ["Impartial", "treating all rivals or disputants equally", "Unbiased, Fair, Neutral, Objective", "Biased, Partial, Prejudiced"], ["Impeccable", "in accordance with highest standards / faultless", "Flawless, Faultless, Perfect, Spotless", "Flawed, Imperfect, Defective"], ["Impede", "delay or prevent by obstructing", "Hinder, Obstruct, Hamper, Block", "Facilitate, Assist, Expedite"], ["Imperious", "assuming power without justification / arrogant", "Domineering, Arrogant, Bossy, Haughty", "Humble, Meek, Submissive"], ["Impertinent", "not showing proper respect / rude", "Insolent, Impudent, Rude, Saucy", "Polite, Respectful, Courteous"], ["Impervious", "not allowing fluid to pass / unaffected", "Immune, Resistant, Impenetrable", "Vulnerable, Susceptible, Permeable"], ["Impetuous", "acting quickly without thought or care", "Rash, Impulsive, Hasty, Reckless", "Cautious, Prudent, Deliberate"], ["Implacable", "unable to be appeased or placated", "Unrelenting, Relentless, Inexorable", "Merciful, Forgiving, Placable"], ["Implicit", "suggested though not directly expressed", "Implied, Tacit, Unspoken, Inherent", "Explicit, Direct, Express, Clear"], ["Implore", "beg someone earnestly or desperately", "Beseech, Entreat, Plead, Beg", "Command, Demand, Refuse"], ["Impoverished", "made poor / exhausted in strength", "Poor, Destitute, Indigent, Penniless", "Wealthy, Affluent, Rich, Prosperous"], ["Imprudent", "not showing care for consequences", "Unwise, Reckless, Rash, Indiscreet", "Prudent, Wise, Cautious, Judicious"], ["Impudent", "not showing due respect / bold", "Insolent, Brazen, Impertinent, Rude", "Polite, Respectful, Modest"], ["Inane", "silly / stupid / lacking sense", "Foolish, Senseless, Absurd, Fatuous", "Sensible, Intelligent, Meaningful"], ["Incessant", "continuing without pause or interruption", "Ceaseless, Continuous, Unending", "Intermittent, Occasional, Sporadic"], ["Incipient", "beginning to happen or develop", "Initial, Nascent, Emerging, Early", "Mature, Developed, Final"], ["Incite", "encourage or stir up violent/unlawful behavior", "Provoke, Instigate, Foment, Spur", "Calm, Pacify, Deter, Suppress"], ["Incognito", "having one's true identity concealed", "Disguised, Anonymous, Unrecognized", "Openly, Publicly, Recognized"], ["Incorrigible", "not able to be corrected or reformed", "Incurable, Irredeemable, Hopeless", "Reformable, Corrigible, Obedient"], ["Indefatigable", "persisting tirelessly", "Tireless, Unflagging, Relentless", "Tired, Weary, Lethargic, Lazy"], ["Indigent", "poor / needy", "Poor, Destitute, Impoverished, Needy", "Wealthy, Rich, Affluent, Opulent"], ["Indignant", "feeling anger at unfair treatment", "Angry, Resentful, Outraged, Incensed", "Pleased, Calm, Content, Serene"], ["Indolent", "wanting to avoid activity or exertion", "Lazy, Idle, Slothful, Lethargic", "Diligent, Industrious, Active"], ["Inevitable", "certain to happen / unavoidable", "Unavoidable, Certain, Inescapable", "Avoidable, Uncertain, Preventable"], ["Inexorable", "impossible to stop or prevent", "Relentless, Unstoppable, Implacable", "Yielding, Flexible, Lenient"], ["Infallible", "incapable of making mistakes", "Faultless, Unerring, Flawless", "Fallible, Imperfect, Erring"], ["Infamous", "well known for some bad quality", "Notorious, Disreputable, Ignominious", "Famous, Reputable, Honorable"], ["Ingenious", "clever, original, and inventive", "Clever, Inventive, Resourceful, Astute", "Clumsy, Unimaginative, Dull"], ["Ingenuous", "innocent and unsuspecting", "Naive, Candid, Artless, Innocent", "Cunning, Crafty, Devious, Sly"], ["Inherent", "existing as a permanent essential attribute", "Intrinsic, Innate, Inborn, Built-in", "Extrinsic, Acquired, External"], ["Inimical", "tending to obstruct or harm / unfriendly", "Hostile, Adverse, Harmful, Antagonistic", "Friendly, Helpful, Favorable"], ["Iniquity", "immoral or grossly unfair behavior", "Wickedness, Injustice, Sin, Vice", "Justice, Virtue, Righteousness"], ["Innocuous", "not harmful or offensive", "Harmless, Safe, Benign, Innocent", "Harmful, Noxious, Offensive, Toxic"], ["Insidious", "proceeding subtly with harmful effects", "Stealthy, Treacherous, Sly, Crafty", "Open, Honest, Direct, Harmless"], ["Insipid", "lacking flavor, vigor, or interest", "Bland, Dull, Tasteless, Vapid", "Tasty, Lively, Exciting, Pungent"], ["Insolent", "showing rude and arrogant lack of respect", "Impudent, Impertinent, Cheeky, Rude", "Polite, Respectful, Humble"], ["Insular", "narrow-minded or isolated", "Narrow-minded, Parochial, Isolated", "Broad-minded, Cosmopolitan, Open"], ["Intrepid", "fearless and adventurous", "Fearless, Brave, Dauntless, Valiant", "Cowardly, Timid, Fearful"], ["Intrinsic", "belonging naturally / essential", "Inherent, Innate, Essential, Native", "Extrinsic, External, Acquired"], ["Inundate", "overwhelm with things or flood with water", "Flood, Overwhelm, Deluge, Swamp", "Drain, Dry, Underwhelm"], ["Inveterate", "having a long-established habit", "Chronic, Deep-rooted, Habitual", "Occasional, Temporary, Passing"], ["Irascible", "having a tendency to be easily angered", "Irritable, Short-tempered, Testy", "Calm, Placid, Even-tempered"], ["Itinerant", "traveling from place to place", "Nomadic, Wandering, Roaming", "Settled, Stationary, Permanent"], ["Jaded", "tired, bored, or lacking enthusiasm", "Weary, Exhausted, Fatigued, Cynical", "Fresh, Enthusiastic, Invigorated"], ["Jeopardy", "danger of loss, harm, or failure", "Peril, Danger, Risk, Hazard", "Safety, Security, Protection"], ["Jocular", "fond of or characterized by joking", "Humorous, Witty, Playful, Jovial", "Serious, Solemn, Grave, Gloomy"], ["Jubilant", "feeling or expressing great happiness", "Elated, Overjoyed, Triumphant", "Dejected, Sorrowful, Despondent"], ["Judicious", "having or done with good judgment", "Wise, Prudent, Sensible, Shrewd", "Foolish, Rash, Imprudent, Unwise"], ["Kindle", "light a fire / arouse an emotion", "Ignite, Spark, Arouse, Inspire", "Extinguish, Quench, Douse, Dampen"], ["Knave", "a dishonest or unscrupulous man", "Rogue, Scoundrel, Rascal, Villain", "Hero, Saint, Gentleman"], ["Labyrinth", "complicated irregular network of passages", "Maze, Tangle, Web, Complexity", "Simplicity, Straight path"], ["Laconic", "using very few words", "Brief, Concise, Terse, Succinct", "Verbose, Loquacious, Wordy"], ["Lament", "express passionate grief or sorrow", "Mourn, Grieve, Bemoan, Deplore", "Rejoice, Celebrate, Exult"], ["Languid", "slow and relaxed / lacking energy", "Sluggish, Lethargic, Listless, Weak", "Energetic, Vigorous, Lively"], ["Latent", "existing but not yet developed/manifest", "Hidden, Dormant, Concealed, Potential", "Manifest, Obvious, Apparent, Active"], ["Laudable", "deserving praise and commendation", "Praiseworthy, Commendable, Admirable", "Blameworthy, Contemptible, Shameful"], ["Lavish", "sumptuously rich, elaborate, or luxurious", "Extravagant, Profuse, Generous, Lush", "Frugal, Sparing, Scanty, Stingy"], ["Lenient", "more merciful or tolerant than expected", "Merciful, Tolerant, Mild, Indulgent", "Strict, Severe, Harsh, Stern"], ["Lethargic", "affected by lethargy / sluggish", "Sluggish, Lazy, Listless, Torpid", "Energetic, Active, Vigorous, Brisk"], ["Levity", "humor or frivolity in serious matters", "Frivolity, Lightheartedness, Flippancy", "Gravity, Seriousness, Solemnity"], ["Limpid", "completely clear and transparent", "Clear, Transparent, Lucid, Pure", "Murky, Cloudy, Turbid, Obscure"], ["Loath", "reluctant / unwilling", "Reluctant, Unwilling, Averse, Disinclined", "Eager, Willing, Keen, Ready"], ["Loathe", "feel intense dislike or disgust for", "Detest, Abhor, Despise, Hate", "Love, Adore, Admire, Cherish"], ["Loquacious", "tending to talk a great deal", "Talkative, Garrulous, Voluble, Chatty", "Taciturn, Reticent, Silent"], ["Lucid", "expressed clearly / easy to understand", "Clear, Coherent, Pellucid, Plain", "Obscure, Confusing, Ambiguous"], ["Lucrative", "producing a great deal of profit", "Profitable, Remunerative, Gainful", "Unprofitable, Loss-making"], ["Lugubrious", "looking or sounding sad and dismal", "Mournful, Gloomy, Dismal, Doleful", "Cheerful, Jovial, Joyful, Upbeat"], ["Lurid", "unpleasantly bright / sensational", "Sensational, Shocking, Garish, Gruesome", "Subtle, Mild, Subdued, Restraint"], ["Macabre", "disturbing because of involvement with death", "Grisly, Gruesome, Ghastly, Morbid", "Pleasant, Cheerful, Wholesome"], ["Magnanimous", "generous or forgiving, especially to a rival", "Generous, Noble, Benevolent, Charitable", "Petty, Mean, Vindictive, Selfish"], ["Magnate", "a wealthy and influential businessperson", "Tycoon, Mogul, Baron, Industrialist", "Pauper, Underling, Novice"], ["Malaise", "general feeling of discomfort or unease", "Unease, Discomfort, Illness, Melancholy", "Well-being, Health, Comfort"], ["Malevolent", "having or showing a wish to do evil", "Malicious, Spiteful, Wicked, Baleful", "Benevolent, Kind, Charitable"], ["Malice", "desire to harm someone / ill will", "Spite, Malevolence, Animosity, Grudge", "Goodwill, Benevolence, Kindness"], ["Malignant", "evil in nature / very virulent", "Harmful, Deadly, Virulent, Malicious", "Benign, Harmless, Kind, Helpful"], ["Malleable", "able to be hammered/pressed or influenced", "Pliable, Flexible, Ductile, Adaptable", "Rigid, Stiff, Inflexible, Brittle"], ["Mandatory", "required by law or mandate", "Compulsory, Obligatory, Essential", "Optional, Voluntary, Discretionary"], ["Manifest", "clear or obvious to the eye or mind", "Obvious, Evident, Apparent, Plain", "Hidden, Latent, Obscure, Concealed"], ["Mar", "impair the quality or appearance of", "Spoil, Ruin, Damage, Blemish", "Enhance, Improve, Repair, Mend"], ["Maverick", "an unorthodox or independent-minded person", "Nonconformist, Rebel, Individualist", "Conformist, Traditionalist"], ["Meager", "lacking in quantity or quality", "Scanty, Sparse, Paltry, Inadequate", "Abundant, Plentiful, Copious, Ample"], ["Meander", "follow a winding course / wander", "Wander, Wind, Ramble, Roam", "Go straight, Proceed directly"], ["Meddle", "interfere in something not one's concern", "Interfere, Intrude, Tamper, Pry", "Ignore, Abstain, Leave alone"], ["Mediocre", "of only average quality / not very good", "Average, Ordinary, Indifferent, Middling", "Excellent, Superior, Extraordinary"], ["Melancholy", "feeling of pensive sadness", "Gloom, Sorrow, Depression, Dejection", "Joy, Cheerfulness, Euphoria"], ["Mellifluous", "sweet or musical; pleasant to hear", "Melodious, Sweet, Harmonious, Dulcet", "Harsh, Grating, Discordant, Raucous"], ["Mendacious", "not telling the truth / lying", "Untruthful, Dishonest, Deceitful", "Truthful, Honest, Veracious, Candid"], ["Mercenary", "primarily concerned with making money", "Greedy, Venal, Avaricious, Grasping", "Altruistic, Selfless, Generous"], ["Mercurial", "subject to sudden unpredictable mood shifts", "Volatile, Capricious, Fickle, Erratic", "Stable, Steady, Constant, Calm"], ["Meticulous", "showing great attention to detail", "Thorough, Careful, Precise, Fastidious", "Careless, Sloppy, Negligent"], ["Mettle", "person's ability to cope with difficulties", "Courage, Spirit, Grit, Fortitude", "Cowardice, Timidity, Weakness"], ["Militant", "favoring confrontational or violent methods", "Aggressive, Combative, Belligerent", "Peaceful, Pacifist, Mild"], ["Mirth", "amusement, especially expressed in laughter", "Merriment, Glee, Joy, Jollity", "Gloom, Sorrow, Sadness, Misery"], ["Misanthrope", "person who dislikes humankind", "Cynic, Recluse, Hater of mankind", "Philanthropist, Humanitarian"], ["Mitigate", "make less severe, serious, or painful", "Alleviate, Reduce, Lessen, Assuage", "Aggravate, Worsen, Intensify"], ["Modest", "unassuming in estimation of one's abilities", "Humble, Unassuming, Bashful, Simple", "Arrogant, Boastful, Conceited"], ["Mollify", "appease the anger or anxiety of", "Appease, Pacify, Soothe, Placate", "Provoke, Agitate, Enrage, Irritate"], ["Momentous", "of great importance or significance", "Significant, Historic, Crucial, Vital", "Trivial, Insignificant, Minor"], ["Monotonous", "dull, tedious, and repetitious", "Tedious, Boring, Humdrum, Repetitive", "Varied, Exciting, Interesting"], ["Morbid", "abnormal interest in disturbing/death topics", "Ghastly, Gruesome, Macabre, Gloomy", "Healthy, Cheerful, Wholesome"], ["Morose", "sullen and ill-tempered", "Sullen, Gloomy, Glum, Surly", "Cheerful, Genial, Jovial, Sunny"], ["Mundane", "lacking interest or excitement / earthly", "Ordinary, Everyday, Dull, Worldly", "Extraordinary, Exciting, Spiritual"], ["Munificent", "more generous than is usual", "Generous, Bountiful, Lavish, Charitable", "Stingy, Miserly, Parsimonious"], ["Myopic", "nearsighted / lacking foresight", "Shortsighted, Narrow-minded", "Farsighted, Visionary, Prudent"], ["Nadir", "the lowest or most unsuccessful point", "Bottom, Base, Rock-bottom, Trough", "Zenith, Peak, Acme, Pinnacle"], ["Naive", "showing a lack of experience or judgment", "Innocent, Gullible, Artless, Credulous", "Sophisticated, Shrewd, Experienced"], ["Nascent", "just coming into existence / beginning", "Emerging, Incipient, Budding, Early", "Mature, Dying, Declining, Full-grown"], ["Nebulous", "in the form of a cloud / vague", "Vague, Hazy, Indistinct, Unclear", "Clear, Distinct, Definite, Precise"], ["Nefarious", "wicked or criminal", "Wicked, Evil, Villainous, Heinous", "Virtuous, Noble, Honorable, Good"], ["Negligent", "failing to take proper care", "Careless, Remiss, Lax, Heedless", "Careful, Diligent, Attentive"], ["Neophyte", "person who is new to a subject/activity", "Beginner, Novice, Amateur, Tyro", "Veteran, Expert, Master, Pro"], ["Nettle", "irritate or annoy someone", "Irritate, Annoy, Vex, Provoke", "Soothe, Calm, Appease, Please"], ["Nimble", "quick and light in movement or action", "Agile, Spry, Deft, Brisk, Quick", "Clumsy, Sluggish, Slow, Awkward"], ["Nocturnal", "done, occurring, or active at night", "Nightly, Night-active", "Diurnal, Daytime"], ["Noisome", "having an extremely offensive smell", "Foul, Fetid, Stinking, Noxious", "Fragrant, Pleasant, Sweet-smelling"], ["Nomadic", "living the life of a nomad / wandering", "Wandering, Itinerant, Roaming", "Settled, Stationary, Sedentary"], ["Nonchalant", "feeling or appearing casually calm", "Unconcerned, Indifferent, Cool, Casual", "Anxious, Concerned, Agitated"], ["Nostalgia", "sentimental longing for the past", "Longing, Wistfulness, Homesickness", "Indifference, Forward-looking"], ["Notorious", "famous for some bad quality or deed", "Infamous, Disreputable, Ill-famed", "Reputable, Famous, Esteemed"], ["Novel", "interestingly new or unusual", "New, Original, Fresh, Innovative", "Old, Stale, Hackneyed, Familiar"], ["Novice", "person new to and inexperienced in a job", "Beginner, Neophyte, Amateur, Learner", "Expert, Veteran, Master, Adept"], ["Noxious", "harmful, poisonous, or very unpleasant", "Harmful, Toxic, Poisonous, Deleterious", "Harmless, Benign, Salubrious"], ["Obdurate", "stubbornly refusing to change opinion", "Stubborn, Obstinate, Unyielding, Adamant", "Flexible, Compliant, Yielding"], ["Obedient", "complying with orders or requests", "Compliant, Dutiful, Submissive, Docile", "Disobedient, Defiant, Rebellious"], ["Obfuscate", "make obscure, unclear, or unintelligible", "Confuse, Obscure, Muddy, Bewilder", "Clarify, Elucidate, Explain"], ["Oblivious", "not aware of what is happening around", "Unaware, Unconscious, Heedless, Ignorant", "Aware, Conscious, Mindful, Alert"], ["Obnoxious", "extremely unpleasant", "Offensive, Repulsive, Odious, Loathsome", "Pleasant, Agreeable, Charming"], ["Obscure", "not discovered or known / unclear", "Unclear, Vague, Unknown, Arcane", "Clear, Famous, Prominent, Lucid"], ["Obsequious", "obedient or attentive to an excessive degree", "Servile, Sycophantic, Fawning, Toadying", "Assertive, Domineering, Independent"], ["Obsolete", "no longer produced or used / out of date", "Outdated, Archaic, Antiquated, Defunct", "Modern, Current, Contemporary"], ["Obstinate", "stubbornly refusing to change one's mind", "Stubborn, Headstrong, Obdurate, Rigid", "Flexible, Pliant, Compliant"], ["Obstreperous", "noisy and difficult to control", "Unruly, Boisterous, Rowdy, Defiant", "Calm, Quiet, Disciplined, Docile"], ["Obstruct", "block or get in the way of", "Block, Hinder, Impede, Hamper", "Facilitate, Aid, Clear, Assist"], ["Obtuse", "annoyingly insensitive or slow to understand", "Dull, Slow, Stupid, Dense", "Sharp, Astute, Perceptive, Acute"], ["Odious", "extremely unpleasant / repulsive", "Hateful, Loathsome, Detestable, Vile", "Lovable, Pleasant, Admirable"], ["Officious", "assertive of authority in an annoying way", "Meddlesome, Bossy, Intrusive, Pushy", "Unobtrusive, Humble, Reserved"], ["Ominous", "giving the impression something bad will happen", "Menacing, Threatening, Foreboding", "Auspicious, Promising, Favorable"], ["Omnipotent", "having unlimited power", "All-powerful, Almighty, Supreme", "Powerless, Impotent, Weak"], ["Omniscient", "knowing everything", "All-knowing, Infinitely wise", "Ignorant, Uninformed"], ["Onerous", "involving great deal of effort/difficulty", "Burdensome, Arduous, Heavy, Taxing", "Easy, Effortless, Light, Simple"], ["Opaque", "not able to be seen through / unclear", "Cloudy, Murky, Obscure, Non-transparent", "Transparent, Clear, Limpid, Lucid"], ["Opulent", "ostentatiously rich and luxurious", "Wealthy, Lavish, Luxurious, Affluent", "Poor, Impoverished, Spartan"], ["Ornate", "elaborately or highly decorated", "Elaborate, Decorated, Flamboyant", "Plain, Simple, Austere, Bare"], ["Orthodox", "following traditional/established beliefs", "Traditional, Conventional, Conservative", "Unorthodox, Heretical, Radical"], ["Ostentatious", "designed to impress / pretentious display", "Showy, Pretentious, Flashy, Pompous", "Modest, Plain, Understated, Humble"], ["Ostracize", "exclude from a society or group", "Exclude, Banish, Shun, Boycott", "Welcome, Include, Embrace, Accept"], ["Oust", "drive out or expel from a position", "Expel, Eject, Remove, Depose", "Appoint, Install, Retain, Welcome"], ["Outlandish", "looking or sounding bizarre or unfamiliar", "Bizarre, Strange, Eccentric, Exotic", "Ordinary, Familiar, Conventional"], ["Overt", "done or shown openly", "Open, Public, Apparent, Manifest", "Covert, Secret, Hidden, Clandestine"], ["Overwhelm", "bury or drown beneath a huge mass", "Inundate, Swamped, Overpower, Crush", "Underwhelm, Relieve, Comfort"], ["Pacify", "quell the anger or agitation of", "Calm, Appease, Soothe, Placate", "Provoke, Agitate, Enrage, Incite"], ["Palatable", "pleasant to taste / acceptable", "Tasty, Appetizing, Acceptable, Agreeable", "Unpalatable, Distasteful, Repulsive"], ["Palliate", "make a disease/symptom less severe", "Alleviate, Ease, Mitigate, Relieve", "Aggravate, Worsen, Intensify"], ["Palpable", "able to be touched or felt / plain to see", "Tangible, Obvious, Perceptible, Evident", "Intangible, Obscure, Imperceptible"], ["Paltry", "small or meager / petty", "Meager, Trivial, Insignificant, Petty", "Substantial, Considerable, Ample"], ["Panacea", "solution or remedy for all difficulties", "Cure-all, Elixir, Universal remedy", "Poison, Bane, Disease"], ["Pandemonium", "wild and noisy disorder or confusion", "Chaos, Uproar, Tumult, Bedlam", "Order, Calm, Peace, Harmony"], ["Paradox", "seemingly absurd statement that may be true", "Contradiction, Enigma, Irony, Puzzle", "Consistency, Certainty, Truism"], ["Paragon", "person/thing regarded as a perfect example", "Model, Epitome, Ideal, Exemplar", "Flaw, Imperfection, Failure"], ["Paramount", "more important than anything else", "Supreme, Chief, Preeminent, Foremost", "Trivial, Minor, Subordinate"], ["Parochial", "having a limited or narrow outlook", "Narrow-minded, Insular, Provincial", "Cosmopolitan, Broad-minded, Global"], ["Parsimonious", "unwilling to spend money or use resources", "Stingy, Miserly, Frugal, Tightfisted", "Generous, Lavish, Munificent"], ["Partial", "favoring one side / existing only in part", "Biased, Prejudiced, Incomplete", "Impartial, Fair, Complete, Whole"], ["Paucity", "presence of something in small amounts", "Scarcity, Dearth, Shortage, Lack", "Abundance, Plenty, Surplus"], ["Peculiar", "strange or unusual / belonging exclusively", "Strange, Odd, Unique, Distinctive", "Ordinary, Normal, Common"], ["Pedantic", "excessively concerned with minor rules", "Fussy, Dogmatic, Academic, Nitpicking", "Flexible, Casual, Practical"], ["Pellucid", "translucently clear / easy to understand", "Clear, Lucid, Transparent, Limpid", "Murky, Obscure, Confusing"], ["Penchant", "strong or habitual liking for something", "Fondness, Liking, Affinity, Inclination", "Aversion, Dislike, Antipathy"], ["Penitent", "feeling or showing sorrow for wrongdoing", "Remorseful, Contrite, Repentant", "Unrepentant, Defiant, Shameless"], ["Pensive", "engaged in deep or serious thought", "Thoughtful, Reflective, Contemplative", "Thoughtless, Carefree, Frivolous"], ["Penury", "extreme poverty / destitution", "Poverty, Destitution, Indigence", "Wealth, Affluence, Opulence"], ["Perennial", "lasting or existing for a long/infinite time", "Perpetual, Enduring, Everlasting", "Temporary, Ephemeral, Fleeting"], ["Perfidious", "deceitful and untrustworthy", "Treacherous, Disloyal, Faithless", "Loyal, Faithful, Trustworthy"], ["Perfunctory", "carried out with minimum effort/reflection", "Cursory, Superficial, Hasty, Careless", "Thorough, Careful, Meticulous"], ["Perilous", "full of danger or risk", "Dangerous, Hazardous, Risky, Treacherous", "Safe, Secure, Harmless"], ["Perish", "suffer death or ruin", "Die, Expire, Decay, Succumb", "Survive, Live, Flourish, Thrive"], ["Pernicious", "having a harmful effect in a subtle way", "Harmful, Destructive, Deadly, Noxious", "Beneficial, Harmless, Benign"], ["Perpetual", "never ending or changing", "Eternal, Everlasting, Continuous", "Temporary, Transient, Brief"], ["Perplex", "cause someone to feel completely baffled", "Baffle, Confuse, Puzzle, Mystify", "Clarify, Explain, Enlighten"], ["Perspicacious", "having a ready insight into things", "Astute, Shrewd, Perceptive, Discerning", "Obtuse, Dull, Unobservant"], ["Pertinent", "relevant or applicable to a particular matter", "Relevant, Germane, Applicable, Apt", "Irrelevant, Unrelated, Extraneous"], ["Pervasive", "spreading widely throughout an area/group", "Widespread, Ubiquitous, Prevalent", "Rare, Scarce, Localized, Limited"], ["Petulant", "childishly sulky or bad-tempered", "Peevish, Irritable, Cranky, Sulky", "Good-humored, Cheerful, Patient"], ["Philanthropic", "seeking to promote the welfare of others", "Charitable, Benevolent, Altruistic", "Selfish, Misanthropic, Greedy"], ["Phlegmatic", "having an unemotional and stolidly calm disposition", "Calm, Unemotional, Composed, Stoic", "Excitable, Emotional, Passionate"], ["Pious", "devoutly religious / dutiful", "Devout, Religious, Reverent, Holy", "Impious, Irreverent, Profane"], ["Piquant", "having a pleasantly sharp taste / stimulating", "Spicy, Tangy, Stimulating, Intriguing", "Bland, Insipid, Dull, Mild"], ["Pique", "stimulate interest / feeling of resentment", "Resentment, Irritation, Arouse, Provoke", "Appease, Soothe, Delight"], ["Pithy", "concise and forcefully expressive", "Concise, Terse, Succinct, Laconic", "Verbose, Wordy, Rambling"], ["Placate", "make someone less angry or hostile", "Appease, Pacify, Mollify, Soothe", "Provoke, Anger, Agitate, Infuriate"], ["Placid", "not easily upset or excited / calm", "Calm, Peaceful, Tranquil, Serene", "Agitated, Turbulent, Stormy"], ["Plausible", "seeming reasonable or probable", "Credible, Believable, Reasonable", "Implausible, Unbelievable, Absurd"], ["Plethora", "a large or excessive amount of something", "Excess, Surplus, Abundance, Glut", "Dearth, Scarcity, Paucity, Lack"], ["Pliable", "easily bent / easily influenced", "Flexible, Supple, Malleable, Compliant", "Rigid, Stiff, Inflexible, Stubborn"], ["Poignant", "evoking a keen sense of sadness or regret", "Touching, Moving, Pathetic, Heartfelt", "Unemotional, Indifferent, Cheerful"], ["Pompous", "affectedly and irritatingly grand/solemn", "Pretentious, Arrogant, Bombastic", "Humble, Modest, Unassuming"], ["Ponderous", "slow and clumsy because of great weight", "Heavy, Clumsy, Labored, Tedious", "Light, Agile, Graceful, Lively"], ["Pragmatic", "dealing with things sensibly and realistically", "Practical, Realistic, Sensible", "Idealistic, Impractical, Quixotic"], ["Precarious", "not securely held / dangerously uncertain", "Uncertain, Insecure, Risky, Unstable", "Secure, Stable, Safe, Certain"], ["Precipitate", "cause to happen suddenly / done rashly", "Hasty, Rash, Trigger, Hasten", "Cautious, Delay, Prevent, Deliberate"], ["Preclude", "prevent from happening / make impossible", "Prevent, Prohibit, Exclude, Rule out", "Allow, Permit, Enable, Facilitate"], ["Precocious", "having developed abilities earlier than usual", "Advanced, Gifted, Prematurely bright", "Backward, Slow, Undeveloped"], ["Predicament", "difficult, unpleasant, or embarrassing situation", "Dilemma, Plight, Quagmire, Fix", "Solution, Ease, Advantage"], ["Preposterous", "contrary to reason or common sense", "Absurd, Ridiculous, Ludicrous", "Reasonable, Sensible, Logical"], ["Presumptuous", "failing to observe limits of what is permitted", "Arrogant, Audacious, Overconfident", "Modest, Humble, Respectful"], ["Pretentious", "attempting to impress by affecting importance", "Pompous, Ostentatious, Showy", "Humble, Modest, Genuine, Plain"], ["Prevalent", "widespread in a particular area/time", "Widespread, Common, Rampant", "Rare, Uncommon, Scarce"], ["Proclivity", "tendency to choose or do something regularly", "Inclination, Propensity, Penchant", "Aversion, Dislike, Antipathy"], ["Prodigal", "spending money/resources freely and recklessly", "Wasteful, Extravagant, Spendthrift", "Frugal, Thrifty, Economical"], ["Prodigious", "remarkably great in extent, size, or degree", "Enormous, Immense, Colossal, Amazing", "Small, Ordinary, Puny, Trivial"], ["Profane", "not respectful of religious practice / secular", "Irreverent, Blasphemous, Impious", "Sacred, Pious, Reverent, Holy"], ["Profligate", "recklessly extravagant / licentious", "Wasteful, Extravagant, Dissolute", "Frugal, Thrifty, Virtuous"], ["Profuse", "very plentiful / abundant", "Abundant, Copious, Lavish, Ample", "Scarce, Sparse, Meager, Scanty"], ["Prolific", "producing much fruit, foliage, or works", "Productive, Fertile, Creative, Abundant", "Unproductive, Barren, Sterile"], ["Prolix", "using or containing too many words", "Verbose, Wordy, Long-winded, Rambling", "Concise, Brief, Succinct, Terse"], ["Prominent", "important / famous / projecting out", "Famous, Eminent, Conspicuous, Notable", "Obscure, Unknown, Inconspicuous"], ["Propensity", "inclination or natural tendency to behave", "Tendency, Inclination, Proclivity", "Aversion, Disinclination"], ["Propitious", "giving or indicating a good chance of success", "Favorable, Auspicious, Promising", "Unfavorable, Ominous, Adverse"], ["Prosaic", "having the style of prose / lacking imagination", "Ordinary, Dull, Mundane, Commonplace", "Imaginative, Poetic, Exciting"], ["Prudent", "acting with care and thought for the future", "Wise, Cautious, Judicious, Sensible", "Imprudent, Rash, Reckless, Foolish"], ["Pugnacious", "eager or quick to argue or fight", "Combative, Belligerent, Aggressive", "Peaceful, Mild, Conciliatory"], ["Punctilious", "showing great attention to detail/correct behavior", "Meticulous, Scrupulous, Fastidious", "Careless, Casual, Negligent"], ["Pungent", "having a sharply strong taste or smell", "Sharp, Acrid, Biting, Caustic", "Mild, Bland, Sweet, Soft"], ["Pusillanimous", "showing a lack of courage or determination", "Cowardly, Timid, Fearful, Spineless", "Brave, Courageous, Bold, Valiant"], ["Quagmire", "soft boggy area / complex hazardous situation", "Predicament, Dilemma, Marsh, Mire", "Solution, Solid ground, Ease"], ["Quaint", "attractively unusual or old-fashioned", "Charming, Old-fashioned, Picturesque", "Modern, Ordinary, Commonplace"], ["Quell", "put an end to / suppress a feeling or rebellion", "Suppress, Subdue, Crush, Pacify", "Incite, Provoke, Agitate, Foment"], ["Querulous", "complaining in a petulant or whining manner", "Complaining, Petulant, Fretful", "Cheerful, Content, Easygoing"], ["Quixotic", "exceedingly idealistic; unrealistic", "Idealistic, Impractical, Visionary", "Pragmatic, Practical, Realistic"], ["Rancor", "bitterness or resentfulness, especially long-standing", "Bitterness, Malice, Resentment, Spite", "Goodwill, Amity, Forgiveness"], ["Rapacious", "aggressively greedy or grasping", "Greedy, Avaricious, Voracious, Grasping", "Generous, Charitable, Content"], ["Rash", "displaying a lack of careful consideration", "Reckless, Impetuous, Hasty, Impulsive", "Cautious, Prudent, Deliberate"], ["Ratify", "sign or give formal consent to a treaty/law", "Approve, Confirm, Endorse, Validate", "Reject, Repeal, Abrogate, Veto"], ["Raucous", "making a disturbingly harsh and loud noise", "Harsh, Strident, Rowdy, Boisterous", "Soft, Melodious, Quiet, Mild"], ["Ravenous", "extremely hungry", "Starving, Famished, Voracious", "Full, Satiated, Satisfied"], ["Rebuke", "express sharp disapproval or criticism", "Reprimand, Scold, Chastise, Admonish", "Praise, Commend, Applaud"], ["Recalcitrant", "having an obstinately uncooperative attitude", "Defiant, Obstinate, Unruly, Stubborn", "Compliant, Obedient, Amenable"], ["Recant", "say that one no longer holds an opinion", "Retract, Renounce, Abjure, Disavow", "Assert, Affirm, Uphold, Maintain"], ["Reclusive", "avoiding the company of other people", "Solitary, Hermitic, Secluded, Aloof", "Gregarious, Sociable, Outgoing"], ["Rectify", "put something right / correct", "Correct, Amend, Fix, Remedy", "Worsen, Corrupt, Spoil, Damage"], ["Redundant", "not or no longer needed / superfluous", "Superfluous, Unnecessary, Surplus", "Essential, Necessary, Indispensable"], ["Refute", "prove a statement or theory to be wrong", "Disprove, Rebut, Contradict, Confute", "Prove, Confirm, Corroborate"], ["Rejuvenate", "make look or feel younger and fresher", "Revitalize, Renew, Refresh, Invigorate", "Exhaust, Age, Deplete, Weaken"], ["Relentless", "oppressively constant / unceasingly intense", "Unrelenting, Persistent, Inexorable", "Merciful, Lenient, Intermittent"], ["Relinquish", "voluntarily cease to keep or claim", "Give up, Renounce, Abandon, Surrender", "Retain, Keep, Hold, Claim"], ["Reluctant", "unwilling and hesitant", "Unwilling, Hesitant, Loath, Averse", "Eager, Willing, Keen, Enthusiastic"], ["Remiss", "lacking care or attention to duty", "Negligent, Careless, Lax, Slack", "Diligent, Careful, Conscientious"], ["Remorse", "deep regret or guilt for a wrong committed", "Regret, Contrition, Guilt, Penitence", "Indifference, Satisfaction, Pride"], ["Renounce", "formally declare abandonment of a claim", "Abandon, Relinquish, Forsake, Abjure", "Claim, Assert, Retain, Embrace"], ["Replete", "filled or well-supplied with something", "Full, Abundant, Brimming, Jammed", "Empty, Devoid, Bereft, Lacking"], ["Reprehensible", "deserving censure or condemnation", "Blameworthy, Culpable, Shameful", "Praiseworthy, Laudable, Admirable"], ["Reprimand", "a rebuke, especially an official one", "Rebuke, Scold, Admonish, Censure", "Praise, Commend, Reward"], ["Repudiate", "refuse to accept or be associated with", "Reject, Renounce, Disown, Deny", "Accept, Embrace, Acknowledge"], ["Repugnant", "extremely distasteful / unacceptable", "Repulsive, Disgusting, Odious, Abhorrent", "Attractive, Pleasant, Agreeable"], ["Resilient", "able to withstand or recover quickly", "Tough, Flexible, Buoyant, Hardy", "Fragile, Brittle, Weak, Vulnerable"], ["Resolute", "admirably purposeful and determined", "Determined, Firm, Steadfast, Unwavering", "Irresolute, Hesitant, Wavering"], ["Reticent", "not revealing one's thoughts readily", "Reserved, Taciturn, Quiet, Shy", "Talkative, Garrulous, Forthcoming"], ["Revere", "feel deep respect or admiration for", "Respect, Venerate, Admire, Honor", "Despise, Scorn, Disrespect"], ["Revoke", "put an end to the validity of a law/decree", "Repeal, Cancel, Annul, Abrogate", "Enact, Uphold, Ratify, Confirm"], ["Robust", "strong and healthy / vigorous", "Strong, Sturdy, Vigorous, Hale", "Weak, Frail, Feeble, Delicate"], ["Sagacious", "having or showing keen mental discernment", "Wise, Shrewd, Astute, Judicious", "Foolish, Unwise, Obtuse, Naive"], ["Salient", "most noticeable or important", "Prominent, Notable, Conspicuous, Key", "Insignificant, Minor, Obscure"], ["Salubrious", "health-giving / healthy", "Healthy, Wholesome, Beneficial", "Unhealthy, Noxious, Deleterious"], ["Sanctimonious", "making a show of being morally superior", "Self-righteous, Hypocritical, Pious", "Sincere, Humble, Genuine"], ["Sanguine", "optimistic or positive in a bad situation", "Optimistic, Hopeful, Confident, Buoyant", "Pessimistic, Gloomy, Despondent"], ["Sarcastic", "marked by irony to mock or convey contempt", "Ironic, Satirical, Caustic, Mordant", "Sincere, Earnest, Complimentary"], ["Satiate", "satisfy a desire or appetite to the full", "Satisfy, Gratify, Glut, Cloy", "Starve, Deprive, Dissatisfy"], ["Scanty", "small or insufficient in quantity/amount", "Meager, Sparse, Scarce, Inadequate", "Abundant, Plentiful, Copious"], ["Scathing", "witheringly scornful / severely critical", "Biting, Harsh, Caustic, Severe", "Mild, Gentle, Complimentary"], ["Scrupulous", "diligent, thorough, and extremely attentive", "Meticulous, Conscientious, Honest", "Careless, Unscrupulous, Negligent"], ["Scrutinize", "examine or inspect closely and thoroughly", "Inspect, Examine, Study, Analyze", "Glance, Skim, Overlook, Ignore"], ["Sedentary", "tending to spend much time seated", "Inactive, Stationary, Desk-bound", "Active, Mobile, Energetic"], ["Serene", "calm, peaceful, and untroubled", "Calm, Tranquil, Placid, Peaceful", "Agitated, Turbulent, Chaotic"], ["Servile", "having an excessive willingness to serve", "Submissive, Obsequious, Slavish", "Independent, Assertive, Proud"], ["Skeptical", "not easily convinced / having doubts", "Doubtful, Dubious, Cynical, Distrustful", "Credulous, Gullible, Trusting"], ["Slothful", "lazy / sluggish", "Lazy, Indolent, Idle, Lethargic", "Industrious, Diligent, Active"], ["Sluggish", "slow-moving or inactive", "Slow, Lethargic, Languid, Torpid", "Brisk, Agile, Energetic, Lively"], ["Sober", "serious, sensible, and solemn / not drunk", "Serious, Calm, Temperate, Grave", "Drunk, Frivolous, Wild, Agitated"], ["Solicitous", "characterized by showing interest/concern", "Concerned, Attentive, Caring, Anxious", "Indifferent, Unconcerned, Aloof"], ["Solitary", "done or existing alone", "Alone, Lonely, Secluded, Reclusive", "Sociable, Accompanied, Gregarious"], ["Somber", "dark or dull in color/tone / gloomy", "Gloomy, Dismal, Grave, Solemn", "Bright, Cheerful, Lively, Gay"], ["Soporific", "tending to induce drowsiness or sleep", "Sleep-inducing, Sedative, Drowsy", "Stimulating, Invigorating, Exciting"], ["Sordid", "involving ignoble actions / dirty and squalid", "Dirty, Squalid, Vile, Seamy, Base", "Clean, Noble, Pure, Honorable"], ["Sparse", "thinly dispersed or scattered", "Scarce, Scanty, Meager, Thin", "Dense, Abundant, Thick, Plentiful"], ["Specious", "superficially plausible but actually wrong", "Misleading, Deceptive, Fallacious", "Valid, Sound, Genuine, True"], ["Sporadic", "occurring at irregular intervals", "Occasional, Intermittent, Scattered", "Frequent, Continuous, Constant"], ["Spurious", "not being what it purports to be / false", "Fake, Counterfeit, Bogus, False", "Genuine, Authentic, Real, Valid"], ["Squander", "waste money, time, or opportunity recklessly", "Waste, Fritter away, Lavish, Blow", "Save, Conserve, Hoard, Economize"], ["Stagnant", "having no current or flow / showing no activity", "Still, Motionless, Sluggish, Inactive", "Flowing, Dynamic, Active, Vibrant"], ["Staid", "sedate, respectable, and unadventurous", "Sedate, Serious, Sober, Dignified", "Lively, Frivolous, Flamboyant"], ["Steadfast", "resolutely or dutifully firm and unwavering", "Firm, Loyal, Resolute, Unwavering", "Wavering, Fickle, Inconstant"], ["Sterile", "not able to produce crops/offspring / clean", "Barren, Infertile, Unproductive", "Fertile, Productive, Fruitful"], ["Stigma", "a mark of disgrace associated with a circumstance", "Disgrace, Shame, Stain, Blemish", "Honor, Pride, Credit, Glory"], ["Stingy", "unwilling to give or spend", "Miserly, Parsimonious, Mean, Tight", "Generous, Lavish, Munificent"], ["Stoic", "enduring pain/hardship without complaint", "Unemotional, Impassive, Patient", "Emotional, Complaining, Sensitive"], ["Strident", "loud and harsh / grating", "Harsh, Shrill, Raucous, Grating", "Soft, Gentle, Melodious, Mild"], ["Stringent", "strict, precise, and exacting", "Strict, Rigorous, Severe, Rigid", "Lenient, Lax, Flexible, Mild"], ["Stupendous", "extremely impressive", "Amazing, Astounding, Colossal", "Ordinary, Unimpressive, Mediocre"], ["Subdue", "overcome, quieten, or bring under control", "Conquer, Suppress, Tame, Quell", "Liberate, Incite, Agitate"], ["Sublime", "of such excellence as to inspire awe", "Exalted, Noble, Magnificent, Lofty", "Base, Inferior, Ordinary, Mean"], ["Subtle", "so delicate or precise as to be hard to analyze", "Delicate, Faint, Nuanced, Understated", "Obvious, Blatant, Gross, Glaring"], ["Succinct", "briefly and clearly expressed", "Concise, Brief, Terse, Pithy", "Verbose, Wordy, Prolix, Lengthy"], ["Succumb", "fail to resist pressure, temptation, or illness", "Yield, Surrender, Submit, Give in", "Resist, Withstand, Overcome"], ["Supercilious", "behaving as though superior to others", "Arrogant, Haughty, Disdainful", "Humble, Modest, Respectful"], ["Superficial", "existing or occurring at the surface only", "Shallow, Cursory, External, Slight", "Deep, Profound, Thorough"], ["Superfluous", "unnecessary, especially through being too much", "Redundant, Excessive, Surplus", "Necessary, Essential, Vital"], ["Supplant", "supersede and replace", "Replace, Displace, Supersede, Oust", "Retain, Keep, Preserve"], ["Surreptitious", "kept secret, especially because improper", "Secret, Stealthy, Furtive, Covert", "Open, Overt, Public, Direct"], ["Sycophant", "person who acts obsequiously to gain advantage", "Flatterer, Toady, Yes-man, Bootlicker", "Critic, Detractor, Rebel"], ["Tacit", "understood or implied without being stated", "Implicit, Unspoken, Implied, Silent", "Explicit, Stated, Direct, Express"], ["Taciturn", "reserved or uncommunicative in speech", "Reticent, Quiet, Silent, Uncommunicative", "Talkative, Loquacious, Garrulous"], ["Tangible", "perceptible by touch / clear and definite", "Palpable, Concrete, Real, Material", "Intangible, Abstract, Vague"], ["Tantamount", "equivalent in seriousness to", "Equivalent, Equal, Identical, Synonymous", "Different, Opposite, Unequal"], ["Tardy", "delaying or delayed beyond the right time", "Late, Belated, Overdue, Slow", "Punctual, Prompt, Early, Timely"], ["Tedious", "too long, slow, or dull / tiresome", "Boring, Monotonous, Tiresome, Dreary", "Interesting, Exciting, Lively"], ["Temerity", "excessive confidence or boldness / audacity", "Audacity, Boldness, Rashness, Nerve", "Caution, Timidity, Prudence"], ["Temperate", "showing moderation or self-restraint / mild", "Moderate, Mild, Restrained, Calm", "Extreme, Excessive, Intemperate"], ["Tenacious", "tending to keep a firm hold / persistent", "Persistent, Determined, Stubborn, Firm", "Yielding, Weak, Irresolute"], ["Tenuous", "very weak or slight", "Weak, Flimsy, Thin, Slender", "Strong, Solid, Substantial"], ["Terse", "sparing in the use of words / abrupt", "Brief, Concise, Succinct, Curt", "Verbose, Wordy, Lengthy"], ["Thrifty", "using money and resources carefully", "Frugal, Economical, Provident", "Extravagant, Wasteful, Prodigal"], ["Thwart", "prevent someone from accomplishing something", "Foil, Frustrate, Hinder, Obstruct", "Assist, Aid, Facilitate, Support"], ["Timid", "showing a lack of courage or confidence", "Shy, Fearful, Bashful, Cowardly", "Bold, Brave, Confident, Audacious"], ["Tirade", "a long, angry speech of criticism", "Diatribe, Harangue, Rant, Outburst", "Praise, Eulogy, Compliment"], ["Torpid", "mentally or physically inactive / lethargic", "Lethargic, Sluggish, Dormant, Inert", "Active, Energetic, Lively, Alert"], ["Tortuous", "full of twists and turns / excessively complex", "Winding, Twisted, Convoluted", "Straight, Direct, Simple"], ["Tractable", "easy to control or influence", "Docile, Compliant, Manageable, Amenable", "Stubborn, Unruly, Recalcitrant"], ["Tranquil", "free from disturbance / calm", "Calm, Peaceful, Serene, Placid", "Agitated, Noisy, Turbulent"], ["Transient", "lasting only for a short time", "Temporary, Fleeting, Ephemeral, Brief", "Permanent, Eternal, Lasting"], ["Transparent", "allowing light through / easy to perceive", "Clear, Limpid, Lucid, Obvious", "Opaque, Murky, Obscure, Secretive"], ["Trepidation", "feeling of fear or agitation about something", "Fear, Anxiety, Apprehension, Dread", "Confidence, Calm, Courage"], ["Trite", "overused and consequently lacking originality", "Banal, Hackneyed, Cliché, Stale", "Original, Fresh, Novel, Unique"], ["Trivial", "of little value or importance", "Insignificant, Minor, Petty, Frivolous", "Important, Crucial, Significant"], ["Truculent", "eager or quick to argue or fight", "Aggressive, Defiant, Belligerent, Fierce", "Peaceful, Gentle, Cooperative"], ["Turbulent", "characterized by conflict, disorder, or confusion", "Stormy, Chaotic, Tumultuous, Unruly", "Calm, Peaceful, Tranquil, Serene"], ["Ubiquitous", "present, appearing, or found everywhere", "Omnipresent, Universal, Pervasive", "Rare, Scarce, Uncommon"], ["Ulterior", "existing beyond what is obvious / intentionally hidden", "Hidden, Concealed, Secret, Covert", "Overt, Open, Obvious, Apparent"], ["Umbrage", "offense or annoyance", "Offense, Resentment, Displeasure", "Pleasure, Satisfaction, Delight"], ["Unanimous", "fully in agreement", "United, Agreed, Harmonious, Solid", "Divided, Split, Conflicting"], ["Uncouth", "lacking good manners, refinement, or grace", "Rude, Boorish, Coarse, Vulgar", "Refined, Polite, Cultured, Urbane"], ["Undermine", "lessen the effectiveness or power of gradually", "Weaken, Sabotage, Subvert, Erode", "Strengthen, Bolster, Support"], ["Unequivocal", "leaving no doubt / unambiguous", "Clear, Explicit, Definite, Certain", "Ambiguous, Equivocal, Vague"], ["Unruly", "disorderly and disruptive / not amenable to discipline", "Disorderly, Rowdy, Boisterous, Wild", "Disciplined, Orderly, Obedient"], ["Unscrupulous", "having or showing no moral principles", "Dishonest, Corrupt, Immoral, Deceitful", "Honest, Scrupulous, Ethical"], ["Upbraid", "find fault with / scold", "Scold, Reprimand, Berate, Chastise", "Praise, Commend, Compliment"], ["Urbane", "courteous and refined in manner", "Polished, Sophisticated, Suave, Polite", "Uncouth, Boorish, Rude, Rustic"], ["Usurp", "take a position of power illegally or by force", "Seize, Appropriate, Command, Wrest", "Relinquish, Surrender, Abdicate"], ["Utilitarian", "designed to be useful rather than attractive", "Practical, Functional, Pragmatic", "Decorative, Ornamental, Impractical"], ["Vacillate", "waver between different opinions or actions", "Waver, Hesitate, Oscillate, Falter", "Decide, Persist, Resolve"], ["Vacuous", "having or showing a lack of thought/intelligence", "Empty, Blank, Inane, Mindless", "Intelligent, Thoughtful, Meaningful"], ["Vague", "of uncertain, indefinite, or unclear character", "Unclear, Ambiguous, Nebulous, Hazy", "Clear, Definite, Explicit, Precise"], ["Valiant", "possessing or showing courage", "Brave, Courageous, Intrepid, Gallant", "Cowardly, Timid, Fearful"], ["Vapid", "offering nothing that is stimulating", "Bland, Insipid, Dull, Lifeless", "Lively, Exciting, Stimulating"], ["Vehement", "showing strong feeling / forceful", "Passionate, Forceful, Intense, Fervent", "Mild, Apathetic, Calm, Gentle"], ["Venal", "showing susceptibility to bribery", "Corrupt, Mercenary, Bribable", "Honest, Incorruptible, Ethical"], ["Venerate", "regard with great respect", "Revere, Respect, Honor, Esteem", "Despise, Scorn, Disrespect"], ["Veracious", "speaking or representing the truth", "Truthful, Honest, Accurate, Candid", "Untruthful, Mendacious, False"], ["Verbose", "using or expressed in more words than needed", "Wordy, Prolix, Loquacious, Long-winded", "Concise, Brief, Succinct, Terse"], ["Verdant", "green with grass or other rich vegetation", "Lush, Green, Leafy, Flourishing", "Barren, Arid, Dry, Withered"], ["Verisimilitude", "the appearance of being true or real", "Realism, Plausibility, Authenticity", "Falseness, Implausibility"], ["Vernacular", "language spoken by ordinary people in a region", "Native, Colloquial, Local, Everyday", "Formal, Literary, Foreign"], ["Versatile", "able to adapt to many different functions", "Adaptable, Flexible, All-round", "Limited, Inflexible, Specialized"], ["Vex", "make someone feel annoyed, frustrated, or worried", "Annoy, Irritate, Irk, Provoke", "Please, Soothe, Calm, Delight"], ["Viable", "capable of working successfully", "Feasible, Practicable, Workable", "Unviable, Impossible, Impractical"], ["Vicarious", "experienced in the imagination through another", "Indirect, Secondhand, Surrogate", "Direct, Firsthand, Personal"], ["Vigilant", "keeping careful watch for possible danger", "Watchful, Alert, Observant, Wary", "Careless, Negligent, Inattentive"], ["Vilify", "speak or write about in an abusively disparaging way", "Defame, Slander, Malign, Denigrate", "Praise, Extol, Glorify, Commend"], ["Vindicate", "clear someone of blame or suspicion", "Exonerate, Absolve, Justify, Acquit", "Convict, Blame, Condemn"], ["Vindictive", "having or showing a strong desire for revenge", "Vengeful, Spiteful, Malicious", "Forgiving, Merciful, Magnanimous"], ["Virulent", "extremely severe or harmful in its effects", "Deadly, Toxic, Bitter, Malignant", "Harmless, Benign, Mild"], ["Vitiate", "spoil or impair the quality or efficiency of", "Spoil, Corrupt, Impair, Mar", "Purify, Improve, Enhance"], ["Vivacious", "attractively lively and animated", "Lively, Spirited, Bubbly, Energetic", "Dull, Listless, Lethargic, Gloomy"], ["Vociferous", "vehement or clamorous / expressing loudly", "Loud, Clamorous, Outspoken, Vocal", "Quiet, Silent, Reticent, Soft"], ["Volatile", "liable to change rapidly and unpredictably", "Unstable, Changeable, Mercurial", "Stable, Steady, Constant"], ["Voluble", "speaking fluently, incessantly, and readily", "Talkative, Loquacious, Fluent, Glib", "Taciturn, Reticent, Silent"], ["Voracious", "wanting or devouring great quantities", "Ravenous, Greedy, Insatiable, Avid", "Satisfied, Moderate, Indifferent"], ["Vulnerable", "exposed to the possibility of being harmed", "Susceptible, Exposed, Defenseless", "Immune, Secure, Invulnerable"], ["Wane", "decrease in vigor, power, or extent", "Decline, Diminish, Dwindle, Fade", "Wax, Grow, Increase, Flourish"], ["Wary", "feeling or showing caution about dangers", "Cautious, Vigilant, Guarded, Chary", "Reckless, Careless, Unwary"], ["Whimsical", "playfully quaint or fanciful / erratic", "Fanciful, Capricious, Quirky, Playful", "Serious, Practical, Sensible"], ["Wily", "skilled at gaining an advantage deceitfully", "Cunning, Crafty, Sly, Shrewd", "Naive, Candid, Ingenuous"], ["Wistful", "having a feeling of vague or regretful longing", "Nostalgic, Yearning, Pensive, Longing", "Content, Indifferent, Cheerful"], ["Wrath", "extreme anger", "Fury, Rage, Ire, Indignation", "Calm, Peace, Delight, Pleasure"], ["Xenophobia", "dislike of or prejudice against foreigners", "Prejudice, Intolerance, Chauvinism", "Tolerance, Hospitality, Acceptance"], ["Yearn", "have an intense feeling of longing", "Long, Crave, Pine, Hanker", "Dislike, Loathe, Spurn"], ["Yield", "produce or provide / give way to pressure", "Surrender, Submit, Produce, Relent", "Resist, Defy, Withstand"], ["Zeal", "great energy or enthusiasm for a cause", "Passion, Fervor, Enthusiasm, Ardor", "Apathy, Indifference, Lethargy"], ["Zealous", "having or showing great zeal", "Passionate, Ardent, Fervent, Eager", "Apathetic, Indifferent, Lukewarm"], ["Zenith", "the time at which something is most powerful", "Peak, Summit, Acme, Pinnacle, Apex", "Nadir, Bottom, Base, Trough"]];
+    const QUESTIONS = [{"id": 1, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ABHOR", "options": ["Admire", "Detest", "Cherish", "Accept"], "ans": 1, "exp": "ABHOR means to regard with disgust and hatred. Synonyms: Detest, Loathe, Despise. Antonym: Admire."}, {"id": 2, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ACME", "options": ["Nadir", "Base", "Pinnacle", "Valley"], "ans": 2, "exp": "ACME means the highest point of achievement. Synonyms: Pinnacle, Zenith, Peak. Antonym: Nadir."}, {"id": 3, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ABROGATE", "options": ["Enact", "Repeal", "Establish", "Confirm"], "ans": 1, "exp": "ABROGATE means to formally repeal or abolish a law. Synonyms: Repeal, Revoke, Annul."}, {"id": 4, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ADROIT", "options": ["Clumsy", "Awkward", "Dexterous", "Inept"], "ans": 2, "exp": "ADROIT means clever or skillful. Synonyms: Dexterous, Adept, Deft. Antonym: Clumsy/Maladroit."}, {"id": 5, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ALACRITY", "options": ["Reluctance", "Eagerness", "Apathy", "Delay"], "ans": 1, "exp": "ALACRITY means brisk and cheerful readiness. Synonyms: Eagerness, Promptness, Readiness."}, {"id": 6, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: BANAL", "options": ["Original", "Trite", "Novel", "Exotic"], "ans": 1, "exp": "BANAL means lacking originality to the point of being boring. Synonyms: Trite, Hackneyed, Commonplace."}, {"id": 7, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: BELLIGERENT", "options": ["Peaceful", "Friendly", "Combative", "Timid"], "ans": 2, "exp": "BELLIGERENT means hostile and aggressive. Synonyms: Combative, Pugnacious, Hostile."}, {"id": 8, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: CANDID", "options": ["Deceptive", "Outspoken", "Secretive", "Evasive"], "ans": 1, "exp": "CANDID means truthful and straightforward. Synonyms: Outspoken, Frank, Sincere."}, {"id": 9, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: CAPRICIOUS", "options": ["Steady", "Fickle", "Reliable", "Constant"], "ans": 1, "exp": "CAPRICIOUS means given to sudden mood or behavior shifts. Synonyms: Fickle, Whimsical, Volatile."}, {"id": 10, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: CLANDESTINE", "options": ["Public", "Overt", "Covert", "Obvious"], "ans": 2, "exp": "CLANDESTINE means kept secret or done secretively. Synonyms: Covert, Furtive, Stealthy."}, {"id": 11, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: COGENT", "options": ["Weak", "Convincing", "Vague", "Flimsy"], "ans": 1, "exp": "COGENT means clear, logical, and convincing. Synonyms: Convincing, Compelling, Persuasive."}, {"id": 12, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: COPIOUS", "options": ["Scanty", "Sparse", "Abundant", "Meager"], "ans": 2, "exp": "COPIOUS means abundant in supply or quantity. Synonyms: Abundant, Plentiful, Ample, Profuse."}, {"id": 13, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: DEARTH", "options": ["Surplus", "Scarcity", "Plenty", "Excess"], "ans": 1, "exp": "DEARTH means a scarcity or lack of something. Synonyms: Scarcity, Shortage, Paucity."}, {"id": 14, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: DELETERIOUS", "options": ["Beneficial", "Helpful", "Harmful", "Healthy"], "ans": 2, "exp": "DELETERIOUS means causing harm or damage. Synonyms: Harmful, Detrimental, Noxious."}, {"id": 15, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: EPHEMERAL", "options": ["Eternal", "Transient", "Permanent", "Enduring"], "ans": 1, "exp": "EPHEMERAL means lasting for a very short time. Synonyms: Transient, Fleeting, Momentary."}, {"id": 16, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: ERUDITE", "options": ["Ignorant", "Scholarly", "Illiterate", "Simple"], "ans": 1, "exp": "ERUDITE means having or showing great scholarly knowledge. Synonyms: Scholarly, Learned, Educated."}, {"id": 17, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: EXONERATE", "options": ["Convict", "Blame", "Acquit", "Condemn"], "ans": 2, "exp": "EXONERATE means to absolve from blame or guilt. Synonyms: Acquit, Absolve, Vindicate."}, {"id": 18, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: FRUGAL", "options": ["Extravagant", "Lavish", "Thrifty", "Wasteful"], "ans": 2, "exp": "FRUGAL means sparing or economical with money/resources. Synonyms: Thrifty, Economical, Prudent."}, {"id": 19, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: GARRULOUS", "options": ["Taciturn", "Silent", "Loquacious", "Reserved"], "ans": 2, "exp": "GARRULOUS means excessively talkative. Synonyms: Loquacious, Talkative, Verbose."}, {"id": 20, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: INDOLENT", "options": ["Diligent", "Active", "Slothful", "Energetic"], "ans": 2, "exp": "INDOLENT means wanting to avoid activity or exertion. Synonyms: Slothful, Lazy, Idle."}, {"id": 21, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: INTREPID", "options": ["Cowardly", "Timid", "Dauntless", "Fearful"], "ans": 2, "exp": "INTREPID means fearless and adventurous. Synonyms: Dauntless, Brave, Valiant."}, {"id": 22, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: LACONIC", "options": ["Verbose", "Wordy", "Terse", "Rambling"], "ans": 2, "exp": "LACONIC means using very few words. Synonyms: Terse, Brief, Concise, Succinct."}, {"id": 23, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: LUCID", "options": ["Obscure", "Vague", "Clear", "Murky"], "ans": 2, "exp": "LUCID means expressed clearly and easy to understand. Synonyms: Clear, Coherent, Pellucid."}, {"id": 24, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: MAGNANIMOUS", "options": ["Petty", "Selfish", "Generous", "Vindictive"], "ans": 2, "exp": "MAGNANIMOUS means generous or forgiving, especially toward a rival. Synonyms: Generous, Noble, Benevolent."}, {"id": 25, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: METICULOUS", "options": ["Careless", "Fastidious", "Sloppy", "Hasty"], "ans": 1, "exp": "METICULOUS means showing great attention to detail. Synonyms: Fastidious, Thorough, Scrupulous."}, {"id": 26, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: OBDURATE", "options": ["Flexible", "Compliant", "Stubborn", "Yielding"], "ans": 2, "exp": "OBDURATE means stubbornly refusing to change one's opinion. Synonyms: Stubborn, Obstinate, Adamant."}, {"id": 27, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: PARSIMONIOUS", "options": ["Lavish", "Stingy", "Generous", "Bountiful"], "ans": 1, "exp": "PARSIMONIOUS means unwilling to spend money or use resources. Synonyms: Stingy, Miserly, Tightfisted."}, {"id": 28, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: PRAGMATIC", "options": ["Idealistic", "Practical", "Impractical", "Dreamy"], "ans": 1, "exp": "PRAGMATIC means dealing with things sensibly and realistically. Synonyms: Practical, Realistic, Sensible."}, {"id": 29, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: SAGACIOUS", "options": ["Foolish", "Obtuse", "Astute", "Naive"], "ans": 2, "exp": "SAGACIOUS means having keen mental discernment and good judgment. Synonyms: Astute, Wise, Shrewd."}, {"id": 30, "topic": "synonym", "stem": "Choose the word NEAREST in meaning to: UBIQUITOUS", "options": ["Rare", "Scarce", "Omnipresent", "Hidden"], "ans": 2, "exp": "UBIQUITOUS means present, appearing, or found everywhere. Synonyms: Omnipresent, Universal, Pervasive."}, {"id": 31, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: ABATE", "options": ["Subside", "Diminish", "Intensify", "Lessen"], "ans": 2, "exp": "ABATE means to become less intense. Opposite: Intensify, Escalate, Aggravate."}, {"id": 32, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: ABSTRUSE", "options": ["Obscure", "Arcane", "Lucid", "Cryptic"], "ans": 2, "exp": "ABSTRUSE means difficult to understand or obscure. Opposite: Lucid, Clear, Plain."}, {"id": 33, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: AFFLUENT", "options": ["Wealthy", "Opulent", "Indigent", "Prosperous"], "ans": 2, "exp": "AFFLUENT means wealthy and prosperous. Opposite: Indigent, Poor, Impoverished."}, {"id": 34, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: ALLEVIATE", "options": ["Mitigate", "Ease", "Aggravate", "Relieve"], "ans": 2, "exp": "ALLEVIATE means to make suffering less severe. Opposite: Aggravate, Worsen, Intensify."}, {"id": 35, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: ALTRUISTIC", "options": ["Selfless", "Benevolent", "Egoistic", "Charitable"], "ans": 2, "exp": "ALTRUISTIC means showing selfless concern for others. Opposite: Egoistic, Selfish, Greedy."}, {"id": 36, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: BARREN", "options": ["Sterile", "Infertile", "Fertile", "Arid"], "ans": 2, "exp": "BARREN means unproductive or infertile. Opposite: Fertile, Fruitful, Productive."}, {"id": 37, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: BENEVOLENT", "options": ["Kind", "Benign", "Malevolent", "Generous"], "ans": 2, "exp": "BENEVOLENT means well-meaning and kindly. Opposite: Malevolent, Cruel, Spiteful."}, {"id": 38, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: BOON", "options": ["Blessing", "Benefit", "Bane", "Gift"], "ans": 2, "exp": "BOON means a helpful blessing or benefit. Opposite: Bane, Curse, Hindrance."}, {"id": 39, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: BREVITY", "options": ["Conciseness", "Shortness", "Verbosity", "Succinctness"], "ans": 2, "exp": "BREVITY means concise and brief use of words. Opposite: Verbosity, Prolixity, Lengthiness."}, {"id": 40, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: CALLOUS", "options": ["Heartless", "Unfeeling", "Compassionate", "Insensitive"], "ans": 2, "exp": "CALLOUS means insensitive and unfeeling. Opposite: Compassionate, Sensitive, Kind."}, {"id": 41, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: CENSURE", "options": ["Condemn", "Reproach", "Commend", "Criticize"], "ans": 2, "exp": "CENSURE means to express severe disapproval. Opposite: Commend, Praise, Applaud."}, {"id": 42, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: CREDULOUS", "options": ["Gullible", "Naive", "Skeptical", "Trusting"], "ans": 2, "exp": "CREDULOUS means too ready to believe things. Opposite: Skeptical, Suspicious, Cynical."}, {"id": 43, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: DEBILITATE", "options": ["Weaken", "Exhaust", "Invigorate", "Enfeeble"], "ans": 2, "exp": "DEBILITATE means to make very weak. Opposite: Invigorate, Strengthen, Fortify."}, {"id": 44, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: ENERVATE", "options": ["Exhaust", "Sap", "Energize", "Weaken"], "ans": 2, "exp": "ENERVATE means to drain someone of energy. Opposite: Energize, Invigorate, Strengthen."}, {"id": 45, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: EQUIVOCAL", "options": ["Ambiguous", "Vague", "Explicit", "Evasive"], "ans": 2, "exp": "EQUIVOCAL means ambiguous or open to multiple meanings. Opposite: Explicit, Clear, Unequivocal."}, {"id": 46, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: FUTILE", "options": ["Vain", "Fruitless", "Effective", "Pointless"], "ans": 2, "exp": "FUTILE means incapable of producing a useful result. Opposite: Effective, Fruitful, Successful."}, {"id": 47, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: GREGARIOUS", "options": ["Sociable", "Outgoing", "Reclusive", "Convivial"], "ans": 2, "exp": "GREGARIOUS means fond of company and sociable. Opposite: Reclusive, Solitary, Introverted."}, {"id": 48, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: HAUGHTY", "options": ["Arrogant", "Supercilious", "Humble", "Proud"], "ans": 2, "exp": "HAUGHTY means arrogantly superior. Opposite: Humble, Modest, Meek."}, {"id": 49, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: IMPLICIT", "options": ["Tacit", "Implied", "Explicit", "Unspoken"], "ans": 2, "exp": "IMPLICIT means implied without being directly stated. Opposite: Explicit, Direct, Express."}, {"id": 50, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: INNOCUOUS", "options": ["Harmless", "Benign", "Noxious", "Safe"], "ans": 2, "exp": "INNOCUOUS means harmless or inoffensive. Opposite: Noxious, Harmful, Toxic."}, {"id": 51, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: LATENT", "options": ["Hidden", "Dormant", "Manifest", "Concealed"], "ans": 2, "exp": "LATENT means hidden or not yet developed. Opposite: Manifest, Obvious, Apparent."}, {"id": 52, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: MENDACIOUS", "options": ["Untruthful", "Deceitful", "Veracious", "Dishonest"], "ans": 2, "exp": "MENDACIOUS means lying or untruthful. Opposite: Veracious, Truthful, Honest."}, {"id": 53, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: NADIR", "options": ["Bottom", "Base", "Zenith", "Trough"], "ans": 2, "exp": "NADIR means the lowest point. Opposite: Zenith, Peak, Acme, Pinnacle."}, {"id": 54, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: OBSOLETE", "options": ["Outdated", "Archaic", "Contemporary", "Defunct"], "ans": 2, "exp": "OBSOLETE means out of date or no longer used. Opposite: Contemporary, Modern, Current."}, {"id": 55, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: OVERT", "options": ["Open", "Public", "Covert", "Apparent"], "ans": 2, "exp": "OVERT means done or shown openly. Opposite: Covert, Secret, Clandestine."}, {"id": 56, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: PRODIGAL", "options": ["Wasteful", "Extravagant", "Thrifty", "Spendthrift"], "ans": 2, "exp": "PRODIGAL means recklessly extravagant. Opposite: Thrifty, Frugal, Economical."}, {"id": 57, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: SANGUINE", "options": ["Optimistic", "Hopeful", "Pessimistic", "Confident"], "ans": 2, "exp": "SANGUINE means optimistic and positive. Opposite: Pessimistic, Gloomy, Despondent."}, {"id": 58, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: SPURIOUS", "options": ["Fake", "Bogus", "Authentic", "Counterfeit"], "ans": 2, "exp": "SPURIOUS means false or counterfeit. Opposite: Authentic, Genuine, Real."}, {"id": 59, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: TACITURN", "options": ["Reticent", "Quiet", "Loquacious", "Silent"], "ans": 2, "exp": "TACITURN means reserved or uncommunicative in speech. Opposite: Loquacious, Garrulous, Talkative."}, {"id": 60, "topic": "antonym", "stem": "Choose the word OPPOSITE in meaning to: WANE", "options": ["Decline", "Dwindle", "Wax", "Fade"], "ans": 2, "exp": "WANE means to decrease in size or strength. Opposite: Wax, Grow, Increase."}];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    /* Tabs & Print */
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${target}`).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+    /* Tab 1: Dictionary */
+    const STORAGE_STARS = "wb_vocab_stars_v1";
+    let stars = safeLoad(STORAGE_STARS, {});
+    let activeLetter = "ALL";
+    let searchTerm = "";
+    let weakOnly = false;
+
+    function buildAlphaBar() {
+      const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+      document.getElementById("alpha-bar").innerHTML = letters.map(l =>
+        `<button class="alpha-btn ${l === "ALL" ? "active" : ""}" data-letter="${l}" type="button">${l}</button>`
+      ).join("");
+    }
+
+    function renderVocab() {
+      const tbody = document.getElementById("vocab-tbody");
+      const countEl = document.getElementById("vocab-count");
+      const starCount = Object.values(stars).filter(Boolean).length;
+      document.getElementById("vocab-star-count").textContent = String(starCount);
+
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter(([word, meaning, syn, ant]) => {
+        if (weakOnly && !stars[word]) return false;
+        const matchLetter = activeLetter === "ALL" || word.toUpperCase().startsWith(activeLetter);
+        const matchSearch = !q ||
+          word.toLowerCase().includes(q) ||
+          meaning.toLowerCase().includes(q) ||
+          syn.toLowerCase().includes(q) ||
+          ant.toLowerCase().includes(q);
+        return matchLetter && matchSearch;
+      });
+
+      countEl.textContent = `Showing ${filtered.length} of ${VOCAB_DATA.length} entries`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--ink-muted);">No matching words found. Try clearing the search or letter filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(([word, meaning, syn, ant]) => {
+        const isStarred = Boolean(stars[word]);
+        return `
+          <tr>
+            <td style="text-align:center;">
+              <button class="star-btn ${isStarred ? "starred" : ""}" data-word="${word.replace(/"/g, "&quot;")}" type="button" aria-label="Star ${word}">★</button>
+            </td>
+            <td class="word-cell">${word}</td>
+            <td>${meaning}</td>
+            <td class="syn-text">${syn}</td>
+            <td class="ant-text">${ant}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("alpha-bar").addEventListener("click", e => {
+      const btn = e.target.closest(".alpha-btn");
+      if (!btn) return;
+      document.querySelectorAll(".alpha-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLetter = btn.dataset.letter;
+      renderVocab();
+    });
+
+    document.getElementById("vocab-search").addEventListener("input", e => {
+      searchTerm = e.target.value;
+      renderVocab();
+    });
+
+    document.getElementById("vocab-weak-btn").addEventListener("click", e => {
+      weakOnly = !weakOnly;
+      e.currentTarget.classList.toggle("active", weakOnly);
+      renderVocab();
+    });
+
+    document.getElementById("vocab-tbody").addEventListener("click", e => {
+      const btn = e.target.closest(".star-btn");
+      if (!btn) return;
+      const w = btn.dataset.word;
+      stars[w] = !stars[w];
+      safeSave(STORAGE_STARS, stars);
+      renderVocab();
+    });
+
+    /* Tab 2: Interactive Mock */
+    const STORAGE_MOCK = "wb_vocab_mock_v1";
+    let userAnswers = safeLoad(STORAGE_MOCK, {});
+    let currentTopic = "all";
+    let timerSec = 0;
+    let timerInterval = null;
+
+    function getFilteredQuestions() {
+      return currentTopic === "all"
+        ? QUESTIONS
+        : QUESTIONS.filter(q => q.topic === currentTopic);
+    }
+
+    function updateMockStats() {
+      let answered = 0, correct = 0, wrong = 0;
+      QUESTIONS.forEach(q => {
+        if (userAnswers[q.id] !== undefined) {
+          answered++;
+          if (userAnswers[q.id] === q.ans) correct++;
+          else wrong++;
+        }
+      });
+      const score = (correct - wrong * 0.25).toFixed(2);
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      document.getElementById("stat-answered").textContent = `${answered} / ${QUESTIONS.length}`;
+      document.getElementById("stat-correct").textContent = String(correct);
+      document.getElementById("stat-wrong").textContent = String(wrong);
+      document.getElementById("stat-score").textContent = score;
+      document.getElementById("stat-acc").textContent = `${acc}%`;
+    }
+
+    function renderMock() {
+      const list = document.getElementById("q-list");
+      const letters = ["A", "B", "C", "D"];
+      const filtered = getFilteredQuestions();
+
+      list.innerHTML = filtered.map(q => {
+        const picked = userAnswers[q.id];
+        const isAnswered = picked !== undefined;
+        const isCorrect = isAnswered && picked === q.ans;
+        const cardCls = isAnswered ? (isCorrect ? "answered-correct" : "answered-wrong") : "";
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          let optCls = "";
+          if (isAnswered) {
+            if (idx === q.ans) optCls = "is-correct";
+            else if (idx === picked && picked !== q.ans) optCls = "is-wrong";
+          }
+          return `
+            <button class="opt-btn ${optCls}" data-qid="${q.id}" data-idx="${idx}" type="button" ${isAnswered ? "disabled" : ""}>
+              <span class="opt-letter">${letters[idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        const expHtml = isAnswered ? `
+          <div class="exp-box ${isCorrect ? "exp-correct" : "exp-wrong"}">
+            <div class="exp-title">
+              ${isCorrect ? "✓ Correct!" : `✕ Incorrect — Correct Answer: (${letters[q.ans]}) ${q.options[q.ans]}`}
+            </div>
+            <div>${q.exp}</div>
+          </div>
+        ` : "";
+
+        return `
+          <article class="q-card ${cardCls}">
+            <div class="q-head">
+              <span class="q-num">Question ${q.id}</span>
+              <span class="q-tag">${q.topic === "synonym" ? "Synonym" : "Antonym"}</span>
+            </div>
+            <div class="q-stem">${q.stem}</div>
+            <div class="options-grid">${optionsHtml}</div>
+            ${expHtml}
+          </article>
+        `;
+      }).join("");
+
+      updateMockStats();
+    }
+
+    document.getElementById("q-list").addEventListener("click", e => {
+      const btn = e.target.closest(".opt-btn");
+      if (!btn || btn.disabled) return;
+      userAnswers[Number(btn.dataset.qid)] = Number(btn.dataset.idx);
+      safeSave(STORAGE_MOCK, userAnswers);
+      renderMock();
+    });
+
+    document.getElementById("mock-filters").addEventListener("click", e => {
+      const pill = e.target.closest(".pill-btn");
+      if (!pill) return;
+      document.querySelectorAll("#mock-filters .pill-btn").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentTopic = pill.dataset.topic;
+      renderMock();
+    });
+
+    document.getElementById("reveal-all-btn").addEventListener("click", () => {
+      getFilteredQuestions().forEach(q => {
+        if (userAnswers[q.id] === undefined) userAnswers[q.id] = q.ans;
+      });
+      safeSave(STORAGE_MOCK, userAnswers);
+      renderMock();
+    });
+
+    document.getElementById("reset-mock-btn").addEventListener("click", () => {
+      userAnswers = {};
+      safeSave(STORAGE_MOCK, userAnswers);
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-toggle-btn").textContent = "Start Timer";
+      }
+      timerSec = 0;
+      document.getElementById("timer-display").textContent = "00:00";
+      renderMock();
+    });
+
+    document.getElementById("timer-toggle-btn").addEventListener("click", () => {
+      const btn = document.getElementById("timer-toggle-btn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Resume Timer";
+      } else {
+        btn.textContent = "Pause Timer";
+        timerInterval = setInterval(() => {
+          timerSec++;
+          const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+          const s = String(timerSec % 60).padStart(2, "0");
+          document.getElementById("timer-display").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    });
+
+    buildAlphaBar();
+    renderVocab();
+    renderMock();
+  </script>
+</body>
+</html>
