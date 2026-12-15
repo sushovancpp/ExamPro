@@ -1,18 +1,37 @@
 package com.exampro.app
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.AnimatorSet
+import android.animation.ArgbEvaluator
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -37,6 +56,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
+@SuppressLint("ClickableViewAccessibility")
 class MainActivity : AppCompatActivity() {
 
     companion object {
@@ -49,6 +69,19 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_TEXT_ZOOM = "text_zoom"
         private const val KEY_TRANSLATE_BN = "translate_bn"
+
+        private const val TAG_SPLASH = "launch_splash_overlay"
+        private const val TAG_SETTINGS = "settings_sheet_overlay"
+        private const val TAG_UPDATE = "centered_update_popup"
+
+        // Palette
+        private const val C_BG = "#000000"
+        private const val C_SURFACE = "#111111"
+        private const val C_CARD = "#181818"
+        private const val C_STROKE = "#262626"
+        private const val C_DIVIDER = "#242424"
+        private const val C_MUTED = "#A1A1AA"
+        private const val C_DIM = "#71717A"
     }
 
     private lateinit var rootContainer: FrameLayout
@@ -56,12 +89,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var subPageBar: LinearLayout
     private lateinit var homeSettingsBtn: TextView
-    private lateinit var subSettingsBtn: TextView
 
     private var pendingApkFile: File? = null
     private var isDownloadingUpdate = false
+    private var hasPlayedLaunchAnimation = false
+    private var chromeIsHome: Boolean? = null
 
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
+
+    // ───────────────────────────── Lifecycle ─────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +105,7 @@ class MainActivity : AppCompatActivity() {
         cleanupStaleUpdateFiles()
 
         rootContainer = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.parseColor(C_BG))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -77,44 +113,46 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.parseColor(C_BG))
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         }
-
         configureWebView(webView)
         rootContainer.addView(webView)
+
+        subPageBar = buildSubPageTopBar().apply {
+            visibility = View.GONE
+            alpha = 0f
+            translationY = -dp(44).toFloat()
+        }
+        rootContainer.addView(subPageBar)
+
+        homeSettingsBtn = buildSettingsTrigger(sizeDp = 38, textSp = 18f).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(38), dp(38)).apply {
+                gravity = Gravity.TOP or Gravity.END
+                topMargin = dp(10)
+                marginEnd = dp(12)
+            }
+            elevation = dp(6).toFloat()
+            setOnClickListener { openSettingsSheet() }
+        }
+        rootContainer.addView(homeSettingsBtn)
 
         progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = 0
             visibility = View.GONE
-            progressTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#262626"))
+            elevation = dp(10).toFloat()
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#262626"))
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 dp(2)
-            ).apply {
-                gravity = Gravity.TOP
-            }
+            ).apply { gravity = Gravity.TOP }
         }
         rootContainer.addView(progressBar)
-
-        subPageBar = buildSubPageTopBar()
-        subPageBar.visibility = View.GONE
-        rootContainer.addView(subPageBar)
-
-        homeSettingsBtn = buildSettingsTrigger(sizeDp = 36, textSp = 19f).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(36), dp(36)).apply {
-                gravity = Gravity.TOP or Gravity.END
-                topMargin = dp(10)
-                marginEnd = dp(12)
-            }
-            setOnClickListener { openSettingsSheet() }
-        }
-        rootContainer.addView(homeSettingsBtn)
 
         setContentView(rootContainer)
         applySystemInsets()
@@ -122,21 +160,318 @@ class MainActivity : AppCompatActivity() {
         setupBackNavigation()
 
         webView.loadUrl(HOME_URL)
-        checkForUpdates(manualCheck = false)
+
+        if (!hasPlayedLaunchAnimation) {
+            hasPlayedLaunchAnimation = true
+            playLaunchAnimation(rootContainer) { checkForUpdates(manualCheck = false) }
+        } else {
+            checkForUpdates(manualCheck = false)
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        cleanupStaleUpdateFiles()
         if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
+        // Note: stale-file cleanup is intentionally NOT run here, otherwise it could
+        // delete the downloaded APK while the user is in the "unknown apps" settings.
         val apk = pendingApkFile
         if (apk != null && apk.exists() && canInstallApks()) {
             pendingApkFile = null
             launchApkInstaller(apk)
         }
     }
+
+    // ───────────────────────────── UI helpers ─────────────────────────────
+
+    private fun rounded(color: String, radiusDp: Int, strokeColor: String? = null): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(Color.parseColor(color))
+            cornerRadius = dp(radiusDp).toFloat()
+            if (strokeColor != null) setStroke(dp(1), Color.parseColor(strokeColor))
+        }
+
+    private fun circle(color: String, strokeColor: String? = null): GradientDrawable =
+        GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor(color))
+            if (strokeColor != null) setStroke(dp(1), Color.parseColor(strokeColor))
+        }
+
+    private fun ripple(): RippleDrawable =
+        RippleDrawable(
+            ColorStateList.valueOf(Color.parseColor("#26FFFFFF")),
+            null,
+            ColorDrawable(Color.WHITE)
+        )
+
+    /** Springy press feedback: shrinks on touch, bounces back on release. */
+    private fun View.pressable(pressedScale: Float = 0.94f) {
+        setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> v.animate().scaleX(pressedScale).scaleY(pressedScale)
+                    .setDuration(90).setInterpolator(DecelerateInterpolator()).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(220).setInterpolator(OvershootInterpolator(2.5f)).start()
+            }
+            false
+        }
+    }
+
+    private fun animateColor(from: Int, to: Int, durationMs: Long = 220L, onUpdate: (Int) -> Unit) {
+        ValueAnimator.ofObject(ArgbEvaluator(), from, to).apply {
+            duration = durationMs
+            addUpdateListener { onUpdate(it.animatedValue as Int) }
+            start()
+        }
+    }
+
+    private fun staggerIn(views: List<View>, baseDelay: Long = 140L, step: Long = 50L) {
+        views.forEach {
+            it.alpha = 0f
+            it.translationY = dp(14).toFloat()
+        }
+        views.forEachIndexed { i, v ->
+            v.animate().alpha(1f).translationY(0f)
+                .setStartDelay(baseDelay + i * step)
+                .setDuration(320)
+                .setInterpolator(DecelerateInterpolator(1.8f))
+                .start()
+        }
+    }
+
+    /** Overlay layout contract: child 0 = scrim, child 1 = content. */
+    private fun showOverlayIn(overlay: FrameLayout, slideUp: Boolean) {
+        val scrim = overlay.getChildAt(0)
+        val content = overlay.getChildAt(1)
+        scrim.alpha = 0f
+        content.alpha = 0f
+        if (!slideUp) {
+            content.scaleX = 0.9f
+            content.scaleY = 0.9f
+        }
+        overlay.post {
+            scrim.animate().alpha(1f).setDuration(240).start()
+            if (slideUp) {
+                content.translationY = content.height.toFloat() + dp(24)
+                content.alpha = 1f
+                content.animate().translationY(0f)
+                    .setDuration(380)
+                    .setInterpolator(DecelerateInterpolator(2.2f))
+                    .start()
+            } else {
+                content.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                    .setDuration(320)
+                    .setInterpolator(OvershootInterpolator(1.1f))
+                    .start()
+            }
+        }
+    }
+
+    private fun dismissOverlay(overlay: ViewGroup, slideDown: Boolean) {
+        if (!overlay.isEnabled) return
+        overlay.isEnabled = false
+        val parent = overlay.parent as? ViewGroup ?: return
+        val scrim = overlay.getChildAt(0)
+        val content = overlay.getChildAt(1)
+
+        scrim.animate().alpha(0f).setDuration(220).start()
+        if (slideDown) {
+            content.animate().translationY(content.height.toFloat() + dp(24))
+                .setDuration(240)
+                .setInterpolator(AccelerateInterpolator(1.5f))
+                .start()
+        } else {
+            content.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f)
+                .setDuration(200)
+                .setInterpolator(AccelerateInterpolator())
+                .start()
+        }
+        overlay.postDelayed({ parent.removeView(overlay) }, 250)
+    }
+
+    private fun navBarInset(): Int =
+        ViewCompat.getRootWindowInsets(rootContainer)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+
+    // ───────────────────────────── Splash ─────────────────────────────
+
+    private fun playLaunchAnimation(container: FrameLayout, onComplete: () -> Unit) {
+        container.findViewWithTag<View>(TAG_SPLASH)?.let { container.removeView(it) }
+
+        val splash = FrameLayout(this).apply {
+            tag = TAG_SPLASH
+            setBackgroundColor(Color.parseColor(C_BG))
+            isClickable = true
+            isFocusable = true
+            elevation = dp(20).toFloat()
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val wordRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER }
+        }
+
+        val letters = listOf(
+            "E" to true, "X" to false, "A" to false, "M" to false,
+            "P" to true, "R" to false, "O" to false
+        )
+
+        val letterViews: List<Pair<TextView, Boolean>> = letters.mapIndexed { idx, (ch, isCore) ->
+            val tv = TextView(this).apply {
+                text = ch
+                setTextColor(if (isCore) Color.WHITE else Color.parseColor(C_MUTED))
+                textSize = if (isCore) 36f else 28f
+                setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+                alpha = 0f
+                translationY = dp(14).toFloat()
+                if (idx > 0) setPadding(dp(4), 0, dp(4), 0)
+            }
+            wordRow.addView(tv)
+            tv to isCore
+        }
+
+        val underline = View(this).apply {
+            setBackgroundColor(Color.WHITE)
+            alpha = 0.85f
+            scaleX = 0f
+            layoutParams = FrameLayout.LayoutParams(dp(64), dp(2)).apply {
+                gravity = Gravity.CENTER
+                topMargin = dp(64)
+            }
+        }
+
+        val watermark = TextView(this).apply {
+            text = "Build by Sushovan"
+            setTextColor(Color.parseColor(C_DIM))
+            textSize = 11.5f
+            letterSpacing = 0.1f
+            gravity = Gravity.CENTER
+            alpha = 0f
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(28)
+            }
+        }
+
+        splash.addView(wordRow)
+        splash.addView(underline)
+        splash.addView(watermark)
+        container.addView(splash)
+
+        wordRow.post {
+            webView.scaleX = 0.97f
+            webView.scaleY = 0.97f
+
+            // Phase 1 (~1.35s): letters spring in one after another, underline sweeps out
+            val phase1Anims = mutableListOf<Animator>()
+            letterViews.forEachIndexed { idx, (tv, _) ->
+                phase1Anims += AnimatorSet().apply {
+                    playTogether(
+                        ObjectAnimator.ofFloat(tv, View.ALPHA, 0f, 1f).setDuration(420),
+                        ObjectAnimator.ofFloat(tv, View.TRANSLATION_Y, dp(14).toFloat(), 0f).apply {
+                            duration = 540
+                            interpolator = OvershootInterpolator(1.8f)
+                        }
+                    )
+                    startDelay = idx * 100L
+                }
+            }
+            phase1Anims += ObjectAnimator.ofFloat(watermark, View.ALPHA, 0f, 1f).apply {
+                duration = 600; startDelay = 300
+            }
+            phase1Anims += ObjectAnimator.ofFloat(underline, View.SCALE_X, 0f, 1f).apply {
+                duration = 950; startDelay = 400; interpolator = DecelerateInterpolator(2f)
+            }
+            val phase1 = AnimatorSet().apply { playTogether(phase1Anims) }
+
+            // Phase 2 (~1.6s): holds EXAMPRO briefly, then E and P glide together into "EP"
+            val core = letterViews.filter { it.second }.map { it.first }
+            val rowW = wordRow.width.toFloat()
+            val gap = dp(3).toFloat()
+            val e = core[0]
+            val p = core[1]
+            val eCenter = e.left + e.width / 2f - rowW / 2f
+            val pCenter = p.left + p.width / 2f - rowW / 2f
+            val eTarget = -(e.width / 2f) - gap / 2f
+            val pTarget = (p.width / 2f) + gap / 2f
+
+            val phase2Anims = mutableListOf<Animator>()
+            letterViews.filter { !it.second }.forEachIndexed { i, (tv, _) ->
+                phase2Anims += AnimatorSet().apply {
+                    playTogether(
+                        ObjectAnimator.ofFloat(tv, View.ALPHA, 1f, 0f).setDuration(450),
+                        ObjectAnimator.ofFloat(tv, View.TRANSLATION_Y, 0f, dp(18).toFloat()).setDuration(520),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 0.7f).setDuration(520),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 0.7f).setDuration(520)
+                    )
+                    startDelay = i * 45L
+                }
+            }
+            listOf(e to (eTarget - eCenter), p to (pTarget - pCenter)).forEach { (tv, dx) ->
+                phase2Anims += AnimatorSet().apply {
+                    playTogether(
+                        ObjectAnimator.ofFloat(tv, View.TRANSLATION_X, 0f, dx).apply {
+                            duration = 750; interpolator = AccelerateDecelerateInterpolator()
+                        },
+                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 1.2f).setDuration(750),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 1.2f).setDuration(750)
+                    )
+                    startDelay = 180
+                }
+            }
+            phase2Anims += ObjectAnimator.ofFloat(underline, View.SCALE_X, 1f, 0.35f).apply {
+                duration = 750; startDelay = 180
+            }
+            val phase2 = AnimatorSet().apply {
+                playTogether(phase2Anims)
+                startDelay = 650
+            }
+
+            // Phase 3 (~2.65s): holds "EP" + "Build by Sushovan" for 2000ms, then fades out
+            val reveal = AnimatorSet().apply {
+                playTogether(
+                    ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f).setDuration(550),
+                    ObjectAnimator.ofFloat(splash, View.SCALE_X, 1f, 1.08f).setDuration(550),
+                    ObjectAnimator.ofFloat(splash, View.SCALE_Y, 1f, 1.08f).setDuration(550),
+                    ObjectAnimator.ofFloat(webView, View.SCALE_X, 0.97f, 1f).apply {
+                        duration = 650; interpolator = DecelerateInterpolator(2f)
+                    },
+                    ObjectAnimator.ofFloat(webView, View.SCALE_Y, 0.97f, 1f).apply {
+                        duration = 650; interpolator = DecelerateInterpolator(2f)
+                    }
+                )
+                startDelay = 2000
+            }
+
+            AnimatorSet().apply {
+                playSequentially(phase1, phase2, reveal)
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        container.removeView(splash)
+                        webView.scaleX = 1f
+                        webView.scaleY = 1f
+                        onComplete()
+                    }
+                })
+                start()
+            }
+        }
+    }
+
+    // ───────────────────────────── Window / WebView ─────────────────────────────
 
     private fun applySystemInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
@@ -153,11 +488,7 @@ class MainActivity : AppCompatActivity() {
         try {
             val updatesDir = File(cacheDir, "updates")
             if (updatesDir.exists() && updatesDir.isDirectory) {
-                updatesDir.listFiles()?.forEach { file ->
-                    if (file.isFile) {
-                        file.delete()
-                    }
-                }
+                updatesDir.listFiles()?.forEach { if (it.isFile) it.delete() }
             }
         } catch (_: Exception) {
         }
@@ -183,12 +514,23 @@ class MainActivity : AppCompatActivity() {
 
         wv.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                if (newProgress in 1..99) {
-                    progressBar.visibility = View.VISIBLE
-                    progressBar.progress = newProgress
-                } else {
-                    progressBar.visibility = View.GONE
-                    progressBar.progress = 0
+                when {
+                    newProgress in 1..99 -> {
+                        progressBar.animate().cancel()
+                        progressBar.alpha = 1f
+                        progressBar.visibility = View.VISIBLE
+                        ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, newProgress)
+                            .setDuration(200).start()
+                    }
+                    newProgress >= 100 -> {
+                        ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, 100)
+                            .setDuration(150).start()
+                        progressBar.animate().alpha(0f).setStartDelay(180).setDuration(260)
+                            .withEndAction {
+                                progressBar.visibility = View.GONE
+                                progressBar.progress = 0
+                            }.start()
+                    }
                 }
             }
         }
@@ -220,8 +562,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                view?.animate()?.alpha(0.88f)?.setDuration(120)?.start()
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                view?.animate()?.alpha(1f)?.setDuration(260)?.start()
                 updateNavigationChrome(url)
                 if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) {
                     injectBengaliTranslation(view)
@@ -230,11 +578,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ───────────────────────────── Top chrome ─────────────────────────────
+
+    private fun animateWebTopMargin(target: Int) {
+        val lp = webView.layoutParams as FrameLayout.LayoutParams
+        ValueAnimator.ofInt(lp.topMargin, target).apply {
+            duration = 240
+            interpolator = DecelerateInterpolator(1.6f)
+            addUpdateListener {
+                lp.topMargin = it.animatedValue as Int
+                webView.layoutParams = lp
+            }
+            start()
+        }
+    }
+
     private fun updateNavigationChrome(currentUrl: String?) {
         val isHome = currentUrl.isNullOrBlank() ||
                 currentUrl.trimEnd('/') == HOME_URL.trimEnd('/')
-        subPageBar.visibility = if (isHome) View.GONE else View.VISIBLE
-        homeSettingsBtn.visibility = if (isHome) View.VISIBLE else View.GONE
+        if (chromeIsHome == isHome) return
+        chromeIsHome = isHome
+
+        val barH = dp(44).toFloat()
+        if (isHome) {
+            subPageBar.animate().alpha(0f).translationY(-barH)
+                .setDuration(220).setInterpolator(AccelerateInterpolator())
+                .withEndAction { if (chromeIsHome == true) subPageBar.visibility = View.GONE }
+                .start()
+            homeSettingsBtn.visibility = View.VISIBLE
+            homeSettingsBtn.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setStartDelay(120).setDuration(260)
+                .setInterpolator(OvershootInterpolator(2f)).start()
+            animateWebTopMargin(0)
+        } else {
+            subPageBar.visibility = View.VISIBLE
+            subPageBar.animate().alpha(1f).translationY(0f)
+                .setDuration(300).setInterpolator(DecelerateInterpolator(2f)).start()
+            homeSettingsBtn.animate().alpha(0f).scaleX(0.7f).scaleY(0.7f)
+                .setStartDelay(0).setDuration(160)
+                .withEndAction { if (chromeIsHome == false) homeSettingsBtn.visibility = View.GONE }
+                .start()
+            animateWebTopMargin(dp(44))
+        }
     }
 
     private fun buildSubPageTopBar(): LinearLayout {
@@ -242,39 +627,39 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(Color.parseColor("#0A0A0A"))
-            setPadding(dp(12), 0, dp(12), 0)
+            setPadding(dp(8), 0, dp(10), 0)
+            elevation = dp(6).toFloat()
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
-                dp(42)
-            ).apply {
-                gravity = Gravity.TOP
-            }
+                dp(44)
+            ).apply { gravity = Gravity.TOP }
 
             val backBtn = TextView(this@MainActivity).apply {
                 text = "‹  Back"
                 setTextColor(Color.WHITE)
                 textSize = 15f
-                setPadding(dp(4), dp(6), dp(12), dp(6))
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f
-                )
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded("#161616", 18)
+                foreground = ripple()
+                setPadding(dp(14), dp(7), dp(16), dp(7))
+                pressable(0.94f)
                 setOnClickListener {
-                    if (webView.canGoBack()) {
-                        webView.goBack()
-                    } else {
-                        webView.loadUrl(HOME_URL)
-                    }
+                    if (webView.canGoBack()) webView.goBack() else webView.loadUrl(HOME_URL)
                 }
             }
 
-            subSettingsBtn = buildSettingsTrigger(sizeDp = 32, textSp = 18f).apply {
+            val spacer = View(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+            }
+
+            val settingsBtn = buildSettingsTrigger(sizeDp = 34, textSp = 17f).apply {
                 setOnClickListener { openSettingsSheet() }
             }
 
             addView(backBtn)
-            addView(subSettingsBtn)
+            addView(spacer)
+            addView(settingsBtn)
         }
     }
 
@@ -284,17 +669,24 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             textSize = textSp
             gravity = Gravity.CENTER
+            background = circle("#E6141414", "#2E2E2E")
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+            pressable(0.88f)
+            setOnClickListener {
+                animate().rotationBy(90f).setDuration(320)
+                    .setInterpolator(AccelerateDecelerateInterpolator()).start()
+            }
         }
     }
 
+    // ───────────────────────────── Preferences ─────────────────────────────
+
     private fun applySavedPreferences() {
         applyDesktopMode(prefs.getBoolean(KEY_DESKTOP_MODE, false), reload = false)
-        val keepOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
-        if (keepOn) {
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
-            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         webView.settings.textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
     }
@@ -306,9 +698,7 @@ class MainActivity : AppCompatActivity() {
         webView.settings.userAgentString = if (enabled) desktopUa else defaultUa
         webView.settings.useWideViewPort = true
         webView.settings.loadWithOverviewMode = true
-        if (reload) {
-            webView.reload()
-        }
+        if (reload) webView.reload()
     }
 
     private fun injectBengaliTranslation(view: WebView?) {
@@ -336,237 +726,336 @@ class MainActivity : AppCompatActivity() {
         webView.reload()
     }
 
+    // ───────────────────────────── Settings sheet ─────────────────────────────
+
+    private fun buildToggle(initial: Boolean, onChange: (Boolean) -> Unit): FrameLayout {
+        var checked = initial
+        val onTrack = Color.WHITE
+        val offTrack = Color.parseColor("#2C2C2C")
+        val onThumb = Color.BLACK
+        val offThumb = Color.parseColor(C_MUTED)
+        val travel = dp(20).toFloat()
+
+        val trackBg = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(if (initial) onTrack else offTrack)
+        }
+        val thumbBg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (initial) onThumb else offThumb)
+        }
+        val thumb = View(this).apply {
+            background = thumbBg
+            translationX = if (initial) travel else 0f
+            layoutParams = FrameLayout.LayoutParams(dp(20), dp(20)).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                marginStart = dp(3)
+            }
+        }
+
+        return FrameLayout(this).apply {
+            background = trackBg
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(26))
+            addView(thumb)
+            setOnClickListener {
+                checked = !checked
+                thumb.animate().translationX(if (checked) travel else 0f)
+                    .setDuration(260).setInterpolator(OvershootInterpolator(1.4f)).start()
+                animateColor(
+                    if (checked) offTrack else onTrack,
+                    if (checked) onTrack else offTrack
+                ) { trackBg.setColor(it) }
+                animateColor(
+                    if (checked) offThumb else onThumb,
+                    if (checked) onThumb else offThumb
+                ) { thumbBg.setColor(it) }
+                onChange(checked)
+            }
+        }
+    }
+
+    private fun buildRow(
+        title: String,
+        subtitle: String?,
+        trailing: View,
+        onClick: (() -> Unit)?
+    ): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+
+            val texts = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                addView(TextView(this@MainActivity).apply {
+                    text = title
+                    setTextColor(Color.WHITE)
+                    textSize = 15f
+                })
+                if (subtitle != null) {
+                    addView(TextView(this@MainActivity).apply {
+                        text = subtitle
+                        setTextColor(Color.parseColor(C_DIM))
+                        textSize = 12f
+                        setPadding(0, dp(2), 0, 0)
+                    })
+                }
+            }
+            addView(texts)
+            addView(trailing)
+
+            if (onClick != null) {
+                foreground = ripple()
+                setOnClickListener { onClick() }
+            }
+        }
+    }
+
+    private fun buildToggleRow(
+        title: String,
+        subtitle: String?,
+        initial: Boolean,
+        onChange: (Boolean) -> Unit
+    ): LinearLayout {
+        val toggle = buildToggle(initial, onChange)
+        return buildRow(title, subtitle, toggle) { toggle.performClick() }
+    }
+
+    private fun buildStepper(): LinearLayout {
+        val valueView = TextView(this).apply {
+            text = "${prefs.getInt(KEY_TEXT_ZOOM, 100)}%"
+            setTextColor(Color.parseColor(C_MUTED))
+            textSize = 13f
+            gravity = Gravity.CENTER
+            minWidth = dp(44)
+        }
+
+        fun step(delta: Int) {
+            val next = (prefs.getInt(KEY_TEXT_ZOOM, 100) + delta).coerceIn(80, 150)
+            prefs.edit().putInt(KEY_TEXT_ZOOM, next).apply()
+            webView.settings.textZoom = next
+            valueView.text = "$next%"
+            valueView.animate().cancel()
+            valueView.scaleX = 1.2f
+            valueView.scaleY = 1.2f
+            valueView.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
+        }
+
+        fun stepButton(label: String, delta: Int) = TextView(this).apply {
+            text = label
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            pressable(0.85f)
+            setOnClickListener { step(delta) }
+        }
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded("#242424", 18)
+            addView(stepButton("A−", -10))
+            addView(valueView)
+            addView(stepButton("A+", 10))
+        }
+    }
+
+    private fun buildGroup(vararg rows: View): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(C_CARD, 16, C_DIVIDER)
+            clipToOutline = true
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(14) }
+
+            rows.forEachIndexed { i, row ->
+                if (i > 0) {
+                    addView(View(this@MainActivity).apply {
+                        setBackgroundColor(Color.parseColor(C_DIVIDER))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+                        ).apply { marginStart = dp(16) }
+                    })
+                }
+                addView(row)
+            }
+        }
+    }
+
     private fun openSettingsSheet() {
         val rootView = findViewById<ViewGroup>(android.R.id.content)
-        rootView.findViewWithTag<View>("settings_sheet_overlay")?.let { rootView.removeView(it) }
+        rootView.findViewWithTag<View>(TAG_SETTINGS)?.let { rootView.removeView(it) }
 
         val overlay = FrameLayout(this).apply {
-            tag = "settings_sheet_overlay"
-            setBackgroundColor(Color.parseColor("#99000000"))
+            tag = TAG_SETTINGS
             isClickable = true
             isFocusable = true
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            setOnClickListener { rootView.removeView(this) }
+        }
+
+        val scrim = View(this).apply {
+            setBackgroundColor(Color.parseColor("#B3000000"))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            setOnClickListener { dismissOverlay(overlay, slideDown = true) }
         }
 
         val sheetShape = GradientDrawable().apply {
-            setColor(Color.parseColor("#111111"))
-            cornerRadii = floatArrayOf(
-                dp(20).toFloat(), dp(20).toFloat(),
-                dp(20).toFloat(), dp(20).toFloat(),
-                0f, 0f, 0f, 0f
-            )
+            setColor(Color.parseColor(C_SURFACE))
+            setStroke(dp(1), Color.parseColor(C_STROKE))
+            val r = dp(26).toFloat()
+            cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
         }
 
         val sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = sheetShape
             isClickable = true
-            setPadding(dp(20), dp(18), dp(20), dp(24))
+            elevation = dp(16).toFloat()
+            setPadding(dp(18), dp(8), dp(18), dp(22) + navBarInset())
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.BOTTOM
+            ).apply { gravity = Gravity.BOTTOM }
+        }
+
+        // Drag handle (also the swipe-to-dismiss grab area)
+        val handleArea = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(24)
+            )
+            addView(View(this@MainActivity).apply {
+                background = rounded("#3A3A3A", 2)
+                layoutParams = FrameLayout.LayoutParams(dp(40), dp(4)).apply { gravity = Gravity.CENTER }
+            })
+            var startY = 0f
+            setOnTouchListener { _, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { startY = e.rawY; true }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dy = (e.rawY - startY).coerceAtLeast(0f)
+                        sheet.translationY = dy
+                        scrim.alpha = (1f - dy / sheet.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        if (sheet.translationY > sheet.height * 0.25f) {
+                            dismissOverlay(overlay, slideDown = true)
+                        } else {
+                            sheet.animate().translationY(0f).setDuration(240)
+                                .setInterpolator(DecelerateInterpolator(2f)).start()
+                            scrim.animate().alpha(1f).setDuration(240).start()
+                        }
+                        true
+                    }
+                    else -> false
+                }
             }
         }
 
-        val header = TextView(this).apply {
-            text = "Settings"
-            setTextColor(Color.WHITE)
-            textSize = 18f
-            setTypeface(typeface, Typeface.BOLD)
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(2), dp(4), 0, dp(2))
+            addView(TextView(this@MainActivity).apply {
+                text = "Settings"
+                setTextColor(Color.WHITE)
+                textSize = 22f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "ExamPro  ·  v${getCurrentVersionName()}"
+                setTextColor(Color.parseColor(C_DIM))
+                textSize = 12.5f
+                setPadding(0, dp(2), 0, 0)
+            })
         }
 
-        val translateRow = buildActionRow(
-            title = "Translate to Bengali",
-            trailingText = if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) "ON" else "OFF"
-        ) { tv ->
-            val next = !prefs.getBoolean(KEY_TRANSLATE_BN, false)
+        val translateRow = buildToggleRow(
+            "Translate to Bengali", "Uses Google Translate on pages",
+            prefs.getBoolean(KEY_TRANSLATE_BN, false)
+        ) { next ->
             prefs.edit().putBoolean(KEY_TRANSLATE_BN, next).apply()
-            tv.text = if (next) "ON" else "OFF"
             if (next) injectBengaliTranslation(webView) else clearBengaliTranslation()
         }
 
-        val desktopRow = buildActionRow(
-            title = "Desktop Mode",
-            trailingText = if (prefs.getBoolean(KEY_DESKTOP_MODE, false)) "ON" else "OFF"
-        ) { tv ->
-            val next = !prefs.getBoolean(KEY_DESKTOP_MODE, false)
+        val desktopRow = buildToggleRow(
+            "Desktop Mode", "Request the full desktop site",
+            prefs.getBoolean(KEY_DESKTOP_MODE, false)
+        ) { next ->
             prefs.edit().putBoolean(KEY_DESKTOP_MODE, next).apply()
-            tv.text = if (next) "ON" else "OFF"
             applyDesktopMode(next, reload = true)
         }
 
-        val keepScreenRow = buildActionRow(
-            title = "Keep Screen On",
-            trailingText = if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) "ON" else "OFF"
-        ) { tv ->
-            val next = !prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        val keepScreenRow = buildToggleRow(
+            "Keep Screen On", "Prevent the display from sleeping",
+            prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        ) { next ->
             prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, next).apply()
-            tv.text = if (next) "ON" else "OFF"
-            if (next) {
-                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } else {
-                window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            }
+            if (next) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
 
-        val zoomValueView = TextView(this).apply {
-            text = "${prefs.getInt(KEY_TEXT_ZOOM, 100)}%"
-            setTextColor(Color.parseColor("#A1A1AA"))
-            textSize = 13f
-            setPadding(dp(8), 0, dp(8), 0)
+        val textSizeRow = buildRow("Text Size", null, buildStepper(), null)
+
+        val cacheValue = TextView(this).apply {
+            text = formatBytes(directorySize(cacheDir))
+            setTextColor(Color.parseColor(C_MUTED))
+            textSize = 14f
         }
-        val textSizeRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(12) }
-
-            val label = TextView(this@MainActivity).apply {
-                text = "Text Size"
-                setTextColor(Color.WHITE)
-                textSize = 15f
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            val minusBtn = TextView(this@MainActivity).apply {
-                text = "A-"
-                setTextColor(Color.WHITE)
-                textSize = 14f
-                setPadding(dp(12), dp(6), dp(12), dp(6))
-                setOnClickListener {
-                    val nextZoom = (prefs.getInt(KEY_TEXT_ZOOM, 100) - 10).coerceAtLeast(80)
-                    prefs.edit().putInt(KEY_TEXT_ZOOM, nextZoom).apply()
-                    webView.settings.textZoom = nextZoom
-                    zoomValueView.text = "$nextZoom%"
-                }
-            }
-            val plusBtn = TextView(this@MainActivity).apply {
-                text = "A+"
-                setTextColor(Color.WHITE)
-                textSize = 14f
-                setPadding(dp(12), dp(6), dp(4), dp(6))
-                setOnClickListener {
-                    val nextZoom = (prefs.getInt(KEY_TEXT_ZOOM, 100) + 10).coerceAtMost(150)
-                    prefs.edit().putInt(KEY_TEXT_ZOOM, nextZoom).apply()
-                    webView.settings.textZoom = nextZoom
-                    zoomValueView.text = "$nextZoom%"
-                }
-            }
-
-            addView(label)
-            addView(minusBtn)
-            addView(zoomValueView)
-            addView(plusBtn)
-        }
-
-        val cacheSizeMb = formatBytes(directorySize(cacheDir))
-        val clearCacheRow = buildActionRow(
-            title = "Clear Cache & Sync",
-            trailingText = cacheSizeMb
-        ) { tv ->
+        val clearCacheRow = buildRow("Clear Cache & Sync", "Fetch fresh content", cacheValue) {
             webView.clearCache(true)
             webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE
             webView.reload()
             webView.postDelayed({
                 webView.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
-                tv.text = formatBytes(directorySize(cacheDir))
+                cacheValue.text = formatBytes(directorySize(cacheDir))
             }, 1200)
             Toast.makeText(this, "Syncing fresh content...", Toast.LENGTH_SHORT).show()
         }
 
-        val updateCheckRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(14) }
-            setPadding(0, dp(4), 0, dp(4))
-            setOnClickListener {
-                rootView.removeView(overlay)
-                checkForUpdates(manualCheck = true)
-            }
-
-            val updateTitle = TextView(this@MainActivity).apply {
-                text = "Update Check"
-                setTextColor(Color.WHITE)
-                textSize = 15f
-                setTypeface(typeface, Typeface.BOLD)
-            }
-
-            val versionBadge = TextView(this@MainActivity).apply {
-                text = "v${getCurrentVersionName()}"
-                setTextColor(Color.parseColor("#A1A1AA"))
-                textSize = 13f
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginStart = dp(10) }
-            }
-
-            val actionHint = TextView(this@MainActivity).apply {
-                text = "Check ›"
-                setTextColor(Color.WHITE)
-                textSize = 14f
-                gravity = Gravity.END
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-
-            addView(updateTitle)
-            addView(versionBadge)
-            addView(actionHint)
+        val updateTrailing = TextView(this).apply {
+            text = "v${getCurrentVersionName()}  ›"
+            setTextColor(Color.parseColor(C_MUTED))
+            textSize = 14f
+        }
+        val updateRow = buildRow("Check for Updates", null, updateTrailing) {
+            dismissOverlay(overlay, slideDown = true)
+            overlay.postDelayed({ checkForUpdates(manualCheck = true) }, 260)
         }
 
-        sheet.addView(header)
-        sheet.addView(translateRow)
-        sheet.addView(desktopRow)
-        sheet.addView(keepScreenRow)
-        sheet.addView(textSizeRow)
-        sheet.addView(clearCacheRow)
-        sheet.addView(updateCheckRow)
+        val groupToggles = buildGroup(translateRow, desktopRow, keepScreenRow)
+        val groupDisplay = buildGroup(textSizeRow)
+        val groupSystem = buildGroup(clearCacheRow, updateRow)
 
+        sheet.addView(handleArea)
+        sheet.addView(header)
+        sheet.addView(groupToggles)
+        sheet.addView(groupDisplay)
+        sheet.addView(groupSystem)
+
+        overlay.addView(scrim)
         overlay.addView(sheet)
         rootView.addView(overlay)
+
+        showOverlayIn(overlay, slideUp = true)
+        staggerIn(listOf(header, groupToggles, groupDisplay, groupSystem), baseDelay = 160L)
     }
 
-    private fun buildActionRow(
-        title: String,
-        trailingText: String,
-        onClick: (TextView) -> Unit
-    ): LinearLayout {
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(12) }
-
-            val titleView = TextView(this@MainActivity).apply {
-                text = title
-                setTextColor(Color.WHITE)
-                textSize = 15f
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-
-            val valueView = TextView(this@MainActivity).apply {
-                text = trailingText
-                setTextColor(Color.parseColor("#A1A1AA"))
-                textSize = 14f
-            }
-
-            addView(titleView)
-            addView(valueView)
-            setOnClickListener { onClick(valueView) }
-        }
-    }
+    // ───────────────────────────── Updates ─────────────────────────────
 
     private fun checkForUpdates(manualCheck: Boolean) {
         if (manualCheck) {
@@ -615,17 +1104,20 @@ class MainActivity : AppCompatActivity() {
                             apkUrl = apkUrl
                         )
                     } else if (manualCheck) {
-                        Toast.makeText(
-                            this,
-                            "ExamPro is up to date (v${getCurrentVersionName()})",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        val msg = SpannableString("EP  ExamPro is up to date (v${getCurrentVersionName()})").apply {
+                            setSpan(
+                                ForegroundColorSpan(Color.WHITE),
+                                0, 2,
+                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
+                        }
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (_: Exception) {
                 if (manualCheck) {
                     runOnUiThread {
-                        Toast.makeText(this, "Update check failed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Could not check for updates", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -639,11 +1131,10 @@ class MainActivity : AppCompatActivity() {
         apkUrl: String
     ) {
         val rootView = findViewById<ViewGroup>(android.R.id.content)
-        rootView.findViewWithTag<View>("centered_update_popup")?.let { rootView.removeView(it) }
+        rootView.findViewWithTag<View>(TAG_UPDATE)?.let { rootView.removeView(it) }
 
         val backdrop = FrameLayout(this).apply {
-            tag = "centered_update_popup"
-            setBackgroundColor(Color.parseColor("#B8000000"))
+            tag = TAG_UPDATE
             isClickable = true
             isFocusable = true
             layoutParams = FrameLayout.LayoutParams(
@@ -652,41 +1143,61 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        val cardShape = GradientDrawable().apply {
-            setColor(Color.parseColor("#121212"))
-            cornerRadius = dp(18).toFloat()
-            setStroke(dp(1), Color.parseColor("#2A2A2A"))
+        val scrim = View(this).apply {
+            setBackgroundColor(Color.parseColor("#C7000000"))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
         }
 
-        val maxWidth = (resources.displayMetrics.widthPixels * 0.85f).toInt().coerceAtMost(dp(360))
+        val maxWidth = (resources.displayMetrics.widthPixels * 0.86f).toInt().coerceAtMost(dp(360))
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = cardShape
-            elevation = dp(14).toFloat()
+            background = rounded("#121212", 22, "#2A2A2A")
+            elevation = dp(18).toFloat()
             setPadding(dp(22), dp(20), dp(22), dp(18))
             layoutParams = FrameLayout.LayoutParams(
                 maxWidth,
                 FrameLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER
-            }
+            ).apply { gravity = Gravity.CENTER }
+        }
+
+        val badge = TextView(this).apply {
+            text = "NEW"
+            setTextColor(Color.BLACK)
+            textSize = 10f
+            letterSpacing = 0.12f
+            setTypeface(typeface, Typeface.BOLD)
+            background = rounded("#FFFFFF", 8)
+            setPadding(dp(8), dp(3), dp(8), dp(3))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
 
         val titleView = TextView(this).apply {
             text = "New Version Available"
             setTextColor(Color.WHITE)
-            textSize = 18f
+            textSize = 20f
             setTypeface(typeface, Typeface.BOLD)
-        }
-
-        val versionLine = TextView(this).apply {
-            text = "Current v${getCurrentVersionName()}  →  v$remoteVersionName"
-            setTextColor(Color.parseColor("#A1A1AA"))
-            textSize = 13f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6) }
+            ).apply { topMargin = dp(10) }
+        }
+
+        val versionPill = TextView(this).apply {
+            text = "v${getCurrentVersionName()}  →  v$remoteVersionName"
+            setTextColor(Color.parseColor(C_MUTED))
+            textSize = 12.5f
+            background = rounded("#1E1E1E", 10)
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) }
         }
 
         val changelogView = TextView(this).apply {
@@ -702,25 +1213,21 @@ class MainActivity : AppCompatActivity() {
 
         val downloadStatusView = TextView(this).apply {
             text = ""
-            setTextColor(Color.parseColor("#A1A1AA"))
+            setTextColor(Color.parseColor(C_MUTED))
             textSize = 12f
             visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(12) }
+            ).apply { topMargin = dp(14) }
         }
 
-        val downloadProgressBar = ProgressBar(
-            this,
-            null,
-            android.R.attr.progressBarStyleHorizontal
-        ).apply {
+        val downloadProgressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = 0
             visibility = View.GONE
-            progressTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#2A2A2A"))
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#2A2A2A"))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(4)
@@ -729,7 +1236,7 @@ class MainActivity : AppCompatActivity() {
 
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -738,33 +1245,31 @@ class MainActivity : AppCompatActivity() {
 
         val ignoreButton = TextView(this).apply {
             text = "Ignore"
-            setTextColor(Color.parseColor("#A1A1AA"))
+            setTextColor(Color.parseColor(C_MUTED))
             textSize = 14f
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(16), dp(11), dp(16), dp(11))
+            pressable(0.92f)
             setOnClickListener {
                 if (!isDownloadingUpdate) {
                     prefs.edit().putLong(KEY_IGNORED_VERSION, remoteVersionCode).apply()
-                    rootView.removeView(backdrop)
+                    dismissOverlay(backdrop, slideDown = false)
                 }
             }
-        }
-
-        val updateButtonBg = GradientDrawable().apply {
-            setColor(Color.WHITE)
-            cornerRadius = dp(10).toFloat()
         }
 
         val updateButton = TextView(this).apply {
             text = "Update"
             setTextColor(Color.BLACK)
-            background = updateButtonBg
+            background = rounded("#FFFFFF", 12)
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(18), dp(10), dp(18), dp(10))
+            gravity = Gravity.CENTER
+            setPadding(dp(22), dp(11), dp(22), dp(11))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(10) }
+            ).apply { marginStart = dp(8) }
+            pressable(0.93f)
             setOnClickListener {
                 if (isDownloadingUpdate) return@setOnClickListener
                 if (apkUrl.isBlank()) {
@@ -785,15 +1290,20 @@ class MainActivity : AppCompatActivity() {
         actions.addView(ignoreButton)
         actions.addView(updateButton)
 
+        card.addView(badge)
         card.addView(titleView)
-        card.addView(versionLine)
+        card.addView(versionPill)
         card.addView(changelogView)
         card.addView(downloadStatusView)
         card.addView(downloadProgressBar)
         card.addView(actions)
 
+        backdrop.addView(scrim)
         backdrop.addView(card)
         rootView.addView(backdrop)
+
+        showOverlayIn(backdrop, slideUp = false)
+        staggerIn(listOf(badge, titleView, versionPill, changelogView, actions), baseDelay = 120L, step = 40L)
     }
 
     private fun downloadAndInstallApk(
@@ -808,8 +1318,10 @@ class MainActivity : AppCompatActivity() {
         updateBtn.isEnabled = false
         ignoreBtn.isEnabled = false
         updateBtn.text = "Downloading..."
+        updateBtn.animate().alpha(0.6f).setDuration(200).start()
+        ignoreBtn.animate().alpha(0.4f).setDuration(200).start()
         statusView.visibility = View.VISIBLE
-        statusView.text = "Downloading ExamPro.apk in-app... 0%"
+        statusView.text = "Downloading ExamPro.apk... 0%"
         progressView.visibility = View.VISIBLE
         progressView.isIndeterminate = false
         progressView.progress = 0
@@ -817,13 +1329,9 @@ class MainActivity : AppCompatActivity() {
         Thread {
             var connection: HttpURLConnection? = null
             try {
-                val updatesDir = File(cacheDir, "updates").apply {
-                    if (!exists()) mkdirs()
-                }
+                val updatesDir = File(cacheDir, "updates").apply { if (!exists()) mkdirs() }
                 val apkFile = File(updatesDir, "ExamPro-update.apk")
-                if (apkFile.exists()) {
-                    apkFile.delete()
-                }
+                if (apkFile.exists()) apkFile.delete()
 
                 connection = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = true
@@ -834,17 +1342,13 @@ class MainActivity : AppCompatActivity() {
                 connection.connect()
 
                 val code = connection.responseCode
-                if (code !in 200..299) {
-                    throw IllegalStateException("HTTP $code")
-                }
+                if (code !in 200..299) throw IllegalStateException("HTTP $code")
 
                 val totalBytes = connection.contentLengthLong
                 var downloadedBytes = 0L
 
                 runOnUiThread {
-                    if (totalBytes <= 0L) {
-                        progressView.isIndeterminate = true
-                    }
+                    if (totalBytes <= 0L) progressView.isIndeterminate = true
                 }
 
                 connection.inputStream.use { input ->
@@ -859,14 +1363,13 @@ class MainActivity : AppCompatActivity() {
                             downloadedBytes += read
 
                             if (totalBytes > 0L) {
-                                val percent = ((downloadedBytes * 100) / totalBytes)
-                                    .toInt()
-                                    .coerceIn(0, 100)
+                                val percent = ((downloadedBytes * 100) / totalBytes).toInt().coerceIn(0, 100)
                                 if (percent != lastReportedPercent) {
                                     lastReportedPercent = percent
                                     runOnUiThread {
                                         progressView.isIndeterminate = false
-                                        progressView.progress = percent
+                                        ObjectAnimator.ofInt(progressView, "progress", progressView.progress, percent)
+                                            .setDuration(150).start()
                                         statusView.text = "Downloading ExamPro.apk... $percent%"
                                     }
                                 }
@@ -890,8 +1393,7 @@ class MainActivity : AppCompatActivity() {
                     progressView.isIndeterminate = false
                     progressView.progress = 100
                     statusView.text = "Download complete. Starting installer..."
-                    val rootView = findViewById<ViewGroup>(android.R.id.content)
-                    rootView.removeView(backdrop)
+                    (backdrop as? ViewGroup)?.let { dismissOverlay(it, slideDown = false) }
                     handleDownloadedApkInstall(apkFile)
                 }
             } catch (_: Exception) {
@@ -901,7 +1403,14 @@ class MainActivity : AppCompatActivity() {
                     updateBtn.isEnabled = true
                     ignoreBtn.isEnabled = true
                     updateBtn.text = "Retry"
+                    updateBtn.animate().alpha(1f).setDuration(200).start()
+                    ignoreBtn.animate().alpha(1f).setDuration(200).start()
                     statusView.text = "Download failed. Tap Retry to try again."
+                    // Little shake to signal the failure
+                    ObjectAnimator.ofFloat(
+                        statusView, View.TRANSLATION_X,
+                        0f, -dp(8).toFloat(), dp(8).toFloat(), -dp(5).toFloat(), dp(5).toFloat(), 0f
+                    ).setDuration(380).start()
                 }
             } finally {
                 connection?.disconnect()
@@ -923,11 +1432,9 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_LONG
             ).show()
             try {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:$packageName")
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
                 )
-                startActivity(intent)
             } catch (_: Exception) {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))
             }
@@ -961,20 +1468,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ───────────────────────────── Navigation ─────────────────────────────
+
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (isDownloadingUpdate) return
 
                 val rootView = findViewById<ViewGroup>(android.R.id.content)
-                val popup = rootView.findViewWithTag<View>("centered_update_popup")
-                if (popup != null) {
-                    rootView.removeView(popup)
+                (rootView.findViewWithTag<View>(TAG_UPDATE) as? ViewGroup)?.let {
+                    dismissOverlay(it, slideDown = false)
                     return
                 }
-                val sheet = rootView.findViewWithTag<View>("settings_sheet_overlay")
-                if (sheet != null) {
-                    rootView.removeView(sheet)
+                (rootView.findViewWithTag<View>(TAG_SETTINGS) as? ViewGroup)?.let {
+                    dismissOverlay(it, slideDown = true)
                     return
                 }
                 if (webView.canGoBack()) {
@@ -987,6 +1494,8 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // ───────────────────────────── Utilities ─────────────────────────────
+
     private fun getCurrentVersionName(): String {
         return try {
             val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -995,9 +1504,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "1.5.0"
+            info.versionName ?: "1.6.0"
         } catch (_: Exception) {
-            "1.5.0"
+            "1.6.0"
         }
     }
 
