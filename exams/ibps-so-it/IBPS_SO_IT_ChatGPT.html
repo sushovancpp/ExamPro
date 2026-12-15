@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IBPS SO IT ChatGPT </title>
+<style>
+:root {
+  --bg:#000;
+  --tile:#1c1c1e;
+  --tile2:#242426;
+  --text:#f5f5f7;
+  --muted:#98989d;
+  --line:rgba(255,255,255,.10);
+  --blue:#0a84ff;
+  --green:#30d158;
+  --red:#ff453a;
+  --yellow:#ffd60a;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;line-height:1.45}
+button{font:inherit}
+.hidden{display:none!important}
+
+.app{width:min(900px,100%);margin:auto;padding:24px 16px 80px}
+.topbar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:12px 16px;background:rgba(0,0,0,.78);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.topbar-inner{width:min(900px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:650;letter-spacing:-.02em}
+.progress{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+
+.hero{padding:54px 0 28px;text-align:center}
+.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.02;letter-spacing:-.045em;margin:0 0 14px}
+.hero p{margin:0 auto;color:var(--muted);max-width:650px;font-size:16px}
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.tile{appearance:none;border:1px solid var(--line);background:linear-gradient(145deg,#1d1d1f,#121214);color:var(--text);border-radius:24px;padding:26px;text-align:left;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.tile:hover{transform:translateY(-2px);border-color:rgba(10,132,255,.55)}
+.tile:active{transform:scale(.985)}
+.tile .set{font-size:13px;color:var(--blue);font-weight:650;text-transform:uppercase;letter-spacing:.08em}
+.tile h2{margin:8px 0 6px;font-size:24px;letter-spacing:-.025em}
+.tile p{margin:0;color:var(--muted);font-size:14px}
+.rules{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--tile);color:var(--muted);font-size:13px}
+.rules strong{color:var(--text)}
+
+.quiz-head{padding:30px 0 12px}
+.back{border:0;background:transparent;color:var(--blue);padding:0;cursor:pointer;font-weight:600}
+.quiz-title{margin:12px 0 4px;font-size:32px;letter-spacing:-.035em}
+.quiz-sub{margin:0;color:var(--muted);font-size:14px}
+
+.question-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.card{background:var(--tile);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.qnum{color:var(--blue);font-size:13px;font-weight:700;margin-bottom:9px}
+.question{font-size:17px;font-weight:560;letter-spacing:-.01em;white-space:pre-wrap}
+.options{display:grid;gap:9px;margin-top:16px}
+.option{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--line);background:var(--tile2);color:var(--text);border-radius:15px;padding:12px 14px;cursor:pointer;transition:.15s ease}
+.option:hover{border-color:rgba(10,132,255,.6);background:#2b2b2e}
+.option.locked{cursor:default}
+.option.correct{border-color:rgba(48,209,88,.75);background:rgba(48,209,88,.13)}
+.option.wrong{border-color:rgba(255,69,58,.75);background:rgba(255,69,58,.13)}
+.badge{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#3a3a3c;color:#fff;font-size:12px;font-weight:700}
+.option.correct .badge{background:var(--green);color:#000}
+.option.wrong .badge{background:var(--red);color:#fff}
+.answer{margin-top:12px;padding:11px 13px;border-radius:13px;background:#111113;color:var(--muted);font-size:13px;border:1px solid var(--line)}
+.answer b{color:var(--text)}
+
+.sentinel{height:1px}
+.submit-wrap{padding:32px 0 12px}
+.submit{width:100%;border:0;border-radius:17px;padding:15px 18px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 25px rgba(10,132,255,.25)}
+.submit:disabled{opacity:.45;cursor:not-allowed}
+.submit-note{text-align:center;color:var(--muted);font-size:12px;margin:10px 0}
+
+.result{margin-top:20px;padding:24px;border-radius:24px;background:var(--tile);border:1px solid var(--line);text-align:center}
+.score{font-size:54px;font-weight:700;letter-spacing:-.05em}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.stat{background:var(--tile2);border-radius:15px;padding:14px 8px}
+.stat strong{display:block;font-size:23px}
+.stat span{font-size:12px;color:var(--muted)}
+.key{margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:16px}
+.key-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.key-item{background:#111113;border:1px solid var(--line);border-radius:9px;padding:7px;text-align:center;font-size:12px;color:var(--muted)}
+.key-item b{color:var(--text)}
+
+@media(max-width:620px){
+  .tiles{grid-template-columns:1fr}
+  .app{padding-left:12px;padding-right:12px}
+  .topbar{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  .card{padding:16px;border-radius:19px}
+  .question{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div id="landing" class="app">
+  <div class="hero">
+    <div style="color:var(--blue);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">IBPS SO IT Officer</div>
+    <h1>Chat GPT</h1>
+    <p>Four independent sets of 50 questions. Select an option to reveal the answer immediately.</p>
+  </div>
+
+  <div class="tiles">
+    <button class="tile" onclick="startSet(1)">
+      <div class="set">Set 1</div><h2>Questions 1–50</h2><p>Programming, DBMS, Networking, Security and more.</p>
+    </button>
+    <button class="tile" onclick="startSet(2)">
+      <div class="set">Set 2</div><h2>Questions 1–50</h2><p>A fresh 50-question practice set.</p>
+    </button>
+    <button class="tile" onclick="startSet(3)">
+      <div class="set">Set 3</div><h2>Questions 1–50</h2><p>A fresh 50-question practice set.</p>
+    </button>
+    <button class="tile" onclick="startSet(4)">
+      <div class="set">Set 4</div><h2>Questions 1–50</h2><p>A fresh 50-question practice set.</p>
+    </button>
+  </div>
+</div>
+
+<div id="quiz" class="hidden">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <button class="back" onclick="goHome()">‹ Sets</button>
+      <div class="brand" id="barTitle">Set 1</div>
+      <div class="progress" id="progress">0 / 50</div>
+    </div>
+  </div>
+
+  <main class="app">
+    <div class="quiz-head">
+      <h1 class="quiz-title" id="quizTitle">Set 1</h1>
+      <p class="quiz-sub">Choose one option. The answer will be revealed immediately.</p>
+    </div>
+
+    <div id="questionList" class="question-list"></div>
+    <div id="sentinel" class="sentinel"></div>
+
+    <div id="submitArea" class="submit-wrap hidden">
+      <button class="submit" id="submitBtn" onclick="submitQuiz()">Submit Set</button>
+      <div class="submit-note">Unanswered: 0 marks &nbsp;•&nbsp; Incorrect: −0.5 &nbsp;•&nbsp; Correct: +2</div>
+    </div>
+
+    <div id="result" class="result hidden"></div>
+  </main>
+</div>
+
+<script>
+const QUIZ_DATA = [{"set":1,"questions":[{"n":1,"q":"Which Python expression creates a shallow copy of a list named items?","o":["items.copy()","items.clone()","copy(items, deep=True)","items.duplicate()","list.clone(items)"],"a":"A"},{"n":2,"q":"In Java, which keyword prevents a method from being overridden in a subclass?","o":["static","final","sealed","private","const"],"a":"B"},{"n":3,"q":"What is printed by this Python code?\n```python\nx = [1, 2, 3]\ny = x\ny.append(4)\nprint(len(x), y[-1])\n```","o":["3 3","3 4","4 4","4 3","Error"],"a":"C"},{"n":4,"q":"Consider the C code:\n```c\nint a = 5;\nprintf(\"%d\", ++a + a++);\n```\nWhat is the best description of the result under the C standard?","o":["It always prints 11","It always prints 12","It has undefined behavior","It prints 10 on every compiler","It is a syntax error"],"a":"C"},{"n":5,"q":"Which Java collection does not permit duplicate elements?","o":["ArrayList","LinkedList","HashSet","Vector","Stack"],"a":"C"},{"n":6,"q":"What is the output of this JavaScript expression?\n```javascript\nconsole.log(2 + \"3\" * 2);\n```","o":["10","8","\"26\"","\"232\"","TypeError"],"a":"B"},{"n":7,"q":"Which C++ feature allows a derived class to provide its own implementation of a base-class virtual function?","o":["Function overriding","Function overloading","Operator precedence","Templates","Namespaces"],"a":"A"},{"n":8,"q":"What does the Python operator `//` perform when applied to two integers?","o":["Floating-point division","Floor division","Modulo division","Exponentiation","Bitwise division"],"a":"B"},{"n":9,"q":"What is the output of the following Java code?\n```java\nint a = 3;\nSystem.out.println(a++ + ++a);\n```","o":["6","7","8","9","Compilation error"],"a":"C"},{"n":10,"q":"Which JavaScript data type represents a value that has been declared but not assigned a value?","o":["null","empty","undefined","NaN","void"],"a":"C"},{"n":11,"q":"Which SQL clause is used to remove duplicate rows from a SELECT result?","o":["UNIQUE","DISTINCT","DIFFERENT","FILTER","REDUCE"],"a":"B"},{"n":12,"q":"A relation has attributes EmployeeID, DepartmentID and DepartmentName, with EmployeeID determining DepartmentID and DepartmentID determining DepartmentName. Which normal form issue is present if EmployeeID is the key?","o":["Partial dependency causing 2NF violation","Transitive dependency causing 3NF violation","Multivalued dependency causing 4NF violation","Repeating group causing 1NF violation","No dependency issue"],"a":"B"},{"n":13,"q":"Which SQL operation combines rows from two tables based on a matching condition between columns?","o":["JOIN","UNION","GROUP BY","ORDER BY","DISTINCT"],"a":"A"},{"n":14,"q":"Which index structure is commonly used by relational databases for efficient range queries on ordered keys?","o":["B-tree/B+ tree","Hash table only","Bitmap image","Stack","Trie only"],"a":"A"},{"n":15,"q":"Which ACID property ensures that a committed transaction survives a system crash?","o":["Atomicity","Consistency","Isolation","Durability","Serializability"],"a":"D"},{"n":16,"q":"Which SQL statement changes existing rows in a table without creating a new table?","o":["ALTER","UPDATE","CREATE","MERGE SCHEMA","DEFINE"],"a":"B"},{"n":17,"q":"Transaction T1 reads X and later writes X; transaction T2 writes X after T1 reads it but before T1 writes it. Which conflict is created between T1 and T2?","o":["Read-read conflict","Write-read conflict","Read-write conflict","No conflict because both use X","Only a deadlock conflict"],"a":"C"},{"n":18,"q":"Which key uniquely identifies each tuple in a relation and cannot contain NULL values?","o":["Foreign key","Candidate key only after indexing","Primary key","Alternate table name","Composite index"],"a":"C"},{"n":19,"q":"Which protocol resolves IPv4 addresses to MAC addresses on a local network?","o":["DNS","ARP","DHCP","ICMP","FTP"],"a":"B"},{"n":20,"q":"A router receives a packet whose destination network is not in its routing table and no default route exists. What normally happens?","o":["The router broadcasts it to all interfaces","The router drops it and may send an ICMP destination-unreachable message","The router converts it to ARP automatically","The router sends it to the DNS server","The router changes the destination IP"],"a":"B"},{"n":21,"q":"Which transport-layer protocol provides reliable, connection-oriented byte-stream delivery?","o":["UDP","IP","TCP","ICMP","ARP"],"a":"C"},{"n":22,"q":"A /26 IPv4 subnet contains how many total addresses?","o":["32","64","128","192","256"],"a":"B"},{"n":23,"q":"Which DNS record maps a hostname to an IPv4 address?","o":["MX","AAAA","CNAME","A","PTR"],"a":"D"},{"n":24,"q":"Which mechanism allows several private IPv4 hosts to share one public IPv4 address by using different port mappings?","o":["NAT overload/PAT","ARP poisoning","DHCP relay","IPv6 SLAAC","DNS recursion"],"a":"A"},{"n":25,"q":"A link has a 100 Mbps bandwidth and an RTT of 40 ms. Ignoring headers, approximately how many bits can be in flight during one RTT?","o":["400,000 bits","4,000,000 bits","40,000,000 bits","2,500,000 bits","100,040 bits"],"a":"B"},{"n":26,"q":"Which IEEE standard is associated with Wi-Fi networks?","o":["802.3","802.11","802.15.1","802.16","802.1Q"],"a":"B"},{"n":27,"q":"Which security principle requires a user to receive only the permissions necessary for the assigned task?","o":["Complete mediation","Least privilege","Fail-open design","Obfuscation","Non-repudiation"],"a":"B"},{"n":28,"q":"A web application constructs an SQL query by directly concatenating an untrusted username parameter. Which vulnerability is most directly indicated?","o":["SQL injection","ARP spoofing","Buffer underflow","DNS tunneling","Clickjacking"],"a":"A"},{"n":29,"q":"Which attack attempts to overwhelm a service with traffic from many distributed systems?","o":["DDoS","Phishing","Shoulder surfing","Watering-hole attack","Credential stuffing only"],"a":"A"},{"n":30,"q":"In a Zero Trust architecture, which statement best reflects the core approach?","o":["Internal traffic is automatically trusted","Users are trusted permanently after first login","Access is continuously evaluated rather than assumed from network location","Only external users require authentication","Firewalls are unnecessary"],"a":"C"},{"n":31,"q":"Which control is most directly useful for detecting repeated failed login attempts across many accounts?","o":["Authentication log monitoring and correlation","Disk defragmentation","Data compression","Static routing","Image resizing"],"a":"A"},{"n":32,"q":"An attacker obtains a valid session cookie and uses it from another machine. Which attack is most directly represented?","o":["Session hijacking","SQL injection","DNS cache poisoning","Password spraying","Race condition"],"a":"A"},{"n":33,"q":"Which operating-system component selects a process from the ready queue to run on the CPU?","o":["Scheduler","Linker","Loader","Compiler","Shell"],"a":"A"},{"n":34,"q":"Which page-replacement algorithm can exhibit Belady’s anomaly?","o":["FIFO","Optimal","LRU","MRU only","Clock is guaranteed not to"],"a":"A"},{"n":35,"q":"Which Linux command displays the first several lines of a text file by default?","o":["tail","head","less","grep","cut"],"a":"B"},{"n":36,"q":"What is the primary purpose of a semaphore in operating systems?","o":["Encrypting files","Synchronizing access to shared resources","Translating virtual addresses","Compiling processes","Allocating IP addresses"],"a":"B"},{"n":37,"q":"Which memory-management technique divides physical memory into fixed-size blocks called frames?","o":["Segmentation","Paging","Spooling","Swapping only","Overlaying"],"a":"B"},{"n":38,"q":"Which data structure is most directly used to implement a breadth-first traversal of an unweighted graph?","o":["Stack","Queue","Heap","Hash set only","Recursion stack only"],"a":"B"},{"n":39,"q":"What is the average-case time complexity of searching for a key in a well-distributed hash table?","o":["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],"a":"A"},{"n":40,"q":"Which traversal of a binary search tree visits keys in nondecreasing order?","o":["Preorder","Postorder","Inorder","Level order only","Reverse level order"],"a":"C"},{"n":41,"q":"Which algorithm is a divide-and-conquer sorting algorithm whose worst-case time can be O(n²) depending on pivot selection?","o":["Merge Sort","Quick Sort","Counting Sort","Radix Sort","Bucket Sort"],"a":"B"},{"n":42,"q":"A min-heap initially contains 4, 7, 9, 12, 15. If 2 is inserted and heap order is restored, what is the root value?","o":["2","4","7","9","12"],"a":"A"},{"n":43,"q":"Which machine-learning task predicts a discrete class label such as spam or not spam?","o":["Classification","Regression","Clustering","Dimensionality expansion","Association only"],"a":"A"},{"n":44,"q":"In transformer-based language models, what is the main purpose of self-attention?","o":["To replace all training data with labels","To assign different weights to tokens when forming contextual representations","To compress every sentence to one character","To remove the need for tokenization","To guarantee factual outputs"],"a":"B"},{"n":45,"q":"Which cloud model gives a customer a managed runtime and deployment environment while the provider manages the underlying infrastructure?","o":["IaaS","PaaS","On-premises hosting","Colocation only","Bare metal only"],"a":"B"},{"n":46,"q":"Which IoT component typically measures a physical quantity such as temperature or pressure?","o":["Sensor","Hypervisor","Compiler","Load balancer","Router ACL"],"a":"A"},{"n":47,"q":"Which software-development practice integrates code changes into a shared repository frequently and automatically runs tests?","o":["Continuous integration","Big-bang integration","Code freezing","Manual deployment only","Reverse engineering"],"a":"A"},{"n":48,"q":"In Agile development, a product backlog primarily contains:","o":["Only production logs","Ordered work items representing desired product changes or features","Only database backups","Final compiled binaries","Network routing tables"],"a":"B"},{"n":49,"q":"Which CPU component performs arithmetic and logical operations?","o":["ALU","Cache controller only","DMA channel","BIOS","Register file alone"],"a":"A"},{"n":50,"q":"Which HTTP method is conventionally used to retrieve a representation of a resource without modifying it?","o":["GET","POST","PATCH","DELETE","CONNECT"],"a":"A"}]},{"set":2,"questions":[{"n":1,"q":"Which Python keyword is used to define a generator function that yields values one at a time?","o":["return","yield","generate","async","emit"],"a":"B"},{"n":2,"q":"What is printed by this Python code?\n```python\na = [10, 20, 30]\nprint(a[1:])\n```","o":["[10]","[20]","[20, 30]","[10, 20]","[10, 20, 30]"],"a":"C"},{"n":3,"q":"In Java, which class is the root of the type hierarchy for reference types?","o":["Comparable","Serializable","Object","Iterable","Cloneable"],"a":"C"},{"n":4,"q":"Consider this C++ code:\n```cpp\nint x = 5;\nint *p = &x;\n*p = 9;\ncout << x;\n```\nWhat is printed?","o":["5","9","Address of x","0","Compilation error"],"a":"B"},{"n":5,"q":"Which C storage-class specifier gives a local variable automatic storage duration by default?","o":["auto","static","extern","register only","mutable"],"a":"A"},{"n":6,"q":"What does `Array.prototype.map()` return in JavaScript?","o":["The original array only","A new array containing transformed results","A Boolean indicating success","A single reduced value","An iterator that cannot be consumed"],"a":"B"},{"n":7,"q":"What is the output of this Java code?\n```java\nString a = new String(\"IT\");\nString b = new String(\"IT\");\nSystem.out.println(a == b);\n```","o":["true","false","IT","Compilation error","Depends only on JVM heap size"],"a":"B"},{"n":8,"q":"Which C++ construct is used to handle an exception after it is thrown?","o":["try-catch","if-else","switch-case","do-while","namespace"],"a":"A"},{"n":9,"q":"In Python, what is the value of `bool([])`?","o":["True","False","None","0.5","Error"],"a":"B"},{"n":10,"q":"What does the `static` keyword on a Java method imply?","o":["The method belongs to the class rather than a particular instance","The method cannot return a value","The method must be private","The method is executed only once","The method can access instance fields without an object"],"a":"A"},{"n":11,"q":"Which SQL aggregate function returns the number of rows satisfying a condition?","o":["SUM","COUNT","AVG","MAX","TOTALROWS"],"a":"B"},{"n":12,"q":"A table stores OrderID, ProductID, ProductName and Quantity, with a composite key (OrderID, ProductID). ProductID determines ProductName. Which normal-form problem does this create?","o":["Partial dependency","Transitive dependency","Join dependency","Multivalued dependency","Domain violation"],"a":"A"},{"n":13,"q":"Which SQL command permanently removes a table definition and its data?","o":["DELETE","DROP TABLE","REMOVE TABLE","CLEAR","TRUNCATE COLUMN"],"a":"B"},{"n":14,"q":"Which transaction-isolation phenomenon occurs when a transaction reads a row twice and gets different committed values because another transaction updated it between the reads?","o":["Dirty read","Non-repeatable read","Phantom write","Lost index","Cascading rollback only"],"a":"B"},{"n":15,"q":"Which constraint ensures that a value in a child table corresponds to a key value in a parent table?","o":["CHECK","UNIQUE","FOREIGN KEY","DEFAULT","NOT NULL"],"a":"C"},{"n":16,"q":"Two transactions each hold a lock needed by the other and wait indefinitely. Which condition is directly present?","o":["Deadlock","Starvation-free scheduling","Dirty read","Cascading commit","View serializability"],"a":"A"},{"n":17,"q":"Which SQL clause groups rows so aggregate functions can be calculated separately for each group?","o":["GROUP BY","ORDER BY","DISTINCT BY","PARTITION TABLE","CLUSTER BY"],"a":"A"},{"n":18,"q":"In a star schema, the central table containing measurable business events is normally the:","o":["Fact table","Dimension table","Lookup index","Metadata table","Bridge header"],"a":"A"},{"n":19,"q":"Which device primarily forwards packets between different IP networks?","o":["Hub","Router","Repeater","Patch panel","NIC"],"a":"B"},{"n":20,"q":"A host has IPv4 address 192.168.10.70/26. Which network address contains the host?","o":["192.168.10.0","192.168.10.64","192.168.10.70","192.168.10.128","192.168.10.192"],"a":"B"},{"n":21,"q":"Which protocol dynamically assigns IP configuration parameters such as an address and default gateway?","o":["DHCP","SMTP","SNMP","SSH","NTP"],"a":"A"},{"n":22,"q":"Which TCP mechanism is primarily responsible for controlling the amount of unacknowledged data that can be in flight?","o":["Sliding receive/send window","DNS caching","ARP table","IP fragmentation","Ethernet padding"],"a":"A"},{"n":23,"q":"Which protocol is commonly used to securely administer a remote Linux server through an encrypted terminal session?","o":["Telnet","SSH","TFTP","HTTP","SNMP"],"a":"B"},{"n":24,"q":"Which IPv4 header field helps a router determine how much longer a packet may remain in the network?","o":["Identification","TTL","IHL","DSCP","Header checksum only"],"a":"B"},{"n":25,"q":"A packet is 12,000 bits long and crosses a 6 Mbps link. Ignoring propagation, what is its transmission delay?","o":["0.5 ms","1 ms","2 ms","6 ms","12 ms"],"a":"C"},{"n":26,"q":"Which application-layer protocol is primarily used to synchronize clocks across networked computers?","o":["NTP","FTP","IMAP","LDAP","SIP"],"a":"A"},{"n":27,"q":"Which security property ensures that information is accessible to authorized users when needed?","o":["Confidentiality","Integrity","Availability","Non-repudiation","Authenticity only"],"a":"C"},{"n":28,"q":"An employee receives a convincing email directing them to a fake corporate login page to steal credentials. What is this attack?","o":["Phishing","Port scanning","Privilege separation","Packet fragmentation","Side-channel cooling"],"a":"A"},{"n":29,"q":"Which technology creates a deceptive environment intended to attract and observe attackers?","o":["Honeypot","Compiler","Load balancer","Proxy cache","RAID"],"a":"A"},{"n":30,"q":"Which phase of the Cyber Kill Chain involves gathering information about the target before attempting delivery?","o":["Reconnaissance","Installation","Command and control","Actions on objectives","Exfiltration only"],"a":"A"},{"n":31,"q":"Which technique tries a small number of commonly used passwords against many accounts to reduce account-lockout risk?","o":["Password spraying","Brute-force enumeration of one account","Session fixation","SQL truncation","Rainbow routing"],"a":"A"},{"n":32,"q":"A security team discovers that an attacker exploited a web application by injecting script that executes in another user's browser. Which vulnerability is most likely?","o":["Cross-site scripting (XSS)","CSRF token rotation","SYN flooding","Buffer cache poisoning","Evil twin"],"a":"A"},{"n":33,"q":"Which Linux command lists files and directories in the current directory?","o":["ls","pwd","mkdir","grep","ps"],"a":"A"},{"n":34,"q":"Which scheduling property is most associated with Round Robin?","o":["Each ready process receives a time quantum","Only the shortest process can run","Processes never preempt","Priority is ignored permanently","It requires no ready queue"],"a":"A"},{"n":35,"q":"Which system call category is used when a process requests creation of a new process in Unix-like systems?","o":["Process-control system calls","File-format calls","Graphics calls","Network-DNS calls","Compiler directives"],"a":"A"},{"n":36,"q":"What is the main role of a virtual-memory page table?","o":["Map virtual pages to physical frames","Store CPU instructions permanently","Schedule disk requests","Encrypt user passwords","Assign MAC addresses"],"a":"A"},{"n":37,"q":"Which Linux command searches text for a matching pattern?","o":["grep","chmod","uname","mount","touch"],"a":"A"},{"n":38,"q":"Which data structure follows LIFO order?","o":["Queue","Stack","Heap","Graph","Hash table"],"a":"B"},{"n":39,"q":"If an array is sorted, which search algorithm can locate a value in O(log n) time?","o":["Linear search","Binary search","Depth-first search","Hash chaining","Selection search"],"a":"B"},{"n":40,"q":"Which tree is specifically designed to keep a binary search tree approximately balanced through rotations?","o":["AVL tree","Expression tree","Trie","Segment tree only","Threaded list"],"a":"A"},{"n":41,"q":"What is the worst-case time complexity of building a binary heap from an unordered array using bottom-up heapify?","o":["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],"a":"C"},{"n":42,"q":"A graph has vertices A, B, C and edges A-B, A-C, B-C. How many edges will a breadth-first traversal from A discover as tree edges?","o":["0","1","2","3","6"],"a":"C"},{"n":43,"q":"Which learning approach uses labeled examples to learn a mapping from inputs to target outputs?","o":["Supervised learning","Unsupervised learning","Reinforcement learning only","Random search","Clustering without labels"],"a":"A"},{"n":44,"q":"What is a common purpose of an embedding in natural-language processing?","o":["Represent discrete tokens as dense numerical vectors","Encrypt a document with a secret key","Remove every word from a sentence","Guarantee that two words have identical meanings","Store model weights in a database"],"a":"A"},{"n":45,"q":"Which cloud deployment model combines resources from a private environment with services from a public cloud?","o":["Hybrid cloud","Community cloud only","Single-tenant bare metal","Edge-only cloud","Offline cloud"],"a":"A"},{"n":46,"q":"Which technology is primarily associated with tamper-evident, distributed transaction records?","o":["Blockchain","SMTP","RAID","BIOS","CSS"],"a":"A"},{"n":47,"q":"Which diagram is commonly used in UML to show interactions between objects over time?","o":["Sequence diagram","Class diagram only","Deployment manifest","Entity table","Gantt chart"],"a":"A"},{"n":48,"q":"In software testing, regression testing primarily checks whether:","o":["Existing functionality still works after changes","The product has no requirements","Only new code compiles","Network latency is minimized","The database has more rows"],"a":"A"},{"n":49,"q":"Which type of memory is normally the fastest among the following?","o":["CPU register","Main memory","SSD","Magnetic disk","Optical disk"],"a":"A"},{"n":50,"q":"Which CSS property controls the space inside an element between its content and border?","o":["margin","padding","gap only","outline","spacing"],"a":"B"}]},{"set":3,"questions":[{"n":1,"q":"Which Python data type is immutable?","o":["list","dictionary","set","tuple","bytearray"],"a":"D"},{"n":2,"q":"What is printed by this Python code?\n```python\ns = \"abc\"\nprint(s[-1])\n```","o":["a","b","c","abc","IndexError"],"a":"C"},{"n":3,"q":"Which Java keyword is used to create a subclass relationship?","o":["implements","extends","inherits","derives","super"],"a":"B"},{"n":4,"q":"Consider:\n```cpp\nint a = 10, b = 3;\ncout << a / b << \" \" << a % b;\n```\nWhat is printed?","o":["3 1","3 0","3.33 1","4 1","4 0"],"a":"A"},{"n":5,"q":"Which C language header declares functions such as `malloc()` and `free()`?","o":["stdio.h","stdlib.h","string.h","math.h","memory.h"],"a":"B"},{"n":6,"q":"What is the result of `typeof null` in standard JavaScript?","o":["\"null\"","\"undefined\"","\"object\"","\"empty\"","It throws an exception"],"a":"C"},{"n":7,"q":"Which Java exception is commonly raised when an array is accessed using an invalid index?","o":["NullPointerException","ArrayIndexOutOfBoundsException","IOException","ClassCastException","ArithmeticException"],"a":"B"},{"n":8,"q":"What is the output?\n```python\na = [1, 2]\nb = a[:]\nb.append(3)\nprint(a, b)\n```","o":["[1, 2] [1, 2, 3]","[1, 2, 3] [1, 2, 3]","[1, 2, 3] [1, 2]","[] [3]","Error"],"a":"A"},{"n":9,"q":"Which C++ feature allows the same operator symbol to behave differently for user-defined types?","o":["Operator overloading","Multiple inheritance","Namespaces","Templates only","Friend classes only"],"a":"A"},{"n":10,"q":"Which JavaScript construct schedules a function to run after a specified delay?","o":["setTimeout()","defer()","delayRun()","wait()","scheduleOnce()"],"a":"A"},{"n":11,"q":"Which SQL keyword is used to sort a result set?","o":["ORDER BY","SORT","ARRANGE","GROUP","SEQUENCE"],"a":"A"},{"n":12,"q":"Which normal form removes partial functional dependencies of non-key attributes on part of a composite candidate key?","o":["1NF","2NF","3NF","BCNF","4NF"],"a":"B"},{"n":13,"q":"Which SQL command adds a new column to an existing table?","o":["ALTER TABLE","UPDATE TABLE","INSERT COLUMN","MODIFY DATABASE","APPEND SCHEMA"],"a":"A"},{"n":14,"q":"What is the main purpose of a database view?","o":["Store a permanently separate copy of every base table","Present a virtual table based on a query","Replace all indexes","Encrypt the database automatically","Guarantee serial execution"],"a":"B"},{"n":15,"q":"Which operation combines the results of two compatible SELECT statements and removes duplicate rows by default?","o":["UNION","JOIN","INTERSECT ALL","MERGE TABLE","CONCAT ROWS"],"a":"A"},{"n":16,"q":"Which concurrency problem occurs when one transaction overwrites data written by another transaction that has not yet committed?","o":["Dirty write","Phantom read","Non-repeatable read","Read skew only","Snapshot creation"],"a":"A"},{"n":17,"q":"Which database object is primarily used to speed up retrieval without changing the logical rows stored in the table?","o":["Index","Trigger","Cursor","Stored procedure","View"],"a":"A"},{"n":18,"q":"A relation R(A,B,C) has functional dependencies A→B and B→C. If A is a candidate key, which dependency causes a transitive dependency of C on the key?","o":["A→B only","B→C through B","C→A","A→C is impossible","No transitive dependency exists"],"a":"B"},{"n":19,"q":"Which protocol is used to transfer web pages and API requests in its basic form?","o":["HTTP","SMTP","IMAP","SSH","RTP"],"a":"A"},{"n":20,"q":"Which subnet mask corresponds to IPv4 prefix /24?","o":["255.0.0.0","255.255.0.0","255.255.255.0","255.255.255.128","255.255.255.252"],"a":"C"},{"n":21,"q":"Which protocol translates a domain name such as example.com into an IP address?","o":["DNS","ARP","DHCP","ICMP","PPP"],"a":"A"},{"n":22,"q":"Which TCP flag is normally used to initiate a connection during the three-way handshake?","o":["FIN","ACK","SYN","RST","PSH"],"a":"C"},{"n":23,"q":"Which OSI layer is primarily responsible for end-to-end transport services such as reliability and flow control?","o":["Physical","Data Link","Network","Transport","Presentation"],"a":"D"},{"n":24,"q":"What is the main purpose of a VLAN?","o":["Logically separate broadcast domains on a switched network","Increase CPU clock speed","Replace all IP addresses with MAC addresses","Encrypt every Ethernet frame automatically","Eliminate the need for switches"],"a":"A"},{"n":25,"q":"A 5,000-byte IP packet must cross a link with MTU 1,500 bytes and fragmentation is permitted. Ignoring option-specific header details, why are multiple fragments required?","o":["The packet is larger than the maximum frame payload supported by the MTU","TCP requires exactly four fragments","DNS forces fragmentation","The destination address is private","Routers cannot forward packets larger than 500 bytes"],"a":"A"},{"n":26,"q":"Which wireless security standard is designed to provide stronger protection than WPA2 on modern Wi-Fi networks?","o":["WEP","WPA","WPA3","Open Wi-Fi","802.3af"],"a":"C"},{"n":27,"q":"Which technique uses a fake wireless access point to trick users into connecting to an attacker-controlled network?","o":["Evil twin","Smurf attack","SQL injection","DNSSEC","Tokenization"],"a":"A"},{"n":28,"q":"Which security mechanism can reduce the impact of a stolen password by requiring a second independent authentication factor?","o":["Multi-factor authentication","Data deduplication","Port mirroring","Compression","NAT"],"a":"A"},{"n":29,"q":"What does a cryptographic hash function primarily produce from an input message?","o":["A fixed-length digest","A reversible plaintext copy","A network route","A digital certificate automatically","A random IP address"],"a":"A"},{"n":30,"q":"Which vulnerability occurs when an application includes untrusted data in an operating-system command without proper validation or escaping?","o":["Command injection","Session timeout","Packet loss","Race-free locking","DNS round robin"],"a":"A"},{"n":31,"q":"Which security control is intended to identify malicious or suspicious network traffic and generate alerts?","o":["IDS","DHCP","RAID","CDN","Compiler"],"a":"A"},{"n":32,"q":"An attacker compromises a low-privilege web account and then exploits a misconfigured service to obtain administrator privileges. What is the key security outcome?","o":["Privilege escalation","Data normalization","Packet fragmentation","Load balancing","Token expiration"],"a":"A"},{"n":33,"q":"Which Linux command changes the permissions associated with a file?","o":["chmod","chdir","ps","grep","passwd-file"],"a":"A"},{"n":34,"q":"Which deadlock condition means a process holds at least one resource while waiting for another resource held by another process?","o":["Mutual exclusion","Hold and wait","Preemption","Circular completion","Resource duplication"],"a":"B"},{"n":35,"q":"Which process state normally indicates that a process is waiting for an event such as I/O completion?","o":["Running","Ready","Waiting/Blocked","New only","Terminated"],"a":"C"},{"n":36,"q":"Which file-system structure stores information such as file ownership and permissions on a Unix-like system?","o":["Inode","Boot sector only","PCB","Page table","Socket buffer"],"a":"A"},{"n":37,"q":"Which Linux command displays currently running processes in a snapshot?","o":["ps","mv","cp","pwd","touch"],"a":"A"},{"n":38,"q":"Which data structure is naturally suited to represent parent-child relationships?","o":["Tree","Queue","Hash bucket only","Stack only","Circular buffer only"],"a":"A"},{"n":39,"q":"What is the worst-case time complexity of linear search through an unsorted array of n elements?","o":["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],"a":"C"},{"n":40,"q":"Which sorting algorithm repeatedly selects the smallest remaining element and places it at the next position?","o":["Selection Sort","Merge Sort","Quick Sort","Heap Sort","Radix Sort"],"a":"A"},{"n":41,"q":"Which graph representation is generally memory-efficient for a sparse graph?","o":["Adjacency list","Full adjacency matrix","Complete incidence table for all pairs","Distance matrix only","Sorted edge labels only"],"a":"A"},{"n":42,"q":"If a binary tree has height h and every internal node has exactly two children, what is the maximum number of nodes at the deepest level h, assuming the root is at level 0?","o":["h","2h","2^h","h^2","2^(h-1)"],"a":"C"},{"n":43,"q":"Which metric is commonly used to measure the proportion of positive predictions that are actually positive?","o":["Precision","Recall","Specificity only","Mean squared error","Support"],"a":"A"},{"n":44,"q":"What is a key purpose of a validation set during machine-learning model development?","o":["Tune model choices without using the final test set","Replace the training set permanently","Guarantee zero test error","Store user passwords","Convert labels into IP addresses"],"a":"A"},{"n":45,"q":"In generative AI, what is a prompt primarily used for?","o":["Provide instructions or context that guides model generation","Encrypt model weights","Allocate CPU cache lines","Replace the model tokenizer permanently","Disable inference"],"a":"A"},{"n":46,"q":"Which technology allows applications to package software and its dependencies into isolated, portable units?","o":["Containers","Spreadsheets","RAID","SMTP","BIOS flashing"],"a":"A"},{"n":47,"q":"Which development model emphasizes short iterations and frequent delivery of working software?","o":["Agile","Waterfall only","Big-bang","Code-and-fix only","Retirement model"],"a":"A"},{"n":48,"q":"What is the primary purpose of a requirements traceability matrix?","o":["Link requirements to related design, implementation, and test artifacts","Measure CPU temperature","Replace source control","Encrypt requirements","Calculate network throughput"],"a":"A"},{"n":49,"q":"Which cache mapping technique allows a memory block to be placed in any cache line?","o":["Direct mapping","Fully associative mapping","Fixed-offset mapping","Single-line mapping","Sequential mapping"],"a":"B"},{"n":50,"q":"Which HTML element is semantically used for the main top-level heading of a document?","o":["<h1>","<head>","<title>","<header1>","<main-title>"],"a":"A"}]},{"set":4,"questions":[{"n":1,"q":"Which Python method removes and returns the last element of a list by default?","o":["pop()","remove()","delete()","discard()","extract()"],"a":"A"},{"n":2,"q":"What is printed by this JavaScript code?\n```javascript\nlet x = 5;\nconsole.log(x > 3 && x < 10);\n```","o":["true","false","5","undefined","10"],"a":"A"},{"n":3,"q":"Which Java concept allows a class to expose a common contract without providing a concrete implementation for every method?","o":["Interface","Package","Constructor","Primitive","Annotation only"],"a":"A"},{"n":4,"q":"Consider the C program:\n```c\nint x = 4;\nint y = x << 2;\nprintf(\"%d\", y);\n```\nWhat is printed on a conventional implementation using two's-complement integers?","o":["1","4","8","16","32"],"a":"D"},{"n":5,"q":"Which C++ access specifier makes class members accessible from any code that can access the object?","o":["private","protected","public","internal","external"],"a":"C"},{"n":6,"q":"What does Python `is` compare?","o":["Object identity","Numeric magnitude only","String length only","Hash values only","Class names only"],"a":"A"},{"n":7,"q":"Which Java collection preserves insertion order while allowing duplicate elements?","o":["HashSet","TreeSet","ArrayList","EnumSet","Set"],"a":"C"},{"n":8,"q":"What is the output of this Python code?\n```python\ndef f(v, a=[]):\n    a.append(v)\n    return a\nprint(f(1))\nprint(f(2))\n```","o":["[1] then [2]","[1] then [1, 2]","[1, 2] then [1, 2]","Error because a cannot be mutable","None then None"],"a":"B"},{"n":9,"q":"Which JavaScript operator checks equality without performing type coercion?","o":["=","==","===","!=",":="],"a":"C"},{"n":10,"q":"Which C function is commonly used to compare two null-terminated strings lexicographically?","o":["strcmp()","strmatch()","comparestr()","stringcmp()","equal()"],"a":"A"},{"n":11,"q":"Which SQL command adds a new row to a table?","o":["INSERT","APPEND ROWS","UPDATE NEW","CREATE ROW","ADD RECORD ONLY"],"a":"A"},{"n":12,"q":"Which normal form requires every determinant of a non-trivial functional dependency to be a candidate key?","o":["1NF","2NF","3NF","BCNF","4NF"],"a":"D"},{"n":13,"q":"Which SQL clause filters individual rows before grouping?","o":["WHERE","HAVING","GROUP BY","ORDER BY","FILTER TABLE"],"a":"A"},{"n":14,"q":"Why is a composite index on (LastName, FirstName) not generally equivalent to two independent indexes on LastName and FirstName for every query?","o":["The composite index has a defined leftmost-key ordering that can support certain combined predicates efficiently","Composite indexes cannot store strings","Independent indexes always require a full table scan","SQL forbids more than one index","Composite indexes contain no keys"],"a":"A"},{"n":15,"q":"Which SQL function returns the largest value in a numeric column?","o":["HIGH","MAX","TOP","LARGE","GREATESTROW"],"a":"B"},{"n":16,"q":"A transaction updates a row and then fails before commit. Which ACID property requires the partial update to be undone?","o":["Atomicity","Consistency","Isolation","Durability","Availability"],"a":"A"},{"n":17,"q":"Which join returns every row from the left table and matching rows from the right table, using NULLs when no match exists?","o":["INNER JOIN","RIGHT JOIN","LEFT OUTER JOIN","CROSS JOIN","NATURAL JOIN only"],"a":"C"},{"n":18,"q":"Which database language is primarily concerned with defining schemas, tables, and other database structures?","o":["DDL","DML","DCL","TCL only","XML"],"a":"A"},{"n":19,"q":"Which protocol is commonly used to securely transfer files over an SSH connection?","o":["SFTP","TFTP","FTP in plaintext","SMTP","SNMP"],"a":"A"},{"n":20,"q":"Which IPv4 address belongs to the private 10.0.0.0/8 range?","o":["10.25.8.4","11.25.8.4","172.40.1.2","192.0.2.10","169.254.2.4"],"a":"A"},{"n":21,"q":"Which device operates primarily at Layer 2 and forwards Ethernet frames using MAC addresses?","o":["Switch","Router","DNS server","Modem only","Gateway application"],"a":"A"},{"n":22,"q":"Which routing approach uses a routing protocol to learn paths dynamically rather than requiring every route to be entered manually?","o":["Dynamic routing","Static routing","Source coding","Port forwarding","NAT mapping"],"a":"A"},{"n":23,"q":"Which protocol is used by email clients to retrieve messages while keeping them synchronized on the server?","o":["IMAP","SMTP","FTP","DNS","DHCP"],"a":"A"},{"n":24,"q":"What is the main purpose of TLS in an HTTPS connection?","o":["Provide confidentiality and integrity for data exchanged over the connection","Assign private IP addresses","Replace DNS records","Increase CPU frequency","Fragment every packet"],"a":"A"},{"n":25,"q":"A /30 IPv4 subnet has how many usable host addresses under the traditional two-address-reserved convention?","o":["0","1","2","4","6"],"a":"C"},{"n":26,"q":"A 2,400-byte packet is sent over a 12 Mbps link. What is its transmission delay, ignoring all other delays?","o":["0.2 ms","0.8 ms","1.6 ms","2.4 ms","12 ms"],"a":"C"},{"n":27,"q":"Which security mechanism verifies that a downloaded file has not changed by comparing its digest with a trusted digest?","o":["Hash comparison","NAT","Load balancing","DHCP","Port forwarding"],"a":"A"},{"n":28,"q":"Which attack attempts to trick a victim into executing unauthorized requests using an already authenticated browser session?","o":["CSRF","DDoS","Port scanning","Password spraying","ARP inspection"],"a":"A"},{"n":29,"q":"Which device or service filters network traffic according to security rules between networks or hosts?","o":["Firewall","Compiler","Database index","Hyperlink","Scheduler"],"a":"A"},{"n":30,"q":"What is the main security objective of data loss prevention (DLP) systems?","o":["Detect and help prevent unauthorized disclosure or transfer of sensitive data","Increase disk capacity","Replace antivirus with compression","Allocate CPU time","Convert IPv4 to IPv6"],"a":"A"},{"n":31,"q":"Which practice deliberately separates a compromised workload from other systems to limit lateral movement?","o":["Network segmentation/isolation","Data normalization","DNS round robin","Query optimization","Code formatting"],"a":"A"},{"n":32,"q":"A company assumes that because a request originates from its corporate network it is trustworthy and skips further verification. Which Zero Trust principle does this violate?","o":["Never trust, always verify","Encrypt at rest only","Least-cost routing","Immutable infrastructure only","Open-by-default networking"],"a":"A"},{"n":33,"q":"Which Linux command creates a new directory?","o":["mkdir","touch","rmdir","makefile","newdir"],"a":"A"},{"n":34,"q":"Which memory-management technique allows a process to use a logical address space larger than available physical RAM by moving pages between RAM and secondary storage?","o":["Virtual memory","Static linking","Spooling","RAID mirroring","Direct addressing"],"a":"A"},{"n":35,"q":"Which command in Linux is commonly used to change the current directory?","o":["cd","chdirfile","move","goto","cwd"],"a":"A"},{"n":36,"q":"What is starvation in CPU scheduling?","o":["A process waits indefinitely because other processes repeatedly receive service","A process finishes too quickly","The CPU has no clock","A page is never stored on disk","All processes run simultaneously"],"a":"A"},{"n":37,"q":"Which component stores information about a process such as its state, program counter and scheduling information?","o":["Process Control Block","File Allocation Table","Page Frame","Inode","Cache line"],"a":"A"},{"n":38,"q":"Which traversal is commonly used to evaluate an expression tree when operators are stored at internal nodes?","o":["Postorder","Level order only","Random order","Hash order","Breadth-first only"],"a":"A"},{"n":39,"q":"What is the time complexity of inserting a new element into a binary search tree in the average case when the tree is reasonably balanced?","o":["O(1)","O(log n)","O(n log n)","O(n²)","O(2^n)"],"a":"B"},{"n":40,"q":"Which data structure is commonly used by Dijkstra’s algorithm to efficiently select the next minimum-distance vertex?","o":["Priority queue","Stack","Circular queue only","Hash set only","Linked list only"],"a":"A"},{"n":41,"q":"Which algorithmic technique solves a problem by combining solutions to overlapping smaller subproblems and storing their results?","o":["Dynamic programming","Randomization only","Greedy sorting only","Backtracking without state","Hashing"],"a":"A"},{"n":42,"q":"For a connected graph with V vertices, what is the number of edges in any spanning tree?","o":["V-1","V","V+1","2V","V²"],"a":"A"},{"n":43,"q":"Which AI technique learns an action policy through rewards and penalties from interaction with an environment?","o":["Reinforcement learning","Supervised classification","Unsupervised clustering","Static analysis","Association-rule mining only"],"a":"A"},{"n":44,"q":"What is hallucination in a generative AI system?","o":["Generation of plausible-sounding but unsupported or incorrect content","Loss of network connectivity","GPU overheating only","A valid database join","A guaranteed encryption failure"],"a":"A"},{"n":45,"q":"Which cloud computing characteristic allows resources such as virtual machines to be increased or decreased according to demand?","o":["Elasticity","Immutability","Nonrepudiation","Normalization","Encapsulation"],"a":"A"},{"n":46,"q":"Which technology is especially useful for processing IoT data close to where it is generated to reduce latency and bandwidth usage?","o":["Edge computing","Tape backup","Batch printing","Mainframe spooling","Offline archiving"],"a":"A"},{"n":47,"q":"Which version-control system is widely used for distributed source-code management?","o":["Git","FTP","SMTP","RAID","DNS"],"a":"A"},{"n":48,"q":"What is the main purpose of code review?","o":["Identify defects, maintainability issues and standards violations before or during integration","Increase network bandwidth","Replace all automated testing","Generate database backups","Assign IP addresses"],"a":"A"},{"n":49,"q":"Which technique allows a peripheral device to transfer data directly to main memory with minimal CPU intervention?","o":["DMA","Polling-only I/O","Spooling","Cache mapping","Branch prediction"],"a":"A"},{"n":50,"q":"Which JavaScript statement declares a block-scoped variable that can be reassigned?","o":["let","const","static","varblock","define"],"a":"A"}]}];
+let currentSet = 1;
+let currentQuestions = [];
+let answersGiven = {};
+let rendered = 0;
+const BATCH = 8;
+let observer = null;
+
+function startSet(n) {
+  currentSet = n;
+  currentQuestions = QUIZ_DATA[n-1].questions;
+  answersGiven = {};
+  rendered = 0;
+
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  document.getElementById('barTitle').textContent = 'Set ' + n;
+  document.getElementById('quizTitle').textContent = 'Set ' + n;
+  document.getElementById('questionList').innerHTML = '';
+  document.getElementById('submitArea').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('result').innerHTML = '';
+  window.scrollTo(0,0);
+
+  renderMore();
+  setupObserver();
+  updateProgress();
+}
+
+function goHome() {
+  if (observer) observer.disconnect();
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('landing').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function setupObserver() {
+  if (observer) observer.disconnect();
+  const sentinel = document.getElementById('sentinel');
+  observer = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) renderMore();
+  }, {rootMargin:'900px 0px'});
+  observer.observe(sentinel);
+}
+
+function renderMore() {
+  if (rendered >= currentQuestions.length) {
+    document.getElementById('submitArea').classList.remove('hidden');
+    if (observer) observer.disconnect();
+    return;
+  }
+
+  const end = Math.min(rendered + BATCH, currentQuestions.length);
+  const list = document.getElementById('questionList');
+
+  for (let i = rendered; i < end; i++) {
+    list.appendChild(makeCard(currentQuestions[i], i));
+  }
+  rendered = end;
+  updateProgress();
+
+  if (rendered >= currentQuestions.length) {
+    document.getElementById('submitArea').classList.remove('hidden');
+    if (observer) observer.disconnect();
+  }
+}
+
+function makeCard(item, index) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.id = 'q-' + item.n;
+
+  const qnum = document.createElement('div');
+  qnum.className = 'qnum';
+  qnum.textContent = 'QUESTION ' + item.n;
+
+  const question = document.createElement('div');
+  question.className = 'question';
+  question.textContent = item.q;
+
+  const options = document.createElement('div');
+  options.className = 'options';
+
+  item.o.forEach((optText, j) => {
+    const letter = String.fromCharCode(65+j);
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.dataset.letter = letter;
+
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = letter;
+
+    const txt = document.createElement('span');
+    txt.textContent = optText;
+
+    btn.appendChild(badge);
+    btn.appendChild(txt);
+
+    btn.onclick = () => chooseAnswer(item, card, letter);
+    options.appendChild(btn);
+  });
+
+  card.appendChild(qnum);
+  card.appendChild(question);
+  card.appendChild(options);
+  return card;
+}
+
+function chooseAnswer(item, card, chosen) {
+  if (answersGiven[item.n]) return;
+
+  answersGiven[item.n] = chosen;
+  const correct = item.a;
+  const buttons = card.querySelectorAll('.option');
+
+  buttons.forEach(btn => {
+    btn.classList.add('locked');
+    btn.disabled = true;
+    if (btn.dataset.letter === correct) btn.classList.add('correct');
+    if (btn.dataset.letter === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+
+  const answer = document.createElement('div');
+  answer.className = 'answer';
+
+  const correctText = item.o[correct.charCodeAt(0)-65];
+  if (chosen === correct) {
+    answer.innerHTML = '✓ <b>Correct.</b> Answer: <b>' + correct + '</b> — ' + escapeHtml(correctText);
+  } else {
+    answer.innerHTML = '✕ <b>Incorrect.</b> Correct answer: <b>' + correct + '</b> — ' + escapeHtml(correctText);
+  }
+  card.appendChild(answer);
+  updateProgress();
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function updateProgress() {
+  const answered = Object.keys(answersGiven).length;
+  document.getElementById('progress').textContent = answered + ' / 50 answered';
+}
+
+function submitQuiz() {
+  const total = currentQuestions.length;
+  let correct = 0, wrong = 0, unanswered = 0;
+
+  currentQuestions.forEach(q => {
+    const a = answersGiven[q.n];
+    if (!a) unanswered++;
+    else if (a === q.a) correct++;
+    else wrong++;
+  });
+
+  const score = correct * 2 - wrong * 0.5;
+  const result = document.getElementById('result');
+
+  const keyItems = currentQuestions.map(q => {
+    const a = q.a;
+    return '<div class="key-item">Q' + q.n + '<br><b>' + a + '</b></div>';
+  }).join('');
+
+  result.innerHTML = `
+    <div style="color:var(--muted);font-size:13px">SET ${currentSet} RESULT</div>
+    <div class="score">${score.toFixed(1)}</div>
+    <div style="color:var(--muted);font-size:13px">out of ${total*2}</div>
+    <div class="result-grid">
+      <div class="stat"><strong>${correct}</strong><span>Correct · +2</span></div>
+      <div class="stat"><strong>${wrong}</strong><span>Incorrect · −0.5</span></div>
+      <div class="stat"><strong>${unanswered}</strong><span>Unanswered · 0</span></div>
+    </div>
+    <div class="key">
+      <strong>Answer key</strong>
+      <div class="key-grid">${keyItems}</div>
+    </div>
+    <div style="margin-top:18px">
+      <button class="submit" onclick="startSet(currentSet)">Retake Set</button>
+    </div>
+  `;
+  result.classList.remove('hidden');
+  result.scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
