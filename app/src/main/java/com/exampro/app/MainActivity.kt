@@ -4,13 +4,16 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -39,11 +42,14 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.json.JSONObject
 import java.io.File
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -82,6 +88,8 @@ class MainActivity : AppCompatActivity() {
 
     private val homeUrl = "https://exampromax.vercel.app/"
     private val homeHost = "exampromax.vercel.app"
+    private val versionJsonUrl =
+        "https://raw.githubusercontent.com/sushovancpp/ExamPro/main/version.json"
 
     private var isDesktopMode = false
     private var isBengaliEnabled = false
@@ -521,6 +529,13 @@ class MainActivity : AppCompatActivity() {
         cacheSizeText = cacheStatus
         settingsCard.addView(cacheRow)
 
+        // 7. Check for Updates
+        val (updateRow, _) = makeToggleRow("Check for Updates", "CHECK") {
+            closeSettingsMenu()
+            checkForUpdates()
+        }
+        settingsCard.addView(updateRow)
+
         settingsOverlay = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#99000000"))
             visibility = View.GONE
@@ -653,6 +668,55 @@ class MainActivity : AppCompatActivity() {
         webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE
         webView.reload()
         Toast.makeText(this, "Cache cleared — syncing latest...", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun checkForUpdates() {
+        val currentCode = try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            PackageInfoCompat.getLongVersionCode(info)
+        } catch (_: Exception) {
+            1L
+        }
+
+        Toast.makeText(this, "Checking for updates...", Toast.LENGTH_SHORT).show()
+
+        Thread {
+            try {
+                val text = URL(versionJsonUrl).openStream().bufferedReader().use { it.readText() }
+                val json = JSONObject(text)
+                val remoteCode = json.optLong("versionCode", currentCode)
+                val remoteName = json.optString("versionName", "")
+                val apkUrl = json.optString(
+                    "apkUrl",
+                    "https://github.com/sushovancpp/ExamPro/releases"
+                )
+                val changelog = json.optString("changelog", "A new ExamPro APK is available.")
+
+                runOnUiThread {
+                    if (remoteCode > currentCode) {
+                        AlertDialog.Builder(this)
+                            .setTitle("Update Available ($remoteName)")
+                            .setMessage(changelog)
+                            .setPositiveButton("Download APK") { _, _ ->
+                                openExternal(Uri.parse(apkUrl))
+                            }
+                            .setNegativeButton("Later", null)
+                            .show()
+                    } else {
+                        Toast.makeText(this, "ExamPro is up to date", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Could not check for updates", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
     }
 
     private fun getCacheSizeLabel(): String {

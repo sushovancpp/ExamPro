@@ -1,0 +1,6 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/app-debug.apk",
+  "changelog": "Added Settings sheet, Bengali translation, cache sync, and update checker."
+}
