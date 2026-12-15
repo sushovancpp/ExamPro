@@ -6,11 +6,11 @@
       "title": "WB Clerkship",
       "subtitle": "Study Hub & Daily Routine",
       "resources": [
-        { "title": "Synonym & Antonyms", "url": "exams/wb-clerkship/synonyms-antonyms.html", "type": "html" },
-        { "title": "Articles & Prepositions", "url": "exams/wb-clerkship/articles-prepositions.html", "type": "html" },
-        { "title": "GK / GS (BOOK)", "url": "exams/wb-clerkship/gk-gs.html", "type": "html" },
-        { "title": "Current Affairs", "url": "exams/wb-clerkship/current-affairs.html", "type": "html" },
-        { "title": "Routine V2", "url": "exams/wb-clerkship/routine-v2.html", "type": "html" },
+        { "title": "Synonym & Antonyms", "url": "exams/wb-clerkship/Synonyms_Antonyms.html", "type": "html" },
+        { "title": "Articles & Prepositions", "url": "exams/wb-clerkship/Articles_Prepositions.html", "type": "html" },
+        { "title": "GK / GS (BOOK)", "url": "exams/wb-clerkship/GK%20%26%20GS.html", "type": "html" },
+        { "title": "Current Affairs", "url": "exams/wb-clerkship/Current%20Affairs.html", "type": "html" },
+        { "title": "Routine V2", "url": "exams/wb-clerkship/ROUTINE1.html", "type": "html" },
         { "title": "DAILY MOCK", "url": "exams/wb-clerkship/dmock.html", "type": "html" }
       ],
       "routine": [
@@ -38,12 +38,14 @@
       "title": "IT Pack",
       "subtitle": "IBPS SO IT Officer Prep",
       "resources": [
-        { "title": "IT 30", "url": "exams/ibps-so-it/ibps-so-it.html", "type": "html" },
-        { "title": "IT BOOK", "url": "exams/ibps-so-it/book-so-it.html", "type": "html" },
-        { "title": "English 30", "url": "exams/ibps-so-it/english-mock.html", "type": "html" },
-        { "title": "Mock By Claude", "url": "exams/ibps-so-it/mock-claude.html", "type": "html" },
-        { "title": "Mock By ChatGPT", "url": "exams/ibps-so-it/mock-chatgpt.html", "type": "html" },
-        { "title": "Mock Essay", "url": "exams/ibps-so-it/essay.pdf", "type": "pdf" },
+        { "title": "IT 30", "url": "exams/ibps-so-it/IBPS_SO_IT.HTML", "type": "html" },
+        { "title": "IT BOOK", "url": "exams/ibps-so-it/BOOK_SO_IT.html", "type": "html" },
+        { "title": "English 30", "url": "exams/ibps-so-it/English_Mock.html", "type": "html" },
+        { "title": "English Hard Quiz", "url": "exams/ibps-so-it/english_hard_quiz.html", "type": "html" },
+        { "title": "Mock By Claude", "url": "exams/ibps-so-it/IBPS_SO_IT_Claude.html", "type": "html" },
+        { "title": "Mock By ChatGPT", "url": "exams/ibps-so-it/IBPS_SO_IT_ChatGPT.html", "type": "html" },
+        { "title": "Mock Essay", "url": "exams/ibps-so-it/Essay.pdf", "type": "pdf" },
+        { "title": "Mock Essay 1", "url": "exams/ibps-so-it/Essay1.pdf", "type": "pdf" },
         { "title": "IT YT", "url": "https://www.youtube.com/feed/playlists", "type": "external" }
       ],
       "routine": []
