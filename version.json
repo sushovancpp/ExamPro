@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/app-debug.apk",
-  "changelog": "Added Settings sheet, Bengali translation, cache sync, and update checker."
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
+  "changelog": "v1.2.0: Named release APK output ExamPro.apk, upgraded compileSdk to 37, enabled CI release permissions, and polished Settings controls (Bengali translation, Desktop mode, Keep Screen On, Text Size A-/A+, Find in Page, Cache Sync, and Update Checker)."
 }
