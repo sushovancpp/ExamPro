@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6.0",
+  "versionCode": 8,
+  "versionName": "1.7.0",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v1.6.0: Added subtle bottom 'Build by Sushovan' watermark during loading and rolled out version 1.6.0."
+  "changelog": "v1.7.0: Trimmed splash animation to under 3 seconds while keeping the bottom 'Build by Sushovan' watermark and in-app updater."
 }

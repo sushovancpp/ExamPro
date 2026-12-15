@@ -375,29 +375,29 @@ class MainActivity : AppCompatActivity() {
             webView.scaleX = 0.97f
             webView.scaleY = 0.97f
 
-            // Phase 1 (~1.35s): letters spring in one after another, underline sweeps out
+            // Phase 1 (~0.82s): letters spring in, watermark fades in, underline sweeps out
             val phase1Anims = mutableListOf<Animator>()
             letterViews.forEachIndexed { idx, (tv, _) ->
                 phase1Anims += AnimatorSet().apply {
                     playTogether(
-                        ObjectAnimator.ofFloat(tv, View.ALPHA, 0f, 1f).setDuration(420),
+                        ObjectAnimator.ofFloat(tv, View.ALPHA, 0f, 1f).setDuration(240),
                         ObjectAnimator.ofFloat(tv, View.TRANSLATION_Y, dp(14).toFloat(), 0f).apply {
-                            duration = 540
+                            duration = 280
                             interpolator = OvershootInterpolator(1.8f)
                         }
                     )
-                    startDelay = idx * 100L
+                    startDelay = idx * 40L
                 }
             }
             phase1Anims += ObjectAnimator.ofFloat(watermark, View.ALPHA, 0f, 1f).apply {
-                duration = 600; startDelay = 300
+                duration = 240; startDelay = 120
             }
             phase1Anims += ObjectAnimator.ofFloat(underline, View.SCALE_X, 0f, 1f).apply {
-                duration = 950; startDelay = 400; interpolator = DecelerateInterpolator(2f)
+                duration = 420; startDelay = 140; interpolator = DecelerateInterpolator(2f)
             }
             val phase1 = AnimatorSet().apply { playTogether(phase1Anims) }
 
-            // Phase 2 (~1.6s): holds EXAMPRO briefly, then E and P glide together into "EP"
+            // Phase 2 (~0.92s): brief hold, then X A M R O drop out and E + P slide into "EP"
             val core = letterViews.filter { it.second }.map { it.first }
             val rowW = wordRow.width.toFloat()
             val gap = dp(3).toFloat()
@@ -412,48 +412,48 @@ class MainActivity : AppCompatActivity() {
             letterViews.filter { !it.second }.forEachIndexed { i, (tv, _) ->
                 phase2Anims += AnimatorSet().apply {
                     playTogether(
-                        ObjectAnimator.ofFloat(tv, View.ALPHA, 1f, 0f).setDuration(450),
-                        ObjectAnimator.ofFloat(tv, View.TRANSLATION_Y, 0f, dp(18).toFloat()).setDuration(520),
-                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 0.7f).setDuration(520),
-                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 0.7f).setDuration(520)
+                        ObjectAnimator.ofFloat(tv, View.ALPHA, 1f, 0f).setDuration(220),
+                        ObjectAnimator.ofFloat(tv, View.TRANSLATION_Y, 0f, dp(18).toFloat()).setDuration(240),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 0.7f).setDuration(240),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 0.7f).setDuration(240)
                     )
-                    startDelay = i * 45L
+                    startDelay = i * 20L
                 }
             }
             listOf(e to (eTarget - eCenter), p to (pTarget - pCenter)).forEach { (tv, dx) ->
                 phase2Anims += AnimatorSet().apply {
                     playTogether(
                         ObjectAnimator.ofFloat(tv, View.TRANSLATION_X, 0f, dx).apply {
-                            duration = 750; interpolator = AccelerateDecelerateInterpolator()
+                            duration = 480; interpolator = AccelerateDecelerateInterpolator()
                         },
-                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 1.2f).setDuration(750),
-                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 1.2f).setDuration(750)
+                        ObjectAnimator.ofFloat(tv, View.SCALE_X, 1f, 1.2f).setDuration(480),
+                        ObjectAnimator.ofFloat(tv, View.SCALE_Y, 1f, 1.2f).setDuration(480)
                     )
-                    startDelay = 180
+                    startDelay = 80
                 }
             }
             phase2Anims += ObjectAnimator.ofFloat(underline, View.SCALE_X, 1f, 0.35f).apply {
-                duration = 750; startDelay = 180
+                duration = 480; startDelay = 80
             }
             val phase2 = AnimatorSet().apply {
                 playTogether(phase2Anims)
-                startDelay = 650
+                startDelay = 220
             }
 
-            // Phase 3 (~2.65s): holds "EP" + "Build by Sushovan" for 2000ms, then fades out
+            // Phase 3 (~1.11s): holds "EP" + "Build by Sushovan" for 750ms, then fades out (~2.85s total)
             val reveal = AnimatorSet().apply {
                 playTogether(
-                    ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f).setDuration(550),
-                    ObjectAnimator.ofFloat(splash, View.SCALE_X, 1f, 1.08f).setDuration(550),
-                    ObjectAnimator.ofFloat(splash, View.SCALE_Y, 1f, 1.08f).setDuration(550),
+                    ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f).setDuration(360),
+                    ObjectAnimator.ofFloat(splash, View.SCALE_X, 1f, 1.08f).setDuration(360),
+                    ObjectAnimator.ofFloat(splash, View.SCALE_Y, 1f, 1.08f).setDuration(360),
                     ObjectAnimator.ofFloat(webView, View.SCALE_X, 0.97f, 1f).apply {
-                        duration = 650; interpolator = DecelerateInterpolator(2f)
+                        duration = 360; interpolator = DecelerateInterpolator(2f)
                     },
                     ObjectAnimator.ofFloat(webView, View.SCALE_Y, 0.97f, 1f).apply {
-                        duration = 650; interpolator = DecelerateInterpolator(2f)
+                        duration = 360; interpolator = DecelerateInterpolator(2f)
                     }
                 )
-                startDelay = 2000
+                startDelay = 750
             }
 
             AnimatorSet().apply {
@@ -1504,9 +1504,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "1.6.0"
+            info.versionName ?: "1.7.0"
         } catch (_: Exception) {
-            "1.6.0"
+            "1.7.0"
         }
     }
 
