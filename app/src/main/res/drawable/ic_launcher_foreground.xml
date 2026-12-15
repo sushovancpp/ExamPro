@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle Minimalist Squircle Frame -->
+    <path
+        android:pathData="M34,20 H74 C81.7,20 88,26.3 88,34 V74 C88,81.7 81.7,88 74,88 H34 C26.3,88 20,81.7 20,74 V34 C20,26.3 26.3,20 34,20 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#27272A"
+        android:fillColor="#09090B" />
+
+    <!-- Stylized Geometric E (detached crisp horizontal bars) -->
+    <path
+        android:pathData="M31,37 H51 V42.5 H31 Z M31,51.25 H47 V56.75 H31 Z M31,65.5 H51 V71 H31 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Stylized Geometric P (sharp architectural stem & bowl) -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M56.5,37 H68 C74.2,37 78,40.8 78,46.8 C78,52.8 74.2,56.6 68,56.6 H62 V71 H56.5 Z M62,42.3 V51.3 H67.4 C70.6,51.3 72.4,49.6 72.4,46.8 C72.4,44 70.6,42.3 67.4,42.3 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Subtle Minimalist Accent Dot -->
+    <path
+        android:pathData="M73.5,67.5 A3,3 0 1,1 73.49,67.5 Z"
+        android:fillColor="#71717A" />
+</vector>
