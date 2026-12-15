@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "2.0.1",
-  "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v2.0.1: Rewrote MainActivity.kt to fix Desktop Mode viewport scaling and Bengali translation."
+  "versionCode": 12,
+  "versionName": "3.0.0",
+  "apkUrl": "https://exampromax.vercel.app/ExamPro.apk",
+  "changelog": "v2.0.3: Host update metadata and APK via Vercel so OTA updates work with a private GitHub repository."
 }

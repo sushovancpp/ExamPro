@@ -58,6 +58,22 @@ jobs:
           name: ExamPro-apk
           path: dist/ExamPro.apk
 
+      - name: Publish ExamPro.apk to Vercel Root on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          cp dist/ExamPro.apk ExamPro.apk
+          git add ExamPro.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): publish ExamPro.apk for $TAG_NAME [skip ci]"
+            git push origin main
+          fi
+
       - name: Publish GitHub Release on Tag
         if: startsWith(github.ref, 'refs/tags/v')
         env:

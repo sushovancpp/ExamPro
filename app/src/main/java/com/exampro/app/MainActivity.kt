@@ -62,8 +62,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val HOME_URL = "https://exampromax.vercel.app/"
-        private const val VERSION_JSON_URL =
-            "https://raw.githubusercontent.com/sushovancpp/ExamPro/main/version.json"
+        private const val VERSION_JSON_URL = "https://exampromax.vercel.app/version.json"
 
         private const val PREFS_NAME = "exampro_prefs"
         private const val KEY_IGNORED_VERSION = "ignored_version_code"
@@ -1624,9 +1623,9 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName ?: "2.0.2"
+            info.versionName ?: "2.0.3"
         } catch (_: Exception) {
-            "2.0.2"
+            "2.0.3"
         }
     }
 
