@@ -563,7 +563,16 @@ class MainActivity : AppCompatActivity() {
                     host.contains("translate.googleapis.com")
                 ) {
                     // Use THIS page's own settings for the page that is about to load
-                    if (mainFrame) applyPageSettings(url, allowReload = false)
+                    if (mainFrame) {
+                        val switchesAgent = pageGetBool(FIELD_DESKTOP, url) != usingDesktopUa
+                        applyPageSettings(url, allowReload = false)
+                        if (switchesAgent && view != null) {
+                            // Desktop <-> mobile: restart this navigation so it really loads
+                            // with the new user agent, instead of relying on the in-flight one.
+                            view.loadUrl(url)
+                            return true
+                        }
+                    }
                     return false
                 }
 
@@ -660,6 +669,23 @@ class MainActivity : AppCompatActivity() {
     private fun pageSetZoom(url: String?, value: Int) {
         val key = "$FIELD_ZOOM|${pageKeyOf(url)}"
         pagePrefs.edit().apply { if (value == 100) remove(key) else putInt(key, value) }.apply()
+    }
+
+    /** Back: set up the previous page's settings (e.g. desktop vs mobile) before it loads. */
+    private fun goBackWithPageSettings() {
+        val list = webView.copyBackForwardList()
+        val previous = list.getItemAtIndex(list.currentIndex - 1)?.url
+        if (previous != null) applyPageSettings(previous, allowReload = false)
+        webView.goBack()
+    }
+
+    private fun goBackOrHome() {
+        if (webView.canGoBack()) {
+            goBackWithPageSettings()
+        } else {
+            applyPageSettings(HOME_URL, allowReload = false)
+            webView.loadUrl(HOME_URL)
+        }
     }
 
     private fun applyKeepScreenOn(url: String?) {
@@ -864,7 +890,7 @@ class MainActivity : AppCompatActivity() {
                 setPadding(dp(14), dp(7), dp(16), dp(7))
                 pressable(0.94f)
                 setOnClickListener {
-                    if (webView.canGoBack()) webView.goBack() else webView.loadUrl(HOME_URL)
+                    goBackOrHome()
                 }
             }
 
@@ -1678,7 +1704,7 @@ class MainActivity : AppCompatActivity() {
                     return
                 }
                 if (webView.canGoBack()) {
-                    webView.goBack()
+                    goBackWithPageSettings()
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()

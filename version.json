@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "3.0.1",
+  "versionCode": 14,
+  "versionName": "3.1.0",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v3.0.1: Display settings apply per page, text size up to 250%."
+  "changelog": "v3.0.2: Display settings apply per page, text size up to 250%."
 }
