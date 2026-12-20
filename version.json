@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "2.0.1",
+  "versionCode": 12,
+  "versionName": "3.0.1",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "v2.0.1: Rewrote MainActivity.kt to fix Desktop Mode viewport scaling and Bengali translation."
+  "changelog": "v3.0.1: Display settings apply per page, text size up to 250%."
 }

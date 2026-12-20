@@ -67,10 +67,11 @@ class MainActivity : AppCompatActivity() {
 
         private const val PREFS_NAME = "exampro_prefs"
         private const val KEY_IGNORED_VERSION = "ignored_version_code"
-        private const val KEY_DESKTOP_MODE = "desktop_mode"
-        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
-        private const val KEY_TEXT_ZOOM = "text_zoom"
-        private const val KEY_TRANSLATE_BN = "translate_bn"
+        private const val PAGE_PREFS_NAME = "exampro_page_prefs"
+        private const val FIELD_DESKTOP = "desktop"
+        private const val FIELD_KEEP_SCREEN_ON = "keep_on"
+        private const val FIELD_ZOOM = "zoom"
+        private const val FIELD_TRANSLATE_BN = "bn"
 
         private const val TAG_SPLASH = "launch_splash_overlay"
         private const val TAG_SETTINGS = "settings_sheet_overlay"
@@ -101,6 +102,13 @@ class MainActivity : AppCompatActivity() {
     private var chromeIsHome: Boolean? = null
 
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
+
+    // Per-page display settings (text size, desktop mode, translate, keep screen on).
+    // Stored separately from the global prefs, one entry per page.
+    private val pagePrefs by lazy { getSharedPreferences(PAGE_PREFS_NAME, MODE_PRIVATE) }
+
+    // Which user-agent the WebView is currently using (so we only reload when it must change)
+    private var usingDesktopUa = false
 
     // ───────────────────────────── Lifecycle ─────────────────────────────
 
@@ -176,9 +184,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        applyKeepScreenOn(webView.url)
         val apk = pendingApkFile
         if (apk != null && apk.exists() && canInstallApks()) {
             pendingApkFile = null
@@ -504,7 +510,7 @@ class MainActivity : AppCompatActivity() {
             builtInZoomControls = true
             displayZoomControls = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
+            textZoom = 100
         }
 
         val cookieManager = CookieManager.getInstance()
@@ -541,9 +547,11 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 val uri = request?.url ?: return false
                 val url = uri.toString()
+                val mainFrame = request?.isForMainFrame ?: true
 
                 if (url.lowercase(Locale.ROOT).endsWith(".pdf")) {
                     val viewerUrl = "https://docs.google.com/gview?embedded=true&url=${Uri.encode(url)}"
+                    applyPageSettings(viewerUrl, allowReload = false)
                     view?.loadUrl(viewerUrl)
                     return true
                 }
@@ -554,6 +562,8 @@ class MainActivity : AppCompatActivity() {
                     host.contains("translate.google.com") ||
                     host.contains("translate.googleapis.com")
                 ) {
+                    // Use THIS page's own settings for the page that is about to load
+                    if (mainFrame) applyPageSettings(url, allowReload = false)
                     return false
                 }
 
@@ -568,6 +578,8 @@ class MainActivity : AppCompatActivity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 view?.animate()?.alpha(0.9f)?.setDuration(100)?.start()
+                // Covers back/forward and redirects, where shouldOverrideUrlLoading isn't called
+                applyPageSettings(url, allowReload = true)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -576,10 +588,10 @@ class MainActivity : AppCompatActivity() {
                 updateNavigationChrome(url)
                 stripTimePillStyling(view)
 
-                if (prefs.getBoolean(KEY_DESKTOP_MODE, false)) {
+                if (pageGetBool(FIELD_DESKTOP, url)) {
                     injectDesktopViewport(view)
                 }
-                if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) {
+                if (pageGetBool(FIELD_TRANSLATE_BN, url)) {
                     injectBengaliTranslation(view)
                 }
             }
@@ -614,19 +626,71 @@ class MainActivity : AppCompatActivity() {
     // ───────────────────────────── Desktop Mode & Bengali Translation ─────────────────────────────
 
     private fun applySavedPreferences() {
-        applyDesktopMode(prefs.getBoolean(KEY_DESKTOP_MODE, false), reload = false)
-        if (prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)) {
+        // Nothing is global any more: apply the settings of the page we are about to open.
+        applyPageSettings(HOME_URL, allowReload = false)
+    }
+
+    // ───────────────────────────── Per-page settings ─────────────────────────────
+
+    /** Identifies a page. Query string and #fragment are ignored, so each page keeps its own settings. */
+    private fun pageKeyOf(url: String?): String {
+        val raw = url?.takeIf { it.isNotBlank() } ?: HOME_URL
+        val uri = Uri.parse(raw)
+        val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
+        // PDFs open inside Google's viewer: identify them by the PDF they show
+        if (host.contains("docs.google.com")) {
+            val inner = uri.getQueryParameter("url")
+            if (!inner.isNullOrBlank()) return "pdf:" + inner.substringBefore('#')
+        }
+        val path = (uri.path ?: "/").trimEnd('/').ifEmpty { "/" }
+        return host + path
+    }
+
+    private fun pageGetBool(field: String, url: String?): Boolean =
+        pagePrefs.getBoolean("$field|${pageKeyOf(url)}", false)
+
+    private fun pageSetBool(field: String, url: String?, value: Boolean) {
+        val key = "$field|${pageKeyOf(url)}"
+        pagePrefs.edit().apply { if (value) putBoolean(key, true) else remove(key) }.apply()
+    }
+
+    private fun pageGetZoom(url: String?): Int =
+        pagePrefs.getInt("$FIELD_ZOOM|${pageKeyOf(url)}", 100)
+
+    private fun pageSetZoom(url: String?, value: Int) {
+        val key = "$FIELD_ZOOM|${pageKeyOf(url)}"
+        pagePrefs.edit().apply { if (value == 100) remove(key) else putInt(key, value) }.apply()
+    }
+
+    private fun applyKeepScreenOn(url: String?) {
+        if (pageGetBool(FIELD_KEEP_SCREEN_ON, url)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        webView.settings.textZoom = prefs.getInt(KEY_TEXT_ZOOM, 100)
-        if (prefs.getBoolean(KEY_TRANSLATE_BN, false)) {
-            setBengaliCookie(enabled = true)
+    }
+
+    /**
+     * Applies the saved settings of [url] to the WebView.
+     * Text size, keep-screen-on and the translate cookie change instantly.
+     * Desktop mode is a user-agent switch, so it only takes effect on the next load:
+     * when called before a load starts ([allowReload] = false) nothing more is needed,
+     * and when the page is already loading with the wrong agent we reload it once.
+     */
+    private fun applyPageSettings(url: String?, allowReload: Boolean) {
+        webView.settings.textZoom = pageGetZoom(url)
+        applyKeepScreenOn(url)
+        setBengaliCookie(pageGetBool(FIELD_TRANSLATE_BN, url))
+
+        val wantDesktop = pageGetBool(FIELD_DESKTOP, url)
+        if (wantDesktop != usingDesktopUa) {
+            applyDesktopMode(wantDesktop, reload = false)
+            if (allowReload) webView.post { webView.reload() }
         }
     }
 
     private fun applyDesktopMode(enabled: Boolean, reload: Boolean) {
+        usingDesktopUa = enabled
         webView.settings.userAgentString = if (enabled) DESKTOP_UA else defaultUserAgent
         webView.settings.useWideViewPort = true
         webView.settings.loadWithOverviewMode = true
@@ -932,7 +996,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildStepper(): LinearLayout {
         val valueView = TextView(this).apply {
-            text = "${prefs.getInt(KEY_TEXT_ZOOM, 100)}%"
+            text = "${pageGetZoom(webView.url)}%"
             setTextColor(Color.parseColor(C_MUTED))
             textSize = 13f
             gravity = Gravity.CENTER
@@ -940,8 +1004,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun step(delta: Int) {
-            val next = (prefs.getInt(KEY_TEXT_ZOOM, 100) + delta).coerceIn(80, 150)
-            prefs.edit().putInt(KEY_TEXT_ZOOM, next).apply()
+            val page = webView.url
+            val next = (pageGetZoom(page) + delta).coerceIn(80, 250)
+            pageSetZoom(page, next)
             webView.settings.textZoom = next
             valueView.text = "$next%"
             valueView.animate().cancel()
@@ -1085,13 +1150,22 @@ class MainActivity : AppCompatActivity() {
                 textSize = 12.5f
                 setPadding(0, dp(2), 0, 0)
             })
+            addView(TextView(this@MainActivity).apply {
+                text = "Display settings apply to this page only"
+                setTextColor(Color.parseColor(C_MUTED))
+                textSize = 12.5f
+                setPadding(0, dp(4), 0, dp(6))
+            })
         }
 
+        // These four settings belong to the page that is open right now
+        val pageUrl = webView.url
+
         val translateRow = buildToggleRow(
-            "Translate to Bengali", "Uses Google Translate on pages",
-            prefs.getBoolean(KEY_TRANSLATE_BN, false)
+            "Translate to Bengali", "Uses Google Translate on this page",
+            pageGetBool(FIELD_TRANSLATE_BN, pageUrl)
         ) { next ->
-            prefs.edit().putBoolean(KEY_TRANSLATE_BN, next).apply()
+            pageSetBool(FIELD_TRANSLATE_BN, pageUrl, next)
             if (next) {
                 setBengaliCookie(enabled = true)
                 injectBengaliTranslation(webView)
@@ -1101,20 +1175,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         val desktopRow = buildToggleRow(
-            "Desktop Mode", "Request the full desktop layout",
-            prefs.getBoolean(KEY_DESKTOP_MODE, false)
+            "Desktop Mode", "Full desktop layout on this page",
+            pageGetBool(FIELD_DESKTOP, pageUrl)
         ) { next ->
-            prefs.edit().putBoolean(KEY_DESKTOP_MODE, next).apply()
+            pageSetBool(FIELD_DESKTOP, pageUrl, next)
             applyDesktopMode(next, reload = true)
         }
 
         val keepScreenRow = buildToggleRow(
-            "Keep Screen On", "Prevent the display from sleeping",
-            prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+            "Keep Screen On", "Keep the display awake on this page",
+            pageGetBool(FIELD_KEEP_SCREEN_ON, pageUrl)
         ) { next ->
-            prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, next).apply()
-            if (next) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            pageSetBool(FIELD_KEEP_SCREEN_ON, pageUrl, next)
+            applyKeepScreenOn(pageUrl)
         }
 
         val textSizeRow = buildRow("Text Size", null, buildStepper(), null)
