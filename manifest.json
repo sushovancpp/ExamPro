@@ -1,0 +1,11 @@
+{
+  "name": "ExamPro",
+  "short_name": "ExamPro",
+  "description": "Study hub for government and bank exam prep",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}
