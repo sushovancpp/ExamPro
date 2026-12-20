@@ -9,8 +9,10 @@
         { "title": "Articles & Prepositions", "url": "exams/wb-clerkship/Articles_Prepositions.html", "type": "html" },
         { "title": "GK / GS (BOOK)", "url": "exams/wb-clerkship/GK%20%26%20GS.html", "type": "html" },
         { "title": "Current Affairs", "url": "exams/wb-clerkship/Current%20Affairs.html", "type": "html" },
-        { "title": "Routine V2", "url": "exams/wb-clerkship/ROUTINE1.html", "type": "html" },
-        { "title": "DAILY MOCK", "url": "exams/wb-clerkship/dmock.html", "type": "html" }
+        { "title": "Subject Wise Revision", "url": "exams/wb-clerkship/SubjectWiseRevision.html", "type": "html" },
+        { "title": "Daily Mock", "url": "exams/wb-clerkship/dmock.html", "type": "html" },
+        { "title": "Quiz", "url": "exams/wb-clerkship/Quiz.html", "type": "html" },
+        { "title": "Subject Wise Test", "url": "exams/wb-clerkship/SubjectWiseTest.html", "type": "html" }
       ],
       "routine": []
     },
