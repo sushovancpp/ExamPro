@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>block_5</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 5 — Ancient India &amp; Ancient–Medieval Bengal History Quiz</h1>
+      <div class="header-sub">8 Sub-Blocks · 20 Questions Each · 160 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 160 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 8 Sub-Blocks (160 MCQs)</option>
+        <option value="s1">1. Prehistoric Sites & Indus Valley Civilization (c. 2500–1750 BCE) (20)</option>
+        <option value="s2">2. Vedic Age (1500–600 BCE) & 16 Mahajanapadas (20)</option>
+        <option value="s3">3. Buddhism & Jainism — Life Events, Councils, Texts & Doctrines (20)</option>
+        <option value="s4">4. Mauryan Empire (322–185 BCE) & Post-Mauryan Dynasties (20)</option>
+        <option value="s5">5. Gupta Empire (319–550 CE — "Golden Age of India") (20)</option>
+        <option value="s6">6. Harshavardhana & Major South Indian Kingdoms (Pallavas, Chalukyas, Cholas) (20)</option>
+        <option value="s7">7. Chronological Master Table of Ancient & Medieval Bengal (20)</option>
+        <option value="s8">8. Independent Nawabs of Bengal (1717–1765) (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search Indus Valley, Vedas, Ashoka, Guptas, Cholas, Palas, Senas, or Bengal Nawabs...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. Prehistoric Sites & Indus Valley Civilization (c. 2500–1750 BCE)"}, {"id": "s2", "title": "2. Vedic Age (1500–600 BCE) & 16 Mahajanapadas"}, {"id": "s3", "title": "3. Buddhism & Jainism — Life Events, Councils, Texts & Doctrines"}, {"id": "s4", "title": "4. Mauryan Empire (322–185 BCE) & Post-Mauryan Dynasties"}, {"id": "s5", "title": "5. Gupta Empire (319–550 CE — \"Golden Age of India\")"}, {"id": "s6", "title": "6. Harshavardhana & Major South Indian Kingdoms (Pallavas, Chalukyas, Cholas)"}, {"id": "s7", "title": "7. Chronological Master Table of Ancient & Medieval Bengal"}, {"id": "s8", "title": "8. Independent Nawabs of Bengal (1717–1765)"}];
+  const MCQS = [{"s": "s1", "q": "Which prehistoric rock-shelter site in Madhya Pradesh (a UNESCO World Heritage Site) is famous for Paleolithic and Mesolithic cave paintings?", "o": ["Burzahom", "Inamgaon", "Mehrgarh", "Bhimbetka"], "a": 3, "e": "Bhimbetka (Raisen district, MP, discovered by V. S. Wakankar in 1957) contains India's richest prehistoric rock art."}, {"s": "s1", "q": "At which Neolithic site in Kashmir was evidence of pit-dwellings and dogs buried alongside their human masters discovered?", "o": ["Burzahom", "Daojali Hading", "Chirand", "Koldihwa"], "a": 0, "e": "Burzahom (near Srinagar, J&K) is renowned for subterranean pit-dwellings and dog burials with human skeletons."}, {"s": "s1", "q": "Which Neolithic site in Balochistan (Pakistan) provides the earliest known evidence of wheat/barley agriculture and settled village life in the Indian subcontinent (c. 7000 BCE)?", "o": ["Lothal", "Mehrgarh", "Harappa", "Kalibangan"], "a": 1, "e": "Mehrgarh (Bolan Pass) is the earliest known Neolithic farming settlement in South Asia; Koldihwa (UP) shows early rice cultivation."}, {"s": "s1", "q": "Who excavated Harappa (on the Ravi River) in 1921, leading to the formal discovery of the Indus Valley Civilization?", "o": ["R. D. Banerji", "S. R. Rao", "B. B. Lal", "Daya Ram Sahni"], "a": 3, "e": "Daya Ram Sahni excavated Harappa in 1921, and R. D. Banerji excavated Mohenjodaro in 1922 under ASI Director-General Sir John Marshall."}, {"s": "s1", "q": "Which Indus Valley site is known as the 'Mound of the Dead' and yielded the Great Bath, Great Granary, and Bronze Dancing Girl?", "o": ["Banawali", "Mohenjodaro", "Chanhudaro", "Harappa"], "a": 1, "e": "Mohenjodaro (Sindh, on the Indus River) contained the Great Bath, Assembly Hall, Bearded Priest steatite statue, and Bronze Dancing Girl."}, {"s": "s1", "q": "Which Harappan site in Gujarat (on the Bhogava River) is famous for the world's earliest known tidal brick dockyard?", "o": ["Surkotada", "Rangpur", "Lothal", "Dholavira"], "a": 2, "e": "Lothal (excavated by S. R. Rao) was the premier Harappan port town featuring a brick dockyard, bead-making factory, and fire altars."}, {"s": "s1", "q": "Which Harappan site in the Rann of Kutch (Gujarat) was inscribed as a UNESCO World Heritage Site in 2021 and is famous for its unique 3-tier town division and water reservoirs?", "o": ["Rakhigarhi", "Dholavira", "Lothal", "Kalibangan"], "a": 1, "e": "Dholavira (discovered by J. P. Joshi, excavated by R. S. Bisht) had a Citadel, Middle Town, Lower Town, massive water reservoirs, and a 10-sign signboard."}, {"s": "s1", "q": "Evidence of the earliest known ploughed agricultural field (furrow marks) in the Harappan world was found at:", "o": ["Chanhudaro", "Alamgirpur", "Kalibangan (Rajasthan)", "Harappa"], "a": 2, "e": "Kalibangan ('Black Bangles', on the Ghaggar River) yielded ploughed fields, fire altars, and camel bones."}, {"s": "s1", "q": "Which is the ONLY major Indus Valley city discovered WITHOUT a fortified citadel?", "o": ["Ropar", "Lothal", "Mohenjodaro", "Chanhudaro"], "a": 3, "e": "Chanhudaro (Sindh, excavated by N. G. Majumdar) lacked a citadel and was a major craft/bead-making center."}, {"s": "s1", "q": "Which metal was COMPLETELY UNKNOWN to the people of the Indus Valley Civilization?", "o": ["Bronze", "Iron", "Gold", "Copper"], "a": 1, "e": "IVC was a Bronze Age civilization (copper + tin = bronze); iron appeared in India only in the Later Vedic period (~1000 BCE)."}, {"s": "s1", "q": "Which is the largest Indus Valley Civilization site discovered within present-day India (in Haryana)?", "o": ["Kalibangan", "Lothal", "Dholavira", "Rakhigarhi"], "a": 3, "e": "Rakhigarhi (Hisar district, Haryana) is the largest Harappan site in India."}, {"s": "s1", "q": "At which Harappan site in Gujarat were the only widely cited remains of horse bones found?", "o": ["Surkotada", "Banawali", "Chanhudaro", "Ropar"], "a": 0, "e": "Surkotada (Kutch, Gujarat) yielded horse bone remains; horses were otherwise not a central feature of Harappan culture."}, {"s": "s1", "q": "Which four animals surround the seated yogic figure on the famous Pashupati Mahadeva (Proto-Shiva) seal from Mohenjodaro?", "o": ["Bull, Camel, Goat, Sheep", "Elephant, Lion, Horse, Bull", "Lion, Cow, Horse, Dog", "Elephant, Tiger, Rhinoceros, Buffalo (with two deer below)"], "a": 3, "e": "The Pashupati seal shows Elephant, Tiger, Rhino, and Buffalo around the deity, with two deer/antelopes beneath the throne (no cow or lion)."}, {"s": "s1", "q": "What were the northernmost and southernmost boundary sites of the Indus Valley Civilization, respectively?", "o": ["Ropar and Lothal", "Harappa and Mohenjodaro", "Manda (J&K) and Daimabad (Maharashtra)", "Sutkagendor and Alamgirpur"], "a": 2, "e": "IVC boundaries: North = Manda (J&K), South = Daimabad (Maharashtra), East = Alamgirpur (UP), West = Sutkagendor (Makran, Balochistan)."}, {"s": "s1", "q": "The Indus Valley script, still undeciphered, is best described as:", "o": ["Brahmi", "Alphabetic left-to-right", "Pictographic and Boustrophedon (alternating right-to-left and left-to-right)", "Cuneiform"], "a": 2, "e": "Harappan seals use ~400–600 pictographic signs typically written right-to-left on the first line and left-to-right on the second (boustrophedon)."}, {"s": "s1", "q": "Which material was primarily used to make the majority of Harappan square seals?", "o": ["Iron", "Granite", "Marble", "Steatite (soft soapstone)"], "a": 3, "e": "Most Harappan seals were carved from Steatite and fired to harden; the unicorn-like one-horned bull is the most common motif."}, {"s": "s1", "q": "In ancient Mesopotamian (Sumerian) cuneiform records, the Indus Valley region was referred to as:", "o": ["Dilmun", "Kamboja", "Meluha", "Magan"], "a": 2, "e": "Mesopotamian texts called the Indus region 'Meluha', Bahrain 'Dilmun', and Oman 'Magan'."}, {"s": "s1", "q": "Which crops were the Harappans the VERY FIRST in the world to cultivate and export (called 'Sindon' by the Greeks)?", "o": ["Maize", "Cotton", "Coffee", "Tea"], "a": 1, "e": "Harappans were the earliest known growers of cotton; Greeks named cotton 'Sindon' after Sindh/Indus."}, {"s": "s1", "q": "Which Chalcolithic site in West Bengal (Bardhaman district, on the Ajay River) is famous for black-and-red ware pottery?", "o": ["Pandu Rajar Dhibi", "Chandraketugarh", "Tamralipti", "Bangarh"], "a": 0, "e": "Pandu Rajar Dhibi (Purba Bardhaman) is West Bengal's premier Chalcolithic (Copper-Stone Age) archaeological site."}, {"s": "s1", "q": "Standard Harappan weights used in trade followed which mathematical progression?", "o": ["Random stones", "Multiples of 12", "Multiples of 10", "Binary and multiples of 16 (1, 2, 4, 8, 16, 32, 64...)"], "a": 3, "e": "Cubical chert weights followed binary ratios (1:2:4:8:16) — the 16-based ratio survived in India's traditional 16-anna rupee system!"}, {"s": "s2", "q": "Which is the oldest of the four Vedas, containing 1,028 hymns (Suktas) divided into 10 Mandalas?", "o": ["Rigveda", "Atharvaveda", "Yajurveda", "Samaveda"], "a": 0, "e": "The Rigveda (c. 1500–1000 BCE) is the oldest Veda; its 3rd Mandala contains the Gayatri Mantra (by Vishwamitra) and 10th Mandala has the Purusha Sukta."}, {"s": "s2", "q": "Which Veda is known as the 'Book of Chants' and is regarded as the origin of Indian classical music?", "o": ["Yajurveda", "Rigveda", "Samaveda", "Atharvaveda"], "a": 2, "e": "Samaveda sets Rigvedic hymns to musical melodies; Yajurveda deals with sacrificial rituals; Atharvaveda deals with charms, spells, and Ayurveda."}, {"s": "s2", "q": "India's national motto 'Satyameva Jayate' (Truth Alone Triumphs) is taken from which Upanishad?", "o": ["Brihadaranyaka Upanishad", "Chandogya Upanishad", "Katha Upanishad", "Mundaka Upanishad"], "a": 3, "e": "'Satyameva Jayate' appears in the Mundaka Upanishad; there are 108 traditional Upanishads ('Vedanta')."}, {"s": "s2", "q": "Who was the most frequently praised deity in the Rigveda (with ~250 hymns, called 'Purandara' or breaker of forts)?", "o": ["Varuna", "Prajapati", "Indra", "Agni"], "a": 2, "e": "Indra (250 hymns) was supreme in the Early Vedic period, followed by Agni (~200 hymns) and Varuna; in the Later Vedic period, Prajapati, Vishnu, and Rudra rose."}, {"s": "s2", "q": "The famous 'Battle of Ten Kings' (Dasarajna Yuddha), described in Mandala 7 of the Rigveda, was fought on the banks of which river?", "o": ["Shutudri (Sutlej)", "Ganga", "Vitasta (Jhelum)", "Parushni (modern Ravi)"], "a": 3, "e": "King Sudas of the Bharata tribe defeated a confederacy of ten tribes on the banks of the Parushni (Ravi) River."}, {"s": "s2", "q": "Which river is praised as the holiest river ('Naditarna' / best of rivers) in the Rigveda?", "o": ["Saraswati", "Yamuna", "Narmada", "Ganga"], "a": 0, "e": "Saraswati was the most revered river in the Rigveda (Indus/Sindhu was most frequently mentioned; Ganga is mentioned only once)."}, {"s": "s2", "q": "In the Early Vedic period, the two popular tribal assemblies that checked the king's authority (with women attending Sabha and Vidatha) were:", "o": ["Sangha and Gana", "Sabha and Samiti", "Mantriparishad and Senani", "Panchayat and Parishad"], "a": 1, "e": "Sabha (council of elders) and Samiti (general assembly of the tribe) were called the 'two daughters of Prajapati' in the Atharvaveda."}, {"s": "s2", "q": "What was 'Bali' in the Early Vedic period, which later became a compulsory tax in the Later Vedic period?", "o": ["A land grant", "A silver coin", "A voluntary offering/tribute paid by people to the king (Rajan)", "A war chariot"], "a": 2, "e": "Early Vedic Bali was voluntary; in the Later Vedic period it became a regular tax collected by the 'Bhagadugha'."}, {"s": "s2", "q": "In the Rigvedic period, the term 'Aghanya' (not to be killed) was used specifically for which animal?", "o": ["Elephant", "Horse", "Lion", "Cow"], "a": 3, "e": "Cattle (cows) were the chief measure of wealth ('Gavishti' meant search for cows / war), and the cow was called Aghanya."}, {"s": "s2", "q": "The first explicit mention of the four Varnas (Brahmana, Kshatriya, Vaishya, Shudra) occurs in which hymn of the Rigveda?", "o": ["Hiranyagarbha Sukta", "Purusha Sukta (10th Mandala)", "Nasadiya Sukta", "Gayatri Mantra (3rd Mandala)"], "a": 1, "e": "The Purusha Sukta in the late 10th Mandala of the Rigveda gives the earliest reference to the fourfold Varna system."}, {"s": "s2", "q": "Which ancient Buddhist text provides the famous canonical list of the 16 Mahajanapadas (6th century BCE)?", "o": ["Dhammapada", "Anguttara Nikaya (and Jain Bhagavati Sutra)", "Milindapanha", "Dipavamsa"], "a": 1, "e": "The Buddhist Anguttara Nikaya and Jain Bhagavati Sutra list the 16 great states (Mahajanapadas) of the 6th century BCE."}, {"s": "s2", "q": "Which Mahajanapada emerged as the most powerful empire-builder of ancient India, initially headquartered at Rajagriha (Girivraja) and later Pataliputra?", "o": ["Vatsa", "Avanti", "Magadha", "Kosala"], "a": 2, "e": "Magadha (modern South Bihar) rose under Bimbisara, Ajatashatru, Nandas, and Mauryas thanks to fertile soil, iron mines, and war elephants."}, {"s": "s2", "q": "Which Mahajanapada (capital: Vaishali) was the world's earliest known confederate Republic (Gana-Sangha), led by the Lichchhavis?", "o": ["Kashi", "Gandhara", "Anga", "Vajji (Vrijji)"], "a": 3, "e": "The Vajji confederacy (capital Vaishali) and Mallas were prominent oligarchic republics rather than monarchies."}, {"s": "s2", "q": "Which was the ONLY Mahajanapada located in South India (in the Godavari valley of modern Maharashtra/Telangana)?", "o": ["Chedi", "Matsya", "Asmaka (Assaka)", "Avanti"], "a": 2, "e": "Asmaka (capital Potana/Paithan) was the sole Mahajanapada south of the Vindhyas."}, {"s": "s2", "q": "Who founded the Haryanka Dynasty of Magadha and was a contemporary and patron of Gautama Buddha?", "o": ["Bimbisara", "Shishunaga", "Ajatashatru", "Udayin"], "a": 0, "e": "Bimbisara (r. c. 544–492 BCE) expanded Magadha via conquests (Anga) and marriage alliances; his son Ajatashatru killed him and fortified Pataligrama."}, {"s": "s2", "q": "Which Haryanka ruler shifted Magadha's capital permanently from Rajagriha to Pataliputra (at the Ganga–Son confluence)?", "o": ["Ajatashatru", "Udayin", "Bimbisara", "Kalashoka"], "a": 1, "e": "Udayin (son of Ajatashatru) founded and shifted the capital to Pataliputra (modern Patna)."}, {"s": "s2", "q": "Who founded the Nanda Dynasty (called 'Ugrasena' and 'Ekarat' / sole sovereign) and uprooted many Kshatriya kingdoms?", "o": ["Dhana Nanda", "Shishunaga", "Brihadratha", "Mahapadma Nanda"], "a": 3, "e": "Mahapadma Nanda founded the Nanda dynasty; Dhana Nanda was the last Nanda ruler (contemporary of Alexander's 326 BCE invasion), overthrown by Chandragupta Maurya."}, {"s": "s2", "q": "The Battle of the Hydaspes (326 BCE) was fought between Alexander the Great and King Porus on the banks of which river?", "o": ["Beas", "Indus", "Chenab", "Jhelum (ancient Vitasta / Hydaspes)"], "a": 3, "e": "Alexander defeated Porus at the Jhelum (326 BCE) and later turned back at the Beas (Hyphasis) River when his exhausted army refused to march against the Nandas."}, {"s": "s2", "q": "Which ancient city was the capital of Gandhara Mahajanapada and housed one of the world's oldest universities?", "o": ["Champa", "Ujjain", "Shravasti", "Taxila (Takshashila)"], "a": 3, "e": "Taxila was the capital of Gandhara and a renowned center of learning associated with Chanakya (Kautilya), Panini, and Charaka."}, {"s": "s2", "q": "Which text by Panini (c. 5th–4th century BCE) is the foundational treatise on Sanskrit grammar?", "o": ["Mahabhashya", "Ashtadhyayi", "Arthashastra", "Natyashastra"], "a": 1, "e": "Panini wrote Ashtadhyayi; Patanjali later wrote Mahabhashya as a commentary on it."}, {"s": "s3", "q": "Where was Gautama Buddha (Siddhartha, born c. 563 BCE in the Shakya clan) born?", "o": ["Bodh Gaya", "Lumbini (present-day Nepal)", "Kushinagar", "Sarnath"], "a": 1, "e": "Buddha's 4 key sites: Birth = Lumbini; Enlightenment = Bodh Gaya; First Sermon = Sarnath; Mahaparinirvana (Death) = Kushinagar."}, {"s": "s3", "q": "What is the Buddhist term for Gautama Buddha's First Sermon at Deer Park (Sarnath), symbolized by a Wheel?", "o": ["Dharmachakrapravartana", "Mahaparinirvana", "Mahabhinishkramana", "Nirvana"], "a": 0, "e": "Mahabhinishkramana = Great Renunciation (Horse); Nirvana = Enlightenment (Bodhi tree); Dharmachakrapravartana = Turning the Wheel of Law; Mahaparinirvana = Death (Stupa)."}, {"s": "s3", "q": "Where and under whose patronage was the First Buddhist Council held in 483 BCE (immediately after Buddha's death)?", "o": ["Vaishali — Kalashoka", "Pataliputra — Ashoka", "Rajagriha — Ajatashatru (presided by Mahakassapa)", "Kashmir — Kanishka"], "a": 2, "e": "4 Councils: 1st Rajagriha (Ajatashatru), 2nd Vaishali (Kalashoka), 3rd Pataliputra (Ashoka, Moggaliputta Tissa), 4th Kundalvana/Kashmir (Kanishka, Vasumitra)."}, {"s": "s3", "q": "During which Buddhist Council did Buddhism formally split into the Hinayana and Mahayana sects?", "o": ["First Council", "Third Council", "Second Council", "Fourth Council (Kashmir, under Kanishka)"], "a": 3, "e": "The 4th Buddhist Council (c. 72 CE, Kundalvana, Kashmir, under Kushana King Kanishka) formalized the Hinayana–Mahayana split."}, {"s": "s3", "q": "The sacred Buddhist canon 'Tripitaka' (Three Baskets — Vinaya, Sutta, Abhidhamma) was originally compiled in which language?", "o": ["Sanskrit", "Pali", "Prakrit (Ardhamagadhi)", "Tamil"], "a": 1, "e": "Early Theravada Buddhist texts (Tripitakas and Jataka tales) were written in Pali; early Jain Agamas were written in Prakrit (Ardhamagadhi)."}, {"s": "s3", "q": "Which Pitaka of the Buddhist Tripitaka lays down the rules of monastic discipline for monks and nuns?", "o": ["Jataka", "Sutta Pitaka", "Abhidhamma Pitaka", "Vinaya Pitaka"], "a": 3, "e": "Vinaya Pitaka = monastic rules (recited by Upali); Sutta Pitaka = Buddha's sermons (recited by Ananda); Abhidhamma Pitaka = philosophical analysis."}, {"s": "s3", "q": "What are the 'Triratna' (Three Jewels) of Buddhism?", "o": ["Buddha, Dhamma, Sangha", "Right Faith, Right Knowledge, Right Conduct", "Ahimsa, Satya, Asteya", "Sila, Samadhi, Prajna"], "a": 0, "e": "Buddhist Triratna = Buddha, Dhamma, Sangha. Jain Triratna = Right Faith (Samyak Darshana), Right Knowledge (Samyak Jnana), Right Conduct (Samyak Charitra)."}, {"s": "s3", "q": "Who authored 'Buddhacharita' (the celebrated Sanskrit biography of Gautama Buddha) at Kanishka's court?", "o": ["Nagarjuna", "Vasubandhu", "Ashvaghosha", "Buddhaghosa"], "a": 2, "e": "Ashvaghosha wrote Buddhacharita and served as Vice-President of the 4th Buddhist Council; Nagarjuna founded the Madhyamaka (Shunyavada) school."}, {"s": "s3", "q": "Who was the first woman to be admitted into the Buddhist Sangha (Bhikkhuni order)?", "o": ["Sujata", "Mahapajapati Gotami (Buddha's foster mother)", "Amrapali", "Yashodhara"], "a": 1, "e": "At Ananda's persuasion, Buddha admitted his maternal aunt and foster mother Mahapajapati Gotami into the Sangha."}, {"s": "s3", "q": "The famous Pali text 'Milindapanha' records philosophical dialogues between the Buddhist monk Nagasena and which Indo-Greek king?", "o": ["Seleucus", "Demetrius", "Antialcidas", "Menander (Milinda)"], "a": 3, "e": "Indo-Greek ruler Menander I (r. c. 165–130 BCE) converted to Buddhism after debating monk Nagasena."}, {"s": "s3", "q": "Who was the 1st Tirthankara (founder) and who was the 24th (last) Tirthankara of Jainism?", "o": ["Neminatha (1st) and Mahavira (24th)", "Parshvanatha (1st) and Mahavira (24th)", "Mahavira (1st) and Bhadrabahu (24th)", "Rishabhanatha / Adinatha (1st) and Vardhamana Mahavira (24th)"], "a": 3, "e": "Rishabhanatha (symbol: Bull) was the 1st Tirthankara; Parshvanatha (Snake) was the 23rd; Vardhamana Mahavira (Lion) was the 24th."}, {"s": "s3", "q": "Where was Vardhamana Mahavira born (c. 540 BCE) and where did he attain Nirvana (death, c. 468 BCE)?", "o": ["Rajagriha and Sarnath", "Lumbini and Kushinagar", "Patliputra and Vallabhi", "Kundagrama (near Vaishali) and Pawapuri (Bihar)"], "a": 3, "e": "Mahavira was born at Kundagrama (Jnatrika clan), attained Kaivalya under a Sal tree at Jrimbhikagrama, and attained Nirvana at Pawapuri."}, {"s": "s3", "q": "Which fifth vow did Mahavira add to the four existing vows taught by the 23rd Tirthankara Parshvanatha?", "o": ["Ahimsa (Non-violence)", "Brahmacharya (Celibacy)", "Satya (Truth)", "Aparigraha (Non-possession)"], "a": 1, "e": "Parshvanatha taught Ahimsa, Satya, Asteya, and Aparigraha; Mahavira added Brahmacharya (celibacy)."}, {"s": "s3", "q": "The core Jain philosophical doctrines of 'Syadvada' (relativity of judgments) and 'Anekantavada' (many-sidedness of reality) belong to:", "o": ["Charvaka school", "Ajivika sect", "Buddhism", "Jainism"], "a": 3, "e": "Anekantavada and Syadvada are the foundational epistemological doctrines of Jainism."}, {"s": "s3", "q": "Where were the First (c. 300 BCE) and Second (512 CE) Jain Councils held, respectively?", "o": ["Shravanabelagola and Pawapuri", "Rajagriha and Vaishali", "Ujjain and Mathura", "Pataliputra (presided by Sthulabhadra) and Vallabhi (Gujarat, Devardhi Kshamasramana)"], "a": 3, "e": "The 1st Jain Council at Pataliputra saw the split into Shvetambaras (Sthulabhadra) and Digambaras (Bhadrabahu); the 2nd at Vallabhi finalized the 12 Angas."}, {"s": "s3", "q": "Who founded the fatalistic 'Ajivika' sect (believing in 'Niyati' or destiny), a contemporary of Buddha and Mahavira?", "o": ["Sanjaya Belatthiputta", "Ajita Kesakambali", "Makkhali Gosala", "Bhadrabahu"], "a": 2, "e": "Makkhali Gosala founded the Ajivika sect; Emperor Ashoka and his grandson Dasharatha donated the Barabar Caves (Bihar) to Ajivika monks."}, {"s": "s3", "q": "The towering monolithic granite statue of Gommateshwara (Bahubali) at Shravanabelagola (Karnataka) was commissioned by:", "o": ["Chavundaraya (minister of the Western Ganga dynasty, c. 981 CE)", "Ashoka", "Chandragupta Maurya", "Krishnadevaraya"], "a": 0, "e": "Chandragupta Maurya spent his last days at Shravanabelagola (Sallekhana); Chavundaraya built the 57-ft Bahubali statue there in 981 CE."}, {"s": "s3", "q": "Which Buddhist text is a collection of over 500 stories narrating the previous births of Gautama Buddha?", "o": ["Kalpasutra", "Dhammapada", "Jataka Tales", "Mahavamsa"], "a": 2, "e": "The Jataka Tales (part of Khuddaka Nikaya in Sutta Pitaka) depict Buddha's earlier lives as Bodhisattvas; Bhadrabahu wrote the Jain 'Kalpasutra'."}, {"s": "s3", "q": "Gautama Buddha's 'Middle Path' (Madhyama Pratipada) prescribes which practice to overcome suffering (Dukkha)?", "o": ["Noble Eightfold Path (Ashtangika Marga)", "Animal sacrifice", "Complete silence", "Extreme self-mortification"], "a": 0, "e": "Buddha taught Four Noble Truths and the Noble Eightfold Path, avoiding both sensory indulgence and extreme asceticism."}, {"s": "s3", "q": "Which famous Jain temple complex at Mount Abu (Rajasthan) is celebrated for its intricate white marble carvings?", "o": ["Dilwara Temples", "Ellora Caves", "Sanchi Stupa", "Khajuraho Temples"], "a": 0, "e": "The Dilwara Jain Temples (built 11th–13th century CE by Solanki/Vaghela ministers like Vimal Shah and Vastupala-Tejapala) are masterpieces of marble art."}, {"s": "s4", "q": "Who founded the Mauryan Empire in 322 BCE by overthrowing Dhana Nanda with the guidance of Chanakya (Kautilya)?", "o": ["Brihadratha", "Bindusara", "Ashoka", "Chandragupta Maurya"], "a": 3, "e": "Chandragupta Maurya ('Sandrokottos' in Greek accounts) unified most of India; Kautilya authored the classic statecraft treatise 'Arthashastra'."}, {"s": "s4", "q": "Who was the Greek ambassador sent by Seleucus Nicator to Chandragupta Maurya's court at Pataliputra, who authored 'Indica'?", "o": ["Ptolemy", "Fa-Hien", "Deimachus", "Megasthenes"], "a": 3, "e": "Megasthenes wrote 'Indica' (describing Pataliputra's 6 municipal committees of 5 members each); Deimachus later came to Bindusara's court."}, {"s": "s4", "q": "Which Major Rock Edict of Emperor Ashoka describes the horrors of the Kalinga War (261 BCE) and his turn toward Dhamma?", "o": ["Rock Edict XIII", "Rock Edict I", "Rock Edict XIV", "Rock Edict VII"], "a": 0, "e": "Major Rock Edict XIII (the longest) records Ashoka's remorse after the Kalinga War (261 BCE, 8th regnal year) and his embrace of Dhamma-Vijaya."}, {"s": "s4", "q": "Who was the first scholar to successfully decipher the Brahmi script of Ashoka's inscriptions in 1837?", "o": ["Alexander Cunningham", "James Prinsep", "John Marshall", "Sir William Jones"], "a": 1, "e": "James Prinsep (of the Asiatic Society, Calcutta) deciphered Brahmi and Kharosthi in 1837, identifying 'Devanampiya Piyadassi' as Ashoka."}, {"s": "s4", "q": "Which Minor Rock Edict was the first to explicitly mention Emperor Ashoka by his personal name 'Ashoka'?", "o": ["Rummindei Pillar", "Maski Edict (Karnataka — also Gujarra, Nettur, Udegolam)", "Sarnath Pillar", "Girnar Edict"], "a": 1, "e": "The Maski inscription (1915, Karnataka) proved that 'Devanampiya Piyadassi' was Emperor Ashoka."}, {"s": "s4", "q": "India's National Emblem (four Asiatic lions standing back-to-back above the Dharmachakra) is adapted from Ashoka's Pillar Capital at:", "o": ["Rampurva", "Lauriya Nandangarh", "Sanchi", "Sarnath (Uttar Pradesh)"], "a": 3, "e": "The Lion Capital of Ashoka at Sarnath (with Bull, Horse, Elephant, Lion on the abacus) was adopted as India's National Emblem on 26 January 1950."}, {"s": "s4", "q": "Which script was used for Ashoka's inscriptions in northwestern India (Shahbazgarhi and Mansehra) and is written right-to-left?", "o": ["Grantha", "Devanagari", "Kharosthi", "Brahmi"], "a": 2, "e": "Most Ashokan edicts are in Prakrit language and Brahmi script (left-to-right), except NW India which used Kharosthi (right-to-left) and Kandahar (Greek/Aramaic)."}, {"s": "s4", "q": "Who was the last Mauryan emperor, assassinated in 185 BCE by his own military commander Pushyamitra Shunga?", "o": ["Dasharatha", "Jalauka", "Samprati", "Brihadratha"], "a": 3, "e": "Pushyamitra Shunga killed Brihadratha in 185 BCE and founded the Shunga Dynasty (associated with Patanjali and Bharhut Stupa)."}, {"s": "s4", "q": "Which famous Sanskrit play by Vishakhadatta dramatically narrates how Chanakya helped Chandragupta Maurya overthrow the Nandas?", "o": ["Mudrarakshasa", "Malavikagnimitram", "Abhijnanashakuntalam", "Mrichchhakatika"], "a": 0, "e": "Vishakhadatta wrote Mudrarakshasa (Gupta era); Kalidasa's Malavikagnimitram features Agnimitra Shunga."}, {"s": "s4", "q": "Who was the greatest ruler of the Kushana Dynasty, who started the Saka Era in 78 CE (adopted as India's official National Calendar)?", "o": ["Kanishka I", "Huvishka", "Vima Kadphises", "Kujula Kadphises"], "a": 0, "e": "Kanishka I (capitals: Purushapura/Peshawar & Mathura) initiated the Saka Era (78 CE), convened the 4th Buddhist Council, and patronized Charaka & Ashvaghosha."}, {"s": "s4", "q": "Which dynasty was the first in India to issue large-scale pure GOLD coins (and controlled the lucrative Silk Route)?", "o": ["Mauryas", "Kushanas (Vima Kadphises & Kanishka)", "Satavahanas", "Shungas"], "a": 1, "e": "Indo-Greeks issued the first gold coins in India, while Kushanas issued the purest and most extensive early gold coinage; Guptas later issued the largest quantity."}, {"s": "s4", "q": "Which two great schools of Buddhist sculpture flourished simultaneously during the Kushana period?", "o": ["Hoysala and Chalukya", "Pala and Sena", "Gandhara (Greco-Roman influence, grey schist) and Mathura (indigenous red sandstone)", "Chola and Pallava"], "a": 2, "e": "Gandhara art blended Greco-Roman realism with Buddhist themes; Mathura art was purely indigenous and carved Buddha, Jain Tirthankaras, and Hindu deities."}, {"s": "s4", "q": "Who was the greatest ruler of the Satavahana Dynasty (Deccan), praised in the Nasik inscription as 'Ekabrahmana' and destroyer of the Shakas?", "o": ["Gautamiputra Satakarni", "Vashishthiputra Pulumayi", "Simuka", "Hala"], "a": 0, "e": "Simuka founded the Satavahanas (capital Pratishthana/Paithan); Gautamiputra Satakarni defeated Shaka ruler Nahapana; Satavahanas issued mostly LEAD coins and pioneered land grants to Brahmins."}, {"s": "s4", "q": "Which famous Shaka ruler of western India repaired the Sudarshana Lake in Gujarat (originally built by Pushyagupta under Chandragupta Maurya) and issued the Junagadh inscription — the earliest long chaste Sanskrit inscription?", "o": ["Rudradaman I", "Nahapana", "Gondophernes", "Chashtana"], "a": 0, "e": "Rudradaman I's Junagadh Rock Inscription (150 CE) is the first major inscription in chaste classical Sanskrit."}, {"s": "s4", "q": "Which Mauryan ruler was called 'Amitraghata' (Slayer of Foes) by Greek writers and was a patron of the Ajivika sect?", "o": ["Bindusara", "Kunala", "Chandragupta Maurya", "Ashoka"], "a": 0, "e": "Bindusara (son of Chandragupta, father of Ashoka) requested sweet wine, dried figs, and a sophist from Syrian King Antiochus I."}, {"s": "s4", "q": "In Mauryan administration, who was the 'Samaharta'?", "o": ["Chief military general", "Head of spies", "Chief Collector of Revenue", "Chief Justice"], "a": 2, "e": "Samaharta = Chief Revenue Collector; Sannidhata = Chief Treasurer; Dhamma Mahamatras (appointed by Ashoka) propagated Dhamma."}, {"s": "s4", "q": "Which famous ancient physician, author of 'Charaka Samhita' (foundational text of Ayurveda), adorned the court of Kanishka?", "o": ["Jivaka", "Charaka", "Dhanvantari", "Sushruta"], "a": 1, "e": "Charaka served at Kanishka's court; Sushruta authored Sushruta Samhita (surgery); Jivaka was Bimbisara's royal physician."}, {"s": "s4", "q": "Which inscription in Odisha (Udayagiri hills) records the military achievements of the Jain ruler Kharavela of Kalinga (1st century BCE)?", "o": ["Nanaghat Inscription", "Allahabad Pillar Inscription", "Aihole Inscription", "Hathigumpha Inscription"], "a": 3, "e": "The 17-line Hathigumpha (Elephant Cave) inscription in Prakrit details King Kharavela of the Chedi/Mahameghavahana dynasty."}, {"s": "s4", "q": "Which Mauryan monument in Madhya Pradesh (a UNESCO World Heritage Site) was originally commissioned by Ashoka and enlarged with carved toranas under the Shungas/Satavahanas?", "o": ["Amaravati Stupa", "Barabar Caves", "Great Stupa at Sanchi", "Dhamekh Stupa"], "a": 2, "e": "Sanchi Stupa (Raisen, MP) is the finest surviving Mauryan-Shunga Buddhist monument."}, {"s": "s4", "q": "Which Satavahana king compiled the celebrated Prakrit anthology of 700 erotic/romantic poems called 'Gatha Saptashati'?", "o": ["Yajna Sri Satakarni", "Gautamiputra Satakarni", "Simuka", "Hala"], "a": 3, "e": "King Hala (17th Satavahana ruler) compiled Gatha Saptashati in Maharashtri Prakrit."}, {"s": "s5", "q": "Who founded the Gupta Dynasty (c. 240–280 CE), and who was the first Gupta ruler to assume the imperial title 'Maharajadhiraja' and start the Gupta Era (319–320 CE)?", "o": ["Chandragupta I founded; Samudragupta started era", "Samudragupta founded; Kumaragupta started era", "Sri Gupta founded; Chandragupta I started the Gupta Era (319–320 CE)", "Ghatotkacha founded; Chandragupta II started era"], "a": 2, "e": "Sri Gupta was the founder; Chandragupta I married Lichchhavi princess Kumaradevi and launched the Gupta Era in 319–320 CE."}, {"s": "s5", "q": "Which Gupta emperor was called the 'Napoleon of India' by historian V. A. Smith for his undefeated military campaigns?", "o": ["Skandagupta", "Chandragupta I", "Samudragupta", "Chandragupta II"], "a": 2, "e": "Samudragupta (r. 335–375 CE) never lost a battle and is depicted playing the Veena on his gold coins ('Kaviraja')."}, {"s": "s5", "q": "Who composed the famous Allahabad Pillar Inscription (Prayag Prashasti) in Sanskrit eulogizing Samudragupta's conquests?", "o": ["Kalidasa", "Ravikirti", "Harishena", "Banabhatta"], "a": 2, "e": "Samudragupta's court poet and minister Harishena engraved the Prayag Prashasti on an Ashokan pillar at Prayagraj."}, {"s": "s5", "q": "Which Gupta emperor assumed the title 'Vikramaditya' after defeating the Western Shakas and maintained the legendary 'Navaratnas' (Nine Gems) at his court in Ujjain?", "o": ["Samudragupta", "Chandragupta II", "Skandagupta", "Kumaragupta I"], "a": 1, "e": "Chandragupta II Vikramaditya (r. 380–415 CE) patronized Kalidasa, Varahamihira, Amarasimha, Dhanvantari, and issued the first Gupta silver coins (Rupaka)."}, {"s": "s5", "q": "Which famous Chinese Buddhist pilgrim visited India (399–414 CE) during the reign of Chandragupta II and spent two years at Tamralipti in Bengal?", "o": ["Sung Yun", "I-Tsing (Yijing)", "Hiuen Tsang (Xuanzang)", "Fa-Hien (Faxian)"], "a": 3, "e": "Fa-Hien visited during Chandragupta II's reign (account: Fo-Kwo-Ki), praising peace and low taxes; Hiuen Tsang visited later under Harshavardhana."}, {"s": "s5", "q": "Which Gupta emperor founded the world-famous Nalanda University (Mahavihara) in Bihar?", "o": ["Chandragupta II", "Samudragupta", "Skandagupta", "Kumaragupta I"], "a": 3, "e": "Kumaragupta I (Mahendraditya, r. 415–455 CE) founded Nalanda University, which flourished for 700+ years until destroyed by Bakhtiyar Khilji (~1193/1200 CE)."}, {"s": "s5", "q": "Which Gupta ruler successfully repelled the fierce invasion of the White Hunas (Ephthalites), earning the title 'Saviour of India'?", "o": ["Skandagupta", "Purugupta", "Kumaragupta I", "Vishnugupta"], "a": 0, "e": "Skandagupta (r. 455–467 CE) defeated the Hunas (recorded in the Bhitari Pillar inscription) and also repaired the Sudarshana Lake."}, {"s": "s5", "q": "The rust-free Mehrauli Iron Pillar (near Qutb Minar, Delhi), showcasing peak ancient Indian metallurgy, is widely attributed to:", "o": ["Chandragupta II ('King Chandra')", "Samudragupta", "Ashoka", "Harshavardhana"], "a": 0, "e": "The 7.2 m wrought-iron pillar bears a Sanskrit inscription to 'King Chandra' (Chandragupta II) and resists rust via a passive iron-hydrogen-phosphate film."}, {"s": "s5", "q": "Which great Gupta-era astronomer and mathematician authored 'Aryabhatiya' (499 CE), calculated π ≈ 3.1416, explained eclipses scientifically, and proposed Earth's axial rotation?", "o": ["Aryabhata", "Brahmagupta", "Varahamihira", "Bhaskaracharya"], "a": 0, "e": "Aryabhata (born 476 CE, Kusumapura/Pataliputra) pioneered trigonometry, place-value zero concepts, and solar/lunar eclipse explanations."}, {"s": "s5", "q": "Which Gupta-era polymath authored 'Brihat Samhita' and 'Panchasiddhantika' (summarizing five astronomical treatises)?", "o": ["Varahamihira", "Amarasimha", "Aryabhata", "Vagbhata"], "a": 0, "e": "Varahamihira was one of Chandragupta II's Nine Gems; Amarasimha wrote the Sanskrit lexicon 'Amarakosha'."}, {"s": "s5", "q": "Who is hailed as the 'Shakespeare of India' and authored 'Abhijnanashakuntalam', 'Meghaduta', 'Raghuvamsha', and 'Kumarasambhava'?", "o": ["Dandin", "Shudraka", "Bhasa", "Kalidasa"], "a": 3, "e": "Kalidasa was the foremost Navaratna poet-dramatist at Chandragupta II's court."}, {"s": "s5", "q": "Who authored the famous Gupta-era Sanskrit social drama 'Mrichchhakatika' (The Little Clay Cart)?", "o": ["Vishnu Sharma", "Vishakhadatta", "Shudraka", "Kalidasa"], "a": 2, "e": "Shudraka wrote Mrichchhakatika (story of Charudatta and Vasantasena); Vishnu Sharma compiled the 'Panchatantra' fables."}, {"s": "s5", "q": "What were Gupta gold coins and silver coins called, respectively?", "o": ["Mohur and Dam", "Tanka and Jital", "Pana and Karshapana", "Dinara (gold) and Rupaka (silver)"], "a": 3, "e": "Gupta gold coins were called Dinaras (issued in the largest number in ancient India) and silver coins were called Rupakas."}, {"s": "s5", "q": "In which stone inscription of 510 CE (during Bhanugupta's reign) is the FIRST epigraphic evidence of the practice of Sati found in India?", "o": ["Allahabad Pillar", "Eran Pillar Inscription (Madhya Pradesh)", "Bhitari Inscription", "Junagadh Inscription"], "a": 1, "e": "The Eran inscription (510 CE, MP) records the wife of general Goparaja committing Sati after he died fighting the Hunas."}, {"s": "s5", "q": "The Dashavatara Temple at Deogarh (UP) and Bhitargaon Brick Temple (Kanpur) are landmarks of Gupta architecture because they represent:", "o": ["Buddhist stupas", "Earliest surviving structural Hindu temples with a Shikhara (Nagara style)", "Indo-Islamic domes", "First rock-cut caves"], "a": 1, "e": "The Gupta period inaugurated structural temple architecture in the Nagara style; Ajanta's finest frescoes (Caves 16, 17, 19) also date to the Gupta–Vakataka era."}, {"s": "s5", "q": "In Gupta provincial administration, provinces were called 'Bhuktis' (governed by Uparikas), and districts were called:", "o": ["Subas", "Janapadas", "Vishayas (governed by Vishayapatis)", "Mandalams"], "a": 2, "e": "Gupta hierarchy: Empire → Bhukti (province, e.g., Pundravardhana in North Bengal) → Vishaya (district) → Vithi → Grama (village)."}, {"s": "s5", "q": "Which famous Gupta-period port in Bengal served as the main maritime gateway to Southeast Asia and Sri Lanka?", "o": ["Tamralipti (modern Tamluk, Purba Medinipur)", "Muziris", "Bharuch", "Korkai"], "a": 0, "e": "Tamralipti was the premier eastern sea-port during Mauryan and Gupta rule; Bharuch (Bhrigukachchha) was the main western port."}, {"s": "s5", "q": "Which 7th-century mathematician (late/post-Gupta tradition, Bhinmal) wrote 'Brahmasphutasiddhanta' and gave the first formal arithmetic rules for computing with ZERO and negative numbers?", "o": ["Madhava", "Aryabhata", "Varahamihira", "Brahmagupta"], "a": 3, "e": "Brahmagupta (628 CE) formalized rules for zero and negative numbers and noted Earth's gravitational attraction centuries before Newton."}, {"s": "s5", "q": "Who was the last recognized ruler of the Imperial Gupta dynasty (c. 540–550 CE)?", "o": ["Skandagupta", "Narasimhagupta Baladitya", "Vishnugupta", "Budhagupta"], "a": 2, "e": "Vishnugupta was the last ruler of the main Gupta line; Narasimhagupta Baladitya earlier defeated Huna king Mihirakula."}, {"s": "s5", "q": "Which famous Gupta-era physician is venerated as the patron deity of Ayurveda and was one of Chandragupta II's Nine Gems?", "o": ["Sushruta", "Jivaka", "Dhanvantari", "Charaka"], "a": 2, "e": "Dhanvantari was the celebrated physician among Chandragupta II's Navaratnas."}, {"s": "s6", "q": "Harshavardhana (r. 606–647 CE, Pushyabhuti / Vardhana dynasty) shifted his capital from Thanesar to which city?", "o": ["Vallabhi", "Ujjain", "Kannauj (Kanyakubja)", "Pataliputra"], "a": 2, "e": "Harsha united Thanesar and Kannauj (making Kannauj the imperial center of North India for the next 400 years)."}, {"s": "s6", "q": "Who was Harshavardhana's court poet who authored his Sanskrit biography 'Harshacharita' and the romance 'Kadambari'?", "o": ["Dandin", "Kalidasa", "Bharavi", "Banabhatta"], "a": 3, "e": "Banabhatta wrote Harshacharita and Kadambari; Harsha himself authored three Sanskrit plays: Nagananda, Ratnavali, and Priyadarshika."}, {"s": "s6", "q": "Which celebrated Chinese pilgrim ('Prince of Pilgrims') spent 15 years in India (630–645 CE) during Harsha's reign, studied at Nalanda, and wrote 'Si-Yu-Ki'?", "o": ["Fa-Hien", "I-Tsing", "Hiuen Tsang (Xuanzang)", "Marco Polo"], "a": 2, "e": "Hiuen Tsang attended Harsha's Kannauj Assembly and Prayag (Allahabad) quinquennial charity festival (Maha Moksha Parishad)."}, {"s": "s6", "q": "Which Chalukya king of Badami defeated Harshavardhana on the banks of the Narmada River (c. 618 CE), halting Harsha's southward advance?", "o": ["Vikramaditya I", "Kirtivarman", "Pulakeshin I", "Pulakeshin II"], "a": 3, "e": "Pulakeshin II defeated Harsha at the Narmada (recorded in the Aihole Inscription composed by his court poet Ravikirti)."}, {"s": "s6", "q": "Who composed the famous Aihole Inscription (634 CE) praising Pulakeshin II and comparing himself to Kalidasa and Bharavi?", "o": ["Bilhana", "Harishena", "Banabhatta", "Ravikirti"], "a": 3, "e": "Jain poet Ravikirti authored the Aihole Prashasti at the Meguti Temple (Karnataka)."}, {"s": "s6", "q": "The UNESCO World Heritage rock-cut rathas (Panch Rathas) and Shore Temple at Mahabalipuram (Mamallapuram) were built by which South Indian dynasty?", "o": ["Pandyas", "Cholas", "Pallavas (Narasimhavarman I & II)", "Chalukyas"], "a": 2, "e": "Pallava King Narasimhavarman I ('Mamalla', who defeated Pulakeshin II and sacked Vatapi) built the Panch Rathas; Narasimhavarman II (Rajasimha) built the Shore Temple and Kailasanatha Temple at Kanchipuram."}, {"s": "s6", "q": "Who founded the Imperial Chola Dynasty (capital: Thanjavur) around 850 CE?", "o": ["Karikala Chola", "Rajaraja I", "Rajendra I", "Vijayalaya Chola"], "a": 3, "e": "Vijayalaya Chola revived Chola power at Thanjavur in 850 CE (Karikala was the earlier Sangam-era Chola king who built the Grand Anicut/Kallanai dam)."}, {"s": "s6", "q": "Which Chola emperor built the monumental Brihadeeswarar (Rajarajeshwara) Temple at Thanjavur (1010 CE, UNESCO site)?", "o": ["Rajaraja Chola I", "Rajendra Chola I", "Kulottunga I", "Vijayalaya"], "a": 0, "e": "Rajaraja I (r. 985–1014 CE) built the granite Brihadeeswarar Temple and conquered northern Sri Lanka and the Maldives."}, {"s": "s6", "q": "Which Chola emperor marched all the way to the Ganga (defeating Pala King Mahipala I of Bengal), assumed the title 'Gangaikonda', and launched a naval expedition to Srivijaya (SE Asia)?", "o": ["Parantaka I", "Rajendra Chola I", "Aditya I", "Rajaraja I"], "a": 1, "e": "Rajendra I (r. 1014–1044 CE) founded Gangaikonda Cholapuram, conquered all of Sri Lanka, and projected Chola naval power across the Bay of Bengal ('Chola Lake')."}, {"s": "s6", "q": "The Chola Empire is celebrated in Indian administrative history for its highly developed system of:", "o": ["Mansabdari", "Iqta system", "Local village self-government (Ur, Sabha, Nagaram — detailed in the Uttaramerur Inscription)", "Permanent Settlement"], "a": 2, "e": "Parantaka I's Uttaramerur Inscription (Tamil Nadu) details democratic village committee elections by lottery (Kudavolai system)."}, {"s": "s6", "q": "The iconic bronze dancing Shiva sculpture — 'Nataraja' (lost-wax / cire-perdue method) — is the crowning artistic achievement of which dynasty?", "o": ["Cholas", "Pallavas", "Guptas", "Rashtrakutas"], "a": 0, "e": "Chola bronze Nataraja statues represent the zenith of Indian bronze metallurgy."}, {"s": "s6", "q": "Which Rashtrakuta ruler carved the breathtaking monolithic rock-cut Kailasa Temple (Cave 16) at Ellora?", "o": ["Dhruva", "Amoghavarsha I", "Dantidurga", "Krishna I"], "a": 3, "e": "Dantidurga founded the Rashtrakutas (capital: Manyakheta); Krishna I carved the Ellora Kailasa Temple top-down from a single basalt cliff."}, {"s": "s6", "q": "Which Rashtrakuta king authored 'Kavirajamarga', the earliest surviving literary work on Kannada poetics?", "o": ["Amoghavarsha I", "Indra III", "Krishna I", "Govinda III"], "a": 0, "e": "Amoghavarsha I (r. 814–878 CE, a devout Jain scholar-king) wrote Kavirajamarga and was called the 'Ashoka of the South'."}, {"s": "s6", "q": "The historic 'Tripartite Struggle' (8th–10th century CE) for control of Kannauj was fought among which three dynasties?", "o": ["Pallavas, Chalukyas, Cholas", "Palas (Bengal), Gurjara-Pratiharas (West/North), and Rashtrakutas (Deccan)", "Guptas, Hunas, Vardhanas", "Cholas, Pandyas, Cheras"], "a": 1, "e": "Palas, Pratiharas, and Rashtrakutas fought for over a century for Kannauj; the Pratiharas eventually held it longest."}, {"s": "s6", "q": "During the ancient Sangam Age in South India, which three Tamil kingdoms ('Muvendar') dominated Tamilakam?", "o": ["Vijayanagara, Bahmani, Kakatiyas", "Pallavas, Chalukyas, Hoysalas", "Satavahanas, Rashtrakutas, Yadavas", "Cheras, Cholas, and Pandyas"], "a": 3, "e": "Cheras (bow emblem), Cholas (tiger), and Pandyas (fish, patrons of the three Madurai Sangams)."}, {"s": "s6", "q": "Who authored the celebrated Tamil Sangam epic 'Silappadikaram' (The Tale of an Anklet)?", "o": ["Ilango Adigal", "Sattanar", "Thiruvalluvar", "Tolkappiyar"], "a": 0, "e": "Ilango Adigal wrote Silappadikaram; Sattanar wrote Manimekalai; Thiruvalluvar wrote Tirukkural; Tolkappiyar wrote Tolkappiyam (oldest Tamil grammar)."}, {"s": "s6", "q": "The UNESCO World Heritage Group of Monuments at Pattadakal (Karnataka — blending Nagara and Dravida temple styles) was built by the:", "o": ["Cholas", "Pallavas", "Hoysalas", "Early Western Chalukyas of Badami"], "a": 3, "e": "Badami Chalukyas built the Virupaksha and Mallikarjuna temples at Pattadakal, as well as the rock-cut cave temples of Badami and Aihole."}, {"s": "s6", "q": "Which Hoysala temples in Karnataka (Belur, Halebidu, and Somanathapura) were inscribed as a UNESCO World Heritage Site in 2023?", "o": ["Group of Monuments at Hampi", "Elephanta Caves", "Brihadeeswarar Temples", "Sacred Ensembles of the Hoysalas"], "a": 3, "e": "The star-shaped soapstone Hoysala temples (Chennakesava at Belur, Hoysaleswara at Halebidu, Kesava at Somanathapura) became India's 42nd UNESCO site in 2023."}, {"s": "s6", "q": "Which Pallava ruler authored the satirical Sanskrit play 'Mattavilasa Prahasana'?", "o": ["Nandivarman II", "Mahendravarman I", "Simhavishnu", "Narasimhavarman I"], "a": 1, "e": "Mahendravarman I ('Vichitrachitta') initiated rock-cut Pallava architecture and wrote Mattavilasa Prahasana."}, {"s": "s6", "q": "Who was the royal scholar-king of the Gurjara-Pratihara dynasty (r. 836–885 CE) who assumed the title 'Adivaraha' and made Kannauj his capital?", "o": ["Mihira Bhoja", "Nagabhata I", "Mahendrapala", "Vatsaraja"], "a": 0, "e": "Mihira Bhoja was the greatest Pratihara ruler; Arab traveller Sulaiman praised his empire and cavalry."}, {"s": "s7", "q": "Who was the first independent sovereign king of unified Bengal (Gauda Kingdom, c. 600–625 CE), with his capital at Karnasuvarna (Murshidabad)?", "o": ["Dharmapala", "Shashanka", "Vijayasena", "Gopala"], "a": 1, "e": "Shashanka (a devout Shaivite, rival of Harshavardhana) unified Gauda, Rarh, and Vanga and is credited by many historians with initiating the Bengali Calendar (Bangabda, 593–594 CE)."}, {"s": "s7", "q": "Following a century of political anarchy in Bengal known as 'Matsyanyaya' (big fish eating small fish), who was elected by the people/chieftains around 750 CE to found the Pala Dynasty?", "o": ["Dharmapala", "Mahipala I", "Devapala", "Gopala"], "a": 3, "e": "Gopala founded the Buddhist Pala Dynasty (c. 750–1161 CE), ending Matsyanyaya; he also founded Odantapuri Mahavihara."}, {"s": "s7", "q": "Which Pala emperor founded the world-renowned Vikramashila University (Bhagalpur, Bihar) and Somapura Mahavihara (Paharpur, UNESCO site in Bangladesh)?", "o": ["Ramapala", "Devapala", "Gopala", "Dharmapala"], "a": 3, "e": "Dharmapala (r. c. 770–810 CE) revived Nalanda, built Vikramashila & Somapura, and held the Kannauj Durbar during the Tripartite Struggle."}, {"s": "s7", "q": "Under which Pala emperor (son of Dharmapala, r. c. 810–850 CE) did the Pala Empire reach its maximum territorial extent, receiving an embassy from Sailendra King Balaputradeva of Sumatra?", "o": ["Nayapala", "Gopala", "Mahipala I", "Devapala"], "a": 3, "e": "Devapala granted 5 villages to Balaputradeva for a monastery at Nalanda; Arab merchant Sulaiman called the Pala kingdom 'Ruhma'."}, {"s": "s7", "q": "Which Pala king is known as the 'Second Founder of the Pala Empire' (r. 988–1038 CE) for reviving Pala power before facing Rajendra Chola's raid?", "o": ["Madanapala", "Mahipala I", "Narayanapala", "Ramapala"], "a": 1, "e": "Mahipala I restored Pala authority in Bengal and Bihar; during his reign, Atisha Dipankara Srijnana flourished before travelling to Tibet."}, {"s": "s7", "q": "The famous Kaivarta Rebellion (peasant/fisherman revolt led by Divya, Rudoka, and Bhima) in Varendra (North Bengal) was finally suppressed by which Pala king (immortalized in Sandhyakar Nandi's 'Ramacharitam')?", "o": ["Ramapala", "Dharmapala", "Mahipala II", "Gopala III"], "a": 0, "e": "Ramapala (r. c. 1077–1120 CE) recaptured Varendra from Bhima; Sandhyakar Nandi's 'Ramacharitam' uses double-meaning verses (Slesha) to tell both Ramayana and Ramapala's story."}, {"s": "s7", "q": "Which celebrated Bengali Buddhist scholar (born in Bikrampur, 982 CE) became head of Vikramashila and reformed Tibetan Buddhism?", "o": ["Atisha Dipankara Srijnana", "Padmasambhava", "Shantarakshita", "Nagarjuna"], "a": 0, "e": "Atisha Dipankara Srijnana travelled to Tibet in 1042 CE and founded the Kadampa tradition."}, {"s": "s7", "q": "The earliest specimens of Bengali literature, the mystical Buddhist verses called 'Charyapada', were composed during which period?", "o": ["Sena period", "Gupta period", "Mughal period", "Pala period (8th–12th century CE, rediscovered by Haraprasad Shastri in Nepal, 1907)"], "a": 3, "e": "Mahamahopadhyay Haraprasad Shastri discovered the Charyapada manuscript in the Nepal Royal Library in 1907 (published 1916)."}, {"s": "s7", "q": "Who founded the orthodox Hindu Sena Dynasty in Bengal (originally from Karnataka) and who was its real consolidator?", "o": ["Ballalasena founded; Lakshmanasena consolidated", "Lakshmanasena founded; Vijayasena consolidated", "Samantasena founded; Vijayasena consolidated", "Shashanka founded; Gopala consolidated"], "a": 2, "e": "Samantasena founded the Sena lineage in Rarh; his grandson Vijayasena (r. 1095–1158 CE) overthrew Pala rule in most of Bengal."}, {"s": "s7", "q": "Which Sena king introduced 'Kulinism' (Kulin Pratha) in Bengal and authored 'Danasagara' and 'Adbhutasagara'?", "o": ["Vijayasena", "Ballalasena", "Keshavasena", "Lakshmanasena"], "a": 1, "e": "Ballalasena (r. 1158–1179 CE) codified Kulinism and was a noted Sanskrit scholar."}, {"s": "s7", "q": "Who authored the immortal Sanskrit lyric poem 'Gita Govinda' at the court of Sena King Lakshmanasena (one of his 'Pancharatnas')?", "o": ["Jayadeva", "Dhoyi", "Govardhana", "Umapati Dhara"], "a": 0, "e": "Jayadeva (born Kenduli, Birbhum) composed Gita Govinda; Lakshmanasena's Five Gems were Jayadeva, Dhoyi, Govardhana, Umapati Dhara, and Sharan."}, {"s": "s7", "q": "Who conquered Nadia (capital of Lakshmanasena) around 1203–1204 CE with a swift cavalry raid, inaugurating Turko-Afghan rule in Bengal?", "o": ["Ghiyasuddin Balban", "Ikhtiyar-ud-din Muhammad Bakhtiyar Khilji", "Iltutmish", "Qutb-ud-din Aibak"], "a": 1, "e": "Bakhtiyar Khilji raided Nadia (Lakshmanasena fled to Bikrampur in East Bengal), established capital at Lakhnauti (Gaur), and also destroyed Nalanda/Vikramashila."}, {"s": "s7", "q": "Who unified the three regions of Bengal (Lakhnauti, Satgaon, Sonargaon) in 1352 CE, becoming the first independent Sultan of unified Bengal ('Shah-i-Bangala')?", "o": ["Shamsuddin Ilyas Shah", "Alauddin Husain Shah", "Raja Ganesha", "Fakhruddin Mubarak Shah"], "a": 0, "e": "Shamsuddin Ilyas Shah founded the Ilyas Shahi Dynasty (1342–1487) and unified Bengal in 1352; his son Sikandar Shah built the massive Adina Mosque at Pandua."}, {"s": "s7", "q": "During whose reign in Bengal did the famous Moroccan traveller Ibn Battuta visit Sonargaon (c. 1346 CE), calling Bengal a 'hell full of good things'?", "o": ["Murshid Quli Khan", "Alauddin Husain Shah", "Fakhruddin Mubarak Shah", "Shashanka"], "a": 2, "e": "Ibn Battuta visited East Bengal under Fakhruddin Mubarak Shah and praised Bengal's extraordinary agricultural abundance and cheap prices."}, {"s": "s7", "q": "Which Sultan of Bengal (r. 1494–1519 CE, founder of the Husain Shahi Dynasty) is hailed as the 'Akbar of Bengal' (Nripati Tilak / Jagat Bhushan) for his religious tolerance and patronage of Bengali literature?", "o": ["Ghiyasuddin Azam Shah", "Alauddin Husain Shah", "Shamsuddin Ilyas Shah", "Nusrat Shah"], "a": 1, "e": "Alauddin Husain Shah's reign was the 'Golden Age of the Bengal Sultanate'; Sri Chaitanya Mahaprabhu (1486–1533) flourished during his rule, and Chhota Sona Mosque was built."}, {"s": "s7", "q": "Who translated the Sanskrit Ramayana into Bengali ('Sriram Panchali' / Krittivasi Ramayan) in the 15th century?", "o": ["Maladhar Basu", "Kashiram Das", "Chandidas", "Krittivas Ojha"], "a": 3, "e": "Krittivas Ojha composed the Bengali Ramayana; Kashiram Das composed the Bengali Mahabharata; Maladhar Basu wrote Sri Krishna Vijaya (under Ruknuddin Barbak Shah)."}, {"s": "s7", "q": "Which Afghan ruler defeated Humayun at Chausa (1539) and Kannauj (1540), conquered Bengal, and built the Grand Trunk Road from Sonargaon to Peshawar?", "o": ["Daud Khan Karrani", "Isa Khan", "Bahlul Lodi", "Sher Shah Suri"], "a": 3, "e": "Sher Shah Suri built the Sadak-e-Azam (Grand Trunk Road) from Sonargaon (Bengal) to the Indus and introduced the silver Rupiya."}, {"s": "s7", "q": "Who led the famous 'Baro-Bhuiyans' (Twelve Landlords of Bengal) in fierce resistance against Mughal expansion during Akbar's reign?", "o": ["Raja Man Singh", "Todar Mal", "Isa Khan (of Sonargaon/Bhati) and later his son Musa Khan", "Pratapaditya alone"], "a": 2, "e": "Isa Khan led the Baro-Bhuiyans (including Pratapaditya of Jessore and Kedar Rai) against Akbar's general Raja Man Singh; Jahangir's Subedar Islam Khan finally subdued them and shifted Bengal's capital to Dhaka (Jahangirnagar) in 1610."}, {"s": "s7", "q": "Which terracotta temple town in Bankura district (West Bengal) was the capital of the Malla Kings (Raghunath Singha, Bir Hambir) who built Rasmancha, Jor-Bangla, and Madanmohan temples?", "o": ["Murshidabad", "Cooch Behar", "Nabadwip", "Bishnupur (Mallabhum)"], "a": 3, "e": "Bishnupur (Mallabhum) is renowned for its unique terracotta temples, Baluchari sarees, and the Bishnupur Gharana of Hindustani classical music."}, {"s": "s7", "q": "Who was the famous Vaishnava saint born at Nabadwip (1486 CE) who popularized 'Nama-Sankirtana' and Achintya Bhedabheda philosophy across Bengal and Odisha?", "o": ["Ramananda", "Shankardeva", "Sri Chaitanya Mahaprabhu (Vishwambhar / Nimai)", "Kabir"], "a": 2, "e": "Sri Chaitanya Mahaprabhu revolutionized Bengal's Bhakti movement; Krishnadasa Kaviraja wrote his biography 'Chaitanya Charitamrita'."}, {"s": "s8", "q": "Who founded the independent Nizamat of Bengal (appointed Subedar by Farrukhsiyar in 1717) and shifted the capital from Dhaka to Murshidabad?", "o": ["Alivardi Khan", "Siraj-ud-Daulah", "Shuja-ud-din", "Murshid Quli Khan"], "a": 3, "e": "Murshid Quli Khan (r. 1717–1727) renamed Makhsusabad to Murshidabad, built the Katra Mosque, and introduced the Mal-Zamini revenue system."}, {"s": "s8", "q": "Which Mughal Emperor issued the famous 1717 Royal Farman ('Magna Carta of the East India Company') granting duty-free trade in Bengal via Dastaks for ₹3,000/year?", "o": ["Farrukhsiyar", "Muhammad Shah", "Shah Alam II", "Aurangzeb"], "a": 0, "e": "Farrukhsiyar's 1717 Farman (obtained by the John Surman embassy after Dr. William Hamilton cured the emperor) became the root cause of Nawab–Company conflict over Dastak misuse."}, {"s": "s8", "q": "Which Nawab of Bengal (r. 1740–1756) seized power after defeating Sarfaraz Khan at the Battle of Giria (1740), fought the Maratha 'Bargi' raids, and famously compared Europeans to 'bees'?", "o": ["Mir Qasim", "Mir Jafar", "Alivardi Khan", "Murshid Quli Khan"], "a": 2, "e": "Alivardi Khan ceded Orissa revenues (Chauth) to the Marathas in 1751 and warned that Europeans give honey if left undisturbed, but sting to death if provoked."}, {"s": "s8", "q": "On which exact date was the decisive Battle of Plassey (Palashi, Nadia district, on the Bhagirathi River) fought between Nawab Siraj-ud-Daulah and Robert Clive?", "o": ["20 June 1756", "22 October 1764", "23 June 1757", "12 August 1765"], "a": 2, "e": "The Battle of Plassey (23 June 1757) was won by British intrigue and the betrayal of Mir Jafar, Rai Durlabh, and Jagat Seth; loyal commanders Mir Madan and Mohanlal fought bravely."}, {"s": "s8", "q": "What was the 'Black Hole Tragedy' of Calcutta (20 June 1756), widely publicized by British survivor J. Z. Holwell?", "o": ["A fire in Murshidabad", "Alleged suffocation of British prisoners in a small dungeon of Fort William after Siraj captured Calcutta", "A coal mine collapse", "Sinking of a ship in the Hooghly"], "a": 1, "e": "Siraj captured Fort William (renaming Calcutta 'Alinagar'); Holwell's account of the Black Hole was later questioned by historians for exaggeration, though it triggered Clive's expedition from Madras."}, {"s": "s8", "q": "Which treaty was signed between Siraj-ud-Daulah and Robert Clive in February 1757, restoring British trade privileges and fortification rights in Calcutta before Plassey?", "o": ["Treaty of Allahabad", "Treaty of Bassein", "Treaty of Alinagar (9 February 1757)", "Treaty of Salbai"], "a": 2, "e": "Under the Treaty of Alinagar (9 Feb 1757), Siraj restored EIC factories and permitted fortification of Calcutta and minting of coins."}, {"s": "s8", "q": "Which wealthy Murshidabad banking family financed the conspiracy against Siraj-ud-Daulah in 1757?", "o": ["Birlas", "Debs", "Jagat Seths (Mahtab Chand & Swarup Chand)", "Tagores"], "a": 2, "e": "The Jagat Seths ('Bankers of the World'), along with merchant Omichand (Aminchand) and Mir Jafar, conspired with Robert Clive."}, {"s": "s8", "q": "Who became Nawab of Bengal after Plassey (1757) and granted the East India Company the Zamindari of 24 Parganas (plus massive personal bribes to Clive)?", "o": ["Najm-ud-Daulah", "Mubarak-ud-Daulah", "Mir Jafar ('Clive's Jackal')", "Mir Qasim"], "a": 2, "e": "Mir Jafar (r. 1757–1760 and 1763–1765) granted 24 Parganas and ₹2.75 crore in compensation/gifts, bankrupting Bengal's treasury."}, {"s": "s8", "q": "Why did Nawab Mir Qasim (r. 1760–1763) shift his capital from Murshidabad to Munger (Monghyr, Bihar)?", "o": ["To escape British interference from Calcutta, modernize his army, and set up a firearms factory", "Because of floods", "Because Delhi ordered it", "To join the Marathas"], "a": 0, "e": "Mir Qasim was the most capable post-Plassey Nawab: he shifted capital to Munger, built gun factories, and abolished ALL internal trade duties for Indian merchants to end British Dastak abuse."}, {"s": "s8", "q": "Which three Indian rulers formed a triple alliance against the British East India Company (led by Major Hector Munro) in the Battle of Buxar (22 October 1764)?", "o": ["Alivardi Khan, Mir Jafar, Nizam", "Siraj-ud-Daulah, Tipu Sultan, Peshwa", "Haider Ali, Scindia, Holkar", "Mir Qasim (Bengal), Shuja-ud-Daulah (Awadh), and Shah Alam II (Mughal Emperor)"], "a": 3, "e": "Major Hector Munro's decisive victory at Buxar (22 Oct 1764) was a true military triumph that established unquestioned British supremacy in North India."}, {"s": "s8", "q": "By the historic Treaty of Allahabad (12 August 1765), Mughal Emperor Shah Alam II granted the East India Company the 'Diwani' (revenue collection rights) of which three provinces?", "o": ["Madras, Bombay, and Bengal", "Bengal, Punjab, and Awadh", "Bengal, Bihar, and Orissa", "Delhi, Agra, and Bengal"], "a": 2, "e": "In return for an annual pension of ₹26 lakh and the districts of Kora and Allahabad, Shah Alam II granted Diwani of Bengal, Bihar, and Orissa to the EIC."}, {"s": "s8", "q": "Who introduced the 'Dual Government' (Dyarchy: Company held Diwani/revenue, Nawab held Nizamat/administration without funds) in Bengal in 1765?", "o": ["Warren Hastings", "Robert Clive", "Lord Wellesley", "Lord Cornwallis"], "a": 1, "e": "Robert Clive instituted Dual Government (1765–1772), which led to severe misrule and the catastrophic Great Bengal Famine of 1770 (Chhiyattorer Manwantar)."}, {"s": "s8", "q": "Who abolished Robert Clive's Dual Government in Bengal in 1772 and shifted the treasury from Murshidabad to Calcutta?", "o": ["Warren Hastings", "Lord Dalhousie", "Sir John Shore", "Lord Cornwallis"], "a": 0, "e": "Warren Hastings ended Dual Government in 1772 and became the first Governor-General of Bengal under the Regulating Act of 1773."}, {"s": "s8", "q": "In which Bengali year (1176 BS) / Gregorian year did the devastating Great Bengal Famine ('Chhiyattorer Manwantar') kill nearly one-third of Bengal's population?", "o": ["1757 CE", "1793 CE", "1770 CE", "1943 CE"], "a": 2, "e": "The 1770 famine (1176 BS — hence 'Chhiyattorer Manwantar') forms the backdrop of Bankim Chandra's 'Anandamath'."}, {"s": "s8", "q": "Who was the loyal Hindu general of Nawab Siraj-ud-Daulah who fought heroically alongside Mir Madan at the Battle of Plassey?", "o": ["Raja Shitab Rai", "Raja Nandakumar", "Mohanlal", "Rai Durlabh"], "a": 2, "e": "Mir Madan (killed by a cannonball) and Mohanlal stayed fiercely loyal to Siraj-ud-Daulah until Mir Jafar's treachery forced a retreat."}, {"s": "s8", "q": "Which Battle of 1759 (near Chinsurah, Hooghly) decisively ended Dutch East India Company ambitions in Bengal?", "o": ["Battle of Giria", "Battle of Wandiwash", "Battle of Bedara (Chinsurah)", "Battle of Buxar"], "a": 2, "e": "British forces defeated the Dutch at the Battle of Bedara (Nov 1759); Wandiwash (1760) ended French ambitions in India."}, {"s": "s8", "q": "Who were the two Deputy Diwans appointed by Robert Clive in 1765 to collect revenue for the Company in Bengal and Bihar, respectively?", "o": ["Mir Jafar and Mir Qasim", "Nandakumar and Rai Durlabh", "Jagat Seth and Omichand", "Muhammad Reza Khan (Bengal) and Raja Shitab Rai (Bihar)"], "a": 3, "e": "Muhammad Reza Khan (Murshidabad) and Raja Shitab Rai (Patna) managed Diwani collection during the Dual Government period until dismissed by Warren Hastings in 1772."}, {"s": "s8", "q": "Which three districts were ceded by Mir Qasim to the East India Company in 1760 as the price for placing him on the throne of Bengal?", "o": ["Burdwan, Midnapore, and Chittagong", "24 Parganas, Nadia, and Hooghly", "Bankura, Purulia, and Birbhum", "Dhaka, Sylhet, and Malda"], "a": 0, "e": "Mir Qasim ceded the Zamindari revenues of Burdwan, Midnapore, and Chittagong to the EIC in 1760."}, {"s": "s8", "q": "Who built the iconic 'Hazarduari Palace' (Palace of a Thousand Doors, 1837) in Murshidabad?", "o": ["Murshid Quli Khan", "Nawab Nazim Humayun Jah (designed by architect Duncan MacLeod)", "Alivardi Khan", "Siraj-ud-Daulah"], "a": 1, "e": "Hazarduari Palace was built during the reign of Nawab Nazim Humayun Jah (1829–1837) in Greek Doric style; Siraj-ud-Daulah's palace was Hirajheel."}, {"s": "s8", "q": "Which Nawab of Bengal was on the throne in 1765 when the Treaty of Allahabad was signed, accepting a fixed pension while surrendering Nizamat powers?", "o": ["Mir Jafar", "Siraj-ud-Daulah", "Mir Qasim", "Najm-ud-Daulah (son of Mir Jafar)"], "a": 3, "e": "After Mir Jafar died in February 1765, his minor son Najm-ud-Daulah signed the treaty transferring real military and administrative control to the EIC."}];
+
+  const STORAGE_KEY = "wbpsc_block5_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

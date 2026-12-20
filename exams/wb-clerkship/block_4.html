@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 4 — Indian Polity & Bengal Renaissance </title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 4 — Indian Polity & Bengal Renaissance </h1>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 200 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 10 Sub-Blocks (200 MCQs)</option>
+        <option value="s1">1. Making of Constitution, Preamble, Fundamental Rights, DPSP & Duties (20)</option>
+        <option value="s2">2. President, Prime Minister & Parliament of India (20)</option>
+        <option value="s3">3. Supreme Court & High Courts of India (20)</option>
+        <option value="s4">4. The Governor & State Legislature (Part VI, Art. 153–213) (20)</option>
+        <option value="s5">5. Panchayati Raj (73rd CAA) & Municipalities (74th CAA) (20)</option>
+        <option value="s6">6. Election Commission, UPSC, CAG & Attorney General (20)</option>
+        <option value="s7">7. Emergency Provisions (Art. 352–360) & Landmark Amendments (20)</option>
+        <option value="s8">8. Bengal Renaissance — Pioneers, Organizations & Literature (20)</option>
+        <option value="s9">9. Other 19th-Century Reformers & Bengal Freedom Movement Milestones (20)</option>
+        <option value="s10">10. Blocks 1–4 Master Rapid-Fire Revision Sheet (Must-Memorize Numbers) (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search articles, amendments, courts, panchayats, reformers, or rapid-fire numbers...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. Making of Constitution, Preamble, Fundamental Rights, DPSP & Duties"}, {"id": "s2", "title": "2. President, Prime Minister & Parliament of India"}, {"id": "s3", "title": "3. Supreme Court & High Courts of India"}, {"id": "s4", "title": "4. The Governor & State Legislature (Part VI, Art. 153–213)"}, {"id": "s5", "title": "5. Panchayati Raj (73rd CAA) & Municipalities (74th CAA)"}, {"id": "s6", "title": "6. Election Commission, UPSC, CAG & Attorney General"}, {"id": "s7", "title": "7. Emergency Provisions (Art. 352–360) & Landmark Amendments"}, {"id": "s8", "title": "8. Bengal Renaissance — Pioneers, Organizations & Literature"}, {"id": "s9", "title": "9. Other 19th-Century Reformers & Bengal Freedom Movement Milestones"}, {"id": "s10", "title": "10. Blocks 1–4 Master Rapid-Fire Revision Sheet (Must-Memorize Numbers)"}];
+  const MCQS = [{"s": "s1", "q": "On which date did the Constituent Assembly of India hold its very first meeting?", "o": ["26 November 1949", "9 December 1946", "26 January 1950", "15 August 1947"], "a": 1, "e": "The Constituent Assembly first met on 9 December 1946 with Dr. Sachchidananda Sinha as temporary Chairman; Dr. Rajendra Prasad became permanent President on 11 December 1946."}, {"s": "s1", "q": "Who was the Chairman of the Drafting Committee of the Indian Constitution?", "o": ["Dr. B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Vallabhbhai Patel", "B. N. Rau"], "a": 0, "e": "Dr. B. R. Ambedkar chaired the 7-member Drafting Committee formed on 29 August 1947; Sir B. N. Rau was the Constitutional Advisor."}, {"s": "s1", "q": "Who moved the historic 'Objectives Resolution' in the Constituent Assembly on 13 December 1946?", "o": ["Mahatma Gandhi", "Jawaharlal Nehru", "Dr. Rajendra Prasad", "K. M. Munshi"], "a": 1, "e": "Jawaharlal Nehru introduced the Objectives Resolution (adopted 22 January 1947), which later formed the basis of the Preamble."}, {"s": "s1", "q": "How long did the Constituent Assembly take to draft and finalize the Constitution of India?", "o": ["1 year, 11 months, 18 days", "2 years, 11 months, 18 days", "2 years, 6 months, 14 days", "3 years, 6 months, 10 days"], "a": 1, "e": "The Constitution was framed over 2 years, 11 months, and 18 days across 11 sessions, adopted on 26 November 1949, and enforced on 26 January 1950."}, {"s": "s1", "q": "Which three words were added to the Preamble of the Indian Constitution by the 42nd Constitutional Amendment Act, 1976?", "o": ["Sovereign, Democratic, Republic", "Justice, Federal, Secular", "Liberty, Equality, Fraternity", "Socialist, Secular, Integrity"], "a": 3, "e": "The 42nd CAA (1976) is the ONLY amendment to the Preamble, inserting 'Socialist', 'Secular', and 'Integrity'."}, {"s": "s1", "q": "In which landmark judgment did the Supreme Court rule that the Preamble is an integral part of the Constitution and laid down the 'Basic Structure Doctrine'?", "o": ["Golaknath Case (1967)", "A. K. Gopalan Case (1950)", "Berubari Union Case (1960)", "Kesavananda Bharati Case (1973)"], "a": 3, "e": "In Kesavananda Bharati v. State of Kerala (1973, 13-judge bench, 7–6 majority), the SC held that Parliament cannot alter the Constitution's Basic Structure."}, {"s": "s1", "q": "Fundamental Rights are enshrined in which Part and Articles of the Indian Constitution?", "o": ["Part IVA (Art. 51A)", "Part IV (Art. 36–51)", "Part III (Art. 12–35)", "Part II (Art. 5–11)"], "a": 2, "e": "Part III (Articles 12–35), inspired by the US Bill of Rights, is called the 'Magna Carta of India'."}, {"s": "s1", "q": "Which Article of the Indian Constitution abolishes 'Untouchability' and forbids its practice in any form?", "o": ["Article 18", "Article 17", "Article 15", "Article 14"], "a": 1, "e": "Article 17 abolishes untouchability; Article 14 = Equality before law; Article 15 = Prohibition of discrimination; Article 18 = Abolition of titles."}, {"s": "s1", "q": "Which Article did Dr. B. R. Ambedkar famously describe as the 'Heart and Soul of the Indian Constitution'?", "o": ["Article 32", "Article 19", "Article 44", "Article 21"], "a": 0, "e": "Article 32 (Right to Constitutional Remedies) empowers citizens to approach the Supreme Court directly via writs to enforce Fundamental Rights."}, {"s": "s1", "q": "Which writ literally means 'To have the body of' and is issued against illegal detention?", "o": ["Habeas Corpus", "Quo Warranto", "Certiorari", "Mandamus"], "a": 0, "e": "Habeas Corpus protects personal liberty against unlawful detention; Mandamus = 'We command'; Quo Warranto = 'By what authority'."}, {"s": "s1", "q": "Article 21A (Right to Free and Compulsory Elementary Education for children aged 6–14 years) was inserted by which Amendment?", "o": ["44th Amendment (1978)", "91st Amendment (2003)", "86th Amendment (2002)", "73rd Amendment (1992)"], "a": 2, "e": "The 86th CAA (2002) added Article 21A, amended Article 45, and added the 11th Fundamental Duty under Article 51A(k)."}, {"s": "s1", "q": "Which Fundamental Right was removed from Part III by the 44th Amendment Act (1978) and made a legal right under Article 300A?", "o": ["Right to Freedom of Religion", "Right to Education", "Right to Property", "Right against Exploitation"], "a": 2, "e": "Right to Property (formerly Art. 19(1)(f) and Art. 31) was shifted to Article 300A in Part XII, leaving 6 Fundamental Rights."}, {"s": "s1", "q": "Which Fundamental Rights are guaranteed ONLY to Indian citizens and NOT to foreigners?", "o": ["Articles 23, 24, 25", "Articles 21, 21A, 22", "Articles 15, 16, 19, 29, 30", "Articles 14, 20, 21"], "a": 2, "e": "Articles 15, 16, 19, 29, and 30 are exclusively for Indian citizens; Articles 14, 20, 21, 21A, 22–28 apply to both citizens and foreigners."}, {"s": "s1", "q": "From which country's constitution did India borrow the concept of Directive Principles of State Policy (DPSP)?", "o": ["Ireland", "Canada", "USSR", "USA"], "a": 0, "e": "DPSP (Part IV, Art. 36–51) was borrowed from the Irish Constitution (which itself drew from Spain); DPSPs are non-justiciable."}, {"s": "s1", "q": "Which Article of the Directive Principles directs the State to organize Village Panchayats?", "o": ["Article 40", "Article 44", "Article 39A", "Article 50"], "a": 0, "e": "Article 40 (Gandhian principle) directs the State to organize village panchayats; Article 44 = Uniform Civil Code; Article 50 = Separation of judiciary from executive."}, {"s": "s1", "q": "Which Article of the Constitution deals with the 'Uniform Civil Code' for citizens throughout India?", "o": ["Article 40", "Article 44", "Article 43", "Article 48A"], "a": 1, "e": "Article 44 directs the State to endeavour to secure a Uniform Civil Code throughout the territory of India."}, {"s": "s1", "q": "Fundamental Duties (Part IVA, Article 51A) were added on the recommendation of which committee?", "o": ["Balwant Rai Mehta Committee", "Sarkaria Commission", "Swaran Singh Committee", "Mandal Commission"], "a": 2, "e": "The 42nd Amendment (1976) added 10 Fundamental Duties (borrowed from the USSR) based on the Swaran Singh Committee; the 86th Amendment (2002) added the 11th."}, {"s": "s1", "q": "Which Article prohibits the employment of children below 14 years of age in factories, mines, or hazardous work?", "o": ["Article 24", "Article 29", "Article 23", "Article 25"], "a": 0, "e": "Article 24 bars child labour (<14 years) in hazardous jobs; Article 23 prohibits human trafficking and forced labour (begar)."}, {"s": "s1", "q": "Which Schedule of the Indian Constitution contains the 22 officially recognized languages?", "o": ["Seventh Schedule", "Tenth Schedule", "Eighth Schedule", "Twelfth Schedule"], "a": 2, "e": "The Eighth Schedule lists 22 languages (originally 14); Seventh = Union/State/Concurrent lists; Tenth = Anti-Defection Law."}, {"s": "s1", "q": "India's Parliamentary system, Rule of Law, and Single Citizenship were borrowed primarily from the Constitution of:", "o": ["Germany", "United Kingdom (Britain)", "Australia", "United States"], "a": 1, "e": "Britain gave India Parliamentary government, Rule of Law, single citizenship, cabinet system, and writs."}, {"s": "s2", "q": "What is the minimum age required to contest the election for President of India?", "o": ["30 years", "25 years", "35 years", "40 years"], "a": 2, "e": "Minimum ages: Lok Sabha / Vidhan Sabha = 25; Rajya Sabha / Vidhan Parishad = 30; President / Vice-President / Governor = 35; Panchayat = 21."}, {"s": "s2", "q": "Who participates in the Electoral College that elects the President of India (Article 54)?", "o": ["Direct vote by all citizens", "All MPs and MLAs (elected and nominated)", "Only ELECTED members of both Houses of Parliament and State/UT Legislative Assemblies (Delhi & Puducherry)", "Only Lok Sabha MPs"], "a": 2, "e": "Nominated members of Parliament/Assemblies and members of State Legislative Councils do NOT vote in the Presidential election."}, {"s": "s2", "q": "Under which Article can the President of India be impeached for 'violation of the Constitution'?", "o": ["Article 72", "Article 52", "Article 61", "Article 123"], "a": 2, "e": "Article 61 sets out the quasi-judicial impeachment process requiring a two-thirds majority of total membership of both Houses."}, {"s": "s2", "q": "Which Article empowers the President of India to grant pardons, reprieves, respites, or remissions of punishment (including death sentences)?", "o": ["Article 110", "Article 61", "Article 72", "Article 143"], "a": 2, "e": "Article 72 grants Presidential pardoning power (including court-martial and death sentences); Governors have power under Article 161 (cannot pardon death sentences)."}, {"s": "s2", "q": "Under which Article can the President promulgate an Ordinance when Parliament is not in session?", "o": ["Article 352", "Article 213", "Article 123", "Article 110"], "a": 2, "e": "President issues Ordinances under Article 123 (maximum life 6 months + 6 weeks); Governors issue Ordinances under Article 213."}, {"s": "s2", "q": "Who acts as the ex-officio Chairman of the Rajya Sabha?", "o": ["Chief Justice of India", "Vice-President of India", "Prime Minister", "Speaker of Lok Sabha"], "a": 1, "e": "Under Article 64, the Vice-President is ex-officio Chairman of the Rajya Sabha (though not a member of the House)."}, {"s": "s2", "q": "Who decides whether a Bill introduced in Parliament is a 'Money Bill' (Article 110)?", "o": ["Chairman of Rajya Sabha", "President of India", "Finance Minister", "Speaker of the Lok Sabha"], "a": 3, "e": "The Lok Sabha Speaker's certification on a Money Bill is final; it can only be introduced in Lok Sabha with prior Presidential recommendation."}, {"s": "s2", "q": "For how many maximum days can the Rajya Sabha detain or delay a Money Bill passed by the Lok Sabha?", "o": ["14 days", "6 months", "30 days", "7 days"], "a": 0, "e": "Rajya Sabha cannot amend or reject a Money Bill; if not returned within 14 days, it is deemed passed by both Houses."}, {"s": "s2", "q": "Who summons a Joint Sitting of both Houses of Parliament (Article 108), and who presides over it?", "o": ["Summoned by President; presided by Speaker of Lok Sabha", "Summoned by Speaker; presided by Vice-President", "Summoned by CJI; presided by Speaker", "Summoned by PM; presided by President"], "a": 0, "e": "The President summons a Joint Sitting to resolve deadlocks on Ordinary Bills (never Money or Constitutional Amendment Bills), and the Lok Sabha Speaker presides."}, {"s": "s2", "q": "What is the quorum required to constitute a sitting of either House of Parliament (Article 100)?", "o": ["One-fourth of total membership", "50 members fixed", "One-third of total membership", "One-tenth (10%) of total membership including the presiding officer"], "a": 3, "e": "Quorum is 1/10th of the total strength of the House (55 in Lok Sabha, 25 in Rajya Sabha)."}, {"s": "s2", "q": "What is the maximum permissible gap between two consecutive sessions of Parliament?", "o": ["3 months", "6 months", "1 year", "9 months"], "a": 1, "e": "Under Article 85, Parliament must meet at least twice a year with no more than 6 months between sessions."}, {"s": "s2", "q": "To whom is the Union Council of Ministers collectively responsible under Article 75(3)?", "o": ["Supreme Court", "Rajya Sabha", "Lok Sabha (House of the People)", "President of India"], "a": 2, "e": "The Council of Ministers is collectively responsible to the Lok Sabha and individually responsible to the President."}, {"s": "s2", "q": "How many members can the President of India nominate to the Rajya Sabha from Literature, Science, Art, and Social Service?", "o": ["2", "14", "12", "6"], "a": 2, "e": "The President nominates 12 members to Rajya Sabha; the 2 Anglo-Indian nominated seats in Lok Sabha were abolished by the 104th Amendment (2019)."}, {"s": "s2", "q": "What is the tenure of a member of the Rajya Sabha?", "o": ["Permanent for life", "5 years", "4 years", "6 years (1/3rd retire every 2 years)"], "a": 3, "e": "Rajya Sabha is a permanent House not subject to dissolution; each member serves a 6-year term with one-third retiring biennially."}, {"s": "s2", "q": "Which parliamentary committee is the largest in size (30 members, ALL drawn exclusively from the Lok Sabha)?", "o": ["Business Advisory Committee", "Public Accounts Committee (PAC)", "Committee on Public Undertakings", "Estimates Committee"], "a": 3, "e": "The Estimates Committee has 30 Lok Sabha members (0 from Rajya Sabha); PAC has 22 members (15 LS + 7 RS, conventionally chaired by an Opposition member)."}, {"s": "s2", "q": "The maximum strength of the Union Council of Ministers (including the PM) is capped at what percentage of Lok Sabha strength by the 91st Amendment (2003)?", "o": ["15%", "10%", "20%", "25%"], "a": 0, "e": "The 91st CAA capped both Union and State Councils of Ministers at 15% of the Lower House strength (minimum 12 for small states)."}, {"s": "s2", "q": "'Zero Hour' in the Indian Parliament starts immediately after Question Hour at 12 noon. Which country originated Zero Hour?", "o": ["United Kingdom", "Canada", "India (indigenous parliamentary innovation)", "United States"], "a": 2, "e": "Zero Hour is an Indian parliamentary innovation (since 1962), not formally mentioned in the Rules of Procedure."}, {"s": "s2", "q": "A No-Confidence Motion against the Union Government can be introduced ONLY in the:", "o": ["Lok Sabha (needs support of at least 50 members)", "Joint Sitting", "Rajya Sabha", "Supreme Court"], "a": 0, "e": "A No-Confidence Motion is moved only in the Lok Sabha; if passed, the entire Council of Ministers must resign."}, {"s": "s2", "q": "Which President of India was elected UNOPPOSED in 1977?", "o": ["Dr. A. P. J. Abdul Kalam", "Neelam Sanjiva Reddy", "Dr. Rajendra Prasad", "V. V. Giri"], "a": 1, "e": "Neelam Sanjiva Reddy (6th President, 1977–82) is the only President of India elected unopposed."}, {"s": "s2", "q": "Which Article empowers the President to seek advisory legal opinion from the Supreme Court?", "o": ["Article 131", "Article 124", "Article 143", "Article 148"], "a": 2, "e": "Under Article 143 (Advisory Jurisdiction), the President may consult the Supreme Court on questions of law or fact of public importance."}, {"s": "s3", "q": "On which date was the Supreme Court of India formally inaugurated?", "o": ["15 August 1947", "28 January 1950", "1 April 1950", "26 January 1950"], "a": 1, "e": "The Supreme Court of India was inaugurated on 28 January 1950, succeeding the Federal Court of India (1937)."}, {"s": "s3", "q": "Who was the very first Chief Justice of India (CJI)?", "o": ["Mehr Chand Mahajan", "P. N. Bhagwati", "M. Patanjali Sastri", "Harilal Jekisundas Kania (H. J. Kania)"], "a": 3, "e": "Justice H. J. Kania served as India's first CJI (1950–1951); Justice M. Fathima Beevi was the first woman SC judge (1989)."}, {"s": "s3", "q": "What is the constitutional retirement age of a Judge of the Supreme Court of India?", "o": ["62 years", "70 years", "60 years", "65 years"], "a": 3, "e": "Supreme Court judges retire at 65 years; High Court judges retire at 62 years (raised from 60 by the 15th Amendment, 1963)."}, {"s": "s3", "q": "What is the current maximum sanctioned strength of the Supreme Court of India (including the Chief Justice)?", "o": ["26 judges", "40 judges", "31 judges", "34 judges (1 CJI + 33 judges)"], "a": 3, "e": "The Supreme Court (Number of Judges) Amendment Act, 2019 raised total sanctioned strength from 31 to 34 (1 CJI + 33 judges)."}, {"s": "s3", "q": "Which Article designates the Supreme Court of India as a 'Court of Record' with power to punish for contempt of itself?", "o": ["Article 136", "Article 129", "Article 124", "Article 141"], "a": 1, "e": "Article 129 makes the SC a Court of Record; Article 215 makes every High Court a Court of Record."}, {"s": "s3", "q": "Under which Article can a High Court issue writs (Habeas Corpus, Mandamus, etc.) for BOTH Fundamental Rights and ordinary legal rights?", "o": ["Article 32", "Article 226", "Article 227", "Article 214"], "a": 1, "e": "High Court writ jurisdiction under Article 226 is actually wider in scope than SC's Article 32 (which covers only Fundamental Rights)."}, {"s": "s3", "q": "Which is the oldest High Court in India, established on 1 July 1862?", "o": ["Calcutta High Court", "Madras High Court", "Bombay High Court", "Allahabad High Court"], "a": 0, "e": "Calcutta High Court (established 1 July 1862 under the Indian High Courts Act, 1861) is India's oldest High Court."}, {"s": "s3", "q": "The territorial jurisdiction of the Calcutta High Court extends over West Bengal AND which Union Territory?", "o": ["Puducherry", "Andaman & Nicobar Islands", "Chandigarh", "Lakshadweep"], "a": 1, "e": "Calcutta High Court has a circuit bench at Port Blair (and Jalpaiguri), covering West Bengal and Andaman & Nicobar Islands."}, {"s": "s3", "q": "How many High Courts currently function across India?", "o": ["24", "21", "25", "28"], "a": 2, "e": "India has 25 High Courts; the newest is the Andhra Pradesh High Court at Amaravati (established 1 January 2019)."}, {"s": "s3", "q": "Who is hailed as the pioneer of Public Interest Litigation (PIL) in India?", "o": ["Justice Y. V. Chandrachud", "Justice H. J. Kania", "Justice Ranjan Gogoi", "Justice P. N. Bhagwati (and Justice V. R. Krishna Iyer)"], "a": 3, "e": "Justices P. N. Bhagwati and V. R. Krishna Iyer pioneered PIL in the late 1970s–1980s, relaxing locus standi for disadvantaged citizens."}, {"s": "s3", "q": "Under Article 131 (Original Jurisdiction), which type of disputes can ONLY be heard directly by the Supreme Court?", "o": ["Divorce and property disputes", "Federal disputes between Centre and States or between two or more States", "Election petitions of MLAs", "Tax appeals"], "a": 1, "e": "Article 131 gives the SC exclusive original jurisdiction over Centre-State and inter-State constitutional disputes."}, {"s": "s3", "q": "Who administers the oath of office to a newly appointed Judge of a State High Court?", "o": ["Governor of the State", "Chief Justice of India", "Chief Minister", "President of India"], "a": 0, "e": "High Court judges are APPOINTED by the President of India (Art. 217) but take their OATH before the Governor of the State (Art. 219)."}, {"s": "s3", "q": "Which Article declares that the law laid down by the Supreme Court is binding on all courts within the territory of India?", "o": ["Article 137", "Article 141", "Article 142", "Article 144"], "a": 1, "e": "Article 141 establishes judicial precedent; Article 142 empowers the SC to pass decrees necessary for 'complete justice'."}, {"s": "s3", "q": "Which High Court has the largest territorial jurisdiction in terms of number of states covered (4 states)?", "o": ["Punjab & Haryana High Court", "Bombay High Court", "Gauhati High Court", "Madras High Court"], "a": 2, "e": "Gauhati High Court serves 4 North-Eastern states: Assam, Nagaland, Mizoram, and Arunachal Pradesh."}, {"s": "s3", "q": "The Collegium System for appointing Supreme Court and High Court judges evolved through which series of SC rulings?", "o": ["Kesavananda & Minerva Mills", "Three Judges Cases (1981, 1993, 1998)", "S. R. Bommai Case", "Maneka Gandhi Case"], "a": 1, "e": "The Second Judges Case (1993) created the Collegium system and the Third Judges Case (1998) expanded it to CJI + 4 senior-most SC judges."}, {"s": "s3", "q": "Which Constitutional Amendment created the National Judicial Appointments Commission (NJAC), which the Supreme Court later struck down in 2015?", "o": ["97th Amendment", "99th Amendment (2014)", "101st Amendment", "100th Amendment"], "a": 1, "e": "The 99th CAA (2014) created NJAC, which the SC struck down in October 2015 (Fourth Judges Case) for violating judicial independence."}, {"s": "s3", "q": "Which Union Territories have their own separate High Courts?", "o": ["Only Delhi", "Delhi and Chandigarh", "Puducherry and Delhi", "Delhi and Jammu & Kashmir (shared with Ladakh)"], "a": 3, "e": "Delhi has its own exclusive High Court (1966), and J&K & Ladakh share a dedicated UT High Court."}, {"s": "s3", "q": "What is the minimum number of judges required on a 'Constitution Bench' of the Supreme Court (Article 145(3))?", "o": ["3 judges", "5 judges", "9 judges", "7 judges"], "a": 1, "e": "Any case involving a substantial question of constitutional interpretation must be heard by at least 5 judges."}, {"s": "s3", "q": "Who was the first woman Chief Justice of a High Court in India (Himachal Pradesh HC, 1991)?", "o": ["Justice Indu Malhotra", "Justice Anna Chandy", "Justice Leila Seth", "Justice Fathima Beevi"], "a": 2, "e": "Justice Leila Seth was the first woman HC Chief Justice; Anna Chandy was India's first woman judge (and first woman HC judge); Fathima Beevi was first woman SC judge."}, {"s": "s3", "q": "The power of 'Judicial Review' in the Indian Constitution is primarily inspired by which country?", "o": ["Japan", "United States of America", "United Kingdom", "France"], "a": 1, "e": "Judicial Review (anchored in Articles 13, 32, 226) is borrowed from the USA and is part of India's Basic Structure."}, {"s": "s4", "q": "Which Part of the Indian Constitution deals with the State Executive and State Legislature?", "o": ["Part IV", "Part VI", "Part V", "Part VIII"], "a": 1, "e": "Part VI (Articles 152–237) covers State Government — Governor, Council of Ministers, State Legislature, and High Courts."}, {"s": "s4", "q": "Which Constitutional Amendment enabled the appointment of the SAME person as Governor for two or more States?", "o": ["1st Amendment (1951)", "7th Amendment (1956)", "61st Amendment (1988)", "42nd Amendment (1976)"], "a": 1, "e": "The 7th CAA (1956) added a proviso to Article 153 allowing one Governor to hold charge of two or more States."}, {"s": "s4", "q": "By whom is the Governor of a State appointed, and during whose pleasure does the Governor hold office?", "o": ["Appointed by the Prime Minister directly", "Appointed by Chief Justice of India", "Elected by MLAs", "Appointed by the President of India (holds office during President's pleasure)"], "a": 3, "e": "Under Articles 155–156, the Governor is appointed by the President for a normal 5-year term but holds office during the President's pleasure."}, {"s": "s4", "q": "Under which Article can a State Governor reserve a Bill passed by the State Legislature for the consideration of the President?", "o": ["Article 161", "Article 200", "Article 163", "Article 213"], "a": 1, "e": "Under Article 200, a Governor may assent, withhold assent, return a non-money bill once, or reserve a bill for the President (Art. 201)."}, {"s": "s4", "q": "Under which Article does the Governor have the power to promulgate Ordinances when the State Legislature is not in session?", "o": ["Article 123", "Article 165", "Article 226", "Article 213"], "a": 3, "e": "Article 213 gives the Governor ordinance-making power parallel to the President's Article 123."}, {"s": "s4", "q": "Who is the highest law officer of a State Government, appointed by the Governor under Article 165?", "o": ["Attorney General", "Chief Secretary", "Solicitor General", "Advocate General"], "a": 3, "e": "The Advocate General (Art. 165) is the State's highest law officer (must be qualified to be a High Court judge); Attorney General (Art. 76) is for the Union."}, {"s": "s4", "q": "How many Indian States currently have a Bicameral Legislature (both Vidhan Sabha and Vidhan Parishad)?", "o": ["10 states", "6 states", "4 states", "8 states"], "a": 1, "e": "Only 6 states have a Legislative Council (Vidhan Parishad): Uttar Pradesh, Bihar, Maharashtra, Karnataka, Andhra Pradesh, and Telangana."}, {"s": "s4", "q": "West Bengal currently has a Unicameral Legislature (Vidhan Sabha). How many elected MLAs sit in the West Bengal Legislative Assembly?", "o": ["250", "300", "288", "294"], "a": 3, "e": "West Bengal Vidhan Sabha has 294 elected members; West Bengal's Vidhan Parishad was abolished in 1969 (though a resolution to revive it was passed in 2021)."}, {"s": "s4", "q": "Under Article 169, who has the final authority to create or abolish a State Legislative Council (Vidhan Parishad)?", "o": ["The Governor", "The Supreme Court", "Parliament of India (by simple majority after the State Assembly passes a special-majority resolution)", "The Election Commission"], "a": 2, "e": "Parliament can create or abolish a Vidhan Parishad by simple majority once the State's Vidhan Sabha passes a resolution by special majority."}, {"s": "s4", "q": "What are the constitutional minimum and maximum limits for the strength of a State Legislative Assembly (Vidhan Sabha) under Article 170?", "o": ["Min 40, Max 400", "Min 60, Max 500 (with exceptions for small states like Goa, Sikkim, Mizoram)", "Min 50, Max 600", "Min 100, Max 550"], "a": 1, "e": "Article 170 fixes Vidhan Sabha strength between 60 and 500 (exceptions: Sikkim 32, Goa & Mizoram 40, Puducherry 30)."}, {"s": "s4", "q": "What is the maximum permissible strength of a State Legislative Council (Vidhan Parishad) under Article 171?", "o": ["Half of the Vidhan Sabha", "100 members fixed", "One-third of the Vidhan Sabha (minimum 40)", "One-fourth of the Vidhan Sabha"], "a": 2, "e": "A Vidhan Parishad cannot exceed 1/3rd of the Vidhan Sabha strength and cannot have fewer than 40 members."}, {"s": "s4", "q": "What fraction of members in a State Legislative Council are nominated by the Governor from Literature, Science, Art, Cooperative Movement, and Social Service?", "o": ["1/4th", "1/3rd", "1/12th", "1/6th"], "a": 3, "e": "Composition of Vidhan Parishad: 1/3 by MLAs, 1/3 by local bodies, 1/12 by graduates, 1/12 by teachers, and 1/6 nominated by the Governor."}, {"s": "s4", "q": "Who appoints the Chief Minister of a State (Article 164)?", "o": ["High Court Chief Justice", "Governor of the State", "Speaker of Vidhan Sabha", "President of India"], "a": 1, "e": "The Governor appoints the leader of the majority party in Vidhan Sabha as Chief Minister and other Ministers on the CM's advice."}, {"s": "s4", "q": "Which power does the President of India have that a State Governor does NOT possess?", "o": ["Pardoning a death sentence or court-martial sentence", "Summoning the legislature", "Appointing Ministers", "Issuing Ordinances"], "a": 0, "e": "Under Article 161, a Governor can suspend, remit, or commute a death sentence, but ONLY the President (Art. 72) can completely pardon a death sentence or court-martial."}, {"s": "s4", "q": "Is there any constitutional provision for a Joint Sitting of the two Houses of a State Legislature to resolve a deadlock on an Ordinary Bill?", "o": ["Yes, under Article 198", "No — the Vidhan Sabha prevails after the Vidhan Parishad delays a bill by max 4 months (3 + 1 months)", "Only for Money Bills", "Yes, presided by the Governor"], "a": 1, "e": "Unlike Parliament (Art. 108), States have NO Joint Sitting; the Vidhan Parishad can delay an ordinary bill for at most 4 months total (3 months first time + 1 month second time)."}, {"s": "s4", "q": "Who was the first woman Governor of an Indian State (United Provinces / Uttar Pradesh, 1947)?", "o": ["Vijayalakshmi Pandit", "Padmaja Naidu", "Sarojini Naidu", "Sucheta Kripalani"], "a": 2, "e": "Sarojini Naidu was India's first woman Governor; Sucheta Kripalani was India's first woman Chief Minister (UP); Padmaja Naidu was WB's longest-serving Governor (1956–67)."}, {"s": "s4", "q": "Who was the very first Governor of West Bengal after Independence (August 1947)?", "o": ["Dr. Kailash Nath Katju", "Harendra Coomar Mookerjee", "Padmaja Naidu", "C. Rajagopalachari"], "a": 3, "e": "C. Rajagopalachari served as the first Governor of West Bengal (15 Aug 1947 – 21 Jun 1948) before becoming India's last Governor-General."}, {"s": "s4", "q": "Who was the first Chief Minister of West Bengal (1947–1948)?", "o": ["Ajoy Mukherjee", "Dr. Bidhan Chandra Roy", "Prafulla Chandra Ghosh", "Jyoti Basu"], "a": 2, "e": "Dr. Prafulla Chandra Ghosh was WB's first Chief Minister (Aug 1947 – Jan 1948), followed by Dr. Bidhan Chandra Roy (1948–1962, Architect of Modern WB)."}, {"s": "s4", "q": "To whom does the Speaker of a State Legislative Assembly submit his/her resignation?", "o": ["Deputy Speaker of the Assembly", "President", "Chief Minister", "Governor"], "a": 0, "e": "Just like in Lok Sabha, the Speaker submits resignation to the Deputy Speaker, and vice versa."}, {"s": "s4", "q": "Which commission made landmark recommendations on Centre-State relations and the appointment/role of Governors in 1988?", "o": ["Sarkaria Commission", "Shah Commission", "Nanavati Commission", "Mandal Commission"], "a": 0, "e": "The Sarkaria Commission (1983–88) and Punchhi Commission (2007–10) examined Centre-State relations and recommended consulting CMs before appointing Governors."}, {"s": "s5", "q": "Which Constitutional Amendment Act granted constitutional status to Panchayati Raj Institutions (PRIs)?", "o": ["74th Amendment Act (1992)", "86th Amendment Act (2002)", "42nd Amendment (1976)", "73rd Amendment Act (1992)"], "a": 3, "e": "The 73rd CAA (1992, effective 24 April 1993) added Part IX (Art. 243–243O) and the 11th Schedule."}, {"s": "s5", "q": "National Panchayati Raj Day is celebrated every year in India on:", "o": ["26 November", "24 April", "2 October", "15 August"], "a": 1, "e": "24 April marks the date in 1993 when the 73rd Constitutional Amendment Act came into force."}, {"s": "s5", "q": "Which committee first recommended the three-tier Panchayati Raj system (Gram Panchayat, Panchayat Samiti, Zila Parishad) in 1957?", "o": ["L. M. Singhvi Committee", "G. V. K. Rao Committee", "Ashok Mehta Committee", "Balwant Rai Mehta Committee"], "a": 3, "e": "Balwant Rai Mehta Committee (1957) recommended 3 tiers; Ashok Mehta Committee (1977) recommended 2 tiers; L. M. Singhvi Committee (1986) recommended constitutional status."}, {"s": "s5", "q": "Which was the first Indian State to inaugurate the Panchayati Raj system on 2 October 1959?", "o": ["Andhra Pradesh", "Maharashtra", "Rajasthan (Nagaur district)", "West Bengal"], "a": 2, "e": "PM Jawaharlal Nehru inaugurated Panchayati Raj at Nagaur (Rajasthan) on 2 October 1959; Andhra Pradesh was the second state (11 Oct 1959)."}, {"s": "s5", "q": "How many functional subjects are listed in the Eleventh Schedule (Panchayats) of the Indian Constitution?", "o": ["18 subjects", "36 subjects", "22 subjects", "29 subjects"], "a": 3, "e": "The 11th Schedule (73rd CAA) assigns 29 subjects to Panchayats; the 12th Schedule (74th CAA) assigns 18 subjects to Municipalities."}, {"s": "s5", "q": "What is the minimum age required to contest a Panchayat or Municipal election in India?", "o": ["18 years", "21 years", "25 years", "30 years"], "a": 1, "e": "Voting age is 18 years (61st CAA), while minimum age to contest local body (Panchayat/Municipality) elections is 21 years."}, {"s": "s5", "q": "Under Article 243D, what is the minimum constitutional reservation of seats for WOMEN in Panchayats (and Municipalities)?", "o": ["15%", "One-third (33.3%)", "50% across all states mandatorily", "One-fourth (25%)"], "a": 1, "e": "The Constitution mandates at least 1/3rd reservation for women (many states, including West Bengal and Bihar, have raised this to 50% by state law)."}, {"s": "s5", "q": "Who conducts elections to Panchayats and Municipalities in a State?", "o": ["Ministry of Panchayati Raj", "Election Commission of India", "State Election Commission (Art. 243K / 243ZA)", "District Magistrate independently"], "a": 2, "e": "The State Election Commission conducts local body elections, whereas ECI (Art. 324) conducts Parliament, State Legislature, President, and VP elections."}, {"s": "s5", "q": "If a Panchayat is dissolved before completing its 5-year term, fresh elections MUST be held within:", "o": ["3 months", "Next general election", "1 year", "6 months"], "a": 3, "e": "Fresh elections must be completed within 6 months (unless the remaining tenure is less than 6 months); the newly elected body serves only the remainder of the term."}, {"s": "s5", "q": "The 74th Constitutional Amendment Act (1992) added which Part and Schedule for Urban Local Bodies (Municipalities)?", "o": ["Part IX and 11th Schedule", "Part IXB and 10th Schedule", "Part X and 12th Schedule", "Part IXA (Art. 243P–243ZG) and 12th Schedule"], "a": 3, "e": "Part IXA and the 12th Schedule (18 subjects) govern Nagar Panchayats, Municipal Councils, and Municipal Corporations."}, {"s": "s5", "q": "Which of the following is NOT one of the three types of Municipalities provided under Article 243Q?", "o": ["Municipal Council (smaller urban area)", "Nagar Panchayat (transitional area)", "Municipal Corporation (larger urban area)", "Cantonment Board"], "a": 3, "e": "Cantonment Boards are administered by the Central Ministry of Defence under the Cantonments Act, 2006, not under Part IXA."}, {"s": "s5", "q": "Which body is constituted every 5 years by the Governor (Article 243-I) to review the financial position of Panchayats and Municipalities?", "o": ["RBI Regional Board", "NITI Aayog", "Central Finance Commission", "State Finance Commission"], "a": 3, "e": "The State Finance Commission recommends tax devolution and grants-in-aid between the State government and local bodies."}, {"s": "s5", "q": "Who is known as the 'Father of Local Self-Government in India' for his landmark 1882 Resolution?", "o": ["Lord Curzon", "Lord Cornwallis", "Lord Mayo", "Lord Ripon"], "a": 3, "e": "Viceroy Lord Ripon's Resolution of 1882 is called the 'Magna Carta of Local Self-Government' in India."}, {"s": "s5", "q": "Which was the very first Municipal Corporation established in India in 1687–88?", "o": ["Madras Municipal Corporation", "Bombay Municipal Corporation", "Delhi Municipal Corporation", "Calcutta Municipal Corporation"], "a": 0, "e": "Madras Municipal Corporation (1687/1688) was India's first; Bombay and Calcutta followed in 1726."}, {"s": "s5", "q": "The PESA Act (1996) extends Panchayati Raj provisions with tribal self-rule safeguards to which Scheduled Areas?", "o": ["Eighth Schedule Areas", "Sixth Schedule Areas", "Union Territories only", "Fifth Schedule Areas"], "a": 3, "e": "PESA (Panchayats Extension to Scheduled Areas Act, 1996) applies to Fifth Schedule tribal areas across 10 states."}, {"s": "s5", "q": "Which three states are exempt from Part IX (Panchayati Raj) due to traditional tribal councils?", "o": ["Punjab, Haryana, HP", "Sikkim, Goa, Kerala", "Nagaland, Meghalaya, Mizoram", "Assam, Tripura, West Bengal"], "a": 2, "e": "Article 243M exempts Nagaland, Meghalaya, Mizoram, and certain hill areas of Manipur and Darjeeling (GTA/DGHC)."}, {"s": "s5", "q": "What is the 'Gram Sabha' defined under Article 243(b)?", "o": ["District-level officers", "Only village elders", "A body consisting of ALL registered voters in the electoral rolls of a village", "Only elected Panchayat members"], "a": 2, "e": "Gram Sabha is the foundation of direct democracy at the village level, comprising every adult registered voter in the village."}, {"s": "s5", "q": "Under the West Bengal Panchayat Act (1973), which state became the first to conduct regular, party-based three-tier Panchayat elections from 1978 onward?", "o": ["Karnataka", "Gujarat", "West Bengal", "Tamil Nadu"], "a": 2, "e": "West Bengal pioneered regular 3-tier party-based Panchayat elections starting in 1978 (Gram Panchayat, Panchayat Samiti, Zilla Parishad)."}, {"s": "s5", "q": "States with a population NOT exceeding how much may skip the intermediate (block) tier of Panchayats under Article 243B?", "o": ["10 lakh", "20 lakh", "50 lakh", "1 crore"], "a": 1, "e": "States with population under 20 lakh (e.g., Goa, Sikkim) need not constitute the intermediate Panchayat Samiti level."}, {"s": "s5", "q": "Which Constitutional Amendment added Part IXB giving constitutional status to Co-operative Societies?", "o": ["73rd Amendment", "74th Amendment", "102nd Amendment", "97th Amendment (2011)"], "a": 3, "e": "The 97th CAA (2011) added Right to form co-operatives (Art. 19(1)(c)), DPSP Art. 43B, and Part IXB."}, {"s": "s6", "q": "Which Article of the Indian Constitution establishes the Election Commission of India (ECI)?", "o": ["Article 324", "Article 356", "Article 280", "Article 315"], "a": 0, "e": "Article 324 vests superintendence, direction, and control of elections to Parliament, State Legislatures, President, and VP in the ECI."}, {"s": "s6", "q": "Who was the first Chief Election Commissioner (CEC) of independent India?", "o": ["V. S. Ramadevi", "K. V. K. Sundaram", "T. N. Seshan", "Sukumar Sen"], "a": 3, "e": "Sukumar Sen (an ICS officer from Bengal) was India's first CEC (1950–58); V. S. Ramadevi was the only woman CEC (1990)."}, {"s": "s6", "q": "National Voters' Day is observed across India every year on 25 January to commemorate:", "o": ["61st Amendment passage", "Foundation Day of the Election Commission of India (25 Jan 1950)", "First General Election result", "Adoption of the Constitution"], "a": 1, "e": "The ECI was established on 25 January 1950, one day before India became a Republic."}, {"s": "s6", "q": "Which Constitutional Amendment lowered the voting age in India from 21 years to 18 years?", "o": ["73rd Amendment (1992)", "52nd Amendment (1985)", "61st Amendment (1988, effective 1989)", "42nd Amendment (1976)"], "a": 2, "e": "The 61st CAA amended Article 326 to lower the voting age from 21 to 18 years during PM Rajiv Gandhi's tenure."}, {"s": "s6", "q": "What is the tenure of the Chief Election Commissioner (CEC) and Election Commissioners of India?", "o": ["5 years or 62 years", "4 years fixed", "6 years or 65 years of age, whichever is earlier", "5 years or 65 years"], "a": 2, "e": "CEC and Election Commissioners serve 6 years or until age 65; ECI has been a 3-member multi-member body permanently since 1993."}, {"s": "s6", "q": "Under which Article are the Union Public Service Commission (UPSC) and State Public Service Commissions (like WBPSC) established?", "o": ["Article 280", "Article 324", "Article 315", "Article 148"], "a": 2, "e": "Part XIV (Articles 315–323) governs UPSC, State PSCs, and Joint PSCs."}, {"s": "s6", "q": "What is the retirement age for members of UPSC vs. a State Public Service Commission (like WBPSC)?", "o": ["Both 65 years", "Both 60 years", "UPSC: 62 years; State PSC: 60 years", "UPSC: 65 years; State PSC: 62 years (both 6-year term)"], "a": 3, "e": "UPSC Chairman/members serve 6 years or till age 65; State PSC Chairman/members serve 6 years or till age 62."}, {"s": "s6", "q": "Who has the sole constitutional power to REMOVE the Chairman or a member of a State Public Service Commission (like WBPSC) for misbehaviour?", "o": ["Governor of the State", "President of India (after Supreme Court inquiry)", "State Legislative Assembly", "Chief Minister"], "a": 1, "e": "Even though the Governor APPOINTS State PSC members, ONLY the President of India can REMOVE them (Art. 317) — a classic WBPSC exam question!"}, {"s": "s6", "q": "Which Article provides for the Comptroller and Auditor General of India (CAG), known as the 'Guardian of the Public Purse'?", "o": ["Article 315", "Article 76", "Article 280", "Article 148"], "a": 3, "e": "CAG (Art. 148–151) audits accounts of both Union and State Governments and serves 6 years or till age 65."}, {"s": "s6", "q": "To whom does the CAG submit audit reports relating to the accounts of the Union Government?", "o": ["Lok Sabha Speaker directly", "Prime Minister", "Finance Minister", "President of India (who lays them before Parliament)"], "a": 3, "e": "CAG submits Union reports to the President and State reports to the Governor (Art. 151); PAC examines CAG reports in Parliament."}, {"s": "s6", "q": "Which constitutional office is famously called the 'Friend, Philosopher, and Guide' of the Public Accounts Committee (PAC)?", "o": ["RBI Governor", "Finance Commission Chairman", "Attorney General", "Comptroller and Auditor General (CAG)"], "a": 3, "e": "CAG's audit reports form the primary basis of the Public Accounts Committee's scrutiny of government expenditure."}, {"s": "s6", "q": "Who is the highest law officer of the Government of India under Article 76?", "o": ["Chief Justice of India", "Solicitor General of India", "Attorney General of India", "Law Minister"], "a": 2, "e": "The Attorney General (Art. 76) is appointed by the President (must qualify to be an SC judge) and holds office during the President's pleasure."}, {"s": "s6", "q": "Which non-member has the constitutional right to speak and take part in proceedings of BOTH Houses of Parliament (without the right to vote)?", "o": ["CAG", "Attorney General of India", "UPSC Chairman", "Chief Election Commissioner"], "a": 1, "e": "Under Article 88, the Attorney General can participate in proceedings of Lok Sabha, Rajya Sabha, and parliamentary committees, but cannot vote."}, {"s": "s6", "q": "Who was the first Attorney General of independent India (1950–1963)?", "o": ["Niren De", "M. C. Setalvad", "C. K. Daphtary", "Soli Sorabjee"], "a": 1, "e": "M. C. Setalvad was India's first and longest-serving Attorney General (1950–1963)."}, {"s": "s6", "q": "Which Article provides for the Finance Commission of India, constituted by the President every 5 years?", "o": ["Article 279A", "Article 300A", "Article 280", "Article 263"], "a": 2, "e": "Article 280 establishes the Finance Commission (1 Chairman + 4 members) to recommend vertical and horizontal tax devolution."}, {"s": "s6", "q": "Which of the following bodies is a NON-CONSTITUTIONAL (extra-constitutional / executive) body?", "o": ["Election Commission", "UPSC", "Finance Commission", "NITI Aayog"], "a": 3, "e": "NITI Aayog (formed 1 Jan 2015 by executive resolution) is neither constitutional nor statutory; ECI, UPSC, CAG, and FC are constitutional."}, {"s": "s6", "q": "Which constitutional body was created by the 101st Amendment Act (2016) under Article 279A?", "o": ["National Commission for Backward Classes", "GST Council", "Lokpal", "Inter-State Council"], "a": 1, "e": "The GST Council (Art. 279A), chaired by the Union Finance Minister, recommends GST rates and rules."}, {"s": "s6", "q": "Which Article empowers the Rajya Sabha (by 2/3rd majority of members present and voting) to create a new All-India Service?", "o": ["Article 315", "Article 320", "Article 249", "Article 312"], "a": 3, "e": "Article 312 gives Rajya Sabha exclusive power to authorize creation of new All-India Services (currently IAS, IPS, and IFoS)."}, {"s": "s6", "q": "Can the CAG take up any further government office under the Union or any State after retiring?", "o": ["Only as Governor", "No — constitutionally barred to ensure independence", "Yes, immediately", "Only after 2 years"], "a": 1, "e": "Under Article 148(4), the CAG is ineligible for further office under the Government of India or any State after ceasing to hold office."}, {"s": "s6", "q": "In which year were Electronic Voting Machines (EVMs) first used on a limited trial basis in India (Paravur constituency, Kerala)?", "o": ["1982", "2004", "1977", "1998"], "a": 0, "e": "EVMs were first trialled in Paravur (Kerala) in 1982 and used nationwide across all Lok Sabha seats for the first time in 2004."}, {"s": "s7", "q": "Which Part of the Indian Constitution contains the Emergency Provisions (Articles 352 to 360)?", "o": ["Part XVIII", "Part XX", "Part XV", "Part XVII"], "a": 0, "e": "Part XVIII (Art. 352–360) deals with National Emergency (352), President's Rule (356), and Financial Emergency (360)."}, {"s": "s7", "q": "Which Amendment replaced the term 'Internal Disturbance' with 'Armed Rebellion' as a ground for declaring National Emergency under Article 352?", "o": ["44th Amendment (1978)", "86th Amendment (2002)", "42nd Amendment (1976)", "52nd Amendment (1985)"], "a": 0, "e": "The 44th CAA (1978) introduced 'Armed Rebellion' and mandated written Cabinet recommendation before proclaiming National Emergency."}, {"s": "s7", "q": "How many times has a National Emergency (Article 352) been proclaimed in India since 1950?", "o": ["Five times", "Twice", "Once", "Three times (1962, 1971, 1975)"], "a": 3, "e": "National Emergency was declared in 1962 (China war), 1971 (Pakistan war), and 1975 (internal disturbance)."}, {"s": "s7", "q": "Which TWO Fundamental Rights can NEVER be suspended even during a National Emergency (44th Amendment, Art. 359)?", "o": ["Articles 25 and 26", "Articles 14 and 19", "Articles 20 and 21", "Articles 29 and 30"], "a": 2, "e": "Article 20 (protection in respect of conviction) and Article 21 (Right to Life and Personal Liberty) cannot be suspended even during Emergency."}, {"s": "s7", "q": "How many times has Financial Emergency (Article 360) been declared in India so far?", "o": ["Three times", "Never (Zero times)", "Twice", "Once (1991)"], "a": 1, "e": "Financial Emergency under Article 360 has NEVER been proclaimed in India (not even during the 1991 BoP crisis)."}, {"s": "s7", "q": "Within what period must a proclamation of National Emergency (Art. 352) be approved by BOTH Houses of Parliament?", "o": ["1 month (by special majority)", "2 months", "6 months", "14 days"], "a": 0, "e": "National Emergency (Art. 352) requires parliamentary approval within 1 month by special majority; President's Rule (356) & Financial Emergency (360) need approval within 2 months by simple majority."}, {"s": "s7", "q": "What is the maximum period for which President's Rule (Article 356) can normally be extended in a State?", "o": ["6 months", "5 years", "3 years (with strict conditions beyond 1 year)", "1 year"], "a": 2, "e": "President's Rule is approved for 6 months at a time, up to a maximum of 3 years (beyond 1 year requires National Emergency or ECI certification)."}, {"s": "s7", "q": "In which landmark case (1994) did the Supreme Court establish that President's Rule (Art. 356) is subject to Judicial Review and secularism is part of Basic Structure?", "o": ["Minerva Mills Case", "S. R. Bommai v. Union of India", "Maneka Gandhi Case", "Indra Sawhney Case"], "a": 1, "e": "S. R. Bommai (1994) curbed arbitrary use of Article 356 and affirmed that floor tests in the Assembly decide majority."}, {"s": "s7", "q": "Which Constitutional Amendment is known as the 'Mini-Constitution' due to its sweeping changes?", "o": ["1st Amendment (1951)", "44th Amendment (1978)", "42nd Amendment (1976)", "73rd Amendment (1992)"], "a": 2, "e": "The 42nd CAA (1976) amended the Preamble, added Part IVA (Fundamental Duties) and Part XIVA (Tribunals), and shifted 5 subjects (including Education & Forests) to the Concurrent List."}, {"s": "s7", "q": "Which Amendment inserted the Tenth Schedule (Anti-Defection Law) into the Indian Constitution?", "o": ["44th Amendment (1978)", "52nd Amendment (1985)", "91st Amendment (2003)", "61st Amendment (1988)"], "a": 1, "e": "The 52nd CAA (1985) added the Anti-Defection Law (10th Schedule); the presiding officer (Speaker/Chairman) decides disqualification."}, {"s": "s7", "q": "Which Constitutional Amendment added the Ninth Schedule to protect land-reform laws from judicial challenge?", "o": ["1st Amendment Act (1951)", "7th Amendment Act (1956)", "24th Amendment Act (1971)", "42nd Amendment Act (1976)"], "a": 0, "e": "The 1st CAA (1951), passed by the Provisional Parliament, added the 9th Schedule and Article 31A/31B."}, {"s": "s7", "q": "Which Constitutional Amendment made Sikkim a full-fledged 22nd State of the Indian Union in 1975?", "o": ["35th Amendment", "69th Amendment", "56th Amendment", "36th Amendment (1975)"], "a": 3, "e": "35th CAA made Sikkim an Associate State (1974); 36th CAA (1975) made Sikkim the 22nd full State of India."}, {"s": "s7", "q": "Which Amendment gave Delhi special status as the 'National Capital Territory of Delhi' (Article 239AA)?", "o": ["73rd Amendment", "61st Amendment", "69th Amendment (1991)", "84th Amendment"], "a": 2, "e": "The 69th CAA (1991) created NCT of Delhi with a 70-member Legislative Assembly and Council of Ministers."}, {"s": "s7", "q": "Which Amendment ratified the historic Land Boundary Agreement (enclave swap) between India and Bangladesh?", "o": ["103rd Amendment", "101st Amendment", "100th Amendment (2015)", "99th Amendment"], "a": 2, "e": "The 100th CAA (2015) exchanged 111 Indian enclaves in Bangladesh and 51 Bangladeshi enclaves in India (largely along West Bengal's Cooch Behar border)."}, {"s": "s7", "q": "Which Amendment introduced the Goods and Services Tax (GST) nationwide?", "o": ["102nd Amendment", "104th Amendment", "101st Amendment (2016)", "100th Amendment"], "a": 2, "e": "The 101st CAA (2016) paved the way for GST, implemented on 1 July 2017."}, {"s": "s7", "q": "Which Amendment introduced 10% reservation for Economically Weaker Sections (EWS) in education and public employment?", "o": ["105th Amendment", "101st Amendment", "103rd Amendment (2019)", "102nd Amendment"], "a": 2, "e": "The 103rd CAA (2019) amended Articles 15(6) and 16(6) to provide up to 10% EWS reservation."}, {"s": "s7", "q": "The 106th Constitutional Amendment Act (2023 — Nari Shakti Vandan Adhiniyam) provides what reservation for women in Lok Sabha and State Assemblies?", "o": ["33% (One-third)", "50%", "25%", "40%"], "a": 0, "e": "The 106th CAA (2023) reserves 1/3rd of seats for women in Lok Sabha, State Assemblies, and Delhi Assembly (to take effect after delimitation following the next census)."}, {"s": "s7", "q": "Which Article of the Constitution lays down the procedure for amending the Indian Constitution?", "o": ["Article 368 (Part XX)", "Article 360", "Article 370", "Article 352"], "a": 0, "e": "Article 368 (borrowed from South Africa) prescribes Special Majority and Special Majority + ratification by half the States for federal provisions."}, {"s": "s7", "q": "From which country's constitution was the suspension of Fundamental Rights during Emergency borrowed?", "o": ["Weimar Constitution of Germany", "Canada", "USA", "Ireland"], "a": 0, "e": "Emergency suspension of Fundamental Rights was inspired by Germany's Weimar Constitution."}, {"s": "s7", "q": "The 102nd Amendment Act (2018) granted constitutional status to which body under Article 338B?", "o": ["NHRC", "National Commission for Women", "National Commission for Backward Classes (NCBC)", "Central Vigilance Commission"], "a": 2, "e": "Art. 338 = NCSC, Art. 338A = NCST (89th CAA), Art. 338B = NCBC (102nd CAA)."}, {"s": "s8", "q": "Who is hailed as the 'Father of the Bengal Renaissance' and 'Father of Modern India'?", "o": ["Swami Vivekananda", "Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar", "Bankim Chandra Chattopadhyay"], "a": 1, "e": "Raja Ram Mohan Roy (1772–1833) spearheaded social, religious, and educational reform in early 19th-century Bengal."}, {"s": "s8", "q": "In which year did Raja Ram Mohan Roy establish the Brahmo Sabha (later Brahmo Samaj) in Calcutta?", "o": ["1833", "1815", "1828", "1866"], "a": 2, "e": "Ram Mohan Roy founded Atmiya Sabha in 1815 and Brahmo Sabha on 20 August 1828; he also campaigned relentlessly for the abolition of Sati (1829 under Lord William Bentinck)."}, {"s": "s8", "q": "Which Mughal Emperor conferred the title of 'Raja' upon Ram Mohan Roy?", "o": ["Bahadur Shah II", "Shah Alam II", "Aurangzeb", "Akbar II"], "a": 3, "e": "Mughal Emperor Akbar II granted him the title 'Raja' and sent him to England as his envoy in 1830 (he died at Bristol in 1833)."}, {"s": "s8", "q": "Which Bengali weekly newspaper was started by Raja Ram Mohan Roy in 1821?", "o": ["Sambad Kaumudi", "Somprakash", "Amrita Bazar Patrika", "Hindu Patriot"], "a": 0, "e": "Ram Mohan Roy published Sambad Kaumudi (Bengali, 1821) and Mirat-ul-Akhbar (Persian, 1822)."}, {"s": "s8", "q": "Who founded the 'Tattvabodhini Sabha' (1839) and edited 'Tattvabodhini Patrika'?", "o": ["Debendranath Tagore", "Keshab Chandra Sen", "Henry Louis Vivian Derozio", "David Hare"], "a": 0, "e": "Maharshi Debendranath Tagore founded Tattvabodhini Sabha in 1839 to propagate Vedantic monotheism and revitalized Brahmo Samaj."}, {"s": "s8", "q": "Who led the radical 'Young Bengal Movement' at Hindu College, Calcutta, in the late 1820s?", "o": ["Michael Madhusudan Dutt", "Peary Chand Mitra", "Raja Ram Mohan Roy", "Henry Louis Vivian Derozio"], "a": 3, "e": "Anglo-Indian teacher Henry Louis Vivian Derozio (1809–1831) inspired his students ('Derozians') via the Academic Association to question orthodoxy."}, {"s": "s8", "q": "Due to whose tireless efforts was the Hindu Widows' Remarriage Act (Act XV of 1856) passed by Lord Dalhousie / Lord Canning?", "o": ["Rabindranath Tagore", "Keshab Chandra Sen", "Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar"], "a": 3, "e": "Ishwar Chandra Vidyasagar (1820–1891) championed widow remarriage, founded 35+ girls' schools, and authored the iconic Bengali primer 'Barnaparichay' (1855)."}, {"s": "s8", "q": "Who founded the 'Bethune School' (Calcutta Female School) in 1849 with Ishwar Chandra Vidyasagar as its first Secretary?", "o": ["William Carey", "Lord Macaulay", "David Hare", "John Elliot Drinkwater Bethune"], "a": 3, "e": "J. E. D. Bethune founded Bethune School (1849), which grew into Bethune College — the oldest women's college in South Asia."}, {"s": "s8", "q": "In which novel by Bankim Chandra Chattopadhyay (1882) did India's National Song 'Vande Mataram' first appear?", "o": ["Anandamath", "Devi Chaudhurani", "Kapalkundala", "Durgeshnandini"], "a": 0, "e": "Anandamath (1882, set against the Sannyasi Rebellion) featured 'Vande Mataram', first sung politically by Rabindranath Tagore at the 1896 Calcutta INC session."}, {"s": "s8", "q": "Who authored the famous Bengali play 'Nil Darpan' (1860), exposing the oppression of Bengal indigo cultivators?", "o": ["Bankim Chandra Chattopadhyay", "Michael Madhusudan Dutt", "Dinabandhu Mitra", "Sarat Chandra Chattopadhyay"], "a": 2, "e": "Dinabandhu Mitra wrote Nil Darpan (published in Dhaka, 1860); Michael Madhusudan Dutt translated it into English (published by Rev. James Long)."}, {"s": "s8", "q": "Who introduced 'Amitrakshar Chhanda' (Blank Verse) into Bengali poetry and authored the epic 'Meghnad Badh Kavya' (1861)?", "o": ["Kazi Nazrul Islam", "Michael Madhusudan Dutt", "Jibanananda Das", "Rabindranath Tagore"], "a": 1, "e": "Michael Madhusudan Dutt pioneered Bengali blank verse and sonnets ('Chaturdashpadi Kabitabali')."}, {"s": "s8", "q": "In which year did Swami Vivekananda deliver his iconic address at the Parliament of the World's Religions in Chicago?", "o": ["1902", "1893", "1897", "1886"], "a": 1, "e": "Swami Vivekananda (Narendranath Datta) addressed Chicago on 11 September 1893 and founded the Ramakrishna Mission on 1 May 1897 (HQ: Belur Math)."}, {"s": "s8", "q": "Who founded the 'Asiatic Society of Bengal' in Calcutta in 1784?", "o": ["Sir William Jones", "James Prinsep", "Warren Hastings", "William Carey"], "a": 0, "e": "Sir William Jones founded the Asiatic Society in Calcutta on 15 January 1784 to advance Oriental studies."}, {"s": "s8", "q": "Who was the first Indian woman to graduate from Calcutta University (1883, alongside Chandramukhi Basu) and one of India's first female physicians?", "o": ["Sarojini Naidu", "Kamini Roy", "Begum Rokeya", "Kadambini Ganguly"], "a": 3, "e": "Kadambini Ganguly and Chandramukhi Basu became the first two female graduates of the British Empire in India (1883); Kadambini was also the first woman to address an INC session (1890)."}, {"s": "s8", "q": "Which Bengali periodical, launched by Harish Chandra Mukherjee in 1853, vigorously supported the Indigo Revolt (1859–60)?", "o": ["Bande Mataram", "Jugantar", "Bengalee", "Hindoo Patriot"], "a": 3, "e": "Harish Chandra Mukherjee's 'Hindoo Patriot' championed indigo peasants and exposed British planter atrocities."}, {"s": "s8", "q": "Who founded the 'Sadharan Brahmo Samaj' in 1878 following the Cooch Behar marriage controversy?", "o": ["Ananda Mohan Bose, Shibnath Shastri & Umesh Chandra Dutta", "Debendranath Tagore", "Keshab Chandra Sen", "Raja Ram Mohan Roy"], "a": 0, "e": "Keshab Chandra Sen split earlier to form Brahmo Samaj of India (1866); his followers later split in 1878 to form Sadharan Brahmo Samaj."}, {"s": "s8", "q": "In which year was Rabindranath Tagore awarded the Nobel Prize in Literature for 'Gitanjali' (first Asian Nobel laureate)?", "o": ["1905", "1911", "1913", "1919"], "a": 2, "e": "Rabindranath Tagore won the 1913 Nobel Prize in Literature; he renounced his British Knighthood in 1919 to protest the Jallianwala Bagh massacre."}, {"s": "s8", "q": "Who founded Visva-Bharati University at Santiniketan in 1921?", "o": ["Debendranath Tagore", "Rabindranath Tagore", "Abanindranath Tagore", "Sir Ashutosh Mukherjee"], "a": 1, "e": "Rabindranath Tagore expanded his 1901 Brahmacharyashram school into Visva-Bharati (1921; Central University since 1951; UNESCO World Heritage Site in 2023)."}, {"s": "s8", "q": "Who founded 'Hindu College' (later Presidency College / Presidency University) in Calcutta in 1817?", "o": ["Warren Hastings", "Raja Ram Mohan Roy, David Hare, Radhakanta Deb & Sir Edward Hyde East", "Lord Curzon", "Ishwar Chandra Vidyasagar"], "a": 1, "e": "Hindu College opened on 20 January 1817 through the joint efforts of David Hare, Raja Ram Mohan Roy, Radhakanta Deb, and Edward Hyde East."}, {"s": "s8", "q": "Which pioneer of Muslim women's education in Bengal founded the Sakhawat Memorial Girls' School (1911) and authored 'Sultana's Dream'?", "o": ["Begum Rokeya Sakhawat Hossain", "Pritilata Waddedar", "Matangini Hazra", "Kamini Roy"], "a": 0, "e": "Begum Rokeya (1880–1932) authored the feminist sci-fi classic 'Sultana's Dream' (1905) and championed women's literacy in Bengal."}, {"s": "s9", "q": "Who founded the 'Arya Samaj' in Bombay in 1875 and gave the famous call 'Go Back to the Vedas'?", "o": ["Swami Vivekananda", "Swami Dayananda Saraswati", "Atmaram Pandurang", "Jyotirao Phule"], "a": 1, "e": "Swami Dayananda Saraswati (Mool Shankar) founded Arya Samaj (1875) and authored 'Satyarth Prakash'."}, {"s": "s9", "q": "Who founded the 'Satyashodhak Samaj' (Truth-Seekers' Society) in Pune in 1873 and authored 'Gulamgiri'?", "o": ["Dr. B. R. Ambedkar", "Jyotirao (Jyotiba) Phule", "Gopal Krishna Gokhale", "M. G. Ranade"], "a": 1, "e": "Jyotiba Phule and Savitribai Phule pioneered anti-caste reform and girls' education in Maharashtra."}, {"s": "s9", "q": "Who founded the 'Aligarh Movement' and the Muhammadan Anglo-Oriental College (1875), which became Aligarh Muslim University in 1920?", "o": ["Shibli Nomani", "Maulana Abul Kalam Azad", "Sir Syed Ahmad Khan", "Muhammad Ali Jinnah"], "a": 2, "e": "Sir Syed Ahmad Khan promoted modern scientific Western education among Indian Muslims."}, {"s": "s9", "q": "Who founded the 'Indian Association' (Bharat Sabha) in Calcutta in 1876, widely regarded as the precursor to the Indian National Congress?", "o": ["Surendranath Banerjee and Ananda Mohan Bose", "W. C. Bonnerjee", "Dadabhai Naoroji", "Bipin Chandra Pal"], "a": 0, "e": "Surendranath Banerjee ('Rashtraguru') and Ananda Mohan Bose founded the Indian Association in 1876."}, {"s": "s9", "q": "Who presided over the very first session of the Indian National Congress (INC) in Bombay in December 1885?", "o": ["Badruddin Tyabji", "A. O. Hume", "Womesh Chunder (W. C.) Bonnerjee", "Dadabhai Naoroji"], "a": 2, "e": "Barrister W. C. Bonnerjee of Calcutta was the first INC President (72 delegates attended); A. O. Hume was its General Secretary/founder."}, {"s": "s9", "q": "On which date did Lord Curzon's controversial Partition of Bengal officially come into effect, sparking the Swadeshi Movement?", "o": ["12 December 1911", "16 October 1905", "19 July 1905", "7 August 1905"], "a": 1, "e": "Announced 19 July 1905, Partition took effect on 16 October 1905 (observed as Rakhi Bandhan / National Mourning Day); annulled at the Delhi Durbar on 12 December 1911."}, {"s": "s9", "q": "Who founded the revolutionary secret society 'Anushilan Samiti' in Calcutta in 1902?", "o": ["Bhagat Singh", "Subhas Chandra Bose", "Pramathanath Mitra (with Satish Chandra Basu)", "Surya Sen"], "a": 2, "e": "Pramathanath Mitra (P. Mitra) founded Anushilan Samiti in 1902; Pulin Behari Das led the Dhaka branch; Barindra Kumar Ghosh & Bhupendranath Dutta started the Jugantar paper (1906)."}, {"s": "s9", "q": "Who was the 18-year-old revolutionary from Midnapore hanged on 11 August 1908 after the Muzaffarpur bomb case (aimed at Kingsford)?", "o": ["Surya Sen", "Bagha Jatin", "Khudiram Bose", "Binoy Basu"], "a": 2, "e": "Khudiram Bose (along with Prafulla Chaki, who shot himself to evade arrest) became one of the youngest martyrs of India's freedom struggle."}, {"s": "s9", "q": "Who led the daring Chittagong Armoury Raid on 18 April 1930?", "o": ["Rash Behari Bose", "Jatindranath Mukherjee", "Masterda Surya Sen", "Aurobindo Ghosh"], "a": 2, "e": "Masterda Surya Sen led the Indian Republican Army in Chittagong alongside Kalpana Datta, Pritilata Waddedar, Ananta Singh, and Ganesh Ghosh."}, {"s": "s9", "q": "Which heroic trio carried out the iconic 'Verandah Battle' (Writers' Buildings raid) in Calcutta on 8 December 1930?", "o": ["Surya Sen, Ganesh, Lokenath", "Khudiram, Prafulla, Kanailal", "Binoy Basu, Badal Gupta, and Dinesh Gupta", "Bhagat Singh, Rajguru, Sukhdev"], "a": 2, "e": "Binoy, Badal, and Dinesh assassinated Inspector-General of Prisons N. S. Simpson inside Writers' Buildings; Dalhousie Square was renamed B. B. D. Bagh in their honour."}, {"s": "s9", "q": "Who was known as 'Gandhi Buri' (Old Lady Gandhi) and was martyred holding the tricolour during the 1942 Quit India Movement in Tamluk (Midnapore)?", "o": ["Matangini Hazra", "Pritilata Waddedar", "Sarojini Naidu", "Bina Das"], "a": 0, "e": "73-year-old Matangini Hazra was shot dead on 29 September 1942 while leading a procession towards Tamluk police station."}, {"s": "s9", "q": "Which revolutionary founded the 'Forward Bloc' in May 1939 after resigning as INC President at the Tripuri Session?", "o": ["Netaji Subhas Chandra Bose", "Chittaranjan Das", "Bipin Chandra Pal", "M. N. Roy"], "a": 0, "e": "Netaji won both Haripura (1938) and Tripuri (1939) INC presidencies, then formed Forward Bloc and later led the Azad Hind Fauj (INA) in 1943."}, {"s": "s9", "q": "Who founded the 'Swaraj Party' in January 1923 along with Motilal Nehru?", "o": ["Surendranath Banerjee", "Deshbandhu Chittaranjan Das (C. R. Das)", "Subhas Chandra Bose", "Lala Lajpat Rai"], "a": 1, "e": "Deshbandhu C. R. Das (President) and Motilal Nehru (Secretary) formed the Swaraj Party to contest legislative councils."}, {"s": "s9", "q": "Which revolutionary freedom fighter from Bengal died fighting British police on the banks of the Budhabalanga River (Balasore, 1915) and was nicknamed 'Bagha Jatin'?", "o": ["Jatindranath Mukherjee", "Jatin Das", "Hemchandra Kanungo", "Aurobindo Ghosh"], "a": 0, "e": "Jatindranath Mukherjee ('Bagha Jatin') led the Jugantar group; Jatin Das (a different revolutionary) died in Lahore Jail after a 63-day hunger strike in 1929."}, {"s": "s9", "q": "Who established the 'Prarthana Samaj' in Bombay in 1867 (inspired by Keshab Chandra Sen)?", "o": ["Raja Ram Mohan Roy", "Swami Dayananda", "Annie Besant", "Atmaram Pandurang (later strengthened by M. G. Ranade)"], "a": 3, "e": "Dr. Atmaram Pandurang founded Prarthana Samaj in 1867; Justice M. G. Ranade and R. G. Bhandarkar popularized it."}, {"s": "s9", "q": "Who founded the 'Servants of India Society' in Pune in 1905?", "o": ["Dadabhai Naoroji", "Lala Lajpat Rai", "Bal Gangadhar Tilak", "Gopal Krishna Gokhale"], "a": 3, "e": "Gopal Krishna Gokhale (Mahatma Gandhi's political guru) founded the Servants of India Society in 1905."}, {"s": "s9", "q": "Which woman revolutionary led the 1932 attack on the Pahartali European Club in Chittagong and embraced martyrdom?", "o": ["Sucheta Kripalani", "Pritilata Waddedar", "Matangini Hazra", "Bina Das"], "a": 1, "e": "21-year-old Pritilata Waddedar led the Pahartali European Club raid on 24 September 1932 and consumed potassium cyanide to avoid capture."}, {"s": "s9", "q": "Who founded the 'Theosophical Society' in New York (1875) before shifting its international HQ to Adyar (Madras) in 1882?", "o": ["Annie Besant", "Sister Nivedita", "A. O. Hume", "Madame H. P. Blavatsky and Colonel H. S. Olcott"], "a": 3, "e": "Blavatsky and Olcott founded it in 1875; Annie Besant later became its President in 1907 and launched the Home Rule League (1916)."}, {"s": "s9", "q": "Who formed the parallel 'Tamralipta Jatiya Sarkar' (Tamluk National Government) in Midnapore during the 1942 Quit India Movement?", "o": ["Ajoy Mukherjee only", "Prafulla Chandra Ghosh", "Satish Chandra Samanta", "Surya Sen"], "a": 2, "e": "Satish Chandra Samanta led the Tamralipta Jatiya Sarkar (Dec 1942 – Sept 1944) alongside Sushil Kumar Dhara and Ajoy Mukherjee."}, {"s": "s9", "q": "Who was the famous 'Bengal Tiger' / 'Sher-e-Bangla' who served as Prime Minister of undivided Bengal (1937–1943)?", "o": ["H. S. Suhrawardy", "Syama Prasad Mookerjee", "A. K. Fazlul Huq", "Sir Ashutosh Mukherjee"], "a": 2, "e": "A. K. Fazlul Huq (Krishak Praja Party) was called Sher-e-Bangla; Sir Ashutosh Mukherjee was called 'Banglar Bagh' (Bengal Tiger) in education."}, {"s": "s10", "q": "[Rapid-Fire: Geography] What is the total length of India's mainland + islands coastline (approx.) and how many Indian states touch the sea?", "o": ["9,100 km; 11 states", "6,100 km; 8 states", "7,516.6 km; 9 coastal states", "5,422 km; 7 states"], "a": 2, "e": "India's total coastline is ~7,516.6 km (mainland 6,100 km) spanning 9 coastal states (Gujarat longest, Goa shortest)."}, {"s": "s10", "q": "[Rapid-Fire: Geography] The Tropic of Cancer (23.5°N) passes through how many Indian States (including West Bengal)?", "o": ["8 states", "7 states", "6 states", "9 states"], "a": 0, "e": "8 states: Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal (5 districts), Tripura, and Mizoram."}, {"s": "s10", "q": "[Rapid-Fire: WB Geography] How many functional districts, administrative divisions, and National Parks does West Bengal currently have?", "o": ["25 districts, 6 divisions, 7 NPs", "20 districts, 4 divisions, 5 NPs", "23 districts, 5 divisions, 6 National Parks", "19 districts, 3 divisions, 4 NPs"], "a": 2, "e": "WB has 23 functional districts, 5 divisions (Presidency, Burdwan, Medinipur, Malda, Jalpaiguri), 6 National Parks, and 2 Ramsar sites."}, {"s": "s10", "q": "[Rapid-Fire: WB Geography] What is the height of Sandakphu, the highest peak of West Bengal (in Singalila Range, Darjeeling)?", "o": ["1,722 m", "2,637 m", "3,636 m", "4,120 m"], "a": 2, "e": "Sandakphu stands at 3,636 m (11,930 ft), overlooking four of the world's five highest peaks (Everest, Kanchenjunga, Lhotse, Makalu)."}, {"s": "s10", "q": "[Rapid-Fire: Biology] How many bones, pairs of ribs, and chromosomes are present in a normal adult human?", "o": ["300 bones, 12 pairs of ribs, 23 chromosomes", "212 bones, 14 pairs of ribs, 48 chromosomes", "206 bones, 12 pairs of ribs, 46 chromosomes", "200 bones, 10 pairs of ribs, 44 chromosomes"], "a": 2, "e": "Adult human = 206 bones, 12 pairs (24) ribs, 46 chromosomes (23 pairs), 32 teeth, 12 pairs cranial nerves, 31 pairs spinal nerves."}, {"s": "s10", "q": "[Rapid-Fire: Biology] What are the normal adult human blood pH, RBC lifespan, and resting blood pressure?", "o": ["pH 6.8, 180 days, 140/90 mmHg", "pH 7.35–7.45, 120 days, 120/80 mmHg", "pH 7.0, 90 days, 110/70 mmHg", "pH 8.0, 60 days, 100/60 mmHg"], "a": 1, "e": "Blood pH ~7.4, RBC lifespan ~120 days, normal BP = 120/80 mmHg, normal pulse ~72 beats/min, body temp = 37°C / 98.6°F."}, {"s": "s10", "q": "[Rapid-Fire: Physics] What are Earth's escape velocity, speed of light in vacuum, and speed of sound in air at 0°C?", "o": ["7.9 km/s, 3×10⁶ m/s, 300 m/s", "11.2 km/s, 3×10⁸ m/s, 332 m/s", "15.2 km/s, 3×10⁸ m/s, 500 m/s", "9.8 km/s, 3×10¹⁰ m/s, 1480 m/s"], "a": 1, "e": "Escape velocity = 11.2 km/s; light = 3×10⁸ m/s; sound in dry air (0°C) = 332 m/s; min echo distance = 17.2 m."}, {"s": "s10", "q": "[Rapid-Fire: Physics] What is the value of Absolute Zero, water's maximum density temperature, and the equal Celsius/Fahrenheit point?", "o": ["-273.15°C, 4°C, -40°", "-459°C, 10°C, -40°", "-273.15°C, 0°C, -32°", "-100°C, 4°C, 0°"], "a": 0, "e": "0 K = −273.15°C; water max density at 4°C; Celsius = Fahrenheit at −40°."}, {"s": "s10", "q": "[Rapid-Fire: Physics] What are 1 Horsepower (HP), 1 kWh in Joules, and the normal human eye's least distance of distinct vision?", "o": ["746 W, 3.6×10⁶ J, 25 cm", "746 W, 3.6×10³ J, 50 cm", "500 W, 3.6×10⁶ J, 25 cm", "1,000 W, 3.6×10⁵ J, 15 cm"], "a": 0, "e": "1 HP = 746 W; 1 kWh = 3.6 × 10⁶ J; human near point = 25 cm; audible range = 20 Hz–20 kHz."}, {"s": "s10", "q": "[Rapid-Fire: Chemistry] What is Avogadro's number, pH of acid rain threshold, and percentage of pure gold in 22-carat gold?", "o": ["6.022×10²³, <4.0, 83.3%", "6.67×10⁻¹¹, <7.0, 75%", "6.022×10²³, <5.6, 91.67%", "3.14×10²³, <5.6, 99.9%"], "a": 2, "e": "Avogadro's number = 6.022 × 10²³ mol⁻¹; Acid rain pH < 5.6; 22K gold = 91.67% pure."}, {"s": "s10", "q": "[Rapid-Fire: Polity] How many original Articles, Parts, and Schedules did the Indian Constitution have on 26 January 1950?", "o": ["395 Articles, 25 Parts, 12 Schedules", "395 Articles, 22 Parts, 8 Schedules", "350 Articles, 20 Parts, 10 Schedules", "448 Articles, 25 Parts, 12 Schedules"], "a": 1, "e": "Originally 395 Articles, 22 Parts, 8 Schedules; today 448+ Articles (numbered up to 395 with sub-clauses), 25 Parts, and 12 Schedules."}, {"s": "s10", "q": "[Rapid-Fire: Polity] What are the minimum ages to contest Panchayat, Lok Sabha, Rajya Sabha, and Presidential elections?", "o": ["18, 21, 25, 30", "25, 25, 30, 35", "21, 25, 30, 35", "21, 25, 35, 40"], "a": 2, "e": "Panchayat/Municipality = 21; Lok Sabha/MLA = 25; Rajya Sabha/MLC = 30; President/VP/Governor = 35."}, {"s": "s10", "q": "[Rapid-Fire: Polity] How many Lok Sabha seats and Rajya Sabha seats are allocated to West Bengal?", "o": ["42 LS and 16 RS", "40 LS and 14 RS", "39 LS and 18 RS", "48 LS and 19 RS"], "a": 0, "e": "West Bengal sends 42 MPs to Lok Sabha (3rd highest after UP 80 & Maharashtra 48), 16 MPs to Rajya Sabha, and has 294 MLAs."}, {"s": "s10", "q": "[Rapid-Fire: Polity] What are the retirement ages of a Supreme Court Judge, a High Court Judge, and a State PSC member?", "o": ["70, 65, 62 years", "65, 65, 62 years", "62, 60, 60 years", "65, 62, 62 years"], "a": 3, "e": "SC Judge / UPSC / CAG / CEC = 65 years; HC Judge / State PSC = 62 years."}, {"s": "s10", "q": "[Rapid-Fire: Polity] How many subjects are in the 11th Schedule (Panchayats), 12th Schedule (Municipalities), and languages in the 8th Schedule?", "o": ["29, 22, 18", "18, 29, 22", "33, 18, 14", "29, 18, 22"], "a": 3, "e": "11th Schedule = 29 subjects; 12th Schedule = 18 subjects; 8th Schedule = 22 languages."}, {"s": "s10", "q": "[Rapid-Fire: Polity] How many Fundamental Rights, Fundamental Duties, and High Courts exist in India today?", "o": ["7 FRs, 10 FDs, 24 HCs", "6 FRs, 11 FDs, 25 HCs", "6 FRs, 10 FDs, 28 HCs", "7 FRs, 11 FDs, 25 HCs"], "a": 1, "e": "6 Fundamental Rights (after 44th CAA), 11 Fundamental Duties (after 86th CAA), and 25 High Courts (newest: Andhra Pradesh, 2019)."}, {"s": "s10", "q": "[Rapid-Fire: Geography] How many Biosphere Reserves are in India, and how many are in the UNESCO World Network (MAB)?", "o": ["16 total, 11 UNESCO", "18 total, 13 UNESCO (Cold Desert added Sept 2025)", "20 total, 12 UNESCO", "15 total, 10 UNESCO"], "a": 1, "e": "India has 18 Biosphere Reserves, of which 13 are recognized under UNESCO MAB (Cold Desert in Himachal Pradesh joined in Sept 2025)."}, {"s": "s10", "q": "[Rapid-Fire: Biology] Which four vitamins are fat-soluble, and what is the normal adult human dental formula?", "o": ["A, D, E, K and 2123/2123", "B, C, D, K and 2102/2102", "A, D, E, K and 2102/2102", "A, B, C, E and 2123/2123"], "a": 0, "e": "Fat-soluble = A, D, E, K (stored in liver/adipose); adult dental formula = 2123/2123 (32 teeth)."}, {"s": "s10", "q": "[Rapid-Fire: History] Match the exact years: Brahmo Samaj founded, Widow Remarriage Act, INC founded, Partition of Bengal:", "o": ["1815, 1829, 1885, 1911", "1828, 1829, 1876, 1905", "1828, 1856, 1885, 1905", "1839, 1856, 1885, 1907"], "a": 2, "e": "Brahmo Samaj (1828), Sati Abolition (1829), Widow Remarriage Act (1856), INC (1885), Partition of Bengal (1905), Annulment (1911)."}, {"s": "s10", "q": "[Rapid-Fire: Polity] Match the three Emergency Articles: National Emergency, President's Rule, and Financial Emergency:", "o": ["324, 352, 356", "350, 356, 368", "352, 360, 365", "352, 356, 360"], "a": 3, "e": "Article 352 = National Emergency; Article 356 = State Emergency / President's Rule; Article 360 = Financial Emergency."}];
+
+  const STORAGE_KEY = "wbpsc_block4_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

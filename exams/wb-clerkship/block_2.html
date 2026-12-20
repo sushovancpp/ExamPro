@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 2 — Human Biology, Diseases, Plant &amp</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 2 — Human Biology, Diseases, Plant &amp; Cell Biology Quiz</h1>
+      <div class="header-sub">10 Sub-Blocks · 20 Questions Each · 200 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 200 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 10 Sub-Blocks (200 MCQs)</option>
+        <option value="s1">1. Vitamins, Chemical Names & Deficiency Diseases (20)</option>
+        <option value="s2">2. Blood Components, Clotting Cascade & Blood Groups (20)</option>
+        <option value="s3">3. Heart, Brain, Lungs & Kidney — Vital Human Organs (20)</option>
+        <option value="s4">4. Human Digestive System & Skeletal System (20)</option>
+        <option value="s5">5. Endocrine Glands & Hormones (20)</option>
+        <option value="s6">6. Viral, Bacterial, Protozoan, Fungal & Genetic Diseases (20)</option>
+        <option value="s7">7. Plant Photosynthesis, Tissues & Plant Hormones (Phytohormones) (20)</option>
+        <option value="s8">8. Cell Organelles — Nicknames, Functions & Discoverers (20)</option>
+        <option value="s9">9. Genetics, DNA/RNA, Cell Division & Classification (20)</option>
+        <option value="s10">10. High-Yield Branches of Biology & Scientific Fathers (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search vitamins, organs, hormones, diseases, organelles, DNA, or branches...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. Vitamins, Chemical Names & Deficiency Diseases"}, {"id": "s2", "title": "2. Blood Components, Clotting Cascade & Blood Groups"}, {"id": "s3", "title": "3. Heart, Brain, Lungs & Kidney — Vital Human Organs"}, {"id": "s4", "title": "4. Human Digestive System & Skeletal System"}, {"id": "s5", "title": "5. Endocrine Glands & Hormones"}, {"id": "s6", "title": "6. Viral, Bacterial, Protozoan, Fungal & Genetic Diseases"}, {"id": "s7", "title": "7. Plant Photosynthesis, Tissues & Plant Hormones (Phytohormones)"}, {"id": "s8", "title": "8. Cell Organelles — Nicknames, Functions & Discoverers"}, {"id": "s9", "title": "9. Genetics, DNA/RNA, Cell Division & Classification"}, {"id": "s10", "title": "10. High-Yield Branches of Biology & Scientific Fathers"}];
+  const MCQS = [{"s": "s1", "q": "What is the chemical name of Vitamin A?", "o": ["Riboflavin", "Retinol", "Thiamine", "Calciferol"], "a": 1, "e": "Vitamin A is chemically known as Retinol; its deficiency causes Night Blindness (Nyctalopia) and Xerophthalmia."}, {"s": "s1", "q": "Which of the following groups consists exclusively of water-soluble vitamins?", "o": ["Vitamins E and K", "Vitamins A, D, E and K", "Vitamins A and D", "Vitamins B-complex and C"], "a": 3, "e": "Vitamin B-complex and Vitamin C are water-soluble and excreted in urine, whereas Vitamins A, D, E, and K are fat-soluble."}, {"s": "s1", "q": "Deficiency of Vitamin B1 (Thiamine) leads to which disease?", "o": ["Rickets", "Pellagra", "Scurvy", "Beriberi"], "a": 3, "e": "Thiamine (Vitamin B1) deficiency causes Beriberi, affecting the nervous and cardiovascular systems; polishing rice strips away thiamine."}, {"s": "s1", "q": "Pellagra, characterized by the '4 Ds' (Dermatitis, Diarrhoea, Dementia, Death), is caused by the deficiency of:", "o": ["Vitamin B7 (Biotin)", "Vitamin B3 (Niacin)", "Vitamin B2 (Riboflavin)", "Vitamin B6 (Pyridoxine)"], "a": 1, "e": "Vitamin B3 (Niacin / Nicotinic acid) deficiency causes Pellagra."}, {"s": "s1", "q": "Which vitamin contains the metal cobalt at the center of its chemical structure?", "o": ["Vitamin B5", "Vitamin K", "Vitamin B9", "Vitamin B12"], "a": 3, "e": "Vitamin B12 (Cyanocobalamin) contains Cobalt (Co); its deficiency causes Pernicious Anaemia."}, {"s": "s1", "q": "Which chemical name corresponds to Vitamin C?", "o": ["Pantothenic acid", "Folic acid", "Nicotinic acid", "Ascorbic acid"], "a": 3, "e": "Vitamin C is Ascorbic acid; it is heat-labile and its deficiency causes Scurvy (bleeding gums and delayed wound healing)."}, {"s": "s1", "q": "Vitamin D (Calciferol) deficiency in adults causes soft, weakened bones, a condition known as:", "o": ["Osteoarthritis", "Gout", "Osteomalacia", "Rickets"], "a": 2, "e": "Vitamin D deficiency causes Rickets in children and Osteomalacia in adults; it is synthesized in skin under UV-B sunlight."}, {"s": "s1", "q": "Which vitamin is commonly called the 'Beauty Vitamin' or 'Anti-sterility Vitamin'?", "o": ["Vitamin D", "Vitamin A", "Vitamin K", "Vitamin E"], "a": 3, "e": "Vitamin E (Tocopherol) is a potent antioxidant known as the anti-sterility or beauty vitamin."}, {"s": "s1", "q": "Vitamin K (Phylloquinone) is essential in the human body primarily for:", "o": ["Synthesis of prothrombin for blood clotting", "Collagen cross-linking", "Formation of rhodopsin", "Calcium absorption"], "a": 0, "e": "Vitamin K is required by the liver to synthesize clotting factors including prothrombin; deficiency leads to haemorrhage."}, {"s": "s1", "q": "Cheilosis (cracking at the corners of the mouth) and glossitis are classic deficiency symptoms of:", "o": ["Vitamin C", "Vitamin B2", "Vitamin B5", "Vitamin B1"], "a": 1, "e": "Vitamin B2 (Riboflavin) deficiency causes cheilosis, angular stomatitis, and sore tongue (glossitis)."}, {"s": "s1", "q": "Which vitamin is chemically known as Folic Acid and is crucial during pregnancy to prevent neural tube defects?", "o": ["Vitamin B9", "Vitamin B12", "Vitamin B7", "Vitamin B6"], "a": 0, "e": "Vitamin B9 (Folic Acid / Folate) is vital for DNA synthesis and prevents megaloblastic anaemia and spina bifida in newborns."}, {"s": "s1", "q": "Biotin, essential for hair, skin, and nail health, is also designated as:", "o": ["Vitamin B12", "Vitamin B5", "Vitamin B7 (Vitamin H)", "Vitamin B6"], "a": 2, "e": "Vitamin B7 is Biotin (also called Vitamin H); raw egg white contains avidin, which binds biotin and blocks its absorption."}, {"s": "s1", "q": "Who coined the term 'Vitamin' in 1912?", "o": ["Elmer McCollum", "Frederick Gowland Hopkins", "Casimir Funk", "Christiaan Eijkman"], "a": 2, "e": "Polish biochemist Casimir Funk coined the term 'Vitamine' (vital amine) in 1912; F. G. Hopkins discovered accessory food factors."}, {"s": "s1", "q": "Which vitamin is stored in the human liver in significant quantities and acts as an 'anti-infective vitamin'?", "o": ["Vitamin A", "Vitamin C", "Vitamin B1", "Vitamin B3"], "a": 0, "e": "Fat-soluble Vitamin A is stored in the liver and maintains epithelial tissue integrity, earning the nickname 'anti-infective vitamin'."}, {"s": "s1", "q": "Golden Rice was genetically engineered to be rich in beta-carotene, which is a precursor of:", "o": ["Vitamin B12", "Vitamin A", "Vitamin D", "Vitamin C"], "a": 1, "e": "Beta-carotene is provitamin A; Golden Rice was developed to combat Vitamin A deficiency in rice-dependent populations."}, {"s": "s1", "q": "Which vitamin is synthesized by symbiotic bacteria (such as E. coli) in the human large intestine?", "o": ["Vitamin C", "Vitamin A", "Vitamin D", "Vitamin K"], "a": 3, "e": "Gut flora in the colon synthesize Vitamin K (menaquinone) and some B-vitamins such as Biotin and B12."}, {"s": "s1", "q": "Vitamin B5 is chemically known as:", "o": ["Cyanocobalamin", "Pantothenic acid", "Pyridoxine", "Riboflavin"], "a": 1, "e": "Vitamin B5 is Pantothenic acid, an essential component of Coenzyme A; its deficiency can cause 'burning feet syndrome'."}, {"s": "s1", "q": "Which vitamin is destroyed most rapidly by prolonged cooking or boiling in open vessels?", "o": ["Vitamin C", "Vitamin K", "Vitamin D", "Vitamin A"], "a": 0, "e": "Vitamin C (Ascorbic acid) is both water-soluble and highly sensitive to heat and oxidation during cooking."}, {"s": "s1", "q": "Pyridoxine (Vitamin B6) plays a major role in amino acid metabolism, and its deficiency causes:", "o": ["Scurvy", "Night blindness", "Microcytic anaemia and peripheral neuropathy", "Rickets"], "a": 2, "e": "Vitamin B6 (Pyridoxine) serves as a coenzyme in amino acid and neurotransmitter synthesis; deficiency causes anaemia and nerve issues."}, {"s": "s1", "q": "Which rich natural food source provides the highest concentration of Vitamin C among the following?", "o": ["Fish liver oil", "Amla (Indian Gooseberry)", "Polished Rice", "Milk"], "a": 1, "e": "Amla (Indian Gooseberry) is one of the richest natural sources of Vitamin C; milk is notably poor in Vitamin C and iron."}, {"s": "s2", "q": "What is the normal pH range of human arterial blood?", "o": ["6.80 – 6.95", "7.80 – 8.00", "7.35 – 7.45", "7.00 – 7.10"], "a": 2, "e": "Human blood is slightly alkaline with a tightly regulated pH of 7.35–7.45 (average ~7.4)."}, {"s": "s2", "q": "Approximately what percentage of total human blood volume is made up of liquid plasma?", "o": ["75%", "25%", "55%", "45%"], "a": 2, "e": "Blood consists of roughly 55% straw-colored plasma (about 90–92% water) and 45% formed elements (RBCs, WBCs, platelets)."}, {"s": "s2", "q": "What is the average lifespan of a mature human Red Blood Cell (Erythrocyte)?", "o": ["7–10 days", "30 days", "120 days", "365 days"], "a": 2, "e": "Mature human RBCs lack a nucleus and live for about 120 days before being destroyed in the spleen."}, {"s": "s2", "q": "Which organ is known as the 'Graveyard of RBCs'?", "o": ["Pancreas", "Spleen", "Liver", "Kidney"], "a": 1, "e": "The spleen destroys worn-out RBCs and also serves as an emergency blood reservoir."}, {"s": "s2", "q": "Which mammalian group is a notable exception for having nucleated mature RBCs?", "o": ["Bats and Whales", "Camel and Llama", "Elephant and Rhino", "Dog and Cat"], "a": 1, "e": "Almost all mammals have non-nucleated, biconcave RBCs, except members of the camel family (Camel and Llama), which have oval nucleated RBCs."}, {"s": "s2", "q": "Which plasma protein is directly converted into an insoluble meshwork of fibrin threads during blood clotting?", "o": ["Haemoglobin", "Albumin", "Globulin", "Fibrinogen"], "a": 3, "e": "Thrombin catalyzes the conversion of soluble Fibrinogen into insoluble Fibrin strands that trap blood cells to form a clot."}, {"s": "s2", "q": "Blood plasma from which clotting factors (especially fibrinogen) have been removed is called:", "o": ["Serum", "Platelet concentrate", "Chyle", "Lymph"], "a": 0, "e": "Serum = Plasma minus clotting factors (fibrinogen); it is the clear liquid left after blood clots."}, {"s": "s2", "q": "Which mineral ion is an essential cofactor (Clotting Factor IV) in the blood coagulation cascade?", "o": ["Magnesium (Mg2+)", "Potassium (K+)", "Sodium (Na+)", "Calcium (Ca2+)"], "a": 3, "e": "Calcium ions (Ca2+) are indispensable at multiple steps of the blood clotting cascade, including prothrombin-to-thrombin activation."}, {"s": "s2", "q": "Which natural anticoagulant prevents blood from clotting inside intact blood vessels?", "o": ["Thromboplastin", "Histamine", "Fibrin", "Heparin"], "a": 3, "e": "Heparin, produced by basophils and mast cells, inhibits thrombin and prevents intravascular clotting."}, {"s": "s2", "q": "Who discovered the ABO blood group system in 1900?", "o": ["Alexander Wiener", "Karl Landsteiner", "William Harvey", "Louis Pasteur"], "a": 1, "e": "Karl Landsteiner discovered the A, B, and O blood groups in 1900 (Nobel Prize 1930); AB was discovered by Decastello and Sturli in 1902."}, {"s": "s2", "q": "Which blood group is strictly considered the 'Universal Red Blood Cell Donor'?", "o": ["O Positive (O+)", "AB Positive (AB+)", "O Negative (O-)", "AB Negative (AB-)"], "a": 2, "e": "O Negative (O-) RBCs lack A, B, and Rh(D) antigens on their surface, minimizing transfusion reaction risk."}, {"s": "s2", "q": "Which blood group is the 'Universal Recipient' for red blood cell transfusions?", "o": ["O Negative", "AB Positive", "AB Negative", "O Positive"], "a": 1, "e": "AB Positive (AB+) individuals have A, B, and Rh antigens on their RBCs and no anti-A, anti-B, or anti-Rh antibodies in plasma."}, {"s": "s2", "q": "The Rh (Rhesus) blood group factor was discovered in 1940 by Landsteiner and Wiener in which animal?", "o": ["Chimpanzee", "Rhesus monkey (Macaca mulatta)", "Rabbit", "Guinea pig"], "a": 1, "e": "The Rh antigen was first identified using blood from Rhesus monkeys (Macaca mulatta)."}, {"s": "s2", "q": "Erythroblastosis fetalis (haemolytic disease of the newborn) can occur when:", "o": ["Father is Rh- and mother is Rh+", "Both parents are Rh-", "Mother is AB+ and father is O-", "Mother is Rh- and carries an Rh+ foetus (especially second pregnancy)"], "a": 3, "e": "An Rh-negative mother sensitized by a first Rh-positive baby produces anti-Rh IgG antibodies that can cross the placenta in a subsequent Rh+ pregnancy."}, {"s": "s2", "q": "Which type of White Blood Cell (WBC) is the most abundant in normal human blood (~60–65%)?", "o": ["Lymphocytes", "Monocytes", "Eosinophils", "Neutrophils"], "a": 3, "e": "Neutrophils make up 60–65% of total WBCs and act as the first-line phagocytic defenders against bacteria."}, {"s": "s2", "q": "Which WBC is the largest in size and differentiates into macrophages inside tissues?", "o": ["Basophil", "Monocyte", "Eosinophil", "Lymphocyte"], "a": 1, "e": "Monocytes are the largest leukocytes and transform into tissue macrophages to engulf pathogens and debris."}, {"s": "s2", "q": "Platelets (Thrombocytes) are cell fragments formed in the bone marrow from giant cells called:", "o": ["Megakaryocytes", "Chondrocytes", "Erythroblasts", "Osteoblasts"], "a": 0, "e": "Megakaryocytes in red bone marrow shed cytoplasmic fragments called platelets, which live 7–10 days and initiate clotting."}, {"s": "s2", "q": "Which element is present at the center of the haem group of haemoglobin to bind oxygen?", "o": ["Iron (Fe2+)", "Copper (Cu)", "Magnesium (Mg)", "Zinc (Zn)"], "a": 0, "e": "Each haemoglobin molecule has 4 haem groups containing ferrous iron (Fe2+), allowing it to carry up to 4 O2 molecules."}, {"s": "s2", "q": "What is the medical term for an abnormally low platelet count (commonly seen in severe Dengue)?", "o": ["Haemophilia", "Polycythaemia", "Thrombocytopenia", "Leukemia"], "a": 2, "e": "Thrombocytopenia refers to a low platelet count (<150,000/µL), increasing bleeding risk."}, {"s": "s2", "q": "Which plasma protein is primarily responsible for maintaining blood osmotic pressure?", "o": ["Fibrinogen", "Prothrombin", "Albumin", "Immunoglobulin"], "a": 2, "e": "Albumin is the most abundant plasma protein (~60%) and maintains colloid osmotic pressure; globulins aid immunity."}, {"s": "s3", "q": "Which structure in the right atrium is called the 'Natural Pacemaker' of the human heart?", "o": ["Sinoatrial (SA) Node", "Purkinje Fibres", "Bundle of His", "AV Node"], "a": 0, "e": "The Sinoatrial (SA) node in the upper right atrium spontaneously generates electrical impulses (~72 beats/min) to set heart rhythm."}, {"s": "s3", "q": "Which valve guards the opening between the left atrium and the left ventricle?", "o": ["Tricuspid valve", "Aortic semilunar valve", "Pulmonary semilunar valve", "Bicuspid (Mitral) valve"], "a": 3, "e": "The Bicuspid (Mitral) valve separates the left atrium and left ventricle; the Tricuspid valve is on the right side."}, {"s": "s3", "q": "The first heart sound ('LUB') is produced by the closure of which valves?", "o": ["Aortic valve only", "Semilunar valves", "Pulmonary valve only", "Tricuspid and Bicuspid (AV) valves"], "a": 3, "e": "'LUB' (S1) is caused by closure of the AV (tricuspid & mitral) valves at ventricular systole; 'DUB' (S2) is closure of semilunar valves."}, {"s": "s3", "q": "Which blood vessel is the ONLY artery in the adult human body that carries deoxygenated blood?", "o": ["Aorta", "Coronary artery", "Pulmonary artery", "Renal artery"], "a": 2, "e": "The Pulmonary artery carries deoxygenated blood from the right ventricle to the lungs; the Pulmonary vein carries oxygenated blood back to the left atrium."}, {"s": "s3", "q": "What is the normal resting blood pressure of a healthy adult human?", "o": ["140/90 mmHg", "80/120 mmHg", "100/60 mmHg", "120/80 mmHg"], "a": 3, "e": "Normal adult BP is 120 mmHg systolic (ventricular contraction) over 80 mmHg diastolic (ventricular relaxation), measured by a sphygmomanometer."}, {"s": "s3", "q": "Which chamber of the human heart has the thickest muscular wall?", "o": ["Left atrium", "Right atrium", "Right ventricle", "Left ventricle"], "a": 3, "e": "The Left ventricle has the thickest myocardium because it must pump oxygenated blood through the aorta to the entire systemic circulation."}, {"s": "s3", "q": "In an Electrocardiogram (ECG), the QRS complex represents:", "o": ["Ventricular repolarization", "Complete cardiac rest", "Atrial depolarization", "Ventricular depolarization (contraction)"], "a": 3, "e": "In ECG: P-wave = atrial depolarization, QRS complex = ventricular depolarization, and T-wave = ventricular repolarization."}, {"s": "s3", "q": "Which part of the human brain is the largest and controls intelligence, memory, reasoning, and voluntary actions?", "o": ["Cerebellum", "Medulla oblongata", "Pons", "Cerebrum"], "a": 3, "e": "The Cerebrum accounts for roughly 80% of brain mass and governs higher cognitive functions, memory, language, and voluntary movement."}, {"s": "s3", "q": "Which region of the brain acts as the body's 'thermostat', regulating body temperature, hunger, and thirst?", "o": ["Cerebellum", "Thalamus", "Hypothalamus", "Midbrain"], "a": 2, "e": "The Hypothalamus (part of the forebrain/diencephalon) controls homeostasis: body temperature, hunger, thirst, sleep-wake cycles, and pituitary secretion."}, {"s": "s3", "q": "Maintenance of body posture, balance, and smooth muscular coordination is primarily controlled by the:", "o": ["Cerebrum", "Corpus callosum", "Cerebellum", "Medulla oblongata"], "a": 2, "e": "The Cerebellum ('little brain' in the hindbrain) coordinates equilibrium, posture, and fine motor precision; alcohol impairs it."}, {"s": "s3", "q": "Involuntary vital functions such as breathing rate, heartbeat, blood pressure, sneezing, and vomiting are regulated by the:", "o": ["Medulla oblongata", "Olfactory lobe", "Cerebellum", "Hypothalamus"], "a": 0, "e": "The Medulla oblongata in the brainstem controls vital autonomic reflexes; severe injury here is rapidly fatal."}, {"s": "s3", "q": "How many pairs of cranial nerves and spinal nerves are present in the human body, respectively?", "o": ["12 pairs and 24 pairs", "12 pairs and 31 pairs", "14 pairs and 33 pairs", "10 pairs and 30 pairs"], "a": 1, "e": "Humans have 12 pairs of cranial nerves (emerging from the brain) and 31 pairs of spinal nerves (emerging from the spinal cord)."}, {"s": "s3", "q": "Which protective double-layered membrane surrounds the human lungs?", "o": ["Peritoneum", "Pericardium", "Pleura", "Meninges"], "a": 2, "e": "The Pleura encloses the lungs; Pericardium encloses the heart, Meninges cover the brain/spinal cord, and Peritoneum lines the abdomen."}, {"s": "s3", "q": "Actual exchange of oxygen and carbon dioxide in the lungs takes place by diffusion across tiny air sacs called:", "o": ["Bronchioles", "Bronchi", "Trachea", "Alveoli"], "a": 3, "e": "Millions of thin-walled Alveoli surrounded by pulmonary capillaries provide a huge surface area for gas exchange."}, {"s": "s3", "q": "What is the approximate Tidal Volume (air inhaled or exhaled in a normal quiet breath) of a healthy adult?", "o": ["1,500 mL", "500 mL", "150 mL", "4,500 mL"], "a": 1, "e": "Normal Tidal Volume is ~500 mL; Vital Capacity is roughly 3.5–4.5 litres."}, {"s": "s3", "q": "Which cartilaginous flap prevents food and liquid from entering the windpipe (trachea) during swallowing?", "o": ["Uvula", "Glottis", "Epiglottis", "Larynx"], "a": 2, "e": "The Epiglottis covers the glottis (opening of the larynx/trachea) while swallowing to direct food into the oesophagus."}, {"s": "s3", "q": "What is the structural and functional filtration unit of the human kidney?", "o": ["Sarcomere", "Neuron", "Nephron", "Alveolus"], "a": 2, "e": "Each human kidney contains about 1 million Nephrons, consisting of a Bowman's capsule, glomerulus, and renal tubules."}, {"s": "s3", "q": "The yellow color of normal human urine is due to the presence of which pigment?", "o": ["Bilirubin", "Haemocyanin", "Urochrome (Urobilin)", "Melanin"], "a": 2, "e": "Urochrome (urobilin), a breakdown product of haemoglobin, gives urine its pale yellow color."}, {"s": "s3", "q": "What is the primary chemical constituent of the majority of human kidney stones (renal calculi)?", "o": ["Sodium chloride", "Potassium nitrate", "Calcium oxalate", "Magnesium sulphate"], "a": 2, "e": "About 70–80% of kidney stones are composed of Calcium oxalate crystals."}, {"s": "s3", "q": "Which blood vessel carries blood directly INTO the kidney for filtration?", "o": ["Renal vein", "Pulmonary vein", "Renal artery", "Hepatic portal vein"], "a": 2, "e": "The Renal artery brings oxygenated, waste-laden blood from the aorta to the kidney; the Renal vein returns filtered blood."}, {"s": "s4", "q": "Chemical digestion of starch begins in the mouth through the action of which salivary enzyme?", "o": ["Pepsin", "Trypsin", "Lipase", "Salivary amylase (Ptyalin)"], "a": 3, "e": "Salivary amylase (Ptyalin) breaks down cooked starch into maltose in the buccal cavity at near-neutral pH (~6.8)."}, {"s": "s4", "q": "Which enzyme in gastric juice initiates protein digestion in the acidic medium (HCl) of the stomach?", "o": ["Lactase", "Nuclease", "Pepsin", "Amylase"], "a": 2, "e": "Chief cells secrete pepsinogen, which HCl (from parietal/oxyntic cells) activates into Pepsin to cleave proteins into peptones."}, {"s": "s4", "q": "Where is bile juice produced and where is it stored, respectively?", "o": ["Produced in Liver, stored in Gallbladder", "Produced in Pancreas, stored in Duodenum", "Produced in Gallbladder, stored in Liver", "Produced in Stomach, stored in Spleen"], "a": 0, "e": "Bile is synthesized by liver hepatocytes and concentrated/stored in the gallbladder; it contains no digestive enzymes but emulsifies fats."}, {"s": "s4", "q": "Which part of the human alimentary canal is the primary site of complete digestion and nutrient absorption?", "o": ["Oesophagus", "Small intestine", "Large intestine", "Stomach"], "a": 1, "e": "The Small intestine (duodenum, jejunum, ileum) completes enzymatic digestion and absorbs nutrients via finger-like Villi."}, {"s": "s4", "q": "Which enzyme in infants' gastric juice curdles milk protein (casein)?", "o": ["Sucrase", "Renin", "Trypsin", "Rennin (Chymosin)"], "a": 3, "e": "Rennin (with double 'n', also called Chymosin) curdles milk protein in infants; Renin (single 'n') is a kidney hormone regulating BP."}, {"s": "s4", "q": "Which organ is the largest internal gland in the human body?", "o": ["Liver", "Thyroid", "Salivary gland", "Pancreas"], "a": 0, "e": "The Liver (~1.5 kg) is the largest gland in the body; it performs detoxification, bile production, urea synthesis, and glycogen storage."}, {"s": "s4", "q": "What is the standard dental formula of a normal adult human (half of upper jaw / half of lower jaw)?", "o": ["2123 / 2123", "1123 / 1123", "2122 / 2122", "2102 / 2102"], "a": 0, "e": "Adult human dental formula is 2123/2123 (2 Incisors, 1 Canine, 2 Premolars, 3 Molars per quadrant = 32 teeth); milk teeth formula is 2102/2102 (20 teeth)."}, {"s": "s4", "q": "What is the hardest substance in the human body?", "o": ["Cartilage", "Tooth enamel", "Femur bone", "Dentine"], "a": 1, "e": "Tooth enamel (composed largely of hydroxyapatite, calcium phosphate) is the hardest biological tissue in the human body."}, {"s": "s4", "q": "Which enzyme secreted by the pancreas digests fats into fatty acids and glycerol?", "o": ["Amylopsin", "Maltase", "Trypsin", "Steapsin (Pancreatic lipase)"], "a": 3, "e": "Pancreatic lipase (Steapsin) hydrolyzes emulsified fats; Trypsin digests proteins, and Amylopsin digests starch."}, {"s": "s4", "q": "The primary function of the human large intestine (colon) is:", "o": ["Protein digestion", "Absorption of water and electrolytes", "Emulsification of fats", "Secretion of HCl"], "a": 1, "e": "The large intestine absorbs residual water, minerals, and bacterial vitamins (like Vitamin K), forming solid faeces."}, {"s": "s4", "q": "How many bones are present in the normal adult human skeleton?", "o": ["300", "216", "206", "200"], "a": 2, "e": "An adult human has 206 bones (80 axial + 126 appendicular); newborns have ~270–300 bones that fuse during growth."}, {"s": "s4", "q": "Which is the longest and strongest bone in the human body?", "o": ["Femur", "Humerus", "Tibia", "Radius"], "a": 0, "e": "The Femur (thigh bone) is the longest, heaviest, and strongest bone in the human body."}, {"s": "s4", "q": "Which is the smallest bone in the human body, located in the middle ear?", "o": ["Incus", "Stapes", "Hyoid", "Malleus"], "a": 1, "e": "The Stapes (stirrup bone) in the middle ear is the smallest bone (~3 mm), working with the malleus and incus to transmit sound."}, {"s": "s4", "q": "Which connective tissue joins a BONE to another BONE at a joint?", "o": ["Cartilage", "Ligament", "Tendon", "Areolar tissue"], "a": 1, "e": "Ligaments connect Bone-to-Bone (BLB), whereas Tendons connect Muscle-to-Bone (MTB)."}, {"s": "s4", "q": "How many pairs of ribs are present in the human rib cage?", "o": ["14 pairs", "10 pairs", "12 pairs", "24 pairs"], "a": 2, "e": "Humans have 12 pairs (24 ribs): 7 pairs of true ribs, 3 pairs of false ribs (8–10), and 2 pairs of floating ribs (11–12)."}, {"s": "s4", "q": "Which is the ONLY movable bone in the human skull?", "o": ["Frontal bone", "Zygomatic bone", "Mandible", "Maxilla"], "a": 2, "e": "The Mandible (lower jaw bone) is the only movable bone of the skull; it is also the strongest facial bone."}, {"s": "s4", "q": "The shoulder joint and hip joint are classic examples of which type of synovial joint?", "o": ["Ball-and-socket joint", "Gliding joint", "Hinge joint", "Pivot joint"], "a": 0, "e": "Ball-and-socket joints allow multi-axial rotation (shoulder & hip); elbow and knee are Hinge joints; atlas-axis is a Pivot joint."}, {"s": "s4", "q": "How many cervical (neck) vertebrae are present in humans (and almost all mammals, including giraffes)?", "o": ["12", "7", "14", "5"], "a": 1, "e": "Humans have 7 cervical, 12 thoracic, 5 lumbar, 1 fused sacrum, and 1 fused coccyx (26 adult vertebral column bones from 33 embryonic segments)."}, {"s": "s4", "q": "Which U-shaped bone in the neck does not articulate directly with any other bone in the body?", "o": ["Sternum", "Hyoid bone", "Clavicle", "Scapula"], "a": 1, "e": "The Hyoid bone sits at the base of the tongue and supports swallowing and speech without forming a joint with any other bone."}, {"s": "s4", "q": "The kneecap bone is scientifically known as the:", "o": ["Clavicle", "Fibula", "Patella", "Ulna"], "a": 2, "e": "The Patella is a sesamoid bone protecting the knee joint; Clavicle is the collarbone, and Scapula is the shoulder blade."}, {"s": "s5", "q": "Which endocrine gland is traditionally called the 'Master Gland' of the human body?", "o": ["Pituitary gland", "Thyroid gland", "Adrenal gland", "Pineal gland"], "a": 0, "e": "The Pituitary gland (Hypophysis), located in the sella turcica at the base of the brain, secretes tropic hormones controlling other endocrine glands."}, {"s": "s5", "q": "Which gland is the ONLY major mixed (heterocrine — both exocrine and endocrine) gland of the digestive system?", "o": ["Parathyroid", "Pancreas", "Thyroid", "Liver"], "a": 1, "e": "The Pancreas secretes digestive enzymes via ducts (exocrine) and hormones like insulin/glucagon directly into blood via Islets of Langerhans (endocrine)."}, {"s": "s5", "q": "Insulin is secreted by which specific cells of the Islets of Langerhans in the pancreas?", "o": ["Acinar cells", "Beta cells", "Delta cells", "Alpha cells"], "a": 1, "e": "Beta cells secrete Insulin (lowers blood glucose); Alpha cells secrete Glucagon (raises blood glucose); Delta cells secrete Somatostatin."}, {"s": "s5", "q": "Which element is essential for the synthesis of Thyroxine (T4) by the thyroid gland?", "o": ["Calcium", "Zinc", "Iodine", "Iron"], "a": 2, "e": "Iodine is required for thyroid hormones T3 and T4; iodine deficiency causes enlargement of the thyroid gland (Simple Goitre)."}, {"s": "s5", "q": "Which hormone is famously known as the 'Fight-or-Flight' (Emergency) hormone?", "o": ["Melatonin", "Prolactin", "Thyroxine", "Adrenaline (Epinephrine)"], "a": 3, "e": "Adrenaline (Epinephrine), secreted by the adrenal medulla, raises heart rate, blood pressure, and blood sugar during stress or danger."}, {"s": "s5", "q": "Diabetes Insipidus (excessive dilute urination without sugar) is caused by the deficiency of which hormone?", "o": ["Cortisol", "Insulin", "Antidiuretic Hormone (ADH / Vasopressin)", "Aldosterone"], "a": 2, "e": "ADH (Vasopressin), released from the posterior pituitary, promotes water reabsorption in kidneys; its lack causes Diabetes Insipidus."}, {"s": "s5", "q": "Which hormone is responsible for uterine contractions during childbirth and milk ejection (let-down reflex)?", "o": ["Oxytocin", "Estrogen", "Progesterone", "Prolactin"], "a": 0, "e": "Oxytocin (posterior pituitary) stimulates uterine contractions and milk ejection; Prolactin (anterior pituitary) stimulates milk production."}, {"s": "s5", "q": "Which tiny gland in the brain secretes Melatonin to regulate the circadian (sleep-wake) rhythm?", "o": ["Pituitary gland", "Thymus gland", "Pineal gland", "Parathyroid gland"], "a": 2, "e": "The Pineal gland ('biological clock') secretes Melatonin in response to darkness to regulate sleep cycles."}, {"s": "s5", "q": "Which is the largest purely endocrine gland in the human body?", "o": ["Pineal gland", "Adrenal gland", "Pituitary gland", "Thyroid gland"], "a": 3, "e": "The butterfly-shaped Thyroid gland in the neck is the largest purely endocrine gland (the liver is larger overall but is exocrine)."}, {"s": "s5", "q": "Hypersecretion of Growth Hormone (GH / Somatotropin) in ADULTS causes abnormal thickening of jaw, hands, and feet, known as:", "o": ["Gigantism", "Cretinism", "Acromegaly", "Dwarfism"], "a": 2, "e": "Excess GH in childhood causes Gigantism; excess GH after bone growth plates fuse in adults causes Acromegaly."}, {"s": "s5", "q": "Hypothyroidism during infancy or childhood leads to stunted physical and mental growth, a condition called:", "o": ["Cretinism", "Myxoedema", "Addison's disease", "Graves' disease"], "a": 0, "e": "Thyroid hormone deficiency causes Cretinism in children and Myxoedema in adults; hyperthyroidism causes Graves' (exophthalmic) goitre."}, {"s": "s5", "q": "Which hormone secreted by the Parathyroid glands raises blood calcium levels?", "o": ["Thymosin", "Parathormone (PTH / Collip's hormone)", "Aldosterone", "Calcitonin"], "a": 1, "e": "Parathormone (PTH) increases blood Ca2+ (hypercalcaemic), acting antagonistically to Calcitonin from the thyroid (hypocalcaemic)."}, {"s": "s5", "q": "Which endocrine gland is active in childhood for T-lymphocyte maturation and gradually shrinks (atrophies) with age?", "o": ["Pituitary", "Thyroid", "Adrenal", "Thymus"], "a": 3, "e": "The Thymus gland secretes Thymosin, essential for T-cell immunity, and degenerates in old age, contributing to weaker immunity."}, {"s": "s5", "q": "Which hormone is known as the 'Pregnancy Hormone' because it maintains the uterine lining (endometrium)?", "o": ["Estrogen", "Progesterone", "FSH", "Testosterone"], "a": 1, "e": "Progesterone, secreted by the corpus luteum and later the placenta, maintains the endometrium throughout pregnancy."}, {"s": "s5", "q": "Testosterone, the primary male sex hormone, is secreted by which cells in the testes?", "o": ["Beta cells", "Sertoli cells", "Chief cells", "Leydig (Interstitial) cells"], "a": 3, "e": "Leydig cells secrete Testosterone under LH stimulation; Sertoli cells nourish developing sperm."}, {"s": "s5", "q": "Which hormone is detected in standard urine pregnancy test kits?", "o": ["Human Chorionic Gonadotropin (hCG)", "Oxytocin", "Prolactin", "LH"], "a": 0, "e": "The developing placenta secretes hCG shortly after implantation; home pregnancy tests detect hCG in urine."}, {"s": "s5", "q": "Cushing's syndrome results from chronic overproduction of which adrenal cortex hormone?", "o": ["Melatonin", "Insulin", "Adrenaline", "Cortisol"], "a": 3, "e": "Excess Cortisol causes Cushing's syndrome (moon face, central obesity); adrenal cortex deficiency causes Addison's disease."}, {"s": "s5", "q": "Which hormone produced by the kidneys stimulates Red Blood Cell production (erythropoiesis) in bone marrow?", "o": ["Renin", "Erythropoietin (EPO)", "Aldosterone", "Angiotensin"], "a": 1, "e": "Erythropoietin (EPO) is secreted by kidney cells in response to low oxygen levels (hypoxia) to boost RBC synthesis."}, {"s": "s5", "q": "Who first coined the term 'Hormone' in 1905 while studying Secretin?", "o": ["Ernest Starling", "Edward Jenner", "Frederick Banting", "Robert Koch"], "a": 0, "e": "Ernest Starling coined 'hormone' in 1905; Secretin (discovered by Bayliss & Starling in 1902) was the first hormone ever identified."}, {"s": "s5", "q": "Which trace metal is present in the structure of the Insulin hormone?", "o": ["Copper", "Cobalt", "Zinc", "Iron"], "a": 2, "e": "Insulin is stored in pancreatic beta cells as hexamers coordinated around Zinc (Zn) ions."}, {"s": "s6", "q": "Malaria is caused by the protozoan Plasmodium and is transmitted to humans by the bite of:", "o": ["Male Anopheles mosquito", "Female Anopheles mosquito", "Female Culex mosquito", "Female Aedes aegypti mosquito"], "a": 1, "e": "Female Anopheles mosquitoes transmit Plasmodium (P. falciparum causes the most severe cerebral malaria)."}, {"s": "s6", "q": "Which mosquito acts as the primary vector for Dengue, Chikungunya, Yellow Fever, and Zika virus?", "o": ["Culex", "Anopheles", "Mansonia", "Aedes aegypti"], "a": 3, "e": "Female Aedes aegypti (day-biting 'tiger mosquito') transmits Dengue, Chikungunya, Zika, and Yellow Fever viruses."}, {"s": "s6", "q": "The Widal Test is used for the clinical diagnosis of which bacterial disease?", "o": ["Typhoid fever", "Syphilis", "Cholera", "Tuberculosis"], "a": 0, "e": "The Widal test detects antibodies against Salmonella typhi (causative bacterium of Typhoid fever)."}, {"s": "s6", "q": "Which vaccine is administered to newborns to provide protection against Tuberculosis (TB)?", "o": ["OPV", "BCG", "MMR", "DPT"], "a": 1, "e": "BCG (Bacillus Calmette-Guérin) protects against Tuberculosis (caused by Mycobacterium tuberculosis); DOTS is the TB treatment strategy."}, {"s": "s6", "q": "Kala-azar (Visceral Leishmaniasis) is caused by Leishmania donovani and transmitted by:", "o": ["Tsetse fly", "Rat flea", "Sandfly (Phlebotomus)", "Housefly"], "a": 2, "e": "Kala-azar is transmitted by the female Sandfly (Phlebotomus); African Sleeping Sickness (Trypanosoma) is spread by the Tsetse fly."}, {"s": "s6", "q": "Which diagnostic test is primarily used as a screening test for HIV / AIDS?", "o": ["Mantoux test", "ELISA test", "Dick test", "Schick test"], "a": 1, "e": "ELISA (Enzyme-Linked Immunosorbent Assay) screens for HIV antibodies, and Western Blot is used for confirmation."}, {"s": "s6", "q": "HIV (Human Immunodeficiency Virus) primarily attacks and destroys which cells of the human immune system?", "o": ["Helper T-lymphocytes (CD4+ T-cells)", "Platelets", "Eosinophils", "Red Blood Cells"], "a": 0, "e": "HIV is a retrovirus (RNA virus with reverse transcriptase) that progressively depletes CD4+ Helper T-cells."}, {"s": "s6", "q": "Minamata disease, first reported in Japan, was caused by industrial water pollution with:", "o": ["Lead", "Cadmium", "Arsenic", "Methyl mercury"], "a": 3, "e": "Minamata disease is caused by Mercury poisoning; Itai-Itai disease is caused by Cadmium; Blackfoot disease by Arsenic."}, {"s": "s6", "q": "Blue Baby Syndrome (Methaemoglobinaemia) in infants is caused by excess contamination of drinking water with:", "o": ["Fluoride", "Nitrates", "Arsenic", "Mercury"], "a": 1, "e": "High Nitrate levels in drinking water convert haemoglobin to methaemoglobin, reducing oxygen delivery in infants."}, {"s": "s6", "q": "Which disease is caused by a bacterium (Vibrio cholerae) rather than a virus?", "o": ["Measles", "Rabies", "Cholera", "Poliomyelitis"], "a": 2, "e": "Cholera is a waterborne bacterial disease caused by comma-shaped Vibrio cholerae; Rabies, Polio, and Measles are viral."}, {"s": "s6", "q": "Hansen's disease is the alternative medical name for:", "o": ["Leprosy", "Tetanus", "Plague", "Diphtheria"], "a": 0, "e": "Leprosy (Hansen's disease) is a chronic bacterial infection caused by Mycobacterium leprae."}, {"s": "s6", "q": "Ringworm (Tinea) and Athlete's Foot are human skin infections caused by:", "o": ["Fungi (Dermatophytes)", "Protozoa", "Bacteria", "Worms (Helminths)"], "a": 0, "e": "Despite the name, Ringworm is a fungal infection caused by Trichophyton, Microsporum, or Epidermophyton fungi."}, {"s": "s6", "q": "Elephantiasis (Lymphatic Filariasis) is caused by the roundworm Wuchereria bancrofti and spread by:", "o": ["Female Culex mosquito", "Sandfly", "Anopheles mosquito", "Bedbug"], "a": 0, "e": "Female Culex mosquitoes transmit Wuchereria bancrofti, which blocks lymphatic vessels and causes severe swelling of limbs."}, {"s": "s6", "q": "Down's Syndrome is a chromosomal genetic disorder characterized by:", "o": ["Deletion on chromosome 5", "Trisomy of chromosome 21 (47 chromosomes)", "Monosomy of X chromosome (45, XO)", "Extra X chromosome in males (47, XXY)"], "a": 1, "e": "Down's Syndrome is Trisomy 21 (47 chromosomes); Turner's Syndrome is 45, XO; Klinefelter's Syndrome is 47, XXY."}, {"s": "s6", "q": "Haemophilia ('Royal Disease') and Red-Green Colour Blindness are classic examples of:", "o": ["Nutritional deficiencies", "Bacterial infections", "Autosomal dominant disorders", "X-linked recessive genetic disorders"], "a": 3, "e": "Both Haemophilia and Colour Blindness are X-linked recessive traits: females are usually carriers, while males express the condition more frequently."}, {"s": "s6", "q": "Lockjaw is the characteristic symptom of which bacterial disease?", "o": ["Anthrax", "Tetanus", "Pertussis", "Diphtheria"], "a": 1, "e": "Tetanus (caused by Clostridium tetani) produces a neurotoxin causing painful muscle spasms, starting with the jaw (lockjaw)."}, {"s": "s6", "q": "Which disease was officially declared globally eradicated by the WHO in 1980?", "o": ["Tuberculosis", "Smallpox", "Malaria", "Polio"], "a": 1, "e": "Smallpox (Variola virus) became the first human disease eradicated worldwide in 1980; Edward Jenner pioneered its vaccine in 1796."}, {"s": "s6", "q": "The BCG, DPT, and MMR vaccines protect against several diseases. What does 'P' in DPT stand for?", "o": ["Pertussis (Whooping cough)", "Polio", "Plague", "Pneumonia"], "a": 0, "e": "DPT protects against Diphtheria, Pertussis (Whooping cough), and Tetanus."}, {"s": "s6", "q": "Which anti-malarial drug is traditionally extracted from the bark of the Cinchona tree?", "o": ["Quinine", "Penicillin", "Reserpine", "Morphine"], "a": 0, "e": "Quinine is obtained from Cinchona bark; Artemisinin (from Artemisia annua) is the modern frontline anti-malarial."}, {"s": "s6", "q": "Sickle-Cell Anaemia is an autosomal recessive genetic disorder caused by a single point mutation in the gene for:", "o": ["Collagen", "Clotting factor VIII", "Insulin", "Beta-globin chain of haemoglobin"], "a": 3, "e": "Substitution of Glutamic acid by Valine at the 6th position of the beta-globin chain causes RBCs to deform into a sickle shape under low oxygen."}, {"s": "s7", "q": "Which mineral element sits at the center of the Chlorophyll molecule?", "o": ["Iron (Fe)", "Magnesium (Mg)", "Potassium (K)", "Calcium (Ca)"], "a": 1, "e": "Magnesium (Mg) is the central atom of the porphyrin ring in Chlorophyll; its deficiency causes chlorosis (yellowing of leaves)."}, {"s": "s7", "q": "In which wavelengths of visible light is the rate of photosynthesis highest?", "o": ["Green and Violet", "Red and Blue", "Orange and Green", "Green and Yellow"], "a": 1, "e": "Chlorophyll absorbs Red and Blue light most strongly and reflects Green light (which is why leaves look green)."}, {"s": "s7", "q": "During photosynthesis, the oxygen (O2) gas released into the atmosphere comes directly from:", "o": ["Photolysis (splitting) of Water (H2O)", "Glucose breakdown", "Carbon dioxide (CO2)", "Chlorophyll"], "a": 0, "e": "Proved by Ruben and Kamen using heavy oxygen (O-18), the O2 evolved in photosynthesis comes exclusively from splitting water during the light reaction."}, {"s": "s7", "q": "Where do the Light Reaction and Dark Reaction (Calvin Cycle) of photosynthesis occur inside the chloroplast, respectively?", "o": ["Nucleus and Ribosome", "Grana (Thylakoids) and Stroma", "Cytoplasm and Matrix", "Stroma and Grana"], "a": 1, "e": "Light-dependent reactions take place on Thylakoid membranes (Grana), while CO2 fixation (Calvin Cycle) occurs in the fluid Stroma."}, {"s": "s7", "q": "Which complex permanent plant tissue transports water and dissolved minerals upward from roots to leaves?", "o": ["Parenchyma", "Xylem", "Phloem", "Collenchyma"], "a": 1, "e": "Xylem conducts water and minerals unidirectionally (upward); Phloem translocates prepared food (sucrose) bidirectionally."}, {"s": "s7", "q": "Which plant tissue provides mechanical flexibility to young stems and petioles so they can bend without breaking?", "o": ["Sclerenchyma", "Cork", "Aerenchyma", "Collenchyma"], "a": 3, "e": "Collenchyma (living cells with pectin-thickened corners) gives tensile flexibility; Sclerenchyma (dead, lignified cells) gives rigid hardness."}, {"s": "s7", "q": "The tough husk of a coconut and the gritty texture of pear fruit are made of which dead plant tissue?", "o": ["Sclerenchyma", "Parenchyma", "Collenchyma", "Meristematic tissue"], "a": 0, "e": "Sclerenchyma fibres (coconut husk) and sclereids/stone cells (pear) have thick, lignified cell walls."}, {"s": "s7", "q": "Which plant meristem is responsible for increasing the girth (thickness / secondary growth) of woody stems and roots?", "o": ["Apical meristem", "Root cap", "Intercalary meristem", "Lateral meristem (Cambium)"], "a": 3, "e": "Lateral meristem (vascular cambium & cork cambium) increases girth; Apical meristem increases length at root/shoot tips."}, {"s": "s7", "q": "Which is the ONLY naturally occurring gaseous plant hormone, widely known for promoting fruit ripening?", "o": ["Cytokinin", "Auxin", "Gibberellin", "Ethylene"], "a": 3, "e": "Ethylene (C2H4) is a gaseous phytohormone that triggers fruit ripening and leaf abscission."}, {"s": "s7", "q": "Which plant hormone is known as the 'Stress Hormone' because it closes stomata during drought and induces seed dormancy?", "o": ["Abscisic Acid (ABA)", "Gibberellin", "Cytokinin", "Auxin"], "a": 0, "e": "Abscisic Acid (ABA) is a growth inhibitor that triggers stomatal closure under water stress and maintains seed dormancy."}, {"s": "s7", "q": "Apical dominance, phototropism (bending toward light), and root initiation in stem cuttings are primarily controlled by:", "o": ["Florigen", "Ethylene", "Auxin (IAA)", "Abscisic Acid"], "a": 2, "e": "Auxin (Indole-3-acetic acid, IAA) promotes cell elongation, phototropism, apical dominance, and parthenocarpy; 2,4-D is a synthetic auxin weedicide."}, {"s": "s7", "q": "Which plant hormone breaks seed dormancy, promotes stem elongation (bolting), and was first isolated from the fungus Gibberella fujikuroi?", "o": ["Gibberellin (GA3)", "Abscisic Acid", "Cytokinin", "Ethylene"], "a": 0, "e": "Gibberellins were discovered in rice infected with 'bakanae' (foolish seedling) disease caused by Gibberella fujikuroi."}, {"s": "s7", "q": "Which plant hormone specifically promotes cell division (cytokinesis) and delays leaf senescence (Richmond-Lang effect)?", "o": ["Cytokinin", "Ethylene", "Abscisic Acid", "Auxin"], "a": 0, "e": "Cytokinins (e.g., Zeatin, Kinetin) stimulate cell division and keep cut leaves/flowers fresh longer by delaying senescence."}, {"s": "s7", "q": "The loss of water in the form of water vapour through leaf stomata is called:", "o": ["Guttation", "Plasmolysis", "Transpiration", "Osmosis"], "a": 2, "e": "Transpiration is vapour loss through stomata (measured by a Potometer); Guttation is liquid water droplet exudation via hydathodes."}, {"s": "s7", "q": "Which specialized cells surround each stomatal pore and control its opening and closing?", "o": ["Guard cells", "Companion cells", "Tracheids", "Sieve tube cells"], "a": 0, "e": "Kidney-shaped (dicots) or dumbbell-shaped (monocots) Guard cells swell with water (turgid) to open stomata and become flaccid to close them."}, {"s": "s7", "q": "Which aquatic plant tissue contains large air cavities that provide buoyancy to floating plants like water hyacinth?", "o": ["Chlorenchyma", "Xylem", "Sclerenchyma", "Aerenchyma"], "a": 3, "e": "Aerenchyma is a modified parenchyma with large intercellular air spaces enabling aquatic plants to float and exchange gases."}, {"s": "s7", "q": "Which compound is commonly used illegally for artificial ripening of fruits (banned in India due to arsenic/phosphorus traces)?", "o": ["Calcium carbide", "Sodium bicarbonate", "Calcium carbonate", "Potassium permanganate"], "a": 0, "e": "Calcium carbide reacts with moisture to release Acetylene gas (mimicking ethylene) and is banned by FSSAI; Ethephon/ethylene gas is the approved alternative."}, {"s": "s7", "q": "The age of a felled tree can be estimated by counting the annual growth rings in its trunk; this science is called:", "o": ["Agrostology", "Palynology", "Pomology", "Dendrochronology"], "a": 3, "e": "Dendrochronology determines tree age by counting annual rings formed by seasonal activity of the vascular cambium."}, {"s": "s7", "q": "Which enzyme is the most abundant protein on Earth, responsible for fixing CO2 in the Calvin Cycle?", "o": ["RuBisCO", "Nitrogenase", "Catalase", "Amylase"], "a": 0, "e": "RuBisCO (Ribulose-1,5-bisphosphate carboxylase/oxygenase) catalyzes carbon fixation in C3 plants and is the biosphere's most abundant protein."}, {"s": "s7", "q": "Which bacterium lives symbiotically in the root nodules of leguminous plants to fix atmospheric nitrogen?", "o": ["Salmonella", "Lactobacillus", "Mycobacterium", "Rhizobium"], "a": 3, "e": "Rhizobium fixes atmospheric N2 into ammonia inside legume root nodules using nitrogenase, protected from oxygen by leghaemoglobin."}, {"s": "s8", "q": "Who first discovered and named 'Cells' in 1665 while observing thin slices of cork under a microscope?", "o": ["Robert Hooke", "Antonie van Leeuwenhoek", "Robert Brown", "Matthias Schleiden"], "a": 0, "e": "Robert Hooke observed dead cork cells in 1665 (book: Micrographia); Antonie van Leeuwenhoek observed the first living cells in 1674."}, {"s": "s8", "q": "Who discovered the Cell Nucleus in 1831 in orchid root cells?", "o": ["Robert Hooke", "Camillo Golgi", "Robert Brown", "Christian de Duve"], "a": 2, "e": "Scottish botanist Robert Brown discovered the nucleus in 1831."}, {"s": "s8", "q": "Which organelle is called the 'Powerhouse of the Cell' because it generates ATP via aerobic respiration?", "o": ["Golgi apparatus", "Lysosome", "Mitochondria", "Ribosome"], "a": 2, "e": "Mitochondria (discovered by Kölliker/Altmann; named by Carl Benda) synthesize ATP through oxidative phosphorylation."}, {"s": "s8", "q": "Which organelle is known as the 'Suicidal Bag of the Cell' due to its potent hydrolytic digestive enzymes?", "o": ["Peroxisome", "Vacuole", "Lysosome", "Centrosome"], "a": 2, "e": "Lysosomes (discovered by Christian de Duve) digest worn-out organelles and pathogens, and can autolyze damaged cells."}, {"s": "s8", "q": "Which organelle is called the 'Protein Factory of the Cell'?", "o": ["Nucleolus", "Ribosome", "Smooth ER", "Golgi body"], "a": 1, "e": "Ribosomes (discovered by George Palade) are non-membrane-bound organelles where mRNA is translated into proteins."}, {"s": "s8", "q": "Which organelle acts as the 'Post Office / Packaging & Dispatch Center' of the cell?", "o": ["Endoplasmic Reticulum", "Golgi apparatus", "Centriole", "Vacuole"], "a": 1, "e": "The Golgi apparatus (discovered by Camillo Golgi in 1898) modifies, sorts, and packages proteins and lipids into vesicles."}, {"s": "s8", "q": "Which TWO cell organelles in eukaryotic cells possess their own circular DNA and 70S ribosomes (semi-autonomous)?", "o": ["Mitochondria and Chloroplast", "Vacuole and Centrosome", "Nucleus and Lysosome", "Golgi body and Ribosome"], "a": 0, "e": "Mitochondria and Plastids (Chloroplasts) contain their own DNA and 70S ribosomes, supporting the endosymbiotic theory."}, {"s": "s8", "q": "What is the primary chemical constituent of a plant cell wall?", "o": ["Chitin", "Peptidoglycan", "Cellulose", "Glycogen"], "a": 2, "e": "Plant cell walls are made of Cellulose; fungal cell walls are made of Chitin; bacterial cell walls are made of Peptidoglycan."}, {"s": "s8", "q": "Which organelle is called the 'Kitchen of the Plant Cell'?", "o": ["Chloroplast", "Leucoplast", "Mitochondria", "Chromoplast"], "a": 0, "e": "Chloroplasts contain chlorophyll and synthesize food (glucose) via photosynthesis; Leucoplasts store starch/oils, and Chromoplasts give flowers/fruits color."}, {"s": "s8", "q": "What is the key structural difference between Rough Endoplasmic Reticulum (RER) and Smooth Endoplasmic Reticulum (SER)?", "o": ["RER has ribosomes and synthesizes proteins; SER lacks ribosomes and synthesizes lipids", "SER has ribosomes; RER lacks ribosomes", "RER is only in plants; SER is only in animals", "SER contains DNA; RER does not"], "a": 0, "e": "RER is studded with ribosomes for protein synthesis; SER synthesizes lipids/steroids and detoxifies drugs in liver cells."}, {"s": "s8", "q": "The classical Cell Theory ('all living organisms are composed of cells') was formulated in 1838–39 by:", "o": ["Watson and Crick", "Schleiden and Schwann", "Pasteur and Koch", "Darwin and Wallace"], "a": 1, "e": "Matthias Schleiden (plants) and Theodor Schwann (animals) proposed Cell Theory; Rudolf Virchow added 'Omnis cellula-e-cellula' (cells arise from pre-existing cells)."}, {"s": "s8", "q": "Which membrane surrounds the large central vacuole in a plant cell?", "o": ["Plasma membrane", "Tonoplast", "Cristae", "Nuclear envelope"], "a": 1, "e": "The Tonoplast is the single semi-permeable membrane enclosing the plant vacuole, maintaining cell turgidity."}, {"s": "s8", "q": "Which organelle is present in animal cells to form spindle fibres during cell division, but is absent in most higher plant cells?", "o": ["Centrosome (Centrioles)", "Ribosome", "Mitochondria", "Golgi body"], "a": 0, "e": "Centrosomes with centrioles organize mitotic spindle fibres in animal cells."}, {"s": "s8", "q": "What is the 'Fluid Mosaic Model' of the plasma membrane (1972) credited to?", "o": ["Danielli and Davson", "Robertson", "Gorter and Grendel", "Singer and Nicolson"], "a": 3, "e": "S. J. Singer and G. L. Nicolson proposed the Fluid Mosaic Model describing the phospholipid bilayer with embedded proteins."}, {"s": "s8", "q": "Who coined the term 'Protoplasm' and described it as the 'physical basis of life' (coined by Purkinje; phrase by Huxley)?", "o": ["Camillo Golgi coined Protoplasm", "Carl Benda coined Protoplasm", "J. E. Purkinje coined Protoplasm", "Robert Hooke coined Protoplasm"], "a": 2, "e": "J. E. Purkinje coined the term 'Protoplasm' in 1839; Thomas Huxley later called it the 'physical basis of life'."}, {"s": "s8", "q": "Which is the smallest known living cell (capable of independent existence without a cell wall)?", "o": ["Ostrich egg", "Mycoplasma (PPLO)", "Amoeba", "Human RBC"], "a": 1, "e": "Mycoplasma gallisepticum (PPLO) is the smallest known living cell (~0.1–0.3 µm); an Ostrich egg is the largest single cell; a Neuron is the longest human cell."}, {"s": "s8", "q": "Which type of ribosomes are found in prokaryotic cells (bacteria) as well as inside eukaryotic mitochondria?", "o": ["90S ribosomes", "70S ribosomes", "100S ribosomes", "80S ribosomes"], "a": 1, "e": "Prokaryotes have 70S ribosomes (50S + 30S subunits), while eukaryotic cytoplasm has 80S ribosomes (60S + 40S subunits)."}, {"s": "s8", "q": "The red color of ripe tomatoes is due to which plastid pigment?", "o": ["Anthocyanin", "Chlorophyll", "Xanthophyll", "Lycopene"], "a": 3, "e": "Lycopene (a carotenoid in chromoplasts) gives tomatoes their red color; beta-carotene gives carrots orange; anthocyanin gives purple/red vacuolar color."}, {"s": "s8", "q": "Which structure inside the nucleus is the primary site of Ribosomal RNA (rRNA) synthesis and ribosome assembly?", "o": ["Chromatin", "Nuclear pore", "Nucleoplasm", "Nucleolus"], "a": 3, "e": "The Nucleolus (discovered by Fontana) is a dense non-membranous body inside the nucleus where rRNA is transcribed and ribosome subunits assemble."}, {"s": "s8", "q": "Finger-like inward folds of the inner mitochondrial membrane that increase surface area for ATP synthesis are called:", "o": ["Villi", "Cristae", "Cisternae", "Thylakoids"], "a": 1, "e": "Cristae bear F0-F1 particles (oxysomes / ATP synthase) for ATP production; Cisternae are flattened sacs of the Golgi and ER."}, {"s": "s9", "q": "How many total chromosomes are present in a normal human somatic (body) cell?", "o": ["46 (23 pairs)", "44", "48", "23"], "a": 0, "e": "Human somatic cells are diploid (2n = 46): 22 pairs of autosomes + 1 pair of sex chromosomes (XX in females, XY in males)."}, {"s": "s9", "q": "Which nitrogenous base is present in RNA in place of Thymine (found in DNA)?", "o": ["Adenine", "Uracil", "Guanine", "Cytosine"], "a": 1, "e": "DNA bases are A, T, G, C; RNA replaces Thymine (T) with Uracil (U) and contains Ribose sugar instead of Deoxyribose."}, {"s": "s9", "q": "Who proposed the double-helix structural model of DNA in 1953?", "o": ["Frederick Griffith and Avery", "Har Gobind Khorana and Nirenberg", "Gregor Mendel and Hugo de Vries", "James Watson and Francis Crick"], "a": 3, "e": "Watson and Crick proposed the DNA double helix in 1953 (using Rosalind Franklin & Maurice Wilkins' X-ray diffraction data)."}, {"s": "s9", "q": "In a DNA double helix, Adenine (A) always pairs with Thymine (T) via how many hydrogen bonds?", "o": ["3 hydrogen bonds", "4 hydrogen bonds", "2 hydrogen bonds", "1 hydrogen bond"], "a": 2, "e": "A=T forms 2 hydrogen bonds, while Guanine and Cytosine (G≡C) form 3 hydrogen bonds (Chargaff's rule: A=T, G=C)."}, {"s": "s9", "q": "Which Indian-origin Nobel laureate deciphered the genetic code and synthesized the first artificial gene?", "o": ["C. V. Raman", "Venkatraman Ramakrishnan", "Har Gobind Khorana", "Subrahmanyan Chandrasekhar"], "a": 2, "e": "Dr. Har Gobind Khorana won the 1968 Nobel Prize in Physiology or Medicine for interpreting the genetic code and its function in protein synthesis."}, {"s": "s9", "q": "Which plant did Gregor Johann Mendel use for his famous hybridization experiments on inheritance?", "o": ["Maize (Zea mays)", "Evening primrose (Oenothera)", "Garden pea (Pisum sativum)", "Sweet pea (Lathyrus odoratus)"], "a": 2, "e": "Mendel studied 7 contrasting traits in the Garden Pea (Pisum sativum) to formulate the Laws of Inheritance."}, {"s": "s9", "q": "What is the classic F2 phenotypic ratio of a Mendelian dihybrid cross (e.g., Round-Yellow × Wrinkled-Green)?", "o": ["1 : 2 : 1", "1 : 1 : 1 : 1", "3 : 1", "9 : 3 : 3 : 1"], "a": 3, "e": "A Mendelian dihybrid cross yields an F2 phenotypic ratio of 9:3:3:1 (monohybrid phenotypic ratio is 3:1; genotypic is 1:2:1)."}, {"s": "s9", "q": "Which type of cell division reduces the chromosome number by half (2n → n) to produce gametes (sperm and ova)?", "o": ["Mitosis", "Amitosis", "Meiosis", "Binary fission"], "a": 2, "e": "Meiosis ('reduction division') produces 4 haploid daughter cells and enables genetic variation via crossing-over in Prophase I."}, {"s": "s9", "q": "During which stage of Mitosis do chromosomes align neatly along the equatorial (metaphase) plate, making it ideal for karyotyping?", "o": ["Metaphase", "Anaphase", "Prophase", "Telophase"], "a": 0, "e": "In Metaphase, chromosomes are maximally condensed and aligned at the cell's equator, making their morphology clearest under a microscope."}, {"s": "s9", "q": "Crossing-over (exchange of genetic segments between homologous chromosomes) occurs during which sub-stage of Meiosis I?", "o": ["Zygotene", "Diakinesis", "Leptotene", "Pachytene"], "a": 3, "e": "Crossing-over occurs in the Pachytene stage of Prophase I, generating new genetic combinations."}, {"s": "s9", "q": "The synthesis of mRNA from a DNA template is called:", "o": ["Mutation", "Transcription", "Translation", "Replication"], "a": 1, "e": "Central Dogma of Molecular Biology: DNA → (Transcription) → mRNA → (Translation) → Protein."}, {"s": "s9", "q": "Who proposed the widely accepted Five-Kingdom Classification of living organisms (Monera, Protista, Fungi, Plantae, Animalia) in 1969?", "o": ["Carl Woese", "R. H. Whittaker", "Ernst Haeckel", "Carl Linnaeus"], "a": 1, "e": "R. H. Whittaker introduced the Five-Kingdom system in 1969 based on cell structure, body organization, and mode of nutrition."}, {"s": "s9", "q": "Which kingdom in Whittaker's classification includes all prokaryotic organisms such as bacteria and cyanobacteria?", "o": ["Monera", "Fungi", "Protista", "Plantae"], "a": 0, "e": "Kingdom Monera comprises unicellular prokaryotes; Protista comprises unicellular eukaryotes (e.g., Amoeba, Paramecium, Euglena)."}, {"s": "s9", "q": "Which group of plants is famously called the 'Amphibians of the Plant Kingdom' because they need water for fertilization?", "o": ["Bryophyta", "Thallophyta", "Gymnosperms", "Pteridophyta"], "a": 0, "e": "Bryophytes (mosses, liverworts) grow on moist land but require water for swimming male gametes to reach the egg."}, {"s": "s9", "q": "Which is the largest phylum in the Animal Kingdom (accounting for over 75% of all known animal species)?", "o": ["Arthropoda", "Annelida", "Chordata", "Mollusca"], "a": 0, "e": "Phylum Arthropoda (insects, spiders, crustaceans — jointed appendages, chitinous exoskeleton) is the largest phylum; Mollusca is second largest."}, {"s": "s9", "q": "Which term denotes the exact start codon (AUG) that initiates protein translation on mRNA?", "o": ["UGA", "Methionine (AUG)", "UAA", "UAG"], "a": 1, "e": "AUG codes for Methionine and acts as the start codon; UAA, UAG, and UGA are the three Stop (nonsense) codons."}, {"s": "s9", "q": "Who coined the term 'Gene' in 1909?", "o": ["William Bateson", "Wilhelm Johannsen", "Gregor Mendel", "Thomas Hunt Morgan"], "a": 1, "e": "Danish botanist Wilhelm Johannsen coined 'Gene', 'Genotype', and 'Phenotype' in 1909; William Bateson coined 'Genetics' in 1905."}, {"s": "s9", "q": "In humans, the biological sex of a child is genetically determined by:", "o": ["The ovum (mother's X chromosome)", "Environmental temperature", "Mitochondrial DNA", "The sperm (father's X or Y chromosome)"], "a": 3, "e": "Females produce only X-bearing ova, while males produce 50% X-bearing and 50% Y-bearing sperm; thus the father's sperm determines sex (XX = girl, XY = boy)."}, {"s": "s9", "q": "In Binomial Nomenclature (e.g., Homo sapiens), the first word and second word represent, respectively:", "o": ["Kingdom and Genus", "Family and Order", "Class and Phylum", "Genus and Species"], "a": 3, "e": "Introduced by Carl Linnaeus, Binomial Nomenclature gives each organism a capitalized Genus name followed by a lowercase Species epithet."}, {"s": "s9", "q": "Which organism is classified as an egg-laying mammal (Monotreme)?", "o": ["Dolphin", "Bat", "Kangaroo", "Duck-billed Platypus"], "a": 3, "e": "Duck-billed Platypus and Echidna (spiny anteater) are oviparous (egg-laying) mammals; Kangaroos are marsupials."}, {"s": "s10", "q": "Who is universally regarded as the 'Father of Biology' and 'Father of Zoology'?", "o": ["Charles Darwin", "Theophrastus", "Aristotle", "Hippocrates"], "a": 2, "e": "Aristotle is the Father of Biology and Zoology (book: Historia Animalium); his student Theophrastus is the Father of Botany."}, {"s": "s10", "q": "Who is known as the 'Father of Taxonomy' and 'Father of Binomial Nomenclature'?", "o": ["R. H. Whittaker", "Charles Darwin", "Jean-Baptiste Lamarck", "Carl Linnaeus"], "a": 3, "e": "Swedish naturalist Carl Linnaeus authored Systema Naturae and established Binomial Nomenclature."}, {"s": "s10", "q": "Who is recognized as the 'Father of Modern Genetics'?", "o": ["Thomas Hunt Morgan", "Hugo de Vries", "Gregor Johann Mendel", "Charles Darwin"], "a": 2, "e": "Gregor Johann Mendel is the Father of Genetics; T. H. Morgan is the Father of Experimental Genetics (fruit fly Drosophila)."}, {"s": "s10", "q": "Who is honored as the 'Father of Medicine', after whom the doctors' ethical oath is named?", "o": ["Sushruta", "Galen", "Charaka", "Hippocrates"], "a": 3, "e": "Greek physician Hippocrates is the Father of Medicine; in ancient India, Charaka is Father of Ayurveda/Medicine and Sushruta is Father of Surgery."}, {"s": "s10", "q": "Who is known as the 'Father of Immunology' for developing the world's first successful vaccine (Smallpox, 1796)?", "o": ["Louis Pasteur", "Alexander Fleming", "Edward Jenner", "Robert Koch"], "a": 2, "e": "Edward Jenner pioneered vaccination using cowpox against smallpox; Louis Pasteur is the Father of Microbiology and developed the Rabies vaccine."}, {"s": "s10", "q": "Who discovered the world's first true antibiotic, Penicillin, in 1928 from the fungus Penicillium notatum?", "o": ["Selman Waksman", "Joseph Lister", "Alexander Fleming", "Paul Ehrlich"], "a": 2, "e": "Alexander Fleming discovered Penicillin in 1928 (Nobel Prize 1945 with Florey & Chain); Selman Waksman discovered Streptomycin."}, {"s": "s10", "q": "Who discovered the circulation of blood in the human body in 1628?", "o": ["William Harvey", "Andreas Vesalius", "Marcello Malpighi", "Karl Landsteiner"], "a": 0, "e": "English physician William Harvey described systemic blood circulation pumped by the heart in De Motu Cordis (1628)."}, {"s": "s10", "q": "Who is known as the 'Father of the Green Revolution in India'?", "o": ["Verghese Kurien", "Norman Borlaug", "M. S. Swaminathan", "Salim Ali"], "a": 2, "e": "Dr. M. S. Swaminathan (awarded Bharat Ratna in 2024) led India's Green Revolution; Norman Borlaug is the Father of the Green Revolution globally."}, {"s": "s10", "q": "What is the scientific study of FUNGI called?", "o": ["Virology", "Phycology", "Mycology", "Bryology"], "a": 2, "e": "Mycology is the study of fungi; Phycology (Algology) is the study of algae; Bryology is the study of bryophytes."}, {"s": "s10", "q": "Ornithology is the branch of zoology devoted to the study of:", "o": ["Fishes", "Reptiles", "Birds", "Insects"], "a": 2, "e": "Ornithology studies birds (Dr. Salim Ali is the 'Birdman of India'); Entomology = insects; Herpetology = reptiles & amphibians; Ichthyology = fishes."}, {"s": "s10", "q": "Which branch of biology deals with the study of TISSUES?", "o": ["Embryology", "Cytology", "Morphology", "Histology"], "a": 3, "e": "Histology is the microscopic study of tissues; Cytology is the study of cells."}, {"s": "s10", "q": "The scientific rearing of silkworms for commercial silk production is known as:", "o": ["Apiculture", "Viticulture", "Pisciculture", "Sericulture"], "a": 3, "e": "Sericulture = silkworm rearing; Apiculture = beekeeping; Pisciculture = fish farming; Viticulture = grape cultivation."}, {"s": "s10", "q": "Which branch of medicine and biology specializes in the study and treatment of CANCER?", "o": ["Nephrology", "Haematology", "Oncology", "Dermatology"], "a": 2, "e": "Oncology is the study of tumors and cancer; Nephrology = kidneys; Haematology = blood; Osteology = bones."}, {"s": "s10", "q": "The scientific study of ageing and the problems of elderly people is called:", "o": ["Teratology", "Gerontology", "Pathology", "Pediatrics"], "a": 1, "e": "Gerontology studies the biological and social aspects of ageing."}, {"s": "s10", "q": "Who is regarded as the 'Father of Bacteriology' and formulated the postulates linking specific microbes to specific diseases?", "o": ["Edward Jenner", "Alexander Fleming", "Robert Koch", "Antonie van Leeuwenhoek"], "a": 2, "e": "Robert Koch isolated the anthrax, cholera, and tuberculosis bacteria (Koch's Postulates; Nobel Prize 1905)."}, {"s": "s10", "q": "What is the branch of botany dealing with the study of FRUITS and fruit cultivation?", "o": ["Olericulture", "Silviculture", "Pomology", "Floriculture"], "a": 2, "e": "Pomology = study/cultivation of fruits; Olericulture = vegetables; Floriculture = flowers; Silviculture = forest trees."}, {"s": "s10", "q": "Who is known as the 'Father of DNA Fingerprinting in India'?", "o": ["Har Gobind Khorana", "Lalji Singh", "Alec Jeffreys", "Jagadish Chandra Bose"], "a": 1, "e": "Dr. Lalji Singh is the Father of DNA Fingerprinting in India (Sir Alec Jeffreys invented the technique globally in 1984)."}, {"s": "s10", "q": "Pedology is the scientific study of:", "o": ["Pollens", "Children's diseases", "Soils in their natural environment", "Fossils"], "a": 2, "e": "Pedology is the study of soil formation and classification; Palaeontology = fossils; Palynology = pollen grains and spores."}, {"s": "s10", "q": "Who authored 'On the Origin of Species' (1859) and is known as the 'Father of Evolution'?", "o": ["Gregor Mendel", "Jean-Baptiste Lamarck", "Charles Darwin", "Alfred Wegener"], "a": 2, "e": "Charles Darwin proposed Evolution by Natural Selection in 'On the Origin of Species' (1859)."}, {"s": "s10", "q": "Which Indian scientist proved that plants have life and respond to stimuli, inventing the Crescograph to measure plant growth?", "o": ["Birbal Sahni", "Meghnad Saha", "Prafulla Chandra Ray", "Sir Jagadish Chandra Bose"], "a": 3, "e": "Sir Jagadish Chandra Bose invented the Crescograph; Birbal Sahni is the Father of Indian Palaeobotany."}];
+
+  const STORAGE_KEY = "wbpsc_block2_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

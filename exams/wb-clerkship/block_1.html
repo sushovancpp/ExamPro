@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 1 — Geography </title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 1 — Indian Geography &amp; West Bengal Geography Quiz (Set 2)</h1>
+      <div class="header-sub">12 Sub-Blocks · 20 Fresh Questions Each · 240 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 240 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 12 Sub-Blocks (240 MCQs)</option>
+        <option value="s1">1. The Himalayas — Divisions, Highest Peaks &amp; Mountain Passes (20)</option>
+        <option value="s2">2. Indian Physiography — Northern Plains, Ghats, Plateau &amp; Islands (20)</option>
+        <option value="s3">3. Himalayan River Systems (Indus, Ganga &amp; Brahmaputra) (20)</option>
+        <option value="s4">4. Peninsular Rivers of India (East-Flowing vs West-Flowing) (20)</option>
+        <option value="s5">5. Major Lakes, Waterfalls &amp; Multipurpose River Projects of India (20)</option>
+        <option value="s6">6. Indian Monsoon, Climate Seasons &amp; Local Winds (20)</option>
+        <option value="s7">7. Soils of India (ICAR 8-Fold Classification) &amp; Cropping Seasons (20)</option>
+        <option value="s8">8. National Parks, Tiger Reserves &amp; Biosphere Reserves of India (20)</option>
+        <option value="s9">9. West Bengal — Physiography, Divisions &amp; Districts (20)</option>
+        <option value="s10">10. Rivers of West Bengal (Complete Classification) (20)</option>
+        <option value="s11">11. Sundarbans, 6 National Parks, Sanctuaries &amp; Ramsar Sites of WB (20)</option>
+        <option value="s12">12. West Bengal — Crops, Minerals, Industries, Power Plants &amp; GI Tags (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search questions, rivers, peaks, passes, dams, parks, districts, or GI tags...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. The Himalayas — Divisions, Highest Peaks & Mountain Passes"}, {"id": "s2", "title": "2. Indian Physiography — Northern Plains, Ghats, Plateau & Islands"}, {"id": "s3", "title": "3. Himalayan River Systems (Indus, Ganga & Brahmaputra)"}, {"id": "s4", "title": "4. Peninsular Rivers of India (East-Flowing vs West-Flowing)"}, {"id": "s5", "title": "5. Major Lakes, Waterfalls & Multipurpose River Projects of India"}, {"id": "s6", "title": "6. Indian Monsoon, Climate Seasons & Local Winds"}, {"id": "s7", "title": "7. Soils of India (ICAR 8-Fold Classification) & Cropping Seasons"}, {"id": "s8", "title": "8. National Parks, Tiger Reserves & Biosphere Reserves of India"}, {"id": "s9", "title": "9. West Bengal — Physiography, Divisions & Districts"}, {"id": "s10", "title": "10. Rivers of West Bengal (Complete Classification)"}, {"id": "s11", "title": "11. Sundarbans, 6 National Parks, Sanctuaries & Ramsar Sites of WB"}, {"id": "s12", "title": "12. West Bengal — Crops, Minerals, Industries, Power Plants & GI Tags"}];
+  const MCQS = [{"s": "s1", "q": "Which geological sea existed between the Indian and Eurasian plates before the uplift of the Himalayas?", "o": ["Red Sea", "Tethys Sea", "Caspian Sea", "Aral Sea"], "a": 1, "e": "Marine sediments of the Tethys geosyncline were folded upward by plate collision to form the Himalayas."}, {"s": "s1", "q": "The Siachen Glacier, the world's highest battlefield, lies in which sub-range of the Trans-Himalayas?", "o": ["Zanskar Range", "Ladakh Range", "Karakoram Range", "Kailash Range"], "a": 2, "e": "Siachen Glacier (along with Baltoro and Biafo) is located in the eastern Karakoram Range."}, {"s": "s1", "q": "Nanda Devi (7,816 m), India's second-highest peak entirely within undisputed territory, is located in:", "o": ["Himachal Pradesh", "Uttarakhand", "Sikkim", "Arunachal Pradesh"], "a": 1, "e": "Nanda Devi lies in the Garhwal Himalayas of Chamoli district, Uttarakhand."}, {"s": "s1", "q": "Which high-altitude pass connects Srinagar in the Kashmir Valley with Leh in Ladakh?", "o": ["Shipki La", "Zoji La", "Lipulekh", "Bomdi La"], "a": 1, "e": "Zoji La on NH-1 links Srinagar (Kashmir) and Leh (Ladakh)."}, {"s": "s1", "q": "Atal Tunnel, the world's longest highway tunnel above 10,000 feet, passes beneath which pass?", "o": ["Baralacha La", "Rohtang Pass", "Mana Pass", "Jelep La"], "a": 1, "e": "Atal Tunnel (9.02 km) cuts through the Pir Panjal range under Rohtang Pass, linking Manali to Lahaul-Spiti."}, {"s": "s1", "q": "Which pass in Uttarakhand is a tri-junction near India, Nepal, and Tibet used for the Kailash Mansarovar Yatra?", "o": ["Nathu La", "Lipulekh Pass", "Diphu Pass", "Bomdi La"], "a": 1, "e": "Lipulekh Pass in Pithoragarh (Uttarakhand) is a traditional trade and pilgrimage route to Kailash Mansarovar."}, {"s": "s1", "q": "Diphu Pass, a strategic tri-junction between India, China, and Myanmar, is situated in:", "o": ["Manipur", "Nagaland", "Arunachal Pradesh", "Sikkim"], "a": 2, "e": "Diphu Pass lies in eastern Arunachal Pradesh on the McMahon Line."}, {"s": "s1", "q": "Which range of the Lesser Himalayas runs across Himachal Pradesh and hosts Dharamshala and Dalhousie?", "o": ["Pir Panjal", "Dhauladhar", "Mahabharat", "Zanskar"], "a": 1, "e": "The Dhauladhar Range is the southern branch of the Lesser Himalayas in Himachal Pradesh."}, {"s": "s1", "q": "Mount Saramati (3,826 m) is the highest peak of which Purvanchal hill range?", "o": ["Mizo Hills", "Patkai Bum", "Naga Hills", "Garo Hills"], "a": 2, "e": "Mount Saramati on the Nagaland–Myanmar border is the highest peak in the Naga Hills."}, {"s": "s1", "q": "Phawngpui (Blue Mountain) is the highest summit of which northeastern state?", "o": ["Manipur", "Mizoram", "Tripura", "Meghalaya"], "a": 1, "e": "Phawngpui (2,157 m) in the Lushai/Mizo Hills is Mizoram's highest peak."}, {"s": "s1", "q": "Which Himalayan division is the LONGEST in Burrard's regional classification (~800 km)?", "o": ["Punjab Himalayas", "Kumaon Himalayas", "Nepal Himalayas", "Assam Himalayas"], "a": 2, "e": "The Nepal Himalayas stretch ~800 km between the Kali and Teesta rivers, containing Everest and Kanchenjunga."}, {"s": "s1", "q": "The core of the Greater Himalayas (Himadri) is primarily composed of which rock type?", "o": ["Limestone", "Granite", "Basalt", "Unconsolidated gravel"], "a": 1, "e": "Himadri has an asymmetrical fold structure with a crystalline granite core."}, {"s": "s1", "q": "Which outermost Himalayan range is the youngest and composed of unconsolidated river sediments?", "o": ["Himadri", "Himachal", "Shiwalik", "Karakoram"], "a": 2, "e": "The Shiwalik (Outer Himalayas) is the youngest range, averaging 900–1,100 m in elevation."}, {"s": "s1", "q": "What is Mount Everest locally called in Nepal?", "o": ["Chomolungma", "Sagarmatha", "Kangchen", "Devagiri"], "a": 1, "e": "Mount Everest is called Sagarmatha in Nepal and Chomolungma in Tibet."}, {"s": "s1", "q": "The famous Kullu and Kangra valleys are situated in which parallel division of the Himalayas?", "o": ["Trans-Himalayas", "Greater Himalayas", "Lesser Himalayas (Himachal)", "Shiwaliks"], "a": 2, "e": "Kashmir, Kangra, and Kullu are iconic valleys of the Lesser Himalayas."}, {"s": "s1", "q": "Which pass in Arunachal Pradesh connects Tawang with the rest of the state?", "o": ["Sela Pass", "Mana Pass", "Niti Pass", "Zoji La"], "a": 0, "e": "Sela Pass (4,170 m) in West Kameng/Tawang is now bypassed by the all-weather Sela Tunnel."}, {"s": "s1", "q": "The sharp southward bend of the Himalayas at Nanga Parbat and Namcha Barwa is known as:", "o": ["Rift Faulting", "Syntaxial Bend", "Isostatic Rebound", "Block Uplift"], "a": 1, "e": "The Himalayas exhibit hairpin-like syntaxial bends at both western (Nanga Parbat) and eastern (Namcha Barwa) ends."}, {"s": "s1", "q": "Between which two rivers do the Assam (Eastern) Himalayas extend?", "o": ["Kali and Teesta", "Teesta and Dihang (Brahmaputra)", "Indus and Sutlej", "Sutlej and Kali"], "a": 1, "e": "The Assam Himalayas span roughly 720 km from the Teesta River to the Dihang (Brahmaputra) Gorge."}, {"s": "s1", "q": "Where is the high-altitude Baralacha La pass located, serving as the source area for the Chenab?", "o": ["Sikkim", "Himachal Pradesh", "Uttarakhand", "Arunachal Pradesh"], "a": 1, "e": "Baralacha La in Lahaul-Spiti (Himachal Pradesh) connects Lahaul to Ladakh along the Leh–Manali highway."}, {"s": "s1", "q": "The snowline in the Himalayas is generally higher in the Western Himalayas or Eastern Himalayas?", "o": ["Higher in Eastern Himalayas", "Higher in Western Himalayas", "Identical in both", "Absent in Eastern Himalayas"], "a": 1, "e": "Because the Western Himalayas are drier (less precipitation), their snowline is higher (~5,500 m) than the wetter Eastern Himalayas (~4,300 m)."}, {"s": "s2", "q": "Which fertile flood-plain belt of the Northern Plains is renewed almost every year by fresh river silt?", "o": ["Bhabar", "Terai", "Bhangar", "Khadar"], "a": 3, "e": "Khadar is the newest, most fertile alluvial deposit found along active river floodplains."}, {"s": "s2", "q": "Which marshy, thickly forested belt lies immediately south of the Bhabar where underground streams resurface?", "o": ["Khadar", "Terai", "Bhangar", "Doab"], "a": 1, "e": "Streams that vanish in the porous Bhabar re-emerge in the damp, fertile Terai belt."}, {"s": "s2", "q": "Parasnath Hill (1,365 m), a sacred Jain pilgrimage site, is the highest peak of which plateau?", "o": ["Malwa Plateau", "Chotanagpur Plateau", "Bundelkhand Plateau", "Deccan Plateau"], "a": 1, "e": "Parasnath (Shikharji) in Jharkhand is the highest peak of the Chotanagpur Plateau."}, {"s": "s2", "q": "Why is the Chotanagpur Plateau famously nicknamed the 'Ruhr of India'?", "o": ["For its tea gardens", "For its immense coal and metallic mineral wealth", "For its desert climate", "For its mangrove forests"], "a": 1, "e": "Like Germany's Ruhr valley, Chotanagpur holds rich reserves of coal, iron ore, mica, and bauxite."}, {"s": "s2", "q": "Doda Betta (2,637 m), the second-highest peak of South India, lies in which hill range?", "o": ["Anaimalai Hills", "Cardamom Hills", "Nilgiri Hills", "Shevaroy Hills"], "a": 2, "e": "Doda Betta near Ooty (Tamil Nadu) is the highest peak of the Nilgiri Hills."}, {"s": "s2", "q": "Which is the highest peak of the Eastern Ghats, located in the Araku Valley of Andhra Pradesh?", "o": ["Mahendragiri", "Jindhagada (Arma Konda)", "Nallamala", "Pachmarhi"], "a": 1, "e": "Jindhagada Peak (1,690 m) in Andhra Pradesh is the highest summit of the Eastern Ghats."}, {"s": "s2", "q": "Which pass in Maharashtra connects Mumbai with Pune across the Western Ghats?", "o": ["Thalghat", "Bhorghat", "Palghat", "Khyber Pass"], "a": 1, "e": "Bhorghat links Mumbai to Pune, whereas Thalghat links Mumbai to Nashik."}, {"s": "s2", "q": "Which stretch of India's Western Coastal Plain is renowned for its brackish backwaters locally called 'Kayals'?", "o": ["Konkan Coast", "Kannad Coast", "Malabar Coast", "Kathiawar Coast"], "a": 2, "e": "The Malabar Coast of Kerala features extensive backwaters (Kayals) such as Vembanad and Ashtamudi."}, {"s": "s2", "q": "The Eastern Coastal Plain between the Mahanadi and Krishna deltas is traditionally called:", "o": ["Coromandel Coast", "Northern Circars", "Konkan Coast", "Malabar Coast"], "a": 1, "e": "From north to south, the East Coast comprises the Utkal Plain, Northern Circars, and Coromandel Coast."}, {"s": "s2", "q": "What is the highest peak of the Andaman & Nicobar Islands, located in North Andaman?", "o": ["Mount Harriet", "Saddle Peak", "Mount Thullier", "Mount Koyob"], "a": 1, "e": "Saddle Peak (732 m) in North Andaman is the highest point in the Andaman & Nicobar archipelago."}, {"s": "s2", "q": "Indira Point, the southernmost point of India's territory (6°45'N), is situated on which island?", "o": ["Little Andaman", "Car Nicobar", "Great Nicobar", "South Andaman"], "a": 2, "e": "Indira Point (formerly Pygmalion Point) lies at the southern tip of Great Nicobar Island."}, {"s": "s2", "q": "Which passage separates South Andaman from Little Andaman?", "o": ["8° Channel", "9° Channel", "10° Channel", "Duncan Passage"], "a": 3, "e": "Duncan Passage lies between Rutland Island (South Andaman) and Little Andaman."}, {"s": "s2", "q": "The Lakshadweep Islands in the Arabian Sea are geologically composed of:", "o": ["Volcanic basalt", "Coral atolls and reefs", "Granite blocks", "Folded sandstone"], "a": 1, "e": "All 36 islands of Lakshadweep are coral atolls built upon the submerged Chagos–Laccadive Ridge."}, {"s": "s2", "q": "Which water channel separates Minicoy Island from the main Lakshadweep archipelago?", "o": ["8° Channel", "9° Channel", "10° Channel", "Coco Channel"], "a": 1, "e": "The 9° Channel separates Minicoy from the rest of Lakshadweep (Suheli/Kalpeni)."}, {"s": "s2", "q": "Which narrow strait and gulf separate Tamil Nadu (India) from northern Sri Lanka?", "o": ["Malacca Strait & Andaman Sea", "Palk Strait & Gulf of Mannar", "Hormuz Strait & Gulf of Kutch", "Duncan Passage & Bay of Bengal"], "a": 1, "e": "Palk Strait and the Gulf of Mannar lie between India and Sri Lanka, separated by Adam's Bridge (Rama Setu)."}, {"s": "s2", "q": "Which ancient supercontinent was the Peninsular Plateau of India originally a part of?", "o": ["Laurasia", "Gondwanaland", "Angaraland", "Baltica"], "a": 1, "e": "Peninsular India drifted northward after breaking away from Gondwanaland."}, {"s": "s2", "q": "The Cardamom Hills, famous for spices, form the southernmost part of the Western Ghats along the border of:", "o": ["Karnataka and Goa", "Kerala and Tamil Nadu", "Maharashtra and Karnataka", "Andhra Pradesh and Odisha"], "a": 1, "e": "Cardamom Hills (Yelagiri/Elamalai) lie along the southern Kerala–Tamil Nadu border."}, {"s": "s2", "q": "Which is the southernmost point of the Indian MAINLAND?", "o": ["Indira Point", "Kanyakumari (Cape Comorin)", "Rameswaram", "Kochi"], "a": 1, "e": "Kanyakumari (8°4'N) in Tamil Nadu is the southernmost point of mainland India."}, {"s": "s2", "q": "The Deccan Plateau is bounded in the north by which pair of hill ranges?", "o": ["Aravalli and Nilgiri", "Satpura and Vindhya", "Garo and Khasi", "Rajmahal and Cardamom"], "a": 1, "e": "The Satpura, Mahadeo, and Maikal hills mark the northern boundary of the Deccan Plateau."}, {"s": "s2", "q": "Which Indian state has the longest mainland coastline?", "o": ["Maharashtra", "Andhra Pradesh", "Tamil Nadu", "Gujarat"], "a": 3, "e": "Gujarat (~1,214 km) has India's longest mainland coastline, followed by Andhra Pradesh and Tamil Nadu."}, {"s": "s3", "q": "From which glacier near Mount Kailash in Tibet does the Indus River originate?", "o": ["Gangotri Glacier", "Bokhar Chu Glacier", "Zemu Glacier", "Milam Glacier"], "a": 1, "e": "The Indus rises from Bokhar Chu Glacier near Lake Mansarovar in Tibet (called Singi Khamban)."}, {"s": "s3", "q": "Which river rises from the Verinag spring in Jammu & Kashmir and flows through Srinagar and Wular Lake?", "o": ["Chenab", "Jhelum", "Ravi", "Beas"], "a": 1, "e": "The Jhelum originates at Verinag at the foot of the Pir Panjal and meanders through Srinagar."}, {"s": "s3", "q": "Which river originates from Rakas Lake near Mansarovar in Tibet and feeds the Bhakra Nangal Dam?", "o": ["Indus", "Beas", "Sutlej", "Ravi"], "a": 2, "e": "The Sutlej (Langchen Khambab in Tibet) enters India via Shipki La and powers Bhakra Nangal."}, {"s": "s3", "q": "What is the total length of the Ganga River, India's longest river?", "o": ["1,465 km", "2,100 km", "2,525 km", "2,900 km"], "a": 2, "e": "The Ganga runs 2,525 km from Gaumukh (Gangotri Glacier) to the Bay of Bengal."}, {"s": "s3", "q": "Which river meets the Alaknanda at Vishnuprayag, the northernmost of the Panch Prayags?", "o": ["Mandakini", "Pindar", "Dhauliganga", "Nandakini"], "a": 2, "e": "Panch Prayag (N→S): Vishnuprayag (Dhauliganga), Nandaprayag (Nandakini), Karnaprayag (Pindar), Rudraprayag (Mandakini), Devprayag (Bhagirathi)."}, {"s": "s3", "q": "At Karnaprayag in Uttarakhand, the Alaknanda receives which tributary?", "o": ["Pindar", "Dhauliganga", "Bhagirathi", "Mandakini"], "a": 0, "e": "The Pindar River (from Pindari Glacier) joins the Alaknanda at Karnaprayag."}, {"s": "s3", "q": "Which is the longest tributary of the Ganga, originating from the Yamunotri Glacier?", "o": ["Ghaghara", "Gandak", "Yamuna", "Son"], "a": 2, "e": "The Yamuna (1,376 km) is the Ganga's longest tributary, joining it at Prayagraj (Triveni Sangam)."}, {"s": "s3", "q": "Chambal, Sindh, Betwa, and Ken are major right-bank tributaries of which river?", "o": ["Ganga", "Yamuna", "Son", "Damodar"], "a": 1, "e": "These Peninsular-origin rivers flow northward to join the Yamuna."}, {"s": "s3", "q": "Which left-bank tributary of the Ganga flows through Lucknow and originates from a plain lake (Gomat Taal) rather than the Himalayas?", "o": ["Ramganga", "Gomti", "Ghaghara", "Gandak"], "a": 1, "e": "The Gomti is a groundwater/lake-fed tributary rising from Gomat Taal (Fulhaar Jheel) in Pilibhit, UP."}, {"s": "s3", "q": "Which is the last (easternmost) left-bank tributary of the Ganga before it splits into Padma and Bhagirathi?", "o": ["Kosi", "Gandak", "Mahananda", "Ghaghara"], "a": 2, "e": "The Mahananda rises in Darjeeling hills and joins the Ganga at Godagari in Malda/Bangladesh border."}, {"s": "s3", "q": "What is the Brahmaputra River known as during its long eastward course across southern Tibet?", "o": ["Dihang", "Yarlung Tsangpo", "Lohit", "Jamuna"], "a": 1, "e": "It flows over 1,200 km eastward through Tibet as the Yarlung Tsangpo."}, {"s": "s3", "q": "Which two rivers join the Dihang near Sadiya (Assam) to form the broad Brahmaputra River?", "o": ["Teesta and Manas", "Dibang and Lohit", "Subansiri and Kopili", "Kameng and Dhansiri"], "a": 1, "e": "Dihang, Dibang, and Lohit merge near Sadiya in Assam to form the Brahmaputra."}, {"s": "s3", "q": "What is the Brahmaputra called after it enters Bangladesh near Dhubri?", "o": ["Padma", "Jamuna", "Meghna", "Surma"], "a": 1, "e": "In Bangladesh, the Brahmaputra is called Jamuna (not to be confused with India's Yamuna)."}, {"s": "s3", "q": "Which tributary of the Brahmaputra is famous as the 'Gold River' and is its largest tributary?", "o": ["Manas", "Subansiri", "Kopili", "Dhansiri"], "a": 1, "e": "Subansiri is the largest tributary of the Brahmaputra and was historically noted for gold dust."}, {"s": "s3", "q": "The Chambal River is notorious for creating deep erosional badlands/ravines known as:", "o": ["Duns", "Karewas", "Ravines (Beehad)", "Playas"], "a": 2, "e": "Chambal's severe gully erosion has carved extensive badland topography (Chambal Ravines) in MP, RJ, and UP."}, {"s": "s3", "q": "At which city do the Ganga and the Yamuna converge in Uttar Pradesh?", "o": ["Varanasi", "Kanpur", "Prayagraj", "Patna"], "a": 2, "e": "They meet at the Triveni Sangam in Prayagraj (formerly Allahabad)."}, {"s": "s3", "q": "Which river joins the Alaknanda at Nandaprayag?", "o": ["Nandakini", "Pindar", "Mandakini", "Dhauliganga"], "a": 0, "e": "Nandakini meets the Alaknanda at Nandaprayag."}, {"s": "s3", "q": "Which Himalayan river is called 'Karnali' in Nepal and is the largest tributary of the Ganga by water volume?", "o": ["Gandak", "Ghaghara", "Kosi", "Yamuna"], "a": 1, "e": "The Ghaghara (Karnali in Nepal) contributes the largest volume of water to the Ganga."}, {"s": "s3", "q": "Why are the Indus, Sutlej, and Brahmaputra classified as 'Antecedent Rivers'?", "o": ["They dry up in summer", "They existed before the Himalayas rose and cut deep gorges through them", "They flow into the Arabian Sea", "They originate in the Deccan"], "a": 1, "e": "Antecedent rivers maintained their original courses by down-cutting deep gorges as the Himalayas uplifted."}, {"s": "s3", "q": "The Teesta River joins which major river system in Bangladesh?", "o": ["Padma", "Jamuna (Brahmaputra)", "Meghna", "Hooghly"], "a": 1, "e": "The Teesta flows from Sikkim through North Bengal and empties into the Jamuna (Brahmaputra) in Bangladesh."}, {"s": "s4", "q": "Why do east-flowing Peninsular rivers form large deltas while west-flowing ones like Narmada and Tapi form estuaries?", "o": ["East-flowing rivers are faster", "West-flowing rivers flow swiftly through hard rift valleys with steep coastal slopes", "Arabian Sea has no tides", "Bay of Bengal is shallower everywhere"], "a": 1, "e": "Narmada and Tapi run swiftly through hard-rock rift valleys down a steep western slope, carrying little silt and forming estuaries."}, {"s": "s4", "q": "From which hills in Chhattisgarh does the Mahanadi River originate?", "o": ["Amarkantak Hills", "Sihawa Hills", "Brahmagiri Hills", "Trimbakeshwar"], "a": 1, "e": "The Mahanadi rises in the Sihawa Hills of Dhamtari district, Chhattisgarh."}, {"s": "s4", "q": "Seonath, Hasdeo, Mand, Ib, Ong, and Tel are tributaries of which east-flowing river?", "o": ["Godavari", "Mahanadi", "Krishna", "Kaveri"], "a": 1, "e": "These are the major left- and right-bank tributaries of the Mahanadi."}, {"s": "s4", "q": "Which Peninsular river rises from Talakaveri in the Brahmagiri Hills of Kodagu (Karnataka)?", "o": ["Krishna", "Kaveri", "Tungabhadra", "Godavari"], "a": 1, "e": "The Kaveri originates at Talakaveri in the Brahmagiri Range of the Western Ghats."}, {"s": "s4", "q": "Kabini, Bhavani, Amaravati, and Hemavati are tributaries of which southern river?", "o": ["Godavari", "Krishna", "Kaveri", "Vaigai"], "a": 2, "e": "All four are major tributaries of the Kaveri basin."}, {"s": "s4", "q": "Which major city of Telangana is situated on the banks of the Musi River (a tributary of Krishna)?", "o": ["Warangal", "Hyderabad", "Vijayawada", "Visakhapatnam"], "a": 1, "e": "Hyderabad sits along the Musi River, which joins the Krishna."}, {"s": "s4", "q": "Which river is formed by the confluence of the Tunga and Bhadra rivers in Karnataka?", "o": ["Kaveri", "Tungabhadra", "Godavari", "Sharavati"], "a": 1, "e": "Tunga and Bhadra unite at Koodli (Karnataka) to form the Tungabhadra, Krishna's largest tributary."}, {"s": "s4", "q": "The Narmada River flows westward through a structural rift valley lying between which two mountain ranges?", "o": ["Aravalli and Vindhya", "Vindhya and Satpura", "Satpura and Ajanta", "Western and Eastern Ghats"], "a": 1, "e": "The Narmada occupies the rift valley between the Vindhya Range (north) and Satpura Range (south)."}, {"s": "s4", "q": "The Tapi (Tapti) River flows westward in a rift valley located south of which range?", "o": ["Vindhya Range", "Satpura Range", "Aravalli Range", "Nilgiri Hills"], "a": 1, "e": "The Tapi flows between the Satpura Range to its north and the Ajanta/Satmala hills to its south."}, {"s": "s4", "q": "Ukai Dam and Kakrapar projects in Gujarat are built across which west-flowing river?", "o": ["Narmada", "Tapi", "Mahi", "Sabarmati"], "a": 1, "e": "Both Ukai and Kakrapar projects harness the Tapi River in Gujarat."}, {"s": "s4", "q": "Which west-flowing river of Karnataka forms the famous Jog (Gersoppa) Falls?", "o": ["Periyar", "Sharavati", "Mandovi", "Netravati"], "a": 1, "e": "The Sharavati River plunges 253 m at Jog Falls in Shimoga district, Karnataka."}, {"s": "s4", "q": "Which two west-flowing rivers are the lifelines of Goa?", "o": ["Periyar and Bharathapuzha", "Mandovi and Zuari", "Mahi and Sabarmati", "Narmada and Tapi"], "a": 1, "e": "Mandovi (Mahadayi) and Zuari are Goa's principal rivers; Panaji sits on the Mandovi."}, {"s": "s4", "q": "Which is the longest river of Kerala, flowing westward into the Arabian Sea?", "o": ["Pamba", "Periyar", "Kabini", "Vaigai"], "a": 1, "e": "Periyar (244 km) is Kerala's longest river, feeding the Idukki Dam."}, {"s": "s4", "q": "Which Peninsular river is also called 'Vridha Ganga' (Old Ganga) because of its age and vast basin?", "o": ["Kaveri", "Krishna", "Godavari", "Mahanadi"], "a": 2, "e": "The Godavari is called both Dakshin Ganga and Vridha Ganga."}, {"s": "s4", "q": "Which major east-flowing river of Jharkhand, West Bengal, and Odisha is famous for alluvial gold in its sands?", "o": ["Brahmani", "Subarnarekha", "Baitarani", "Damodar"], "a": 1, "e": "Subarnarekha literally means 'Streak of Gold'; it originates near Ranchi and flows into the Bay of Bengal."}, {"s": "s4", "q": "Which river flows through Madurai in Tamil Nadu and empties into the Palk Bay?", "o": ["Kaveri", "Vaigai", "Penner", "Palar"], "a": 1, "e": "The historic temple city of Madurai stands on the banks of the Vaigai River."}, {"s": "s4", "q": "The Sabarmati River originates in the Aravalli Hills of Rajasthan and flows past which major city?", "o": ["Surat", "Ahmedabad", "Vadodara", "Rajkot"], "a": 1, "e": "Ahmedabad and Gandhinagar lie along the Sabarmati River before it drains into the Gulf of Khambhat."}, {"s": "s4", "q": "Which Peninsular river forms the fertile 'Rice Bowl of South India' delta in Thanjavur, Tamil Nadu?", "o": ["Krishna", "Godavari", "Kaveri", "Vaigai"], "a": 2, "e": "The Kaveri delta around Thanjavur is called the Granary / Rice Bowl of South India."}, {"s": "s4", "q": "Indravati National Park and Chitrakote Falls ('Niagara of India') are located on a tributary of which river?", "o": ["Mahanadi", "Godavari", "Krishna", "Narmada"], "a": 1, "e": "The Indravati River in Chhattisgarh is a major left-bank tributary of the Godavari."}, {"s": "s4", "q": "Which of the following is a WEST-flowing river draining into the Arabian Sea?", "o": ["Mahanadi", "Kaveri", "Mahi", "Krishna"], "a": 2, "e": "Mahi drains into the Gulf of Khambhat (Arabian Sea), whereas Mahanadi, Kaveri, and Krishna flow east to the Bay of Bengal."}, {"s": "s5", "q": "Which is the largest inland saltwater lake in India, located in Rajasthan?", "o": ["Chilika Lake", "Sambhar Lake", "Pulicat Lake", "Pangong Tso"], "a": 1, "e": "Sambhar Lake near Jaipur is India's largest inland saline lake and a major salt producer."}, {"s": "s5", "q": "Cholamu (Tso Lhamo) Lake, India's highest-altitude lake (~5,330 m), is situated in which state?", "o": ["Ladakh", "Sikkim", "Himachal Pradesh", "Uttarakhand"], "a": 1, "e": "Tso Lhamo in North Sikkim is India's highest lake and feeds the Teesta River."}, {"s": "s5", "q": "Pulicat Lake, India's second-largest brackish water lagoon, lies on the border of which two states?", "o": ["Odisha and West Bengal", "Andhra Pradesh and Tamil Nadu", "Kerala and Karnataka", "Maharashtra and Gujarat"], "a": 1, "e": "Pulicat Lake straddles the Andhra Pradesh–Tamil Nadu border; Sriharikota barrier island separates it from the Bay of Bengal."}, {"s": "s5", "q": "Kolleru Lake, a major freshwater Ramsar wetland in Andhra Pradesh, lies between which two river deltas?", "o": ["Mahanadi and Godavari", "Godavari and Krishna", "Krishna and Kaveri", "Narmada and Tapi"], "a": 1, "e": "Kolleru Lake occupies a natural depression between the Godavari and Krishna deltas."}, {"s": "s5", "q": "Loktak Lake in Manipur is famous for floating organic masses of vegetation and soil locally known as:", "o": ["Kayals", "Phumdis", "Karewas", "Chars"], "a": 1, "e": "Phumdis are floating heterogeneous biomass mats on Loktak Lake supporting Keibul Lamjao National Park."}, {"s": "s5", "q": "Dudhsagar Falls ('Sea of Milk') on the Goa–Karnataka border is formed by which river?", "o": ["Zuari", "Mandovi", "Sharavati", "Kali"], "a": 1, "e": "Dudhsagar Falls is a four-tiered waterfall on the Mandovi River in Bhagwan Mahaveer Sanctuary."}, {"s": "s5", "q": "Which waterfall in Bastar (Chhattisgarh) on the Indravati River is nicknamed the 'Niagara of India'?", "o": ["Dhuandhar Falls", "Chitrakote Falls", "Hundru Falls", "Athirappilly Falls"], "a": 1, "e": "Horseshoe-shaped Chitrakote Falls is India's widest waterfall during the monsoon."}, {"s": "s5", "q": "Hundru Falls near Ranchi (Jharkhand) is created by which river?", "o": ["Damodar", "Subarnarekha", "Barakar", "Koyel"], "a": 1, "e": "The Subarnarekha River drops ~98 m at Hundru Falls."}, {"s": "s5", "q": "What is the name of the massive artificial reservoir created behind the Bhakra Dam on the Sutlej?", "o": ["Nagarjuna Sagar", "Gobind Sagar", "Rana Pratap Sagar", "Govind Ballabh Pant Sagar"], "a": 1, "e": "Bhakra Dam creates the Gobind Sagar reservoir in Himachal Pradesh."}, {"s": "s5", "q": "Nagarjuna Sagar Dam and Srisailam Dam are built across which river?", "o": ["Godavari", "Krishna", "Kaveri", "Mahanadi"], "a": 1, "e": "Both Nagarjuna Sagar and Srisailam are major multipurpose projects on the Krishna River."}, {"s": "s5", "q": "Sardar Sarovar Dam in Gujarat is the largest structure under which river valley project?", "o": ["Tapi Project", "Narmada Valley Project", "Mahi Project", "Chambal Project"], "a": 1, "e": "Sardar Sarovar Dam at Kevadia (near Statue of Unity) is built across the Narmada River."}, {"s": "s5", "q": "The Uri and Tulbul navigation/hydroelectric projects in Jammu & Kashmir are associated with which river?", "o": ["Chenab", "Jhelum", "Indus", "Ravi"], "a": 1, "e": "Uri and Tulbul (at Wular Lake) are located on the Jhelum River."}, {"s": "s5", "q": "Govind Ballabh Pant Sagar, India's largest artificial lake by volume, is formed by which dam in UP?", "o": ["Tehri Dam", "Rihand Dam", "Matatila Dam", "Mettur Dam"], "a": 1, "e": "Rihand Dam on the Rihand River (tributary of Son) in Sonbhadra, UP creates Govind Ballabh Pant Sagar."}, {"s": "s5", "q": "Mettur Dam (Stanley Reservoir) in Tamil Nadu is built across which river?", "o": ["Vaigai", "Kaveri", "Krishna", "Palar"], "a": 1, "e": "Mettur Dam is one of India's largest and oldest dams on the Kaveri River."}, {"s": "s5", "q": "Almatti Dam (Lal Bahadur Shastri Dam) in Karnataka is constructed across:", "o": ["Kaveri", "Krishna", "Tungabhadra", "Godavari"], "a": 1, "e": "Almatti Dam is the main reservoir of the Upper Krishna Irrigation Project."}, {"s": "s5", "q": "Pangong Tso, a famous high-altitude endorheic saltwater lake, is located in:", "o": ["Sikkim", "Ladakh", "Himachal Pradesh", "Uttarakhand"], "a": 1, "e": "Pangong Tso lies at ~4,350 m in eastern Ladakh, extending across the Line of Actual Control into Tibet."}, {"s": "s5", "q": "Gandhi Sagar, Rana Pratap Sagar, and Jawahar Sagar dams are built across which river?", "o": ["Betwa", "Chambal", "Son", "Narmada"], "a": 1, "e": "All three cascade dams are part of the Chambal Valley Project (MP & Rajasthan)."}, {"s": "s5", "q": "Which dam in Karnataka on the Kaveri River features the famous Brindavan Gardens?", "o": ["Almatti Dam", "Krishna Raja Sagara (KRS) Dam", "Tungabhadra Dam", "Linganamakki Dam"], "a": 1, "e": "KRS Dam near Mysuru (designed by Sir M. Visvesvaraya) feeds the Brindavan Gardens."}, {"s": "s5", "q": "Indira Gandhi Canal, India's longest canal irrigating the Thar Desert, draws water from the Harike Barrage at the confluence of:", "o": ["Indus and Jhelum", "Sutlej and Beas", "Ravi and Chenab", "Ganga and Yamuna"], "a": 1, "e": "Harike Barrage in Punjab sits at the confluence of the Sutlej and Beas rivers."}, {"s": "s5", "q": "Which is the highest straight gravity dam in India (226 m), located on the Sutlej River?", "o": ["Tehri Dam", "Bhakra Dam", "Hirakud Dam", "Idukki Dam"], "a": 1, "e": "Tehri (260.5 m) is the highest earth/rock-fill dam, whereas Bhakra (226 m) is India's highest straight gravity dam."}, {"s": "s6", "q": "What does the acronym ITCZ stand for in Indian monsoon meteorology?", "o": ["Indian Thermal Cyclone Zone", "Inter-Tropical Convergence Zone", "Internal Trade Current Zone", "Indo-Tibetan Climate Zone"], "a": 1, "e": "The northward shift of the low-pressure ITCZ (Monsoon Trough) over the Ganga plains pulls in SW trade winds."}, {"s": "s6", "q": "Which high-pressure cell in the southern Indian Ocean near Madagascar drives moisture-laden monsoon winds toward India?", "o": ["Siberian High", "Mascarene High", "Azores High", "Tibetan High"], "a": 1, "e": "Stronger Mascarene High pressure intensifies the cross-equatorial pressure gradient toward India."}, {"s": "s6", "q": "Why does the interior Deccan Plateau (e.g., Pune, Rayalaseema) receive relatively scanty rainfall during the SW Monsoon?", "o": ["It is too close to the Equator", "It lies in the rain-shadow (leeward) zone of the Western Ghats", "It has no rivers", "Winds blow only in winter"], "a": 1, "e": "The Arabian Sea branch sheds heavy orographic rain on the windward Western Ghats and descends dry onto the leeward Deccan."}, {"s": "s6", "q": "Why do the Aravalli Hills fail to bring heavy monsoon rain to Western Rajasthan?", "o": ["They are covered in snow", "They run parallel to the Arabian Sea monsoon winds", "They are too high", "They block the Bay of Bengal branch"], "a": 1, "e": "The SW Arabian Sea winds blow almost parallel to the Aravalli alignment, preventing significant orographic uplift."}, {"s": "s6", "q": "What is the opposite phase of El Niño, marked by abnormal cooling of the Eastern Pacific that boosts Indian monsoon rain?", "o": ["Walker Cell", "La Niña", "Negative IOD", "Madden-Julian Oscillation"], "a": 1, "e": "La Niña strengthens trade winds and typically delivers normal to excess monsoon rainfall in India."}, {"s": "s6", "q": "A 'Positive Indian Ocean Dipole (IOD)' (warmer western Indian Ocean, cooler eastern Indian Ocean) tends to:", "o": ["Cause drought in India", "Enhance Indian monsoon rainfall", "Trigger cold waves in Kerala", "Stop cyclones"], "a": 1, "e": "A positive IOD can offset El Niño's drying impact and bring good monsoon rainfall to India."}, {"s": "s6", "q": "What are the hot, dry, scorching local winds blowing across the Northern Plains of India in May–June called?", "o": ["Kalbaishakhi", "Loo", "Foehn", "Mistral"], "a": 1, "e": "Loo are intensely hot, dry afternoon winds reaching 45–50°C over Rajasthan, Punjab, Haryana, UP, and Bihar."}, {"s": "s6", "q": "In Assam, violent pre-monsoon thunderstorms (known as Kalbaishakhi in West Bengal) are locally called:", "o": ["Mango Showers", "Bardoli Chheerha", "Cherry Blossoms", "Loo"], "a": 1, "e": "In Assam they are called Bardoli Chheerha (or Bordoichila) and are vital for tea cultivation."}, {"s": "s6", "q": "Pre-monsoon 'Mango Showers' occur chiefly in which two southern states during April–May?", "o": ["Tamil Nadu and Odisha", "Kerala and Karnataka", "Telangana and Chhattisgarh", "Gujarat and Rajasthan"], "a": 1, "e": "Mango Showers bring late-summer rain to Kerala and coastal Karnataka, helping mangoes ripen early."}, {"s": "s6", "q": "Which place in Ladakh is one of the driest (cold desert) rain-shadow regions in India?", "o": ["Srinagar", "Leh", "Shimla", "Gangtok"], "a": 1, "e": "Leh receives under 10–12 cm of annual precipitation because the Great Himalayas block monsoon moisture."}, {"s": "s6", "q": "Which season in India witnesses the highest frequency of severe tropical cyclones in the Bay of Bengal?", "o": ["Winter (Jan–Feb)", "Retreating Monsoon / Post-Monsoon (Oct–Nov)", "Peak Monsoon (July)", "Mid-Winter (Dec–Jan)"], "a": 1, "e": "Warm Bay of Bengal sea-surface temperatures and low wind shear make Oct–Nov (and pre-monsoon May) peak cyclone months."}, {"s": "s6", "q": "Which low-level jet stream off the East African coast channels moisture from the Arabian Sea into India?", "o": ["Polar Jet", "Somali (Findlater) Jet", "Westerly Jet", "Subtropical Jet"], "a": 1, "e": "The cross-equatorial Somali Jet strengthens the Arabian Sea branch of the SW Monsoon."}, {"s": "s6", "q": "According to Köppen's climate classification, most of the Ganga Plains (including much of West Bengal) have which climate type?", "o": ["BWhw (Hot Desert)", "Cwg (Monsoon with dry winter)", "ET (Tundra)", "Aw (Tropical Savanna only)"], "a": 1, "e": "Cwg denotes mesothermal Gangetic monsoon climate with a distinct dry winter and hot summer."}, {"s": "s6", "q": "What is a 'Break in the Monsoon' during July–August?", "o": ["Permanent end of rain", "A dry spell lasting days or weeks when the monsoon trough shifts north to the Himalayan foothills", "A winter snowfall", "Onset of cyclones"], "a": 1, "e": "When the monsoon trough moves to the Himalayan foothills, plains go dry while Himalayan rivers face heavy floods."}, {"s": "s6", "q": "Which branch of the Southwest Monsoon brings rainfall to West Bengal, Bihar, and Uttar Pradesh?", "o": ["Arabian Sea Branch", "Bay of Bengal Branch", "Western Disturbances", "Northeast Trade Winds"], "a": 1, "e": "Deflected westward by the Arakan Hills and Himalayas, the Bay of Bengal branch waters the Ganga plains."}, {"s": "s6", "q": "As the Bay of Bengal monsoon branch moves westward from Kolkata toward Delhi, rainfall generally:", "o": ["Increases steadily", "Decreases steadily", "Remains constant", "Becomes snowfall"], "a": 1, "e": "Moisture content declines progressively inland: Kolkata (~160 cm) → Patna (~110 cm) → Delhi (~65 cm)."}, {"s": "s6", "q": "Which Indian city experiences a maritime (equable) climate with very low annual temperature range?", "o": ["Delhi", "Jaipur", "Mumbai", "Amritsar"], "a": 2, "e": "Coastal cities like Mumbai and Chennai experience moderating sea breezes, unlike continental inland cities."}, {"s": "s6", "q": "The sudden, thunderous arrival of heavy monsoon showers after a dry summer is termed:", "o": ["Monsoon Retreat", "Burst of the Monsoon", "Western Disturbance", "Rain Shadow"], "a": 1, "e": "The rapid onset of sustained heavy rainfall with thunder and lightning is known as the Burst of the Monsoon."}, {"s": "s6", "q": "Which plateau's intense summer heating acts as an elevated heat source pulling monsoon winds into India?", "o": ["Deccan Plateau", "Tibetan Plateau", "Malwa Plateau", "Shillong Plateau"], "a": 1, "e": "Thermal heating of the high Tibetan Plateau creates an upper-air anticyclone and drives the Tropical Easterly Jet."}, {"s": "s6", "q": "In which months does the Northeast (Retreating) Monsoon normally deliver its peak rain to Tamil Nadu?", "o": ["March to May", "June to August", "October to December", "January to March"], "a": 2, "e": "October to December is the primary rainy season for Tamil Nadu and southern Andhra Pradesh."}, {"s": "s7", "q": "How many major soil groups are recognized in the standard ICAR (Indian Council of Agricultural Research) classification?", "o": ["5", "6", "8", "12"], "a": 2, "e": "ICAR classifies Indian soils into 8 groups: Alluvial, Black, Red/Yellow, Laterite, Arid, Saline, Peaty, and Forest."}, {"s": "s7", "q": "Which soil type is known as 'Chernozem of the Tropics' and holds the highest moisture-retaining capacity in India?", "o": ["Alluvial Soil", "Black (Regur) Soil", "Laterite Soil", "Arid Soil"], "a": 1, "e": "Deep clayey Black Regur soil retains moisture longer than any other Indian soil, sustaining rain-fed cotton."}, {"s": "s7", "q": "The word 'Laterite' is derived from the Latin word 'Later', which means:", "o": ["Clay", "Brick", "Lava", "Sand"], "a": 1, "e": "Soft when wet and rock-hard when exposed to air, Laterite soil is widely cut into building bricks."}, {"s": "s7", "q": "Which plantation crops thrive particularly well in the acidic Laterite soils of South India and the Western Ghats?", "o": ["Wheat and Barley", "Cashew, Tea, Coffee, and Rubber", "Cotton and Sugarcane", "Jute and Mustard"], "a": 1, "e": "With proper manuring, Laterite soils are ideal for cashew nuts, tea, coffee, and rubber."}, {"s": "s7", "q": "In Kerala, black, heavy, highly acidic peaty marshy soils used for paddy are locally called:", "o": ["Regur", "Kari", "Usara", "Kankar"], "a": 1, "e": "Peaty soils in Kottayam and Alappuzha districts of Kerala are locally known as Kari soils."}, {"s": "s7", "q": "Saline soils in northern India (caused by over-irrigation and capillary salt rise) are locally known as:", "o": ["Khadar", "Reh, Kallar, or Usar", "Bhangar", "Regur"], "a": 1, "e": "Saline/alkaline soils are variously called Usar, Reh, Kallar, or Thur in Punjab, Haryana, and UP."}, {"s": "s7", "q": "Which nutrient is almost universally deficient across nearly ALL major Indian soil types?", "o": ["Iron", "Nitrogen", "Aluminium", "Silica"], "a": 1, "e": "Most Indian soils (alluvial, black, red, laterite, arid) are deficient in Nitrogen and organic humus."}, {"s": "s7", "q": "Which hard calcareous layer develops in the lower horizons of Arid/Desert soils, restricting water infiltration?", "o": ["Humus", "Kankar", "Peat", "Laterite"], "a": 1, "e": "High evaporation in Rajasthan's arid soils precipitates calcium carbonate into a hard Kankar pan."}, {"s": "s7", "q": "Black (Regur) soil is predominantly concentrated in which Indian state?", "o": ["Punjab", "Maharashtra", "Assam", "West Bengal"], "a": 1, "e": "Maharashtra covers the largest expanse of Deccan Trap Black soil, along with Gujarat and MP."}, {"s": "s7", "q": "Which soil conservation practice involves ploughing along elevation lines on hill slopes to slow runoff?", "o": ["Shifting cultivation", "Contour ploughing", "Overgrazing", "Monocropping"], "a": 1, "e": "Contour ploughing and terrace farming check soil erosion on sloping terrain."}, {"s": "s7", "q": "Planting rows of trees along farm edges in arid regions to reduce wind velocity and soil erosion is called:", "o": ["Strip cropping", "Shelter belts", "Mulching", "Jhum cultivation"], "a": 1, "e": "Shelter belts (windbreaks) stabilize sand dunes and protect desert farms from wind erosion."}, {"s": "s7", "q": "Which of the following pairs consists exclusively of KHARIF crops?", "o": ["Wheat and Mustard", "Maize and Groundnut", "Gram and Barley", "Peas and Linseed"], "a": 1, "e": "Maize, groundnut, soyabean, rice, cotton, and jute are Kharif crops sown with the monsoon onset."}, {"s": "s7", "q": "Which legume crop fixes atmospheric nitrogen into soil via Rhizobium bacteria in its root nodules?", "o": ["Wheat", "Pulses (Gram/Arhar)", "Rice", "Sugarcane"], "a": 1, "e": "Leguminous pulse crops restore soil nitrogen naturally through symbiotic Rhizobium bacteria."}, {"s": "s7", "q": "Red soils develop primarily over ancient crystalline metamorphic and igneous rocks of the:", "o": ["Indo-Gangetic Plain", "Eastern and Southern Deccan Plateau", "Thar Desert", "Ladakh Plateau"], "a": 1, "e": "Red and Yellow soils cover Tamil Nadu, Karnataka, Odisha, Chhattisgarh, Jharkhand, and WB's western plateau."}, {"s": "s7", "q": "Which soil type in the Rarh region of West Bengal (Bankura, Purulia, Birbhum) is reddish and acidic?", "o": ["Black Regur Soil", "Laterite and Red Soil", "Saline Mangrove Soil", "Mountain Podzol"], "a": 1, "e": "The undulating Rarh plateau fringe of WB is dominated by Red and Lateritic soils."}, {"s": "s7", "q": "Why does excessive canal irrigation in semi-arid areas like Punjab and Haryana turn fertile soil saline?", "o": ["It washes away iron", "Capillary action brings dissolved underground salts to the surface", "It freezes the soil", "It adds humus"], "a": 1, "e": "Waterlogging raises the water table, and evaporation leaves behind sodium and magnesium salts on top."}, {"s": "s7", "q": "Forest / Mountain soils in the lower valleys of the Himalayas are loamy and silty, ideal for cultivating:", "o": ["Cotton and Groundnut", "Tea, Spices, and Temperate Fruits (Apples)", "Bajra and Jowar", "Jute"], "a": 1, "e": "Mountain soils support orchards (apples, pears) in Kashmir/Himachal and tea in Darjeeling/Assam."}, {"s": "s7", "q": "Which Indian state is the leading producer of Soyabean (often nicknamed the 'Soya State')?", "o": ["Punjab", "Madhya Pradesh", "Kerala", "Bihar"], "a": 1, "e": "Madhya Pradesh (alongside Maharashtra) dominates India's Kharif soyabean output."}, {"s": "s7", "q": "Shifting cultivation (slash-and-burn agriculture) in Northeast India is popularly known as:", "o": ["Bewar", "Jhum", "Podu", "Kumari"], "a": 1, "e": "It is called Jhum in NE India, Podu in Andhra/Odisha, Bewar in MP, and Kumari in the Western Ghats."}, {"s": "s7", "q": "Which oilseed crop is a major RABI crop across northern and eastern India?", "o": ["Groundnut", "Mustard (Rapeseed)", "Sesamum", "Castor"], "a": 1, "e": "Mustard is sown in winter (Oct–Nov) and harvested in spring (Feb–Mar), making it a classic Rabi oilseed."}, {"s": "s8", "q": "In which year was India's landmark Wildlife (Protection) Act enacted by Parliament?", "o": ["1968", "1972", "1980", "1986"], "a": 1, "e": "The Wildlife (Protection) Act, 1972 provides the legal framework for National Parks and Sanctuaries."}, {"s": "s8", "q": "On which exact date was Project Tiger launched in India from Jim Corbett National Park?", "o": ["5 June 1972", "1 April 1973", "2 October 1975", "15 August 1974"], "a": 1, "e": "Project Tiger was launched on 1 April 1973 to protect Bengal Tigers and their habitats."}, {"s": "s8", "q": "Which is India's largest Biosphere Reserve by geographical area?", "o": ["Nilgiri", "Great Rann of Kutch (Gujarat)", "Sundarbans", "Gulf of Mannar"], "a": 1, "e": "Great Rann of Kutch (~12,454 sq km) is India's largest BR; Dibru-Saikhowa (Assam) is the smallest."}, {"s": "s8", "q": "Which was India's FIRST Marine Biosphere Reserve, protecting coral reefs and Dugongs (Sea Cows)?", "o": ["Great Nicobar", "Gulf of Mannar (Tamil Nadu)", "Sundarbans", "Kutch"], "a": 1, "e": "Gulf of Mannar (1989, UNESCO MAB 2001) is India's first marine biosphere reserve."}, {"s": "s8", "q": "Which Biosphere Reserve in Meghalaya is famous for wild citrus gene pools and Red Pandas?", "o": ["Manas", "Nokrek", "Dibru-Saikhowa", "Similipal"], "a": 1, "e": "Nokrek Biosphere Reserve in the Garo Hills of Meghalaya is a UNESCO MAB site."}, {"s": "s8", "q": "Similipal Biosphere Reserve and Tiger Reserve is situated in which Indian state?", "o": ["Jharkhand", "Odisha", "Chhattisgarh", "West Bengal"], "a": 1, "e": "Similipal in Mayurbhanj district, Odisha, is famed for melanistic (black) tigers."}, {"s": "s8", "q": "Which Indian state holds the highest number of National Parks as well as the title 'Tiger State of India'?", "o": ["Karnataka", "Madhya Pradesh", "Uttarakhand", "Assam"], "a": 1, "e": "Madhya Pradesh has the largest number of National Parks (11+) and the highest tiger population in India."}, {"s": "s8", "q": "Kanha National Park in Madhya Pradesh is celebrated for saving which rare deer species from extinction?", "o": ["Sangai", "Hard-ground Barasingha (Swamp Deer)", "Hangul", "Blackbuck"], "a": 1, "e": "Kanha NP's conservation success revived the hard-ground Barasingha ('Jewel of Kanha')."}, {"s": "s8", "q": "Keoladeo Ghana National Park (formerly Bharatpur Bird Sanctuary), a UNESCO site, is in which state?", "o": ["Gujarat", "Rajasthan", "Haryana", "Uttar Pradesh"], "a": 1, "e": "Keoladeo Ghana NP in Bharatpur, Rajasthan is a world-famous man-made wetland bird sanctuary."}, {"s": "s8", "q": "Kaziranga National Park (UNESCO site) in Assam lies along the floodplains of which river?", "o": ["Barak", "Brahmaputra", "Teesta", "Subansiri"], "a": 1, "e": "Kaziranga hosts the world's largest population of the Indian One-horned Rhinoceros along the Brahmaputra."}, {"s": "s8", "q": "Eravikulam National Park in Kerala is famous for Neelakurinji blooms and which endangered mountain goat?", "o": ["Snow Leopard", "Nilgiri Tahr", "Ibex", "Chiru"], "a": 1, "e": "Eravikulam NP (housing Anamudi peak) protects the largest surviving population of the Nilgiri Tahr."}, {"s": "s8", "q": "Periyar National Park and Tiger Reserve in Kerala is particularly well known for its population of:", "o": ["Asiatic Lions", "Indian Elephants", "Wild Ass", "One-horned Rhinos"], "a": 1, "e": "Periyar NP around Periyar Lake in the Cardamom Hills is renowned for elephants and tigers."}, {"s": "s8", "q": "In which year was Project Elephant launched by the Government of India?", "o": ["1973", "1986", "1992", "2000"], "a": 2, "e": "Project Elephant was launched in February 1992 to protect elephants, corridors, and habitats."}, {"s": "s8", "q": "Panna Biosphere Reserve, which joined UNESCO's MAB network in 2020 (before Cold Desert in 2025), lies in:", "o": ["Rajasthan", "Madhya Pradesh", "Odisha", "Chhattisgarh"], "a": 1, "e": "Panna BR in Madhya Pradesh is crossed by the Ken River and is famous for diamond mines and tiger recovery."}, {"s": "s8", "q": "Namdapha National Park, the only park in India with four big cat species (Tiger, Leopard, Snow Leopard, Clouded Leopard), is in:", "o": ["Assam", "Arunachal Pradesh", "Sikkim", "Nagaland"], "a": 1, "e": "Namdapha NP in Changlang district, Arunachal Pradesh spans tropical to alpine ecosystems."}, {"s": "s8", "q": "Which National Park in Gujarat protects the endangered Indian Wild Ass (Khur)?", "o": ["Gir NP", "Velavadar NP", "Wild Ass Sanctuary (Little Rann of Kutch)", "Vansda NP"], "a": 2, "e": "The Little Rann of Kutch is the last refuge of the Indian Wild Ass (Equus hemionus khur)."}, {"s": "s8", "q": "Which Biosphere Reserve is shared by Madhya Pradesh and Chhattisgarh around the origin of the Narmada and Son?", "o": ["Pachmarhi", "Achanakmar–Amarkantak", "Panna", "Agasthyamalai"], "a": 1, "e": "Achanakmar–Amarkantak BR (UNESCO MAB 2012) straddles the MP–Chhattisgarh border."}, {"s": "s8", "q": "Valley of Flowers National Park (UNESCO World Heritage Site) is located in which state?", "o": ["Himachal Pradesh", "Uttarakhand", "Sikkim", "Jammu & Kashmir"], "a": 1, "e": "Valley of Flowers NP lies in Chamoli district, Uttarakhand, alongside Nanda Devi NP."}, {"s": "s8", "q": "Dudhwa National Park, the primary tiger reserve of the Terai belt in Uttar Pradesh, lies near the border of:", "o": ["Bhutan", "Nepal", "China", "Bangladesh"], "a": 1, "e": "Dudhwa NP in Lakhimpur Kheri (UP) borders Nepal and protects tigers and swamp deer."}, {"s": "s8", "q": "Which National Park in Odisha's Kendrapara district is famous for Saltwater Crocodiles and Olive Ridley turtles (Gahirmatha)?", "o": ["Similipal NP", "Bhitarkanika NP", "Satkosia", "Chilika"], "a": 1, "e": "Bhitarkanika NP is India's second-largest mangrove ecosystem after the Sundarbans."}, {"s": "s9", "q": "What is the total geographical area of West Bengal (ranking 13th among Indian states)?", "o": ["74,520 sq km", "88,752 sq km", "94,163 sq km", "1,02,400 sq km"], "a": 1, "e": "West Bengal covers 88,752 sq km, roughly 2.7% of India's total landmass."}, {"s": "s9", "q": "Approximately how long is West Bengal's international border with Bangladesh (the longest state–country border in India)?", "o": ["1,120 km", "1,650 km", "2,217 km", "2,890 km"], "a": 2, "e": "West Bengal shares ~2,217 km of India's 4,096 km border with Bangladesh."}, {"s": "s9", "q": "Which hill in Bankura district is famous for ancient rock inscriptions (Chandravarman) and prehistoric artefacts?", "o": ["Ajodhya Hill", "Susunia Hill", "Tiger Hill", "Mama Bhagne Hill"], "a": 1, "e": "Susunia Hill (448 m) in Bankura contains the oldest rock inscription of West Bengal (4th century CE)."}, {"s": "s9", "q": "In North Bengal's Malda–Dinajpur plains, what is the elevated, undulating old-alluvium red clay tract called?", "o": ["Tal", "Diara", "Barind (Barendra)", "Duars"], "a": 2, "e": "Barind (Barendra) is older Pleistocene alluvium; Tal is low-lying flood-prone; Diara is newly formed fertile plain."}, {"s": "s9", "q": "Which fertile sub-region of Malda district lies west of the Mahananda River and is famous for mangoes and silk?", "o": ["Barind", "Diara", "Rarh", "Terai"], "a": 1, "e": "The Diara tract along the Ganga–Mahananda confluence is Malda's richest agricultural zone."}, {"s": "s9", "q": "Which district of West Bengal is the SMALLEST by geographical area?", "o": ["Howrah", "Kolkata", "Hooghly", "Kalimpong"], "a": 1, "e": "Kolkata (~185–206 sq km) is WB's smallest district by area, whereas South 24 Parganas is the largest."}, {"s": "s9", "q": "Which district recorded the LOWEST literacy rate in West Bengal in the 2011 Census?", "o": ["Purulia", "Uttar Dinajpur", "Malda", "Bankura"], "a": 1, "e": "Uttar Dinajpur (59.07%) had the lowest literacy rate in 2011, while Purba Medinipur (87.66%) had the highest."}, {"s": "s9", "q": "Which administrative division of West Bengal includes Kolkata, Howrah, Nadia, North 24 Parganas, and South 24 Parganas?", "o": ["Burdwan Division", "Presidency Division", "Medinipur Division", "Malda Division"], "a": 1, "e": "Presidency Division (HQ Kolkata) comprises those 5 southern districts."}, {"s": "s9", "q": "In which year was Alipurduar carved out of Jalpaiguri to become West Bengal's 20th district?", "o": ["2011", "2014", "2017", "2020"], "a": 1, "e": "Alipurduar became a separate district on 25 June 2014."}, {"s": "s9", "q": "From which parent district was Jhargram carved out in April 2017?", "o": ["Bankura", "Purulia", "Paschim Medinipur", "Purba Medinipur"], "a": 2, "e": "Jhargram was separated from Paschim Medinipur on 4 April 2017."}, {"s": "s9", "q": "Which district of West Bengal shares borders with BOTH Nepal and Bangladesh?", "o": ["Cooch Behar", "Darjeeling", "Jalpaiguri", "Alipurduar"], "a": 1, "e": "Darjeeling borders Nepal to the west and Bangladesh (Panchagarh/Tetulia) at Phansidewa/Siliguri to the south."}, {"s": "s9", "q": "Which district of West Bengal shares an international border with Bhutan?", "o": ["Malda", "Alipurduar", "Murshidabad", "Nadia"], "a": 1, "e": "Kalimpong, Jalpaiguri, and Alipurduar border Bhutan in North Bengal."}, {"s": "s9", "q": "Which famous viewpoint near Darjeeling is renowned for panoramic sunrise views of Kanchenjunga and Mount Everest?", "o": ["Gorgaburu", "Tiger Hill", "Susunia", "Biharinath"], "a": 1, "e": "Tiger Hill (2,590 m) near Ghum (Darjeeling) offers iconic sunrise views over Kanchenjunga."}, {"s": "s9", "q": "Phalut (3,600 m), the second-highest peak of West Bengal, stands at the tri-junction of West Bengal, Sikkim, and:", "o": ["Bhutan", "Nepal", "Bangladesh", "Assam"], "a": 1, "e": "Phalut on the Singalila Ridge sits at the WB–Sikkim–Nepal tri-junction."}, {"s": "s9", "q": "Which coastal resort belt of Purba Medinipur represents West Bengal's sandy littoral plain?", "o": ["Sagar–Bakkhali", "Digha–Mandarmani–Shankarpur", "Haldia–Diamond Harbour", "Kakdwip–Gosaba"], "a": 1, "e": "Digha, Shankarpur, Tajpur, and Mandarmani form the sandy coastal plain of Purba Medinipur."}, {"s": "s9", "q": "Which five districts belong to the Jalpaiguri Administrative Division of North Bengal?", "o": ["Darjeeling, Kalimpong, Jalpaiguri, Alipurduar, Cooch Behar", "Malda, Uttar Dinajpur, Dakshin Dinajpur, Murshidabad, Cooch Behar", "Darjeeling, Malda, Jalpaiguri, Nadia, Alipurduar", "Birbhum, Bankura, Purulia, Jhargram, Howrah"], "a": 0, "e": "Jalpaiguri Division covers the 5 northernmost Himalayan/Terai/Duars districts."}, {"s": "s9", "q": "Biharinath Hill (451 m), the tallest hill in Bankura district, is part of which physiographic zone?", "o": ["Darjeeling Himalayas", "Western Plateau Fringe (Rarh)", "Sundarban Delta", "Terai Plain"], "a": 1, "e": "Biharinath and Susunia are residual monadnock hills of the Chotanagpur extension in Bankura."}, {"s": "s9", "q": "Which district of West Bengal has the highest population density (2011 Census)?", "o": ["Howrah", "Kolkata", "North 24 Parganas", "Hooghly"], "a": 1, "e": "Kolkata (~24,306 persons/sq km) is the most densely populated district in WB, followed by Howrah."}, {"s": "s9", "q": "Which West Bengal district lies completely inside the Rarh plateau and shares borders with Jharkhand on three sides?", "o": ["Birbhum", "Purulia", "Nadia", "Murshidabad"], "a": 1, "e": "Purulia is WB's westernmost plateau district, bordered extensively by Jharkhand."}, {"s": "s9", "q": "In the June 2026 West Bengal Budget (2026–27), how many new districts were announced (including Sundarbans, Basirhat, Jangipur, Arambagh)?", "o": ["3", "5", "7", "9"], "a": 1, "e": "Five new districts (Sundarbans, Basirhat, Jangipur, Arambagh, and Kolkata as a full revenue district) were announced in June 2026."}, {"s": "s10", "q": "Approximately how many kilometres does the Ganga (Bhagirathi–Hooghly) flow within West Bengal?", "o": ["280 km", "390 km", "520 km", "710 km"], "a": 2, "e": "The Ganga–Bhagirathi–Hooghly course within West Bengal measures roughly 520 km down to Sagar Island."}, {"s": "s10", "q": "From which historic town in Nadia district does the Bhagirathi begin to be called the Hooghly River?", "o": ["Dhulian", "Nabadwip", "Krishnanagar", "Falta"], "a": 1, "e": "After joining the Jalangi near Nabadwip, the river flows southward as the tidal Hooghly."}, {"s": "s10", "q": "At which point in South 24 Parganas does the Damodar River finally empty into the Hooghly?", "o": ["Diamond Harbour", "Falta", "Haldia", "Budge Budge"], "a": 1, "e": "The Damodar meets the Hooghly near Falta (about 50 km south of Kolkata)."}, {"s": "s10", "q": "Which four major DVC dams were built in the Damodar–Barakar basin (with a barrage at Durgapur)?", "o": ["Tilaiya, Konar, Maithon, Panchet", "Farakka, Teesta, Tilpara, Mukutmanipur", "Bhakra, Hirakud, Tehri, Mettur", "Massanjore, Durgapur, Gazoldoba, Falta"], "a": 0, "e": "Tilaiya and Maithon (on Barakar), Konar (on Konar), and Panchet (on Damodar) are DVC's four core dams."}, {"s": "s10", "q": "Where is the Teesta Barrage Project located in North Bengal?", "o": ["Siliguri", "Gazoldoba (Jalpaiguri)", "Cooch Behar", "Malda"], "a": 1, "e": "The Teesta Barrage at Gazoldoba irrigates vast tracts of North Bengal."}, {"s": "s10", "q": "Rangeet, Lish, Gish, and Chel are important mountain tributaries of which North Bengal river?", "o": ["Mahananda", "Teesta", "Torsha", "Jaldhaka"], "a": 1, "e": "Rangeet (meeting Teesta at Triveni near Kalimpong) and Lish–Gish–Chel are Teesta tributaries."}, {"s": "s10", "q": "From which hill in Darjeeling district does the Mahananda River originate?", "o": ["Sandakphu", "Mahaldiram Hills (near Kurseong)", "Tiger Hill", "Singalila"], "a": 1, "e": "The Mahananda rises in the Mahaldiram Hills near Chimney/Kurseong and flows past Siliguri and Malda."}, {"s": "s10", "q": "The Jaldhaka River originates from Bidang Lake in Sikkim and is notable in West Bengal for:", "o": ["Farakka Barrage", "One of WB's earliest hydroelectric power stations", "Joining the Damodar", "Flowing through Purulia"], "a": 1, "e": "The Jaldhaka Hydel Project (Kalimpong/Jalpaiguri border) was among West Bengal's earliest hydel stations."}, {"s": "s10", "q": "Which North Bengal river originates in Tibet's Chumbi Valley and flows right past Jaldapara National Park?", "o": ["Teesta", "Torsha", "Mahananda", "Sankosh"], "a": 1, "e": "The Torsha (Amo Chu in Bhutan) enters Alipurduar and runs through Jaldapara National Park."}, {"s": "s10", "q": "The Tilpara Barrage near Suri (Birbhum) is constructed across which river?", "o": ["Ajay", "Mayurakshi", "Damodar", "Kangsabati"], "a": 1, "e": "Tilpara Barrage on the Mayurakshi distributes irrigation water released from Massanjore Dam."}, {"s": "s10", "q": "Which river flows along the border of Birbhum and Paschim/Purba Bardhaman, passing near Santiniketan (Bolpur)?", "o": ["Damodar", "Ajay", "Subarnarekha", "Rupnarayan"], "a": 1, "e": "The Ajay River rises in Jamui (Bihar) and flows between Birbhum and Bardhaman before joining the Bhagirathi at Katwa."}, {"s": "s10", "q": "Which small river of Birbhum, immortalized in Rabindranath Tagore's poetry, is a tributary of the Mayurakshi?", "o": ["Barakar", "Kopai", "Kumari", "Shilabati"], "a": 1, "e": "The winding Kopai River near Santiniketan inspired Tagore's famous poem 'Amader Chhoto Nadi'."}, {"s": "s10", "q": "The Haldi River, near which Haldia Port and Petrochemicals stand, is formed by the confluence of Kangsabati and:", "o": ["Damodar", "Keleghai", "Ajay", "Dwarakeswar"], "a": 1, "e": "Kangsabati and Keleghai unite to form the Haldi River in Purba Medinipur."}, {"s": "s10", "q": "Which river forms a long stretch of the international boundary between North 24 Parganas (WB) and Bangladesh?", "o": ["Matla", "Ichhamati", "Rupnarayan", "Ajay"], "a": 1, "e": "The Ichhamati (a distributary of Mathabhanga) flows along the Indo-Bangladesh border in Nadia and North 24 Parganas."}, {"s": "s10", "q": "Which river originates from Khamarpat Hill on the Chotanagpur Plateau in Jharkhand?", "o": ["Mayurakshi", "Damodar", "Teesta", "Mahananda"], "a": 1, "e": "The Damodar rises at Khamarpat Hill (Palamu/Latehar, Jharkhand) before entering Paschim Bardhaman."}, {"s": "s10", "q": "Which major city of North Bengal stands on the banks of the Mahananda River?", "o": ["Jalpaiguri", "Siliguri", "Cooch Behar", "Alipurduar"], "a": 1, "e": "Siliguri (and English Bazar/Malda downstream) stands on the banks of the Mahananda."}, {"s": "s10", "q": "Cooch Behar town is situated on the banks of which Himalayan river?", "o": ["Teesta", "Torsha", "Jaldhaka", "Mahananda"], "a": 1, "e": "The Torsha River flows past Cooch Behar town before joining the Brahmaputra system in Bangladesh."}, {"s": "s10", "q": "Which river flows through Midnapore (Medinipur) town in Paschim Medinipur district?", "o": ["Subarnarekha", "Kangsabati (Kasai)", "Ajay", "Mayurakshi"], "a": 1, "e": "Medinipur town stands on the banks of the Kangsabati (Kasai) River."}, {"s": "s10", "q": "Why are rivers of the Western Plateau (Rarh) like Ajay, Damodar, and Kangsabati non-perennial?", "o": ["They freeze in winter", "They are rain-fed from the Chotanagpur Plateau with no snow glaciers", "They flow underground", "They drain into Rajasthan"], "a": 1, "e": "Unlike snow-fed North Bengal rivers, Rarh rivers depend solely on monsoon rainfall."}, {"s": "s10", "q": "Which tidal river runs past Canning (the gateway to the Sundarbans) in South 24 Parganas?", "o": ["Hooghly", "Matla", "Rupnarayan", "Damodar"], "a": 1, "e": "The wide tidal Matla River flows past Canning into the Sundarban delta."}, {"s": "s11", "q": "What is the botanical name of the 'Sundari' mangrove tree after which the Sundarbans is named?", "o": ["Rhizophora mangle", "Heritiera fomes", "Avicennia marina", "Shorea robusta"], "a": 1, "e": "Sundari (Heritiera fomes) is the signature hardwood mangrove species of the Sundarbans."}, {"s": "s11", "q": "Which unique reproductive adaptation allows mangrove seeds to germinate while still attached to the parent tree?", "o": ["Pollination", "Viviparous germination", "Vegetative budding", "Spore formation"], "a": 1, "e": "Vivipary lets the seedling drop upright like a dart into soft saline mud without being washed away by tides."}, {"s": "s11", "q": "In which year was the Sundarbans Biosphere Reserve added to UNESCO's World Network of Biosphere Reserves (MAB)?", "o": ["1984", "1987", "2001", "2019"], "a": 2, "e": "Sundarbans became a BR in 1989 and joined UNESCO's MAB network in 2001."}, {"s": "s11", "q": "In which year was Sundarban Wetland designated a Ramsar Site, becoming India's largest Ramsar wetland?", "o": ["2002", "2010", "2019", "2023"], "a": 2, "e": "Sundarban Wetland was declared a Ramsar Site on 30 January 2019."}, {"s": "s11", "q": "Why are the East Kolkata Wetlands (Ramsar Site, 2002) called the 'Kidneys of Kolkata'?", "o": ["They supply drinking water", "They naturally treat Kolkata's sewage while supporting fish farming and vegetable cultivation", "They block cyclones", "They generate hydroelectricity"], "a": 1, "e": "East Kolkata Wetlands represent the world's largest natural wastewater-fed aquaculture system."}, {"s": "s11", "q": "Which two Tiger Reserves are officially located in West Bengal?", "o": ["Sundarbans & Gorumara", "Sundarbans & Buxa", "Jaldapara & Buxa", "Singalila & Neora Valley"], "a": 1, "e": "West Bengal has two Project Tiger Reserves: Sundarbans TR (South 24 Pgs) and Buxa TR (Alipurduar)."}, {"s": "s11", "q": "Buxa National Park and Tiger Reserve is located in which district of North Bengal?", "o": ["Darjeeling", "Jalpaiguri", "Alipurduar", "Cooch Behar"], "a": 2, "e": "Buxa NP & Tiger Reserve (famous for Buxa Fort and Jayanti) lies in Alipurduar district."}, {"s": "s11", "q": "Gorumara National Park in Jalpaiguri district lies along the banks of which river?", "o": ["Torsha", "Murti (and Jaldhaka)", "Teesta", "Mahananda"], "a": 1, "e": "Gorumara NP lies in the Duars along the Murti and Raidak/Jaldhaka river system."}, {"s": "s11", "q": "Ballavpur Wildlife Sanctuary (popularly called Deer Park) is located near Santiniketan in which district?", "o": ["Purba Bardhaman", "Birbhum", "Bankura", "Murshidabad"], "a": 1, "e": "Ballavpur WLS in Bolpur, Birbhum protects spotted deer, blackbucks, and migratory waterbirds."}, {"s": "s11", "q": "Bethuadahari Wildlife Sanctuary is situated along NH-12 in which district of West Bengal?", "o": ["Murshidabad", "Nadia", "North 24 Parganas", "Hooghly"], "a": 1, "e": "Bethuadahari WLS (Nadia) is known for spotted deer, gharials, and pythons."}, {"s": "s11", "q": "Sajnekhali, Lothian Island, and Haliday Island Wildlife Sanctuaries are all part of which ecosystem?", "o": ["Darjeeling Himalayas", "Sundarbans Delta", "Duars Foothills", "Rarh Plateau"], "a": 1, "e": "All three are key sanctuaries within the Sundarbans Biosphere Reserve in South 24 Parganas."}, {"s": "s11", "q": "Chintamani Kar Bird Sanctuary (Kayaler Bagan) is located near Narendrapur in which district?", "o": ["Howrah", "South 24 Parganas", "Nadia", "Hooghly"], "a": 1, "e": "Chintamani Kar Bird Sanctuary in South 24 Parganas is a rich urban orchard bird habitat."}, {"s": "s11", "q": "Chapramari Wildlife Sanctuary, famous for Indian Gaur (Bison) and elephants, is located in:", "o": ["Darjeeling", "Jalpaiguri", "Alipurduar", "Cooch Behar"], "a": 1, "e": "Chapramari WLS lies close to Gorumara NP in Jalpaiguri district."}, {"s": "s11", "q": "Mahananda Wildlife Sanctuary spans the foothills between the Teesta and Mahananda rivers in:", "o": ["Darjeeling (and Kalimpong)", "Malda", "Uttar Dinajpur", "Cooch Behar"], "a": 0, "e": "Mahananda WLS near Siliguri/Sukna protects elephants, bison, and Himalayan birds."}, {"s": "s11", "q": "Ramnabagan Wildlife Sanctuary, an urban mini-sanctuary for spotted deer, is situated in:", "o": ["Purba Bardhaman", "Bankura", "Purulia", "Birbhum"], "a": 0, "e": "Ramnabagan WLS is located in Bardhaman town (Purba Bardhaman)."}, {"s": "s11", "q": "Jorepokhri Wildlife Sanctuary in Darjeeling is specifically famous for conserving which rare amphibian?", "o": ["Gharial", "Himalayan Salamander (Newt)", "King Cobra", "Olive Ridley Turtle"], "a": 1, "e": "Jorepokhri WLS protects the endangered Himalayan Salamander (Tylototriton verrucosus)."}, {"s": "s11", "q": "Which critically endangered freshwater cetacean is found in the Hooghly and Sundarban river channels?", "o": ["Dugong", "Gangetic River Dolphin", "Blue Whale", "Manatee"], "a": 1, "e": "The Gangetic River Dolphin (India's National Aquatic Animal) inhabits the Ganga–Hooghly–Sundarban system."}, {"s": "s11", "q": "Bhagabatpur Crocodile Project in South 24 Parganas is a hatchery and breeding centre for:", "o": ["Gharial", "Estuarine (Saltwater) Crocodile", "Marsh Mugger", "Alligator"], "a": 1, "e": "Bhagabatpur near Lothian Island is West Bengal's only Estuarine Crocodile breeding project."}, {"s": "s11", "q": "West Bengal's State Animal and State Bird are respectively:", "o": ["Royal Bengal Tiger & Peacock", "Fishing Cat & White-throated Kingfisher", "One-horned Rhino & Hornbill", "Red Panda & Openbill Stork"], "a": 1, "e": "West Bengal's State Animal is the Fishing Cat (Baghrol) and State Bird is the White-throated Kingfisher."}, {"s": "s11", "q": "Rasikbil Bird Sanctuary is a scenic wetland located in which North Bengal district?", "o": ["Malda", "Cooch Behar", "Darjeeling", "Uttar Dinajpur"], "a": 1, "e": "Rasikbil wetland complex in Cooch Behar attracts migratory waterfowl and houses gharials and deer."}, {"s": "s12", "q": "West Bengal holds which rank in India in both Rice and Jute production?", "o": ["1st in Rice, 2nd in Jute", "1st in both Rice and Jute", "2nd in Rice, 1st in Jute", "2nd in both"], "a": 1, "e": "West Bengal is India's #1 producer of both Rice and Jute (~75% of national jute)."}, {"s": "s12", "q": "Which summer rice crop of West Bengal is grown under assured irrigation between winter and pre-monsoon?", "o": ["Aman", "Aus", "Boro", "Zaid"], "a": 2, "e": "Boro is high-yielding irrigated summer rice; Aman is monsoon/winter rice and Aus is autumn rice."}, {"s": "s12", "q": "In Potato production across India, West Bengal ranks:", "o": ["1st", "2nd (after Uttar Pradesh)", "3rd", "5th"], "a": 1, "e": "West Bengal (especially Hooghly, Purba Bardhaman, Paschim Medinipur) is India's 2nd largest potato producer after UP."}, {"s": "s12", "q": "Fazli, Himsagar, and Laxmanbhog are famous GI-tagged mango varieties of which West Bengal district?", "o": ["Nadia", "Malda", "Hooghly", "Bankura"], "a": 1, "e": "Malda district is celebrated for its GI-tagged Fazli, Himsagar (Khirsapati), and Laxmanbhog mangoes."}, {"s": "s12", "q": "Which district of West Bengal is famous for Tussar silk, while Murshidabad and Malda lead in Mulberry silk?", "o": ["Howrah", "Bankura (and Purulia)", "Darjeeling", "North 24 Parganas"], "a": 1, "e": "Bankura (Bishnupur) and Purulia are renowned for Tussar silk, whereas Murshidabad/Malda dominate Mulberry silk."}, {"s": "s12", "q": "Which mineral accounts for nearly 95% of the total value of mineral production in West Bengal?", "o": ["Iron Ore", "Coal", "Dolomite", "China Clay"], "a": 1, "e": "Bituminous coal from the Raniganj belt accounts for ~95% of WB's mineral output value."}, {"s": "s12", "q": "China Clay and Fireclay deposits in West Bengal are prominently mined at Muhammad Bazar in:", "o": ["Purulia", "Birbhum", "Nadia", "Jalpaiguri"], "a": 1, "e": "Muhammad Bazar and Patel Nagar in Birbhum are major China Clay / Fireclay centres."}, {"s": "s12", "q": "Apatite (rock phosphate) deposits in West Bengal are chiefly found at Beldih in which district?", "o": ["Bankura", "Purulia", "Paschim Bardhaman", "Darjeeling"], "a": 1, "e": "Beldih in Purulia district is WB's key source of Apatite used in phosphate fertilisers."}, {"s": "s12", "q": "Where is West Bengal's iconic IISCO (Indian Iron and Steel Company) Steel Plant located?", "o": ["Haldia", "Burnpur (Asansol)", "Kharagpur", "Kalyani"], "a": 1, "e": "IISCO Steel Plant (SAIL) is situated at Burnpur in Paschim Bardhaman district."}, {"s": "s12", "q": "Which town in Paschim Medinipur houses India's FIRST Indian Institute of Technology (IIT, 1951) and a giant railway workshop?", "o": ["Haldia", "Kharagpur", "Durgapur", "Asansol"], "a": 1, "e": "IIT Kharagpur was founded in 1951; Kharagpur also boasts one of the world's longest railway platforms."}, {"s": "s12", "q": "Haldia in Purba Medinipur is West Bengal's premier industrial hub for:", "o": ["Tea processing", "Petrochemicals, oil refinery, and riverine port", "Silk weaving", "Locomotive building"], "a": 1, "e": "Haldia Dock Complex (under Syama Prasad Mookerjee Port, Kolkata) anchors WB's petrochemical and refinery hub."}, {"s": "s12", "q": "Where is West Bengal's Purulia Pumped Storage Hydroelectric Project (900 MW) located?", "o": ["Susunia Hills", "Ajodhya Hills", "Darjeeling Hills", "Buxa Hills"], "a": 1, "e": "Purulia Pumped Storage Project (built with Japanese JICA assistance) harnesses the Ajodhya Hills."}, {"s": "s12", "q": "Farakka Super Thermal Power Station (NTPC) is located in which district of West Bengal?", "o": ["Malda", "Murshidabad", "Birbhum", "Purba Bardhaman"], "a": 1, "e": "NTPC Farakka STPS stands in Murshidabad district near the Farakka Barrage."}, {"s": "s12", "q": "Kolaghat Thermal Power Station is situated on the banks of the Rupnarayan River in which district?", "o": ["Howrah", "Purba Medinipur", "Hooghly", "South 24 Parganas"], "a": 1, "e": "Kolaghat TPS (WBPDCL) is located in Purba Medinipur along NH-16 and the Rupnarayan."}, {"s": "s12", "q": "Bakreshwar Thermal Power Station (famous also for nearby hot springs) is located in:", "o": ["Bankura", "Birbhum", "Purulia", "Paschim Bardhaman"], "a": 1, "e": "Bakreshwar in Birbhum is famous for both its geothermal hot springs and WBPDCL's thermal power plant."}, {"s": "s12", "q": "Which GI-tagged aromatic black rice variety of North Bengal (Jalpaiguri/Cooch Behar) received GI recognition in 2024?", "o": ["Gobindobhog", "Kalonunia Rice", "Tulaipanji", "Basmati"], "a": 1, "e": "Kalonunia Rice ('Prince of Rice' of North Bengal) received its GI tag alongside Sundarban Honey and Tangail/Garad/Korial sarees."}, {"s": "s12", "q": "Joynagarer Moa, a winter GI-tagged sweet made from Kanakchur khoi and date-palm jaggery, belongs to:", "o": ["Purba Bardhaman", "South 24 Parganas", "Nadia", "Hooghly"], "a": 1, "e": "Joynagar in South 24 Parganas is famous for GI-tagged Joynagarer Moa."}, {"s": "s12", "q": "Mihidana and Sitabhog are GI-tagged heritage sweets originating from which West Bengal district?", "o": ["Murshidabad", "Purba Bardhaman", "Birbhum", "Malda"], "a": 1, "e": "Bardhaman's Mihidana and Sitabhog (created in 1904 for Lord Curzon's visit) hold GI tags."}, {"s": "s12", "q": "Baluchari Sarees (depicting mythological scenes on the pallu) and Panchmura Terracotta Horse belong to:", "o": ["Nadia", "Bankura", "Hooghly", "Murshidabad"], "a": 1, "e": "Bishnupur (Bankura) is famous for GI-tagged Baluchari silk sarees, and Panchmura (Bankura) for Terracotta horses."}, {"s": "s12", "q": "Dhaniakhali Saree (GI-tagged fine cotton handloom) is woven in which district of West Bengal?", "o": ["Hooghly", "Nadia", "Bankura", "Birbhum"], "a": 0, "e": "Dhaniakhali in Hooghly district is renowned for GI-tagged Dhaniakhali handloom sarees (Shantipuri is in Nadia)."}];
+
+  // Deterministically balance A/B/C/D (60 each) with zero consecutive repeats
+  (function balanceOptions() {
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    const counts = [0, 0, 0, 0];
+    let prevAns = -1;
+
+    MCQS.forEach((m) => {
+      const candidates = [0, 1, 2, 3].filter((i) => i !== prevAns);
+      const minCount = Math.min(...candidates.map((i) => counts[i]));
+      const best = candidates.filter((i) => counts[i] === minCount);
+      const targetIdx = best[Math.floor(rand() * best.length)];
+
+      const correctText = m.o[m.a];
+      const wrongOpts = m.o.filter((_, i) => i !== m.a);
+      for (let i = wrongOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [wrongOpts[i], wrongOpts[j]] = [wrongOpts[j], wrongOpts[i]];
+      }
+
+      wrongOpts.splice(targetIdx, 0, correctText);
+      m.o = wrongOpts;
+      m.a = targetIdx;
+
+      counts[targetIdx]++;
+      prevAns = targetIdx;
+    });
+  })();
+
+  const STORAGE_KEY = "wbpsc_block1_bw_quiz_set2_v2";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

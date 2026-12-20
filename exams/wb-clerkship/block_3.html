@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 3 — Physics & Chemistry</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 3 — Physics &amp; Chemistry Fundamentals Quiz</h1>
+      <div class="header-sub">12 Sub-Blocks · 20 Questions Each · 240 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 240 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 12 Sub-Blocks (240 MCQs)</option>
+        <option value="s1">1. SI Units (Base & Derived) + Scalar vs Vector Quantities (20)</option>
+        <option value="s2">2. Newton's Laws of Motion, Work, Energy & Power (20)</option>
+        <option value="s3">3. Gravitation, Satellites & Properties of Matter (Fluids) (20)</option>
+        <option value="s4">4. Heat, Temperature Scales & Anomalous Expansion of Water (20)</option>
+        <option value="s5">5. Light — Mirrors, Lenses, Optical Phenomena & Vision Defects (20)</option>
+        <option value="s6">6. Sound — Waves, Speed, Frequency Ranges & Echo (20)</option>
+        <option value="s7">7. Electricity, Magnetism & Nuclear Physics Basics (20)</option>
+        <option value="s8">8. Must-Know Scientific Measuring Instruments (20)</option>
+        <option value="s9">9. pH Scale, Common Acids, Bases & Indicators (20)</option>
+        <option value="s10">10. Important Alloys & Their Exact Composition (20)</option>
+        <option value="s11">11. Common Chemical Names, Formulas & Industrial Uses (20)</option>
+        <option value="s12">12. Metals, Non-Metals, Ores, Fuels & Environmental Chemistry (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search SI units, laws, light, sound, pH, acids, alloys, formulas, or ores...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. SI Units (Base & Derived) + Scalar vs Vector Quantities"}, {"id": "s2", "title": "2. Newton's Laws of Motion, Work, Energy & Power"}, {"id": "s3", "title": "3. Gravitation, Satellites & Properties of Matter (Fluids)"}, {"id": "s4", "title": "4. Heat, Temperature Scales & Anomalous Expansion of Water"}, {"id": "s5", "title": "5. Light — Mirrors, Lenses, Optical Phenomena & Vision Defects"}, {"id": "s6", "title": "6. Sound — Waves, Speed, Frequency Ranges & Echo"}, {"id": "s7", "title": "7. Electricity, Magnetism & Nuclear Physics Basics"}, {"id": "s8", "title": "8. Must-Know Scientific Measuring Instruments"}, {"id": "s9", "title": "9. pH Scale, Common Acids, Bases & Indicators"}, {"id": "s10", "title": "10. Important Alloys & Their Exact Composition"}, {"id": "s11", "title": "11. Common Chemical Names, Formulas & Industrial Uses"}, {"id": "s12", "title": "12. Metals, Non-Metals, Ores, Fuels & Environmental Chemistry"}];
+  const MCQS = [{"s": "s1", "q": "How many fundamental (base) physical quantities are defined in the International System of Units (SI)?", "o": ["9", "6", "7", "5"], "a": 2, "e": "SI defines 7 base units: metre (length), kilogram (mass), second (time), ampere (current), kelvin (temperature), mole (amount of substance), and candela (luminous intensity)."}, {"s": "s1", "q": "What is the SI unit of luminous intensity?", "o": ["Watt", "Lux", "Candela", "Lumen"], "a": 2, "e": "Candela (cd) is the SI base unit of luminous intensity; Lumen is luminous flux, and Lux is illuminance."}, {"s": "s1", "q": "Which of the following is the SI unit of electric charge?", "o": ["Volt", "Coulomb", "Ampere", "Ohm"], "a": 1, "e": "Coulomb (C) is the SI unit of electric charge (1 C = 1 A·s). Ampere is electric current."}, {"s": "s1", "q": "What is the SI unit of force?", "o": ["Joule", "Pascal", "Dyne", "Newton"], "a": 3, "e": "Newton (N = kg·m/s²) is the SI unit of force; Dyne is the CGS unit (1 N = 10⁵ dynes)."}, {"s": "s1", "q": "Which quantity has the SI unit Pascal (Pa)?", "o": ["Torque", "Pressure", "Energy", "Power"], "a": 1, "e": "Pressure (Force/Area) is measured in Pascal (Pa = N/m²). Stress and Young's modulus also share the same unit."}, {"s": "s1", "q": "What is the SI unit of power?", "o": ["Joule", "Newton-metre", "Watt", "Calorie"], "a": 2, "e": "Watt (W = J/s) is the SI unit of power; 1 Horsepower (HP) = 746 Watts."}, {"s": "s1", "q": "A 'Light-Year' is a unit used to measure:", "o": ["Speed of light", "Time", "Brightness of stars", "Astronomical distance"], "a": 3, "e": "One light-year is the distance travelled by light in vacuum in one Julian year (~9.46 × 10¹⁵ m)."}, {"s": "s1", "q": "Which unit is the largest among astronomical distance units?", "o": ["Parsec", "Astronomical Unit (AU)", "Light-year", "Kilometre"], "a": 0, "e": "1 Parsec ≈ 3.26 light-years ≈ 3.08 × 10¹⁶ m, making it larger than both a light-year and an AU (~1.496 × 10¹¹ m)."}, {"s": "s1", "q": "What is the SI unit of electrical resistance?", "o": ["Farad", "Mho (Siemens)", "Henry", "Ohm"], "a": 3, "e": "Ohm (Ω = V/A) is the SI unit of electrical resistance; Siemens (mho) is conductance."}, {"s": "s1", "q": "Which of the following pairs has the exact same SI unit?", "o": ["Speed and Acceleration", "Power and Work", "Work and Energy", "Force and Pressure"], "a": 2, "e": "Both Work and Energy are measured in Joules (J = N·m)."}, {"s": "s1", "q": "What is the SI unit of frequency?", "o": ["Dioptre", "Hertz", "Decibel", "Tesla"], "a": 1, "e": "Hertz (Hz = s⁻¹) measures frequency (cycles per second)."}, {"s": "s1", "q": "The SI unit of magnetic flux density (magnetic field strength B) is:", "o": ["Weber", "Farad", "Tesla", "Henry"], "a": 2, "e": "Tesla (T = Wb/m²) is magnetic flux density; Weber (Wb) is magnetic flux."}, {"s": "s1", "q": "What is the SI unit of capacitance?", "o": ["Farad", "Coulomb", "Weber", "Henry"], "a": 0, "e": "Farad (F = C/V) measures electrical capacitance; Henry (H) measures inductance."}, {"s": "s1", "q": "Which of the following is a VECTOR quantity (having both magnitude and direction)?", "o": ["Mass", "Momentum", "Energy", "Temperature"], "a": 1, "e": "Momentum (p = m × v) is a vector quantity; mass, temperature, work, energy, and speed are scalars."}, {"s": "s1", "q": "Which of the following is a SCALAR quantity?", "o": ["Acceleration", "Velocity", "Displacement", "Electric current"], "a": 3, "e": "Electric current obeys ordinary algebraic addition (scalar), even though it has a direction of flow along a wire."}, {"s": "s1", "q": "The refractive power of a lens is measured in which unit?", "o": ["Lumen", "Candela", "Radian", "Dioptre"], "a": 3, "e": "Dioptre (D = 1/f in metres) measures the optical power of a lens."}, {"s": "s1", "q": "What is the SI unit of solid angle?", "o": ["Steradian", "Radian", "Degree", "Curie"], "a": 0, "e": "Steradian (sr) is the SI supplementary unit of solid angle; Radian (rad) is for plane angle."}, {"s": "s1", "q": "One kilowatt-hour (kWh), the commercial unit of electrical energy, equals how many Joules?", "o": ["3.6 × 10⁶ J", "3.6 × 10⁵ J", "3.6 × 10⁹ J", "3.6 × 10³ J"], "a": 0, "e": "1 kWh = 1,000 W × 3,600 s = 3.6 × 10⁶ Joules (3.6 MJ)."}, {"s": "s1", "q": "What is the SI unit of radioactivity?", "o": ["Becquerel", "Gray", "Sievert", "Röntgen"], "a": 0, "e": "Becquerel (Bq = 1 decay/sec) is the SI unit of radioactivity; Curie (Ci) is the older traditional unit."}, {"s": "s1", "q": "Which quantity is defined as the rate of change of velocity and is a vector?", "o": ["Impulse", "Acceleration", "Speed", "Distance"], "a": 1, "e": "Acceleration (m/s²) is the rate of change of velocity with respect to time."}, {"s": "s2", "q": "Newton's First Law of Motion is also famously known as the:", "o": ["Law of Momentum", "Law of Inertia", "Law of Action-Reaction", "Law of Gravitation"], "a": 1, "e": "Newton's First Law (Galileo's Law of Inertia) states a body stays at rest or uniform motion unless acted upon by a net external force."}, {"s": "s2", "q": "When a moving bus suddenly stops, passengers jerk forward due to:", "o": ["Inertia of direction", "Centrifugal force", "Inertia of rest", "Inertia of motion"], "a": 3, "e": "The lower body stops with the bus while the upper body continues moving forward due to inertia of motion."}, {"s": "s2", "q": "Which law of Newton gives the quantitative definition of Force (F = ma)?", "o": ["Third Law", "Second Law", "Law of Conservation of Energy", "First Law"], "a": 1, "e": "Newton's Second Law states F = dp/dt; for constant mass, F = ma."}, {"s": "s2", "q": "Rocket propulsion and the recoil of a gun are direct applications of:", "o": ["Bernoulli's Principle", "Newton's Third Law & Conservation of Momentum", "Newton's First Law", "Newton's Second Law"], "a": 1, "e": "Action and reaction are equal and opposite (Third Law), conserving total linear momentum."}, {"s": "s2", "q": "Why does a cricketer pull his hands backward while catching a fast-moving ball?", "o": ["To increase the impulse", "To decrease velocity faster", "To increase time of impact and reduce force on hands", "To apply zero momentum"], "a": 2, "e": "Since F = Δp/Δt, increasing the stopping time Δt decreases the average force exerted on the player's hands."}, {"s": "s2", "q": "A man walks on a horizontal road carrying a suitcase of 10 kg on his head. The work done by gravity on the suitcase is:", "o": ["100 J", "98 J", "Zero", "10 J"], "a": 2, "e": "Work W = F·d·cos θ. Here gravity is perpendicular to horizontal displacement (θ = 90°), so cos 90° = 0 and W = 0."}, {"s": "s2", "q": "If the velocity of a moving object is doubled, its kinetic energy becomes:", "o": ["Double (2 times)", "Half", "Four times", "Eight times"], "a": 2, "e": "Kinetic Energy KE = ½mv². Since KE ∝ v², doubling v quadruples KE."}, {"s": "s2", "q": "Which formula represents the gravitational potential energy of a mass m raised to height h?", "o": ["m/V", "F × t", "½mv²", "mgh"], "a": 3, "e": "Gravitational Potential Energy PE = mgh, where g ≈ 9.8 m/s² near Earth's surface."}, {"s": "s2", "q": "A cream separator (centrifuge) and a washing machine spin-dryer work on the principle of:", "o": ["Electrostatic force", "Surface tension", "Centrifugal force", "Gravitational force"], "a": 2, "e": "In a rotating frame, denser particles experience a stronger outward centrifugal effect, separating cream from milk or water from clothes."}, {"s": "s2", "q": "When a body is thrown vertically upward, at the highest point of its trajectory:", "o": ["Velocity is maximum", "Velocity is zero, but acceleration is g (downward)", "Potential energy is zero", "Both velocity and acceleration are zero"], "a": 1, "e": "At peak height, instantaneous velocity is 0, while gravitational acceleration g (9.8 m/s² downward) still acts continuously."}, {"s": "s2", "q": "Impulse is equal to the product of Force and Time (F × Δt), and it is numerically equal to:", "o": ["Change in linear momentum", "Work done", "Change in acceleration", "Power"], "a": 0, "e": "Impulse J = F·Δt = Δp (change in momentum); SI unit is N·s or kg·m/s."}, {"s": "s2", "q": "Which type of energy transformation occurs in a hydroelectric power plant?", "o": ["Nuclear → Electrical", "Potential → Kinetic → Electrical", "Heat → Mechanical", "Chemical → Electrical"], "a": 1, "e": "Stored water has potential energy, falling water turns into kinetic energy driving turbines, and generators produce electricity."}, {"s": "s2", "q": "What is the value of 1 Horsepower (HP) in Watts?", "o": ["746 W", "500 W", "1,000 W", "1,200 W"], "a": 0, "e": "1 mechanical Horsepower (HP) equals 746 Watts (J/s)."}, {"s": "s2", "q": "The tendency of a body to resist any change in its state of rest or uniform motion depends directly on its:", "o": ["Mass", "Surface area", "Temperature", "Volume"], "a": 0, "e": "Mass is the quantitative measure of inertia — heavier objects have greater inertia."}, {"s": "s2", "q": "Which type of friction is generally the SMALLEST in magnitude?", "o": ["Sliding (kinetic) friction", "Static friction", "All are equal", "Rolling friction"], "a": 3, "e": "Rolling friction < Sliding friction < Static friction, which is why ball bearings and wheels drastically reduce energy loss."}, {"s": "s2", "q": "In a perfectly elastic collision between two bodies, which quantities are conserved?", "o": ["Only kinetic energy", "Both linear momentum and kinetic energy", "Neither", "Only momentum"], "a": 1, "e": "In elastic collisions both momentum and kinetic energy are conserved; in inelastic collisions only momentum is conserved."}, {"s": "s2", "q": "A solar cell converts which form of energy directly into electrical energy?", "o": ["Mechanical energy", "Thermal energy", "Sound energy", "Light (solar) energy"], "a": 3, "e": "Photovoltaic solar cells convert sunlight directly into DC electrical energy via the photovoltaic effect."}, {"s": "s2", "q": "If a force of 20 N moves a body by 5 m in the direction of the force, the work done is:", "o": ["25 J", "100 J", "50 J", "4 J"], "a": 1, "e": "Work W = F × d = 20 N × 5 m = 100 Joules."}, {"s": "s2", "q": "A ball rolls down a curved frictionless ramp. As it descends:", "o": ["Potential energy decreases, kinetic increases", "Potential energy increases, kinetic decreases", "Total energy increases", "Both increase"], "a": 0, "e": "By conservation of mechanical energy, gravitational PE converts into KE while total energy remains constant."}, {"s": "s2", "q": "What is the minimum number of non-collinear forces that can keep a particle in equilibrium?", "o": ["3", "4", "1", "2"], "a": 0, "e": "Three coplanar non-collinear forces can form a closed vector triangle (Lami's theorem), giving zero net force."}, {"s": "s3", "q": "What is the approximate escape velocity from the surface of the Earth?", "o": ["15.4 km/s", "7.9 km/s", "9.8 km/s", "11.2 km/s"], "a": 3, "e": "Earth's escape velocity is 11.2 km/s (independent of the object's mass); orbital velocity near the surface is ~7.9 km/s."}, {"s": "s3", "q": "The value of the universal gravitational constant (G) is approximately:", "o": ["6.67 × 10⁻¹¹ N·m²/kg²", "6.02 × 10²³", "3 × 10⁸ m/s", "9.8 m/s²"], "a": 0, "e": "G = 6.67 × 10⁻¹¹ N·m²/kg² was experimentally determined by Henry Cavendish using a torsion balance."}, {"s": "s3", "q": "Where is the weight of a body maximum on the Earth's surface?", "o": ["At the Equator", "At the Poles", "On top of Mount Everest", "At the center of the Earth"], "a": 1, "e": "Because Earth is an oblate spheroid (flattened at poles), radius is smallest at the poles, so g and weight are maximum at the poles and zero at Earth's center."}, {"s": "s3", "q": "What is the time period of a geostationary satellite orbiting above the Earth's equator?", "o": ["12 hours", "24 hours", "84 minutes", "365 days"], "a": 1, "e": "A geostationary satellite orbits at ~35,786 km altitude over the equator with a 24-hour period matching Earth's rotation."}, {"s": "s3", "q": "Why does an astronaut inside an orbiting spacecraft experience weightlessness?", "o": ["Lack of atmospheric pressure", "The spacecraft and astronaut are in continuous free fall around Earth", "Magnetic shielding", "There is zero gravity in orbit"], "a": 1, "e": "Gravity is still ~88% of surface strength in low Earth orbit, but free-fall centripetal acceleration produces zero normal reaction (apparent weightlessness)."}, {"s": "s3", "q": "If the distance between two masses is doubled, the gravitational force between them becomes:", "o": ["Half", "Four times", "One-fourth", "Double"], "a": 2, "e": "By Newton's inverse-square law F = Gm₁m₂/r², doubling r reduces F to 1/4."}, {"s": "s3", "q": "According to Kepler's First Law, planets revolve around the Sun in:", "o": ["Perfect circles with Sun at center", "Straight lines", "Elliptical orbits with Sun at one focus", "Parabolic paths"], "a": 2, "e": "Kepler's First Law states planetary orbits are ellipses with the Sun located at one of the two foci."}, {"s": "s3", "q": "Hydraulic brakes and hydraulic lifts work on the basis of:", "o": ["Bernoulli's Principle", "Archimedes' Principle", "Pascal's Law", "Boyle's Law"], "a": 2, "e": "Pascal's Law states pressure applied to a confined incompressible fluid is transmitted equally and undiminished in all directions."}, {"s": "s3", "q": "Why is a small raindrop spherical in shape?", "o": ["Viscosity", "Atmospheric pressure", "Surface tension", "Gravitational pull"], "a": 2, "e": "Surface tension minimizes surface area for a given volume; a sphere has the smallest surface-area-to-volume ratio."}, {"s": "s3", "q": "The upward lift on an aeroplane wing and the spinning of a cricket ball (Magnus effect) are explained by:", "o": ["Bernoulli's Principle", "Charles' Law", "Pascal's Law", "Hooke's Law"], "a": 0, "e": "Bernoulli's Principle states that faster fluid flow produces lower pressure, creating lift above the curved wing."}, {"s": "s3", "q": "Oil rises up the wick of a lamp and blotting paper absorbs ink due to:", "o": ["Diffusion", "Buoyancy", "Capillary action (Capillarity)", "Osmosis"], "a": 2, "e": "Capillary action arises from adhesive forces between liquid molecules and narrow tube walls combined with surface tension."}, {"s": "s3", "q": "An iron ship floats in water while an iron nail sinks because:", "o": ["Iron is lighter in ships", "Sea water has zero gravity", "The ship's hollow shape displaces water equal to its weight (Archimedes' Principle)", "Ship uses magnetism"], "a": 2, "e": "By Archimedes' Principle, average density of the ship (iron + trapped air) is less than water's density, generating enough buoyant force."}, {"s": "s3", "q": "A sudden drop in barometric (mercury) reading indicates:", "o": ["Extreme cold wave", "Snowfall only", "Approaching storm or cyclone", "Clear sunny weather"], "a": 2, "e": "A rapid fall in atmospheric pressure signals a deep low-pressure system and impending storm."}, {"s": "s3", "q": "What happens to the water level in a beaker when a floating ice cube melts completely?", "o": ["Overflows immediately", "Falls significantly", "Rises significantly", "Remains unchanged"], "a": 3, "e": "The ice displaces a volume of water equal to its own weight; upon melting it occupies that exact same volume."}, {"s": "s3", "q": "Why does a swimmer float more easily in the Dead Sea than in a freshwater river?", "o": ["Gravity is lower there", "Freshwater is colder", "Dead Sea has very high salinity and density, increasing buoyant force", "Dead Sea is shallower"], "a": 2, "e": "Higher fluid density yields a larger upward buoyant force (F_b = ρVg) for the same displaced volume."}, {"s": "s3", "q": "The property of a fluid that opposes relative motion between its adjacent layers is called:", "o": ["Viscosity", "Elasticity", "Capillarity", "Surface tension"], "a": 0, "e": "Viscosity is internal fluid friction (e.g., honey has higher viscosity than water)."}, {"s": "s3", "q": "Adding detergent to water makes washing clothes easier because detergent:", "o": ["Increases boiling point", "Reduces surface tension of water", "Increases surface tension", "Turns water acidic"], "a": 1, "e": "Lowering water's surface tension lets it penetrate fabric pores easily and lift grease micelles."}, {"s": "s3", "q": "Hooke's Law states that within the elastic limit:", "o": ["Force equals mass times area", "Stress is directly proportional to strain", "Pressure equals density times depth", "Stress is inversely proportional to strain"], "a": 1, "e": "Stress / Strain = Modulus of Elasticity (Young's Modulus for linear stretching)."}, {"s": "s3", "q": "Which substance is generally considered more elastic in physics?", "o": ["Rubber", "Wet clay", "Steel", "Plastic"], "a": 2, "e": "Steel has a much higher Young's Modulus than rubber, meaning it resists deformation more strongly and snaps back with greater restoring force."}, {"s": "s3", "q": "If a satellite's altitude increases, its orbital speed:", "o": ["Decreases", "Increases", "Remains constant", "Becomes zero immediately"], "a": 0, "e": "Since orbital speed v = √(GM/r), higher orbital radius r means slower orbital speed."}, {"s": "s4", "q": "At what temperature do the Celsius and Fahrenheit scales show the exact same numerical reading?", "o": ["-40°", "0°", "-32°", "-273°"], "a": 0, "e": "Using C/5 = (F − 32)/9, solving C = F gives −40°C = −40°F."}, {"s": "s4", "q": "What is the normal human body temperature on the Celsius and Fahrenheit scales?", "o": ["37°C / 98.6°F", "36°C / 97.2°F", "38°C / 100.4°F", "35°C / 96.4°F"], "a": 0, "e": "Normal core body temperature is 37°C (98.6°F, or 310.15 K)."}, {"s": "s4", "q": "What is the theoretical lowest possible temperature (Absolute Zero) on the Celsius scale?", "o": ["-273.15°C", "-100°C", "-459.67°C", "-300°C"], "a": 0, "e": "0 Kelvin (Absolute Zero) = −273.15°C = −459.67°F, where molecular kinetic energy is minimized."}, {"s": "s4", "q": "At what temperature does pure water attain its MAXIMUM density (1 g/cm³)?", "o": ["0°C", "100°C", "4°C", "10°C"], "a": 2, "e": "Because of anomalous expansion, water contracts when heated from 0°C to 4°C and expands above 4°C, reaching maximum density at 4°C."}, {"s": "s4", "q": "Why do aquatic animals survive beneath frozen lakes in harsh winters?", "o": ["Ice floats as an insulator while denser water at 4°C stays liquid at the bottom", "Fish hibernate in air", "Ice produces heat", "Lakes never freeze below 10°C"], "a": 0, "e": "Water's anomalous expansion keeps bottom water at ~4°C while surface ice insulates against sub-zero air."}, {"s": "s4", "q": "Which mode of heat transfer requires NO material medium and travels at the speed of light?", "o": ["Convection", "Radiation", "Evaporation", "Conduction"], "a": 1, "e": "Radiation transfers heat as electromagnetic (infrared) waves through vacuum, as from the Sun to Earth."}, {"s": "s4", "q": "Cooking food takes longer at high altitudes (like Shimla or Darjeeling) because:", "o": ["Atmospheric pressure is lower, so water boils below 100°C", "Air contains more oxygen", "Gravity is higher", "Humidity is higher"], "a": 0, "e": "Lower pressure reduces the boiling point of water; a pressure cooker raises internal pressure to boil water above 100°C."}, {"s": "s4", "q": "Why does a desert feel extremely hot during the day and very cold at night?", "o": ["Sand reflects all heat", "Cloud cover traps heat", "Sand has very high specific heat capacity", "Sand has very low specific heat capacity"], "a": 3, "e": "Low specific heat capacity means sand heats up rapidly in sunlight and cools down rapidly after sunset."}, {"s": "s4", "q": "Which substance has one of the highest specific heat capacities among common liquids, making it ideal as a car radiator coolant?", "o": ["Mercury", "Kerosene", "Water", "Alcohol"], "a": 2, "e": "Water's specific heat capacity (~4,186 J/kg·K) lets it absorb large amounts of heat with a small temperature rise."}, {"s": "s4", "q": "Why does a thermos (vacuum) flask keep hot drinks hot and cold drinks cold?", "o": ["Only colour keeps it warm", "Thick glass generates heat", "Plastic lid adds pressure", "Vacuum prevents conduction & convection; silvered walls reduce radiation"], "a": 3, "e": "All three modes of heat transfer—conduction, convection, and radiation—are minimized in a Dewar/thermos flask."}, {"s": "s4", "q": "Steam at 100°C causes more severe burns than boiling water at 100°C because:", "o": ["Steam carries extra latent heat of vaporization (~540 cal/g)", "Steam is heavier", "Steam is acidic", "Steam is higher in temperature"], "a": 0, "e": "When steam condenses on skin, it releases 540 cal/g (2,260 kJ/kg) of latent heat before cooling."}, {"s": "s4", "q": "Why is a gap left between consecutive rails on a railway track?", "o": ["To make trains click rhythmically", "To save steel", "To allow for thermal expansion in summer without buckling", "To reduce friction"], "a": 2, "e": "Metals expand when heated; expansion gaps prevent rail tracks from warping in hot weather."}, {"s": "s4", "q": "The conversion of a solid directly into a gas without passing through the liquid state is called:", "o": ["Deposition", "Condensation", "Melting", "Sublimation"], "a": 3, "e": "Sublimation occurs in camphor, naphthalene, dry ice (solid CO₂), and iodine."}, {"s": "s4", "q": "Which colour of clothing is best suited for summer because it reflects maximum heat radiation?", "o": ["White", "Dark blue", "Black", "Dark green"], "a": 0, "e": "White surfaces are poor absorbers and good reflectors of thermal radiation; black surfaces are good absorbers and emitters."}, {"s": "s4", "q": "In which process does heat transfer occur in liquids and gases primarily via actual movement of heated particles?", "o": ["Convection", "Radiation", "Conduction", "Sublimation"], "a": 0, "e": "Sea breeze, land breeze, and heating of water in a kettle are driven by convection currents."}, {"s": "s4", "q": "What is the SI unit of latent heat?", "o": ["Watt", "Joule per kilogram (J/kg)", "Joule", "Kelvin"], "a": 1, "e": "Latent heat L = Q/m has units of J/kg (calories per gram in CGS)."}, {"s": "s4", "q": "Why is mercury preferred over water in clinical thermometers?", "o": ["Mercury does not stick to glass, conducts heat well, and has a visible shine", "Mercury expands unevenly", "Mercury is cheaper", "Mercury freezes at 0°C"], "a": 0, "e": "Mercury stays liquid from −39°C to 357°C, expands uniformly, and does not wet glass walls."}, {"s": "s4", "q": "A bimetallic strip used in electric irons and thermostats bends when heated because:", "o": ["One metal melts", "Electricity bends it directly", "Both metals have identical expansion", "The two metals have different coefficients of thermal expansion"], "a": 3, "e": "The metal that expands more curves outward, breaking the circuit at the preset temperature."}, {"s": "s4", "q": "What happens to the freezing point of water when salt is dissolved in it?", "o": ["Decreases (depression of freezing point)", "Increases", "Remains 0°C", "Water boils instantly"], "a": 0, "e": "Adding salt lowers the freezing point below 0°C, which is why salt is sprinkled on icy roads and used in ice-cream makers."}, {"s": "s4", "q": "When sweat evaporates from our skin, we feel cool because evaporation is:", "o": ["A chemical reaction", "An endothermic process absorbing latent heat from skin", "An exothermic process", "A radiation process"], "a": 1, "e": "Evaporating liquid molecules absorb heat energy from the skin surface, lowering skin temperature."}, {"s": "s5", "q": "What is the exact speed of light in vacuum?", "o": ["3 × 10¹⁰ m/s", "3 × 10⁶ m/s", "332 m/s", "3 × 10⁸ m/s"], "a": 3, "e": "Light travels at c ≈ 3 × 10⁸ m/s (299,792,458 m/s) in vacuum."}, {"s": "s5", "q": "Which type of mirror is universally used as a rear-view mirror in vehicles?", "o": ["Concave mirror", "Parabolic mirror", "Plane mirror", "Convex mirror"], "a": 3, "e": "Convex mirrors always form erect, diminished images and provide a much wider field of view."}, {"s": "s5", "q": "Which mirror is used by dentists, in shaving mirrors, and in car headlights/torches?", "o": ["Concave mirror", "Plane mirror", "Convex mirror", "Cylindrical mirror"], "a": 0, "e": "Concave mirrors magnify close objects (dentist/shaving) and produce parallel beams when a bulb is placed at the focus."}, {"s": "s5", "q": "A mirage in a hot desert and the sparkling brilliance of a diamond are caused by:", "o": ["Dispersion", "Total Internal Reflection (TIR)", "Polarization", "Diffraction"], "a": 1, "e": "Optical fibres, mirages, and diamond sparkle all rely on Total Internal Reflection (when angle of incidence exceeds critical angle)."}, {"s": "s5", "q": "Why does the clear sky appear blue during the daytime?", "o": ["Reflection of ocean water", "Dispersion by clouds", "Refraction of moonlight", "Rayleigh scattering of shorter (blue) wavelengths by air molecules"], "a": 3, "e": "Scattering intensity is inversely proportional to λ⁴ (Rayleigh's Law), so shorter blue wavelengths scatter most strongly."}, {"s": "s5", "q": "Why do the Sun and sky appear reddish at sunrise and sunset?", "o": ["Earth tilts red light", "Light travels a longer atmospheric path, scattering away blue and leaving red", "Total internal reflection", "Ozone turns red at night"], "a": 1, "e": "Long-wavelength red light suffers minimal scattering across the thicker horizontal atmospheric path."}, {"s": "s5", "q": "Which vision defect (near-sightedness) is corrected using a CONCAVE lens?", "o": ["Presbyopia", "Hypermetropia", "Myopia", "Astigmatism"], "a": 2, "e": "In Myopia, distant images focus in front of the retina; a diverging concave lens shifts focus back onto the retina."}, {"s": "s5", "q": "Hypermetropia (far-sightedness, where near objects appear blurry) is corrected using a:", "o": ["Cylindrical lens", "Convex lens", "Plane glass", "Concave lens"], "a": 1, "e": "In Hypermetropia, images focus behind the retina; a converging convex lens corrects it."}, {"s": "s5", "q": "Astigmatism (blurred vision due to uneven corneal curvature) is corrected by which lens?", "o": ["Convex lens", "Concave lens", "Bifocal lens", "Cylindrical lens"], "a": 3, "e": "Cylindrical lenses compensate for differing focal lengths in horizontal and vertical planes."}, {"s": "s5", "q": "Presbyopia, common in older adults due to loss of eye-lens flexibility, is corrected with:", "o": ["Concave lens only", "Plane mirror", "Bifocal lens", "Prism"], "a": 2, "e": "Bifocal lenses combine a concave upper part (distant vision) and convex lower part (reading)."}, {"s": "s5", "q": "In a prism spectrum (VIBGYOR), which colour bends (deviates) the LEAST and which bends the MOST?", "o": ["Green least, Yellow most", "Blue least, Orange most", "Red least, Violet most", "Violet least, Red most"], "a": 2, "e": "Red has the longest wavelength and lowest refractive index in glass (bends least); Violet has the shortest wavelength (bends most)."}, {"s": "s5", "q": "The twinkling of stars is caused by:", "o": ["Stars turning off and on", "Polarization", "Atmospheric refraction through turbulent air layers", "Interference of starlight"], "a": 2, "e": "Varying refractive indices of moving air layers bend starlight continuously; planets look steady because they subtend a larger apparent disk."}, {"s": "s5", "q": "Which optical phenomenon proves that light waves are TRANSVERSE (not longitudinal)?", "o": ["Polarization", "Refraction", "Reflection", "Dispersion"], "a": 0, "e": "Only transverse waves can be polarized; sound waves (longitudinal) cannot be polarized."}, {"s": "s5", "q": "What is the minimum distance of distinct vision for a normal young human eye?", "o": ["25 cm", "50 cm", "100 cm", "15 cm"], "a": 0, "e": "The near point of a normal human eye is 25 cm; the far point is infinity."}, {"s": "s5", "q": "Which part of the human eye controls the amount of light entering through the pupil?", "o": ["Optic nerve", "Cornea", "Iris", "Retina"], "a": 2, "e": "The pigmented muscular Iris adjusts pupil diameter to regulate incoming light intensity."}, {"s": "s5", "q": "What is the nature of the image formed on the human retina?", "o": ["Virtual and erect", "Real and erect", "Real and inverted", "Virtual and inverted"], "a": 2, "e": "The convex eye lens forms a real, inverted, diminished image on the retina, which the brain interprets upright."}, {"s": "s5", "q": "Soap bubbles and thin oil films on wet roads show brilliant rainbow colours due to:", "o": ["Scattering", "Refraction", "Interference of light", "Polarization"], "a": 2, "e": "Constructive and destructive thin-film interference of light waves creates shifting iridescent colours."}, {"s": "s5", "q": "If a person uses spectacles of power +2.0 D, what is the focal length and type of lens?", "o": ["-50 cm, Concave", "+50 cm, Convex", "-20 cm, Concave", "+200 cm, Convex"], "a": 1, "e": "f = 1/P = 1/2.0 = +0.5 m = +50 cm; positive power indicates a converging convex lens."}, {"s": "s5", "q": "Which phenomenon keeps a person's image the same height in a plane mirror while swapping left and right?", "o": ["Total internal reflection", "Lateral inversion", "Diffraction", "Dispersion"], "a": 1, "e": "Plane mirrors form virtual, erect, same-sized, laterally inverted images at equal distance behind the mirror."}, {"s": "s5", "q": "The three primary colours of additive light mixing (used in TV/phone screens) are:", "o": ["Cyan, Magenta, Yellow", "Red, Orange, Violet", "Red, Yellow, Blue", "Red, Green, Blue (RGB)"], "a": 3, "e": "RGB (Red, Green, Blue) combine to produce white light; CMY are the subtractive pigment primaries."}, {"s": "s6", "q": "Sound waves in air are what type of wave?", "o": ["Longitudinal mechanical waves", "Transverse mechanical waves", "Polarized waves", "Transverse electromagnetic waves"], "a": 0, "e": "Sound requires a material medium and vibrates particles parallel to propagation (compressions and rarefactions)."}, {"s": "s6", "q": "In which medium does sound travel the FASTEST?", "o": ["Water (liquid)", "Vacuum", "Steel (solid)", "Air (gas)"], "a": 2, "e": "Speed of sound: Solids > Liquids > Gases; sound cannot travel through a vacuum (0 m/s)."}, {"s": "s6", "q": "What is the approximate speed of sound in dry air at 0°C?", "o": ["331–332 m/s", "150 m/s", "5,100 m/s", "1,480 m/s"], "a": 0, "e": "Sound travels at ~332 m/s in dry air at 0°C (~343 m/s at 20°C), increasing by ~0.61 m/s per 1°C rise."}, {"s": "s6", "q": "What is the audible frequency range for a healthy human ear?", "o": ["2 Hz to 2,000 Hz", "20 Hz to 20,000 Hz (20 kHz)", "200 Hz to 200,000 Hz", "0 Hz to 100 Hz"], "a": 1, "e": "Below 20 Hz is Infrasound; above 20,000 Hz is Ultrasound."}, {"s": "s6", "q": "What is the minimum distance required between a sound source and a reflecting obstacle to hear a distinct echo in air (~344 m/s)?", "o": ["10.0 m", "5.2 m", "17.2 m", "34.4 m"], "a": 2, "e": "Persistence of hearing is 0.1 s, so round-trip distance = 344 × 0.1 = 34.4 m, giving minimum one-way distance = 17.2 m."}, {"s": "s6", "q": "SONAR (Sound Navigation and Ranging), used to measure ocean depth and locate submarines, uses:", "o": ["Infrasonic waves", "Radio waves", "Gamma rays", "Ultrasonic waves"], "a": 3, "e": "SONAR emits high-frequency ultrasonic waves (>20 kHz) and times their returning echoes."}, {"s": "s6", "q": "Which animal uses ultrasonic echolocation to navigate and hunt insects in complete darkness?", "o": ["Bat", "Elephant", "Whale only", "Owl"], "a": 0, "e": "Bats and dolphins emit ultrasound pulses for echolocation; elephants and whales communicate over long distances using infrasound."}, {"s": "s6", "q": "The loudness or intensity level of sound is measured in:", "o": ["Pascal", "Decibel (dB)", "Watt", "Hertz (Hz)"], "a": 1, "e": "Decibel (dB) is a logarithmic unit measuring sound intensity level; normal conversation is ~60 dB."}, {"s": "s6", "q": "Which characteristic of a sound wave determines its PITCH (shrillness)?", "o": ["Speed", "Frequency", "Loudness", "Amplitude"], "a": 1, "e": "Higher frequency gives a higher pitch (shriller voice); larger amplitude gives greater loudness."}, {"s": "s6", "q": "The apparent change in frequency (pitch) of a train whistle as it approaches and moves away is called the:", "o": ["Doppler Effect", "Raman Effect", "Photoelectric Effect", "Tyndall Effect"], "a": 0, "e": "The Doppler Effect occurs whenever there is relative motion between the wave source and observer."}, {"s": "s6", "q": "Which characteristic allows us to distinguish the voice of a violin from that of a sitar playing the same note at the same loudness?", "o": ["Pitch", "Quality (Timbre)", "Amplitude", "Wavelength"], "a": 1, "e": "Timbre (Quality) depends on the unique waveform and overtones produced by each instrument or human voice."}, {"s": "s6", "q": "Soldiers are advised to break step while crossing a suspension bridge to avoid damaging it due to:", "o": ["Refraction", "Resonance", "Echo", "Interference"], "a": 1, "e": "If marching frequency matches the bridge's natural frequency, resonance causes dangerously large oscillation amplitudes."}, {"s": "s6", "q": "A doctor's stethoscope operates primarily on the principle of:", "o": ["Diffraction", "Polarization", "Refraction of sound", "Multiple reflection of sound"], "a": 3, "e": "Heartbeat sounds travel to the doctor's ears through repeated internal reflections inside the rubber tubing."}, {"s": "s6", "q": "Which wave frequency range is generated during earthquakes and volcanic eruptions?", "o": ["Microwaves", "Ultrasonic waves", "X-rays", "Infrasonic waves (<20 Hz)"], "a": 3, "e": "Earthquakes emit low-frequency infrasonic seismic waves detectable by animals and seismographs."}, {"s": "s6", "q": "If the speed of an aircraft exceeds the speed of sound (Mach number > 1), it is called:", "o": ["Infrasonic", "Subsonic", "Ultrasonic", "Supersonic"], "a": 3, "e": "Mach > 1 is supersonic and creates shock waves heard on the ground as a loud 'sonic boom'."}, {"s": "s6", "q": "Why does sound travel farther and clearer at night than during a hot sunny day?", "o": ["Cooler air near ground refracts sound waves downward toward Earth", "Gravity weakens at night", "Air is thicker in sunlight", "Sound turns into light"], "a": 0, "e": "Temperature inversion bends sound waves back down instead of upward, improving audibility at night."}, {"s": "s6", "q": "What is the relationship between wave speed (v), frequency (f), and wavelength (λ)?", "o": ["f = v × λ", "λ = v × f", "v = f × λ", "v = f / λ"], "a": 2, "e": "Wave equation: v = f × λ (speed equals frequency multiplied by wavelength)."}, {"s": "s6", "q": "Which of the following is NOT affected when a sound wave passes from air into water?", "o": ["Speed", "Wavelength", "Frequency", "Intensity"], "a": 2, "e": "Frequency is fixed by the vibrating source and does not change across media; speed and wavelength both increase in water."}, {"s": "s6", "q": "Reverberation in large auditoriums is minimized by covering walls and ceilings with:", "o": ["Glass mirrors", "Marble slabs", "Sound-absorbing materials like porous fibreboard or curtains", "Polished steel sheets"], "a": 2, "e": "Porous, soft materials absorb excess reflected sound energy and reduce unwanted persistence (reverberation)."}, {"s": "s6", "q": "The persistence of hearing in the human brain lasts approximately:", "o": ["0.01 second", "0.1 second (1/10 s)", "1.0 second", "0.5 second"], "a": 1, "e": "Two sounds separated by less than 0.1 s cannot be distinguished separately by the human ear."}, {"s": "s7", "q": "According to Ohm's Law, at constant temperature the relationship between voltage (V), current (I), and resistance (R) is:", "o": ["V = I × R", "I = V × R", "V = I / R", "R = I / V"], "a": 0, "e": "Ohm's Law: V = IR, meaning current through a conductor is directly proportional to potential difference across its ends."}, {"s": "s7", "q": "Which metal is used for the filament of traditional incandescent electric bulbs due to its very high melting point (~3,422°C)?", "o": ["Tungsten (W)", "Copper", "Nichrome", "Aluminium"], "a": 0, "e": "Tungsten has the highest melting point among pure metals; bulbs are filled with inert Argon/Nitrogen to prevent oxidation."}, {"s": "s7", "q": "Which alloy is used in the heating elements of electric irons, toasters, and room heaters?", "o": ["Nichrome (Ni–Cr–Fe–Mn)", "Bronze", "Brass", "Solder"], "a": 0, "e": "Nichrome has high electrical resistivity and resists oxidation even when red-hot."}, {"s": "s7", "q": "An electric safety fuse wire must possess which combination of properties?", "o": ["High resistance, high melting point", "Low resistance, low melting point", "Low resistance, high melting point", "High resistance, low melting point"], "a": 3, "e": "Fuse wire (typically tin-lead alloy) is connected in series with the live wire so it melts quickly during overload."}, {"s": "s7", "q": "In Indian domestic AC electricity supply, what are the standard voltage and frequency?", "o": ["120 V, 50 Hz", "110 V, 60 Hz", "440 V, 50 Hz", "220–230 V, 50 Hz"], "a": 3, "e": "India uses single-phase 220–230 V AC at 50 Hz (three-phase industrial supply is 415–440 V)."}, {"s": "s7", "q": "How are household lights, fans, and appliances connected to the main supply so each operates independently at full voltage?", "o": ["Open circuit", "Series circuit", "Both series only", "Parallel circuit"], "a": 3, "e": "Parallel connection keeps the same voltage across every appliance and ensures one failure doesn't turn off the rest."}, {"s": "s7", "q": "Which instrument/device steps UP or steps DOWN alternating voltage (AC) via electromagnetic induction?", "o": ["Transformer", "Rheostat", "Dynamo", "Rectifier"], "a": 0, "e": "Transformers work only with AC (Faraday's Law of Mutual Induction); a Rectifier converts AC to DC."}, {"s": "s7", "q": "Which colour insulation is standard for the EARTH (ground) wire in Indian three-pin plugs?", "o": ["Red", "Green (or green-yellow)", "Black", "Blue"], "a": 1, "e": "Standard wiring: Red/Brown = Live, Black/Blue = Neutral, Green/Green-Yellow = Earth."}, {"s": "s7", "q": "Which material is most commonly used to make a permanent bar magnet vs. an electromagnet core?", "o": ["Soft iron for permanent, steel for electromagnet", "Copper for both", "Plastic for both", "Steel/Alnico for permanent, soft iron for electromagnet"], "a": 3, "e": "Soft iron magnetizes and demagnetizes easily (ideal for electromagnets); Steel/Alnico retains magnetism (permanent magnets)."}, {"s": "s7", "q": "Three resistors of 6 Ω each are connected in PARALLEL. What is their equivalent resistance?", "o": ["6 Ω", "3 Ω", "2 Ω", "18 Ω"], "a": 2, "e": "1/R_eq = 1/6 + 1/6 + 1/6 = 3/6 = 1/2 → R_eq = 2 Ω."}, {"s": "s7", "q": "The phenomenon of splitting a heavy nucleus (like Uranium-235) into lighter nuclei with huge energy release is called:", "o": ["Radioactive decay only", "Nuclear Fission", "Ionization", "Nuclear Fusion"], "a": 1, "e": "Nuclear Fission powers atomic reactors and the atom bomb; Nuclear Fusion powers the Sun and hydrogen bomb."}, {"s": "s7", "q": "Which nuclear process is the primary source of energy in the Sun and other stars?", "o": ["Combustion of carbon", "Beta decay", "Uranium fission", "Thermonuclear fusion of Hydrogen into Helium"], "a": 3, "e": "In the Sun's core, hydrogen nuclei fuse to form helium, converting mass into energy (E = mc²)."}, {"s": "s7", "q": "Which substance is commonly used as a MODERATOR in nuclear reactors to slow down fast neutrons?", "o": ["Cadmium", "Heavy water (D₂O) or Graphite", "Boron steel", "Liquid nitrogen"], "a": 1, "e": "Heavy water (D₂O) and graphite slow down neutrons; Boron or Cadmium control rods absorb excess neutrons."}, {"s": "s7", "q": "Which radioactive isotope is used in Radiocarbon Dating to estimate the age of ancient organic fossils?", "o": ["Iodine-131", "Uranium-238", "Carbon-14 (C-14)", "Cobalt-60"], "a": 2, "e": "Carbon-14 (half-life ~5,730 years) dates organic remains; Uranium-lead dates Earth's rocks; Cobalt-60 treats cancer; Iodine-131 treats thyroid disorders."}, {"s": "s7", "q": "Which radioactive emission consists of helium nuclei (2 protons + 2 neutrons) and has the lowest penetrating power?", "o": ["Gamma (γ) ray", "Alpha (α) particle", "Beta (β) particle", "X-ray"], "a": 1, "e": "Alpha particles are heavy and stopped by paper (highest ionizing power); Gamma rays are uncharged EM waves with highest penetrating power."}, {"s": "s7", "q": "Who discovered the phenomenon of natural radioactivity in 1896?", "o": ["Marie Curie", "Ernest Rutherford", "Henri Becquerel", "Albert Einstein"], "a": 2, "e": "Henri Becquerel discovered radioactivity in uranium salts; Marie and Pierre Curie discovered Polonium and Radium."}, {"s": "s7", "q": "Who proposed the mass-energy equivalence formula E = mc²?", "o": ["Isaac Newton", "Niels Bohr", "Max Planck", "Albert Einstein"], "a": 3, "e": "Albert Einstein derived E = mc² in 1905 under Special Relativity."}, {"s": "s7", "q": "Which law gives the direction of induced current in a generator moving inside a magnetic field?", "o": ["Fleming's Right-Hand Rule", "Boyle's Law", "Fleming's Left-Hand Rule", "Coulomb's Law"], "a": 0, "e": "Fleming's Right-Hand Rule applies to generators (induced current); Left-Hand Rule applies to electric motors (force)."}, {"s": "s7", "q": "Which metal is used as the best electrical conductor at room temperature?", "o": ["Silver", "Gold", "Aluminium", "Copper"], "a": 0, "e": "Silver has the highest electrical conductivity, followed closely by copper (used widely because it is much cheaper)."}, {"s": "s7", "q": "A rectifier converts:", "o": ["AC into DC", "DC into AC", "Low voltage into high voltage", "Mechanical energy into heat"], "a": 0, "e": "A diode rectifier converts Alternating Current (AC) to Direct Current (DC); an inverter converts DC to AC."}, {"s": "s8", "q": "Which instrument is used to measure atmospheric pressure?", "o": ["Anemometer", "Altimeter", "Barometer", "Hygrometer"], "a": 2, "e": "A Barometer (invented by Torricelli) measures atmospheric pressure; an Altimeter measures altitude."}, {"s": "s8", "q": "Which instrument measures the purity/density of milk?", "o": ["Hydrometer", "Pyrometer", "Hygrometer", "Lactometer"], "a": 3, "e": "A Lactometer tests milk's specific gravity; a Hydrometer measures liquid density in general."}, {"s": "s8", "q": "A Hygrometer is used to measure:", "o": ["Blood pressure", "Relative humidity of air", "Wind speed", "Rainfall"], "a": 1, "e": "Hygrometer = humidity; Hydrometer = liquid density (common WBPSC exam trap!)."}, {"s": "s8", "q": "Which instrument is used to measure the intensity of earthquakes?", "o": ["Galvanometer", "Ammeter", "Lactometer", "Seismograph"], "a": 3, "e": "A Seismograph records seismic waves; intensity/magnitude is expressed on the Richter or Moment Magnitude scale."}, {"s": "s8", "q": "Which instrument measures wind speed?", "o": ["Anemometer", "Wind vane", "Barograph", "Fathometer"], "a": 0, "e": "Anemometer measures wind speed; a Wind Vane indicates wind direction."}, {"s": "s8", "q": "A Fathometer is used to measure:", "o": ["Height of clouds", "Electric current", "Depth of the ocean", "Heart rate"], "a": 2, "e": "A Fathometer uses sound echoes to measure ocean depth (1 fathom = 6 feet)."}, {"s": "s8", "q": "Which instrument measures human blood pressure?", "o": ["Electrocardiograph", "Stethoscope", "Sphygmomanometer", "Glucometer"], "a": 2, "e": "A Sphygmomanometer measures arterial systolic/diastolic blood pressure in mmHg."}, {"s": "s8", "q": "Which instrument is used to measure extremely high temperatures (such as in furnaces or the Sun's surface) without direct contact?", "o": ["Manometer", "Clinical thermometer", "Pyrometer", "Calorimeter"], "a": 2, "e": "Optical/radiation Pyrometers measure very high temperatures remotely via thermal radiation."}, {"s": "s8", "q": "How are an Ammeter (measures current) and a Voltmeter (measures voltage) connected in an electric circuit?", "o": ["Ammeter in parallel, Voltmeter in series", "Ammeter in series, Voltmeter in parallel", "Both in parallel", "Both in series"], "a": 1, "e": "An ideal Ammeter has zero resistance (series); an ideal Voltmeter has infinite resistance (parallel)."}, {"s": "s8", "q": "Which sensitive instrument detects the presence and direction of very small electric currents?", "o": ["Voltmeter", "Ohmmeter", "Potentiometer", "Galvanometer"], "a": 3, "e": "A Galvanometer detects tiny currents; adding a low shunt converts it to an ammeter, and a high series resistor converts it to a voltmeter."}, {"s": "s8", "q": "Which instrument is used inside a submarine to view objects above the water surface?", "o": ["Periscope", "Endoscope", "Telescope", "Stroboscope"], "a": 0, "e": "Periscopes use two mirrors or prisms set at 45° angles to see over obstacles or above water."}, {"s": "s8", "q": "Which instrument records the distance travelled by a vehicle?", "o": ["Odometer", "Speedometer", "Tachometer", "Altimeter"], "a": 0, "e": "Odometer measures total distance; Speedometer measures instantaneous speed; Tachometer measures RPM (rotational speed)."}, {"s": "s8", "q": "Which device is used by a doctor to visually examine the interior of the stomach or hollow organs?", "o": ["Endoscope", "Microscope", "Periscope", "Crescograph"], "a": 0, "e": "An Endoscope uses optical fibres operating on Total Internal Reflection."}, {"s": "s8", "q": "A Manometer is used to measure:", "o": ["Wind direction", "Gas pressure", "Solar radiation", "Sound loudness"], "a": 1, "e": "A Manometer measures the pressure of gases or liquids in a closed container relative to atmosphere."}, {"s": "s8", "q": "Which instrument measures the rate of transpiration (water loss) in plants?", "o": ["Barometer", "Crescograph", "Potometer", "Auxanometer"], "a": 2, "e": "Potometer measures transpiration; Auxanometer and Crescograph measure plant growth."}, {"s": "s8", "q": "Which instrument is used to detect and measure electric charge?", "o": ["Hydrometer", "Ammeter", "Electroscope", "Thermometer"], "a": 2, "e": "A gold-leaf Electroscope detects static electric charge and determines its polarity."}, {"s": "s8", "q": "A Calorimeter is used to measure:", "o": ["Quantity of heat", "Intensity of light", "Purity of gold", "Altitude"], "a": 0, "e": "Calorimeters measure heat absorbed or released in physical or chemical processes."}, {"s": "s8", "q": "Which instrument is used to measure the curvature of a spherical lens or mirror surface?", "o": ["Spherometer", "Vernier calliper", "Spectrometer", "Screw gauge"], "a": 0, "e": "A Spherometer measures the radius of curvature of spherical surfaces."}, {"s": "s8", "q": "A Rain Gauge (Udometer / Pluviometer) is used to measure:", "o": ["Air moisture", "Wind speed", "Amount of rainfall", "Cloud height"], "a": 2, "e": "A Rain Gauge collects precipitation to report rainfall depth in millimetres."}, {"s": "s8", "q": "Which instrument measures the intensity of light?", "o": ["Audiometer", "Bolometer", "Tachometer", "Photometer (Lux meter)"], "a": 3, "e": "A Photometer/Lux meter measures light intensity; an Audiometer tests hearing sensitivity."}, {"s": "s9", "q": "Who introduced the pH scale (0 to 14) in 1909 to measure acidity and alkalinity?", "o": ["Robert Boyle", "Svante Arrhenius", "S. P. L. Sørensen", "Antoine Lavoisier"], "a": 2, "e": "Danish chemist Søren Sørensen introduced the pH scale: pH < 7 is acidic, pH = 7 is neutral, pH > 7 is basic/alkaline."}, {"s": "s9", "q": "What is the approximate pH of pure water at 25°C?", "o": ["5.5", "7.0", "9.0", "7.4"], "a": 1, "e": "Pure water is neutral with pH = 7.0 ([H⁺] = [OH⁻] = 10⁻⁷ mol/L)."}, {"s": "s9", "q": "Which acid is present in vinegar?", "o": ["Citric acid", "Formic acid", "Tartaric acid", "Acetic acid (Ethanoic acid)"], "a": 3, "e": "Vinegar is a 5–8% aqueous solution of Acetic acid (CH₃COOH)."}, {"s": "s9", "q": "Which acid is injected by ant stings and nettle leaves, causing burning pain?", "o": ["Oxalic acid", "Malic acid", "Lactic acid", "Formic acid (Methanoic acid)"], "a": 3, "e": "Formic acid (HCOOH) causes sting irritation; rubbing mild base like baking soda neutralizes it."}, {"s": "s9", "q": "Which acid is naturally found in tamarind and unripe grapes?", "o": ["Acetic acid", "Citric acid", "Tartaric acid", "Oxalic acid"], "a": 2, "e": "Tartaric acid is in tamarind/grapes; Citric in citrus fruits; Oxalic in tomatoes/spinach; Malic in apples; Lactic in sour milk/curd."}, {"s": "s9", "q": "Which acid is secreted in the human stomach to activate pepsin and kill swallowed germs?", "o": ["Nitric acid", "Acetic acid", "Hydrochloric acid (HCl)", "Sulphuric acid"], "a": 2, "e": "Gastric juice contains dilute HCl with a pH of about 1.2–2.0."}, {"s": "s9", "q": "What is the chemical composition of Aqua Regia ('Royal Water'), which can dissolve noble metals like Gold and Platinum?", "o": ["3 parts conc. HCl : 1 part conc. HNO₃", "3 parts conc. HNO₃ : 1 part conc. HCl", "1 part H₂SO₄ : 1 part HCl", "Only conc. H₂SO₄"], "a": 0, "e": "Aqua Regia is a freshly prepared 3:1 molar mixture of concentrated Hydrochloric acid and Nitric acid."}, {"s": "s9", "q": "Which strong acid is famously called the 'King of Chemicals' and used in lead-acid car batteries?", "o": ["Hydrochloric acid", "Nitric acid", "Phosphoric acid", "Sulphuric acid (H₂SO₄)"], "a": 3, "e": "Sulphuric acid (H₂SO₄, Oil of Vitriol) is used extensively in fertilizers, batteries, and chemical manufacturing."}, {"s": "s9", "q": "Tooth decay starts when the pH of the mouth falls below:", "o": ["5.5", "6.5", "7.0", "3.0"], "a": 0, "e": "Below pH 5.5, bacterial acids begin corroding tooth enamel (calcium hydroxyapatite)."}, {"s": "s9", "q": "What colour does BLUE litmus paper turn when dipped in an acidic solution?", "o": ["Red", "Colourless", "Green", "Yellow"], "a": 0, "e": "Acids turn blue litmus red (ABR); bases turn red litmus blue (BRB)."}, {"s": "s9", "q": "What colour does Phenolphthalein indicator show in a basic (alkaline) solution?", "o": ["Colourless", "Blue", "Pink / Magenta", "Yellow"], "a": 2, "e": "Phenolphthalein is colourless in acidic/neutral media and turns pink in basic media."}, {"s": "s9", "q": "Which base is known as 'Milk of Magnesia' and commonly used as an antacid?", "o": ["Potassium hydroxide (KOH)", "Magnesium hydroxide (Mg(OH)₂)", "Calcium oxide (CaO)", "Sodium hydroxide (NaOH)"], "a": 1, "e": "Magnesium hydroxide (pH ~10.5) gently neutralizes excess stomach acid without harming tissue."}, {"s": "s9", "q": "Rainwater is classified as 'Acid Rain' when its pH falls below:", "o": ["4.0", "7.0", "6.5", "5.6"], "a": 3, "e": "Normal rain is slightly acidic (~5.6 due to dissolved CO₂); SO₂ and NOₓ pollution drives acid rain below pH 5.6."}, {"s": "s9", "q": "Which indicator is derived naturally from lichens?", "o": ["Phenolphthalein", "Methyl orange", "Turmeric", "Litmus"], "a": 3, "e": "Litmus solution is a purple dye extracted from lichens (Thallophyta)."}, {"s": "s9", "q": "What happens to the colour of turmeric (haldi) stain when washed with alkaline soap?", "o": ["Turns green", "Turns blue", "Turns colourless", "Turns reddish-brown"], "a": 3, "e": "Turmeric is a natural indicator: yellow in acid/neutral, reddish-brown in base."}, {"s": "s9", "q": "Which acid is present in sour milk and curd (and accumulates in muscles causing cramps during intense exercise)?", "o": ["Lactic acid", "Formic acid", "Oxalic acid", "Citric acid"], "a": 0, "e": "Lactobacillus converts lactose into Lactic acid; anaerobic respiration in muscles also forms lactic acid."}, {"s": "s9", "q": "Which gas is released when a dilute acid reacts with a reactive metal like zinc?", "o": ["Hydrogen (H₂)", "Oxygen", "Nitrogen", "Carbon dioxide"], "a": 0, "e": "Zn + 2HCl → ZnCl₂ + H₂↑ (hydrogen burns with a characteristic 'pop' sound)."}, {"s": "s9", "q": "The pH of normal human saliva is around 6.8, while lemon juice has a pH around:", "o": ["5.5", "7.4", "9.0", "2.2 – 2.4"], "a": 3, "e": "Lemon juice is strongly acidic (pH ~2.2) due to citric acid."}, {"s": "s9", "q": "What is the product of a neutralization reaction between an acid and a base?", "o": ["Gas and metal", "Two acids", "Salt and water", "Precipitate only"], "a": 2, "e": "Acid + Base → Salt + Water (e.g., HCl + NaOH → NaCl + H₂O)."}, {"s": "s9", "q": "Which acid is present in tomatoes and spinach, and also used to remove rust stains from clothes?", "o": ["Tartaric acid", "Boric acid", "Oxalic acid", "Acetic acid"], "a": 2, "e": "Oxalic acid (C₂H₂O₄) occurs naturally in tomatoes/spinach and dissolves iron-oxide rust stains."}, {"s": "s10", "q": "Brass is an alloy composed of:", "o": ["Copper + Tin", "Copper + Zinc", "Iron + Carbon", "Copper + Nickel"], "a": 1, "e": "Brass = Copper (Cu) + Zinc (Zn). Mnemonic: 'BraZ' (Brass has Zinc)."}, {"s": "s10", "q": "Bronze, historically used for statues, bells, and medals, is an alloy of:", "o": ["Lead + Tin", "Iron + Chromium", "Copper + Zinc", "Copper + Tin (Sn)"], "a": 3, "e": "Bronze = Copper (Cu) + Tin (Sn) (approx. 88% Cu, 12% Sn)."}, {"s": "s10", "q": "Stainless Steel owes its corrosion resistance primarily to the addition of which element to iron and carbon?", "o": ["Copper", "Zinc", "Chromium (and Nickel)", "Tin"], "a": 2, "e": "Stainless Steel = Iron (Fe) + Chromium (Cr, ~18%) + Nickel (Ni, ~8%) + small Carbon."}, {"s": "s10", "q": "Solder, used for joining electrical wires because of its low melting point, is an alloy of:", "o": ["Aluminium + Copper", "Iron + Nickel", "Lead (Pb) + Tin (Sn)", "Copper + Zinc"], "a": 2, "e": "Traditional Solder = Lead (Pb) + Tin (Sn) (modern electronics often use lead-free tin-silver-copper)."}, {"s": "s10", "q": "German Silver (used in imitation jewellery and utensils) contains NO actual silver. What is its composition?", "o": ["Copper + Zinc + Nickel", "Iron + Nickel + Silver", "Silver + Copper + Tin", "Aluminium + Zinc + Lead"], "a": 0, "e": "German Silver = Copper (Cu) + Zinc (Zn) + Nickel (Ni) — 0% Silver!"}, {"s": "s10", "q": "Duralumin, a lightweight and strong alloy used to make aircraft bodies, is mainly based on:", "o": ["Zinc", "Aluminium (+ Cu, Mg, Mn)", "Lead", "Iron"], "a": 1, "e": "Duralumin = Aluminium (~95%) + Copper (~4%) + Magnesium + Manganese."}, {"s": "s10", "q": "Gunmetal (used for gears, valves, and bearings) consists of:", "o": ["Aluminium + Magnesium", "Copper + Tin + Zinc", "Iron + Lead + Carbon", "Nickel + Chromium + Iron"], "a": 1, "e": "Gunmetal = Copper (~88%) + Tin (~10%) + Zinc (~2%)."}, {"s": "s10", "q": "Which metal is ALWAYS present as one of the components in an AMALGAM?", "o": ["Silver", "Lead", "Iron", "Mercury (Hg)"], "a": 3, "e": "Any alloy of Mercury with another metal is called an Amalgam. Iron does NOT form an amalgam with mercury."}, {"s": "s10", "q": "Nichrome, used for heating coils, is an alloy of:", "o": ["Copper + Zinc", "Gold + Copper", "Tin + Lead", "Nickel + Chromium (+ Iron/Mn)"], "a": 3, "e": "Nichrome = Nickel (~80%) + Chromium (~20%) (often with Iron and Manganese)."}, {"s": "s10", "q": "Invar, used in precision measuring tapes and clock pendulums because it barely expands on heating, is an alloy of:", "o": ["Copper + Tin", "Iron + Nickel (~36%)", "Aluminium + Zinc", "Lead + Antimony"], "a": 1, "e": "Invar (64% Fe + 36% Ni) has an extraordinarily low coefficient of thermal expansion."}, {"s": "s10", "q": "Alnico, widely used to make strong permanent magnets, contains Aluminium, Nickel, and:", "o": ["Lead", "Zinc", "Mercury", "Cobalt (+ Iron)"], "a": 3, "e": "Alnico = Aluminium + Nickel + Cobalt + Iron."}, {"s": "s10", "q": "Magnalium, another light alloy used in balance beams and aircraft parts, is composed of:", "o": ["Magnesium + Iron", "Magnesium + Aluminium", "Manganese + Aluminium", "Mercury + Aluminium"], "a": 1, "e": "Magnalium = Aluminium (~95%) + Magnesium (~5%)."}, {"s": "s10", "q": "Bell metal (used to cast temple and church bells for its resonant ring) is an alloy of:", "o": ["Copper (~80%) + Tin (~20%)", "Copper + Zinc", "Lead + Tin", "Iron + Chromium"], "a": 0, "e": "Bell metal is a high-tin bronze (about 78–80% Cu, 20–22% Sn)."}, {"s": "s10", "q": "Pure gold is 24-carat. What percentage of pure gold is present in 22-carat jewellery gold?", "o": ["83.3%", "75.0%", "91.67%", "99.9%"], "a": 2, "e": "22 / 24 × 100 = 91.67% pure gold (alloyed with ~8.33% copper or silver for hardness); 18-carat is 75%."}, {"s": "s10", "q": "Galvanization protects iron from rusting by coating it with a thin layer of:", "o": ["Copper", "Zinc", "Tin", "Lead"], "a": 1, "e": "Zinc acts as a sacrificial anode, corroding preferentially to protect the underlying iron."}, {"s": "s10", "q": "Which element is added to iron to produce steel?", "o": ["Sulphur", "Carbon (0.1%–2%)", "Sodium", "Phosphorus"], "a": 1, "e": "Adding a small controlled percentage of Carbon to iron dramatically increases its tensile strength and hardness."}, {"s": "s10", "q": "Constantan, used in precision electrical resistors and thermocouples, is an alloy of:", "o": ["Zinc + Lead", "Tin + Antimony", "Copper + Nickel", "Iron + Carbon"], "a": 2, "e": "Constantan (~55% Cu, 45% Ni) has nearly constant electrical resistance across temperature changes."}, {"s": "s10", "q": "Pewter (historically used for tableware) is mainly composed of:", "o": ["Iron + Nickel", "Lead + Zinc", "Copper + Zinc", "Tin (85–99%) + Copper/Antimony"], "a": 3, "e": "Modern Pewter is mostly Tin alloyed with small amounts of Antimony, Copper, or Bismuth."}, {"s": "s10", "q": "Which non-metal is present in ordinary carbon steel besides iron?", "o": ["Bromine", "Helium", "Nitrogen only", "Carbon"], "a": 3, "e": "Steel is fundamentally an interstitial alloy of Iron (metal) and Carbon (non-metal)."}, {"s": "s10", "q": "Why does an alloy like Nichrome resist melting/burning at high temperatures better than pure iron?", "o": ["Alloys are always gases", "Alloys contain water", "Alloys have zero resistance", "Alloys have lower conductivity and form protective oxide layers"], "a": 3, "e": "Chromium in nichrome forms a tight chromium-oxide film that prevents further oxidation at glowing temperatures."}, {"s": "s11", "q": "What is the chemical name and formula of Baking Soda?", "o": ["Sodium bicarbonate / hydrogen carbonate (NaHCO₃)", "Calcium carbonate (CaCO₃)", "Sodium carbonate (Na₂CO₃)", "Sodium hydroxide (NaOH)"], "a": 0, "e": "Baking Soda = NaHCO₃ (mildly basic, used in baking and antacids); Washing Soda = Na₂CO₃·10H₂O."}, {"s": "s11", "q": "What is the chemical formula of Washing Soda?", "o": ["Ca(OH)₂", "Na₂CO₃·10H₂O", "NaHCO₃", "NaCl"], "a": 1, "e": "Washing Soda (Sodium carbonate decahydrate) softens permanent hard water and removes grease."}, {"s": "s11", "q": "Bleaching Powder, widely used to disinfect drinking water, has the chemical formula:", "o": ["CaO", "CaOCl₂ (Calcium oxychloride)", "Ca(OH)₂", "CaCO₃"], "a": 1, "e": "Bleaching Powder is Calcium oxychloride (CaOCl₂), prepared by passing chlorine gas over dry slaked lime."}, {"s": "s11", "q": "What is the chemical name of Plaster of Paris (POP)?", "o": ["Calcium carbonate", "Calcium sulphate dihydrate", "Calcium chloride", "Calcium sulphate hemihydrate (CaSO₄·½H₂O)"], "a": 3, "e": "Heating Gypsum (CaSO₄·2H₂O) to ~100–120°C produces Plaster of Paris (CaSO₄·½H₂O)."}, {"s": "s11", "q": "Which chemical compound is commonly known as 'Laughing Gas'?", "o": ["Nitrous oxide (N₂O)", "Nitrogen dioxide (NO₂)", "Ammonia (NH₃)", "Nitric oxide (NO)"], "a": 0, "e": "Nitrous oxide (N₂O) is a mild anaesthetic known as Laughing Gas."}, {"s": "s11", "q": "What is 'Dry Ice'?", "o": ["Frozen hydrogen", "Solid nitrogen", "Solid Carbon Dioxide (CO₂)", "Frozen distilled water"], "a": 2, "e": "Dry Ice is solid CO₂; it sublimates directly into gas at −78.5°C without leaving liquid."}, {"s": "s11", "q": "Caustic Soda is the common name for:", "o": ["Potassium hydroxide (KOH)", "Sodium carbonate", "Sodium hydroxide (NaOH)", "Calcium oxide"], "a": 2, "e": "Caustic Soda = NaOH (used in soap making & paper); Caustic Potash = KOH."}, {"s": "s11", "q": "Quicklime (burnt lime) and Slaked Lime are, respectively:", "o": ["CaSO₄ and CaO", "CaCO₃ and CaO", "CaO and Ca(OH)₂", "Ca(OH)₂ and CaCl₂"], "a": 2, "e": "Quicklime = Calcium oxide (CaO); adding water gives Slaked Lime = Calcium hydroxide (Ca(OH)₂)."}, {"s": "s11", "q": "What is the chemical name of Blue Vitriol (Neela Thotha), used as a fungicide?", "o": ["Copper sulphate pentahydrate (CuSO₄·5H₂O)", "Zinc sulphate", "Magnesium sulphate", "Iron sulphate"], "a": 0, "e": "Blue Vitriol = CuSO₄·5H₂O; Green Vitriol = FeSO₄·7H₂O; White Vitriol = ZnSO₄·7H₂O; Epsom Salt = MgSO₄·7H₂O."}, {"s": "s11", "q": "Which compound is known as 'Hypo' and used in traditional photography as a fixer?", "o": ["Hydrogen peroxide", "Sodium thiosulphate (Na₂S₂O₃)", "Silver bromide", "Potassium permanganate"], "a": 1, "e": "Sodium thiosulphate ('Hypo') dissolves unexposed silver bromide on photographic film."}, {"s": "s11", "q": "What is the chemical formula of Marsh Gas (primary component of natural gas and biogas)?", "o": ["Propane (C₃H₈)", "Methane (CH₄)", "Ethane (C₂H₆)", "Butane (C₄H₁₀)"], "a": 1, "e": "Methane (CH₄) is emitted from swamps/paddy fields and forms the bulk of CNG and biogas."}, {"s": "s11", "q": "LPG (Liquefied Petroleum Gas) used in household cooking cylinders consists mainly of:", "o": ["Acetylene", "Methane and Ethane", "Propane and Butane", "Hydrogen and CO"], "a": 2, "e": "LPG is mainly Propane + Butane; Ethyl Mercaptan (C₂H₅SH) is added for its pungent leak-detection odour."}, {"s": "s11", "q": "What is the chemical name of Alum (Fitkari), used to purify muddy water by coagulation?", "o": ["Copper chloride", "Sodium chloride", "Potassium aluminium sulphate (K₂SO₄·Al₂(SO₄)₃·24H₂O)", "Calcium sulphate"], "a": 2, "e": "Potash Alum causes suspended mud particles to clump together (coagulation) and settle."}, {"s": "s11", "q": "Which compound is used in 'Silvering' / artificial rain (cloud seeding)?", "o": ["Calcium carbonate", "Iron oxide", "Sodium chloride", "Silver iodide (AgI)"], "a": 3, "e": "Silver iodide (AgI) and dry ice act as ice-nucleating agents in cloud seeding."}, {"s": "s11", "q": "What is 'Milk of Lime' chemically?", "o": ["Suspension of Calcium hydroxide Ca(OH)₂ in water", "Calcium carbonate", "Sodium bicarbonate", "Magnesium hydroxide"], "a": 0, "e": "Clear Ca(OH)₂ solution is Limewater (turns milky with CO₂); milky suspension is Milk of Lime."}, {"s": "s11", "q": "Which chemical is commonly used in voter's indelible ink?", "o": ["Zinc oxide", "Silver nitrate (AgNO₃)", "Potassium iodide", "Copper sulphate"], "a": 1, "e": "Silver nitrate reacts with salt and light on skin to form a persistent dark stain."}, {"s": "s11", "q": "What is the chemical name of Urea, the widely used nitrogen fertilizer (46% N)?", "o": ["Carbamide (CO(NH₂)₂)", "Ammonium sulphate", "Potassium chloride", "Calcium nitrate"], "a": 0, "e": "Urea (Carbamide) was the first organic compound synthesized in a lab from inorganic precursors (by Friedrich Wöhler, 1828)."}, {"s": "s11", "q": "Which chemical is known as 'Spirit' or 'Wood Alcohol' and causes blindness if consumed?", "o": ["Glycerol", "Methanol (CH₃OH)", "Ethanol (C₂H₅OH)", "Acetone"], "a": 1, "e": "Methanol (wood spirit) is toxic and causes optic nerve damage; Ethanol is the alcohol in beverages."}, {"s": "s11", "q": "What is the chemical name of Tear Gas used in riot control?", "o": ["Nitrous oxide", "Methane", "Carbon monoxide", "Chloropicrin / CS gas"], "a": 3, "e": "Chloropicrin (CCl₃NO₂) and CS gas irritate eyes and mucous membranes."}, {"s": "s11", "q": "Which compound is commonly called 'Red Medicine' (Lal Dawa) and used as a disinfectant?", "o": ["Copper sulphate", "Ferrous sulphate", "Potassium permanganate (KMnO₄)", "Sodium hydroxide"], "a": 2, "e": "Potassium permanganate (KMnO₄) is a strong oxidizing agent used in water disinfection and antiseptic washes."}, {"s": "s12", "q": "Which is the ONLY metal that remains liquid at normal room temperature (25°C)?", "o": ["Gallium", "Mercury (Hg)", "Sodium", "Bromine"], "a": 1, "e": "Mercury (Hg) is a liquid metal; Bromine (Br) is the only liquid non-metal at room temperature."}, {"s": "s12", "q": "Which metal is so soft that it can be easily cut with a knife and is stored under kerosene oil to prevent reaction with air/water?", "o": ["Iron", "Copper", "Sodium (and Potassium)", "Magnesium"], "a": 2, "e": "Alkali metals Sodium (Na) and Potassium (K) react violently with water and air, so they are kept immersed in kerosene."}, {"s": "s12", "q": "Which is the most abundant METAL in the Earth's crust?", "o": ["Aluminium", "Calcium", "Iron", "Magnesium"], "a": 0, "e": "By abundance in Earth's crust: Oxygen (46%) > Silicon (28%) > Aluminium (8.1%) > Iron (5%)."}, {"s": "s12", "q": "Bauxite (Al₂O₃·2H₂O) is the primary commercial ore of which metal?", "o": ["Aluminium", "Copper", "Zinc", "Iron"], "a": 0, "e": "Bauxite is the chief ore of Aluminium; Haematite (Fe₂O₃) & Magnetite (Fe₃O₄) are Iron ores; Cinnabar (HgS) is Mercury's ore."}, {"s": "s12", "q": "Galena (PbS) is the principal ore of which metal?", "o": ["Silver", "Tin", "Lead (Pb)", "Mercury"], "a": 2, "e": "Galena = Lead; Zinc Blende/Calamine = Zinc; Pitchblende = Uranium; Monazite sand = Thorium."}, {"s": "s12", "q": "Which is the hardest naturally occurring substance known?", "o": ["Titanium", "Diamond", "Quartz", "Graphite"], "a": 1, "e": "Diamond (an allotrope of carbon with rigid 3D tetrahedral bonding) is the hardest natural material (10 on Mohs scale)."}, {"s": "s12", "q": "Which allotrope of carbon is a good conductor of electricity and is used as a dry lubricant and pencil lead?", "o": ["Graphite", "Coke", "Diamond", "Fullerene"], "a": 0, "e": "Graphite's layered hexagonal sheets contain delocalized electrons that conduct electricity and slide easily past one another."}, {"s": "s12", "q": "Which coal variety has the highest carbon content (90–95%) and burns with the least smoke?", "o": ["Anthracite", "Lignite", "Bituminous", "Peat"], "a": 0, "e": "Coal grade by carbon content: Anthracite (highest) > Bituminous > Lignite (brown coal) > Peat."}, {"s": "s12", "q": "Producer Gas and Water Gas are industrial fuel gases. Water Gas is a mixture of:", "o": ["CO + H₂", "CO + N₂", "H₂ + O₂", "CH₄ + CO₂"], "a": 0, "e": "Water Gas (Syngas) = CO + H₂; Producer Gas = CO + N₂."}, {"s": "s12", "q": "Which noble gas is filled inside electric bulbs and fluorescent tubes (and is the most abundant noble gas in Earth's atmosphere ~0.93%)?", "o": ["Argon (Ar)", "Helium", "Xenon", "Neon"], "a": 0, "e": "Argon makes up ~0.93% of air; Helium is used in balloons/MRI cooling; Neon in advertising signs."}, {"s": "s12", "q": "Which toxic gas binds to haemoglobin ~200–250 times more strongly than oxygen, forming carboxyhaemoglobin?", "o": ["Nitrogen (N₂)", "Carbon monoxide (CO)", "Argon (Ar)", "Carbon dioxide (CO₂)"], "a": 1, "e": "Incomplete combustion produces colourless, odourless CO, causing fatal hypoxia in closed rooms."}, {"s": "s12", "q": "Which gas leaked during the 1984 Bhopal Gas Tragedy at the Union Carbide plant?", "o": ["Ammonia", "Methyl Isocyanate (MIC)", "Chlorine", "Phosgene"], "a": 1, "e": "Methyl Isocyanate (CH₃NCO) leaked on the night of 2–3 December 1984 in Bhopal."}, {"s": "s12", "q": "Chlorofluorocarbons (CFCs) are mainly responsible for:", "o": ["Eutrophication", "Acid rain", "Sound pollution", "Depletion of the stratospheric Ozone layer"], "a": 3, "e": "UV rays release chlorine radicals from CFCs that catalytically destroy O₃; phased out under the 1987 Montreal Protocol."}, {"s": "s12", "q": "Which greenhouse gas makes the largest overall contribution to human-induced global warming?", "o": ["Oxygen", "Nitrogen", "Argon", "Carbon dioxide (CO₂)"], "a": 3, "e": "CO₂ is the dominant anthropogenic greenhouse gas, followed by methane (CH₄) and nitrous oxide (N₂O)."}, {"s": "s12", "q": "The phenomenon of excessive nutrient enrichment (nitrates/phosphates) in lakes causing algal blooms and oxygen depletion is called:", "o": ["Sublimation", "Salinization", "Biomagnification", "Eutrophication"], "a": 3, "e": "Eutrophication leads to algal blooms, blocking sunlight and suffocating aquatic life."}, {"s": "s12", "q": "Which metal is used as a fuel in nuclear power plants and atomic bombs (fissile isotope)?", "o": ["Uranium-235", "Sodium-23", "Iron-56", "Lead-206"], "a": 0, "e": "Uranium-235 (and Plutonium-239) are fissile isotopes used in nuclear reactors."}, {"s": "s12", "q": "Which non-metal is essential for vulcanization of rubber (hardening natural rubber)?", "o": ["Phosphorus", "Chlorine", "Sulphur (S)", "Carbon"], "a": 2, "e": "Heating natural rubber with Sulphur creates cross-links that boost elasticity, strength, and heat resistance."}, {"s": "s12", "q": "Which gas gives rotten eggs their characteristic foul smell?", "o": ["Hydrogen sulphide (H₂S)", "Methane", "Ammonia", "Sulphur dioxide"], "a": 0, "e": "Hydrogen sulphide (H₂S) smells like rotten eggs; Ammonia (NH₃) has a sharp pungent smell."}, {"s": "s12", "q": "Which two gases are the primary causes of Acid Rain that damages monuments like the Taj Mahal ('Marble Cancer')?", "o": ["H₂ and He", "CO and CH₄", "O₂ and N₂", "SO₂ and NOₓ"], "a": 3, "e": "Sulphur dioxide (SO₂) and nitrogen oxides (NOₓ) form H₂SO₄ and HNO₃, reacting with marble (CaCO₃)."}, {"s": "s12", "q": "What is the 'Octane Number' used to measure?", "o": ["Density of coal", "Quality/anti-knocking rating of petrol (gasoline)", "Purity of gold", "Quality of diesel"], "a": 1, "e": "Octane number rates petrol's resistance to knocking; Cetane number rates diesel's ignition quality."}];
+
+  const STORAGE_KEY = "wbpsc_block3_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

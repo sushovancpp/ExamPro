@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>block_6</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 6 — Delhi Sultanate, Bhakti–Sufi, Mughals, Marathas &amp; Battles Quiz</h1>
+      <div class="header-sub">8 Sub-Blocks · 20 Questions Each · 160 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 160 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 8 Sub-Blocks (160 MCQs)</option>
+        <option value="s1">1. Delhi Sultanate (1206–1526 CE) — Five Dynasties &amp; Key Reforms (20)</option>
+        <option value="s2">2. Sultanate Departments, Taxes &amp; Famous Foreign Travellers (20)</option>
+        <option value="s3">3. Vijayanagara Empire (1336–1646) &amp; Bahmani Kingdom (20)</option>
+        <option value="s4">4. Bhakti &amp; Sufi Movements (20)</option>
+        <option value="s5">5. Great Mughals (1526–1707 CE) — Babur to Aurangzeb (20)</option>
+        <option value="s6">6. Maratha Empire (Shivaji &amp; Peshwas) &amp; Advent of Europeans (20)</option>
+        <option value="s7">7. Decisive Battles in Indian &amp; Bengal History (20)</option>
+        <option value="s8">8. Mughal Architecture &amp; Classical Chronicles / Books (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search Delhi Sultanate, Vijayanagara, Bhakti, Sufi, Mughals, Shivaji, Battles, or Architecture...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. Delhi Sultanate (1206–1526 CE) — Five Dynasties & Key Reforms"}, {"id": "s2", "title": "2. Sultanate Departments, Taxes & Famous Foreign Travellers"}, {"id": "s3", "title": "3. Vijayanagara Empire (1336–1646) & Bahmani Kingdom"}, {"id": "s4", "title": "4. Bhakti & Sufi Movements"}, {"id": "s5", "title": "5. Great Mughals (1526–1707 CE) — Babur to Aurangzeb"}, {"id": "s6", "title": "6. Maratha Empire (Shivaji & Peshwas) & Advent of Europeans"}, {"id": "s7", "title": "7. Decisive Battles in Indian & Bengal History"}, {"id": "s8", "title": "8. Mughal Architecture & Classical Chronicles / Books"}];
+  const MCQS = [{"s": "s1", "q": "What is the correct chronological order of the five dynasties that ruled the Delhi Sultanate (1206–1526 CE)?", "o": ["Khilji → Slave → Tughlaq → Sayyid → Lodi", "Slave → Khilji → Tughlaq → Sayyid → Lodi", "Slave → Khilji → Sayyid → Tughlaq → Lodi", "Slave → Tughlaq → Khilji → Lodi → Sayyid"], "a": 1, "e": "Slave/Mamluk (1206–90), Khilji (1290–1320), Tughlaq (1320–1414), Sayyid (1414–51), and Lodi (1451–1526) — the Tughlaqs ruled longest (94 yrs), Khiljis shortest (30 yrs)."}, {"s": "s1", "q": "Who founded the Slave (Mamluk) Dynasty in 1206 CE, was nicknamed 'Lakh Baksh' (giver of lakhs), and died falling from a horse while playing Chaugan (polo)?", "o": ["Muhammad Ghori", "Ghiyasuddin Balban", "Qutb-ud-din Aibak", "Iltutmish"], "a": 2, "e": "Qutb-ud-din Aibak ruled from Lahore, began Qutb Minar (in honour of Sufi saint Qutbuddin Bakhtiyar Kaki), and built Quwwat-ul-Islam Mosque and Adhai Din Ka Jhonpra."}, {"s": "s1", "q": "Which Sultan is regarded as the real consolidator of the Delhi Sultanate, shifted the capital from Lahore to Delhi, introduced the Iqta system, and issued Silver Tanka and Copper Jital coins?", "o": ["Balban", "Shams-ud-din Iltutmish", "Qutb-ud-din Aibak", "Alauddin Khilji"], "a": 1, "e": "Iltutmish (r. 1211–1236) completed Qutb Minar, created the 'Turkan-i-Chahalgani' (Corps of Forty), and saved Delhi from Genghis Khan (1221) by refusing asylum to Jalal-ud-din Mangbarni."}, {"s": "s1", "q": "Who was the first and ONLY female Sultan to sit on the throne of the Delhi Sultanate (1236–1240 CE)?", "o": ["Chand Bibi", "Nur Jahan", "Durgavati", "Razia Sultana"], "a": 3, "e": "Razia Sultana (daughter of Iltutmish) ruled from 1236 to 1240 CE before being defeated and killed near Kaithal."}, {"s": "s1", "q": "Which Slave Dynasty Sultan broke the power of the 'Chahalgani' (Forty nobles), adopted the 'Blood and Iron' policy, and introduced Persian court rituals Sijda (prostration) and Paibos (kissing feet)?", "o": ["Ghiyasuddin Balban", "Alauddin Khilji", "Muhammad bin Tughlaq", "Iltutmish"], "a": 0, "e": "Balban (r. 1266–1287) declared the king 'Zil-i-Ilahi' (Shadow of God), introduced the Persian New Year festival Nauroz, and created Diwan-i-Arz (military department)."}, {"s": "s1", "q": "Which Delhi Sultan introduced strict Market Control Regulations (fixing prices of grain, cloth, and horses), 'Dagh' (branding of horses), and 'Chehra/Huliya' (descriptive roll of soldiers)?", "o": ["Firoz Shah Tughlaq", "Alauddin Khilji", "Sikandar Lodi", "Jalaluddin Khilji"], "a": 1, "e": "Alauddin Khilji (r. 1296–1316) maintained the first large permanent standing army paid in cash, called himself 'Sikandar-i-Sani' (Second Alexander), and built Alai Darwaza & Siri Fort."}, {"s": "s1", "q": "Who was Alauddin Khilji's celebrated general (nicknamed 'Hazar Dinari') who led successful military expeditions deep into South India (Devagiri, Warangal, Dwarasamudra, Madurai)?", "o": ["Khusrau Khan", "Zafar Khan", "Malik Kafur", "Ulugh Khan"], "a": 2, "e": "Malik Kafur conquered the Deccan and southern kingdoms for Alauddin Khilji, bringing immense treasure (including the Koh-i-Noor from Warangal)."}, {"s": "s1", "q": "Who founded the Tughlaq Dynasty in 1320 CE and built the fortified city of Tughlaqabad near Delhi?", "o": ["Firoz Shah Tughlaq", "Nasiruddin Mahmud", "Ghiyasuddin Tughlaq (Ghazi Malik)", "Muhammad bin Tughlaq"], "a": 2, "e": "Ghiyasuddin Tughlaq (r. 1320–1325) was the first Sultan to build irrigation canals and died in a pavilion collapse at Afghanpur."}, {"s": "s1", "q": "Which Tughlaq Sultan is famous for five ambitious but disastrous experiments: shifting the capital to Daulatabad (Devagiri), token copper currency, Doab tax hike, and Khurasan/Qarachil expeditions?", "o": ["Firoz Shah Tughlaq", "Muhammad bin Tughlaq (Jauna Khan)", "Ghiyasuddin Tughlaq", "Ibrahim Lodi"], "a": 1, "e": "Muhammad bin Tughlaq (r. 1325–1351) was highly learned yet impractical ('Wisest Fool'); he created Diwan-i-Kohi (agriculture) and gave Sondhar/Takkavi loans to peasants."}, {"s": "s1", "q": "Which Tughlaq Sultan imposed Jizya separately on Brahmins, built an extensive network of canals (including Western Yamuna Canal), founded Jaunpur, Firozabad, and Hisar, and established Diwan-i-Khairat?", "o": ["Muhammad bin Tughlaq", "Ghiyasuddin Tughlaq", "Sikandar Lodi", "Firoz Shah Tughlaq"], "a": 3, "e": "Firoz Shah Tughlaq (r. 1351–1388) also created Diwan-i-Bandagan (slaves), Dar-ul-Shifa (free hospitals), and transported two Ashokan pillars (Topra & Meerut) to Delhi."}, {"s": "s1", "q": "During the reign of which weak Tughlaq Sultan did Central Asian conqueror Timur Lang (Tamerlane) invade and sack Delhi in 1398 CE?", "o": ["Ghiyasuddin Tughlaq II", "Muhammad bin Tughlaq", "Nasir-ud-din Mahmud Shah Tughlaq", "Firoz Shah Tughlaq"], "a": 2, "e": "Timur's 1398 invasion dealt a fatal blow to the Tughlaq dynasty and paved the way for Khizr Khan to found the Sayyid Dynasty in 1414."}, {"s": "s1", "q": "Who founded the Sayyid Dynasty (1414–1451 CE) in Delhi, ruling as Timur's deputy with the title 'Rayat-i-Ala'?", "o": ["Khizr Khan", "Ala-ud-din Alam Shah", "Mubarak Shah", "Bahlul Lodi"], "a": 0, "e": "Khizr Khan founded the Sayyid Dynasty (1414); Yahya bin Ahmad Sirhindi wrote 'Tarikh-i-Mubarak Shahi' under Mubarak Shah."}, {"s": "s1", "q": "Which was the FIRST Afghan dynasty to rule the Delhi Sultanate (1451–1526 CE), founded by Bahlul Lodi?", "o": ["Lodi Dynasty", "Sur Dynasty", "Khilji Dynasty", "Tughlaq Dynasty"], "a": 0, "e": "The Lodi Dynasty (Bahlul, Sikandar, Ibrahim) was the first Afghan dynasty of Delhi; earlier dynasties were of Turkic/Sayyid origin."}, {"s": "s1", "q": "Which Lodi Sultan founded the city of AGRA in 1504 CE, shifted his capital there, introduced the 'Gazz-i-Sikandari' land measurement unit, and wrote Persian poetry under the pen name 'Gulrukhi'?", "o": ["Bahlul Lodi", "Ibrahim Lodi", "Sikandar Lodi", "Daulat Khan Lodi"], "a": 2, "e": "Sikandar Lodi (r. 1489–1517) was the greatest Lodi ruler; Gazz-i-Sikandari (32 digits) became standard for land measurement."}, {"s": "s1", "q": "Who was the LAST Sultan of the Delhi Sultanate, defeated and killed by Babur in the First Battle of Panipat (21 April 1526)?", "o": ["Sikandar Lodi", "Alam Khan", "Bahlul Lodi", "Ibrahim Lodi"], "a": 3, "e": "Ibrahim Lodi was the only Delhi Sultan killed on the battlefield, ending 320 years of the Delhi Sultanate and ushering in the Mughal Empire."}, {"s": "s1", "q": "Who was the renowned Persian-Hindavi poet, musician, and 'Parrot of India' (Tuti-e-Hind) who witnessed the reigns of seven Delhi Sultans (from Balban to Ghiyasuddin Tughlaq) and is credited with Sitar, Tabla, and Qawwali?", "o": ["Minhaj-us-Siraj", "Al-Biruni", "Amir Khusrau", "Ziauddin Barani"], "a": 2, "e": "Amir Khusrau (disciple of Nizamuddin Auliya) authored Tughlaqnama, Khazain-ul-Futuh, and Nuh Sipihr."}, {"s": "s1", "q": "Which Delhi Sultan was the first to abolish the Iqta system temporarily, measure land ('Biswa' unit), and collect land revenue directly at 50% of produce?", "o": ["Alauddin Khilji", "Firoz Shah Tughlaq", "Iltutmish", "Bahlul Lodi"], "a": 0, "e": "Alauddin Khilji confiscated free land grants, introduced land measurement (Masahat), and established Diwan-i-Mustakhraj to recover revenue arrears."}, {"s": "s1", "q": "The Lodi Gardens in New Delhi are famous for pioneering which architectural innovation later perfected by the Mughals?", "o": ["Pietra Dura", "Charbagh only", "Red sandstone minarets", "Double Dome (e.g., Tomb of Sikandar Lodi)"], "a": 3, "e": "The Double Dome (giving height outside while keeping interior proportions balanced) first appeared prominently in Sikandar Lodi's tomb (1517)."}, {"s": "s1", "q": "Who was the first Delhi Sultan to visit the shrine of Khwaja Moinuddin Chishti at Ajmer and celebrate the Hindu festival of Holi publicly at court?", "o": ["Balban", "Alauddin Khilji", "Muhammad bin Tughlaq", "Firoz Shah Tughlaq"], "a": 2, "e": "Muhammad bin Tughlaq maintained open dialogue with Jain scholars (like Jinaprabha Suri) and participated in Holi."}, {"s": "s1", "q": "Which Sultan of Delhi was the first to receive a formal letter of investiture ('Manshur') from the Abbasid Caliph of Baghdad in 1229 CE?", "o": ["Iltutmish", "Balban", "Alauddin Khilji", "Qutb-ud-din Aibak"], "a": 0, "e": "Iltutmish obtained the Caliph's investiture in 1229 CE, legitimizing the Delhi Sultanate as an independent sovereign state."}, {"s": "s2", "q": "In the Delhi Sultanate, 'Diwan-i-Arz' (established by Balban and strengthened by Alauddin Khilji) was the department of:", "o": ["Military (headed by Ariz-i-Mamalik)", "Finance", "Agriculture", "Religious affairs"], "a": 0, "e": "Diwan-i-Wizarat = Finance (Wazir); Diwan-i-Arz = Military; Diwan-i-Insha = Royal Correspondence; Diwan-i-Risalat = Foreign/Religious Affairs."}, {"s": "s2", "q": "Which Delhi Sultan created 'Diwan-i-Kohi' (also called Diwan-i-Amir-i-Kohi) specifically to promote agriculture and bring barren land under cultivation?", "o": ["Iltutmish", "Firoz Shah Tughlaq", "Alauddin Khilji", "Muhammad bin Tughlaq"], "a": 3, "e": "Muhammad bin Tughlaq set up Diwan-i-Kohi and disbursed agricultural loans (Takkavi / Sondhar)."}, {"s": "s2", "q": "Under Alauddin Khilji's Market Control system, 'Diwan-i-Riyasat' and 'Shahna-i-Mandi' were responsible for:", "o": ["Collecting customs at sea ports", "Managing royal elephants", "Controlling markets, supervising merchants, and enforcing fixed prices", "Auditing mosques"], "a": 2, "e": "Diwan-i-Riyasat supervised commerce and market regulations, while Shahna-i-Mandi was the superintendent of each market."}, {"s": "s2", "q": "Which department was created by Firoz Shah Tughlaq to manage over 180,000 royal slaves?", "o": ["Diwan-i-Mustakhraj", "Diwan-i-Bandagan", "Diwan-i-Qaza", "Diwan-i-Khairat"], "a": 1, "e": "Firoz Shah Tughlaq created Diwan-i-Bandagan (slaves), Diwan-i-Khairat (charity for poor girls' marriages), and Diwan-i-Istihqaq (pensions)."}, {"s": "s2", "q": "During the Delhi Sultanate, what were 'Kharaj' and 'Khams' taxes, respectively?", "o": ["Land revenue tax (usually 1/3 to 1/2) and 1/5th share of war booty", "House tax and grazing tax", "Customs duty and charity tax", "Poll tax and irrigation tax"], "a": 0, "e": "Four Shariat taxes under Firoz Shah: Kharaj (land tax), Khams (1/5 war booty), Jizya (poll tax on non-Muslims), Zakat (2.5% religious alms on wealthy Muslims); plus Haqq-i-Sharb (10% irrigation tax)."}, {"s": "s2", "q": "Which Sultan introduced the house tax ('Ghari') and grazing/pasture tax ('Charai')?", "o": ["Sikandar Lodi", "Firoz Shah Tughlaq", "Alauddin Khilji", "Iltutmish"], "a": 2, "e": "Alauddin Khilji levied Ghari (house tax) and Charai (grazing tax) alongside 50% land revenue."}, {"s": "s2", "q": "What was the 'Iqta' system introduced by Iltutmish?", "o": ["Assignment of land revenue territories to military nobles (Muqtis/Iqtadars) in lieu of cash salary", "A spy network", "A silver coin", "A hereditary zamindari"], "a": 0, "e": "Iqtadars collected revenue from their Iqta, maintained troops for the Sultan, and remitted surplus ('Fawazil') to the royal treasury; Firoz Shah later made Iqtas hereditary."}, {"s": "s2", "q": "In Sultanate administration, 'Barids' and 'Munhiyans' functioned as:", "o": ["Village headmen", "Revenue collectors", "Intelligence officers and secret spies", "Temple priests"], "a": 2, "e": "Barid-i-Mamalik headed the intelligence/postal network, and Munhiyans were Alauddin Khilji's secret market spies."}, {"s": "s2", "q": "The Moroccan traveller Ibn Battuta arrived in India in 1333 CE during whose reign, served as Qazi of Delhi, and authored 'Kitab-ul-Rehla'?", "o": ["Muhammad bin Tughlaq", "Alauddin Khilji", "Babur", "Firoz Shah Tughlaq"], "a": 0, "e": "Ibn Battuta (from Tangier, Morocco) lived in India for ~14 years under Muhammad bin Tughlaq and also visited Bengal and Malabar."}, {"s": "s2", "q": "Which renowned Persian scholar accompanied Mahmud of Ghazni to India (c. 1017–1030 CE) and wrote 'Kitab-ul-Hind' (Tahqiq-i-Hind)?", "o": ["Ibn Battuta", "Abdur Razzaq", "Al-Biruni", "Firdausi"], "a": 2, "e": "Al-Biruni learned Sanskrit and wrote an objective encyclopedia of Indian science, astronomy, and society ('Kitab-ul-Hind'); Firdausi wrote 'Shahnameh'."}, {"s": "s2", "q": "Which Venetian traveller visited the Pandya Kingdom of South India (and Kakatiya queen Rudrama Devi's Motupalli port) around 1292 CE?", "o": ["Marco Polo", "Afanasy Nikitin", "Domingo Paes", "Nicolo de Conti"], "a": 0, "e": "Marco Polo visited South India during Pandya ruler Maravarman Kulasekara's reign, praising pearl fisheries and textiles."}, {"s": "s2", "q": "Which Italian traveller visited Vijayanagara in 1420 CE during the reign of Devaraya I?", "o": ["Duarte Barbosa", "Domingo Paes", "Fernao Nuniz", "Nicolo de Conti"], "a": 3, "e": "Vijayanagara travellers: Nicolo Conti (Devaraya I), Abdur Razzaq (Persia, Devaraya II), Domingo Paes & Duarte Barbosa (Krishnadevaraya), Fernao Nuniz (Achyuta Deva Raya)."}, {"s": "s2", "q": "Which Persian ambassador from Shah Rukh of Herat visited Vijayanagara in 1443 CE under Devaraya II, calling it a city 'the like of which the eye has never seen'?", "o": ["Al-Biruni", "Abdur Razzaq", "Al-Masudi", "Sulaiman"], "a": 1, "e": "Abdur Razzaq left a glowing eyewitness account of Vijayanagara's seven-walled fortifications and bustling bazaars."}, {"s": "s2", "q": "Which Russian merchant visited the Bahmani Kingdom (Bidar) in 1470–1474 CE during Muhammad Shah III's reign?", "o": ["Jean-Baptiste Tavernier", "Ralph Fitch", "Afanasy Nikitin", "Peter Mundy"], "a": 2, "e": "Afanasy Nikitin recorded his journey in 'A Journey Beyond the Three Seas'."}, {"s": "s2", "q": "Which Portuguese traveller visited Vijayanagara during Krishnadevaraya's reign and compared Hampi's grandeur to Rome?", "o": ["Nicolo Conti", "Francois Bernier", "Domingo Paes", "Ibn Battuta"], "a": 2, "e": "Domingo Paes (c. 1520–22) wrote the most vivid eyewitness portrait of Krishnadevaraya and Vijayanagara."}, {"s": "s2", "q": "Which English ambassador of King James I visited Emperor Jahangir's court (1615–1619) to secure formal trade privileges for the East India Company?", "o": ["Edward Terry", "Captain William Hawkins", "Sir Thomas Roe", "Ralph Fitch"], "a": 2, "e": "William Hawkins visited earlier (1608–11, called 'English Khan' by Jahangir); Sir Thomas Roe (1615–19) won imperial permission for EIC factories."}, {"s": "s2", "q": "Which French physician served Prince Dara Shikoh and Emperor Aurangzeb (1656–1668) and authored 'Travels in the Mogul Empire'?", "o": ["Francois Bernier", "Niccolao Manucci", "Jean-Baptiste Tavernier", "Peter Mundy"], "a": 0, "e": "Francois Bernier was a French physician; Tavernier was a French jeweller (who described the Koh-i-Noor & Peacock Throne); Manucci was an Italian writer ('Storia do Mogor')."}, {"s": "s2", "q": "Who was the first Englishman to visit Akbar's court at Fatehpur Sikri (1585) and later travel down the Ganga to Bengal?", "o": ["William Hawkins", "Sir Thomas Roe", "Thomas Coryat", "Ralph Fitch"], "a": 3, "e": "Merchant Ralph Fitch (1583–91) travelled to Agra, Fatehpur Sikri, Bengal, and Burma, inspiring the founding of the English East India Company (1600)."}, {"s": "s2", "q": "Who authored 'Tarikh-i-Firoz Shahi' (a key historical chronicle of the Delhi Sultanate from Balban to Firoz Shah Tughlaq) and 'Fatwa-i-Jahandari'?", "o": ["Ziauddin Barani", "Shams-i-Siraj Afif", "Minhaj-us-Siraj", "Amir Khusrau"], "a": 0, "e": "Ziauddin Barani wrote Tarikh-i-Firoz Shahi; Minhaj-us-Siraj wrote Tabaqat-i-Nasiri (dedicated to Nasiruddin Mahmud)."}, {"s": "s2", "q": "What was 'Diwan-i-Mustakhraj' established by Alauddin Khilji?", "o": ["Department of Agriculture", "Department of Slaves", "Department to inquire into and recover land revenue arrears from collectors", "Department of Justice"], "a": 2, "e": "Alauddin Khilji created Diwan-i-Mustakhraj to crack down on corrupt revenue officials and recover pending dues."}, {"s": "s3", "q": "Who founded the Vijayanagara Empire in 1336 CE on the south bank of the Tungabhadra River with the blessing of sage Vidyaranya?", "o": ["Saluva Narasimha", "Rama Raya", "Krishnadevaraya", "Harihara I and Bukka Raya I (Sangama Dynasty)"], "a": 3, "e": "Brothers Harihara I and Bukka I founded Vijayanagara in 1336 CE during the reign of Muhammad bin Tughlaq."}, {"s": "s3", "q": "What is the correct chronological order of the four dynasties that ruled the Vijayanagara Empire?", "o": ["Sangama → Tuluva → Saluva → Aravidu", "Saluva → Sangama → Tuluva → Aravidu", "Tuluva → Sangama → Saluva → Aravidu", "Sangama → Saluva → Tuluva → Aravidu"], "a": 3, "e": "Sangama (1336–1485) → Saluva (1485–1505) → Tuluva (1505–1570, Krishnadevaraya's dynasty) → Aravidu (1570–1646)."}, {"s": "s3", "q": "Which Vijayanagara ruler (Tuluva Dynasty, r. 1509–1529 CE) is considered the greatest emperor of South India, honoured with titles 'Andhra Bhoja' and 'Abhinava Bhoja'?", "o": ["Harihara II", "Achyuta Deva Raya", "Krishnadevaraya", "Devaraya II"], "a": 2, "e": "Krishnadevaraya (praised by Babur in Baburnama as India's most powerful ruler) presided over the golden age of Telugu literature and Vijayanagara art."}, {"s": "s3", "q": "Which famous Telugu political-devotional epic was authored by Emperor Krishnadevaraya himself?", "o": ["Amuktamalyada", "Manucharitram", "Panduranga Mahatyam", "Jambavati Kalyanam (Telugu)"], "a": 0, "e": "Krishnadevaraya wrote 'Amuktamalyada' in Telugu and 'Jambavati Kalyanam' in Sanskrit."}, {"s": "s3", "q": "The celebrated group of eight Telugu poets at Krishnadevaraya's court (including Allasani Peddana and Tenali Ramakrishna) was known as the:", "o": ["Navaratnas", "Pancharatnas", "Ashtapradhan", "Ashtadiggajas"], "a": 3, "e": "Ashtadiggajas ('Eight Elephants supporting the literary directions') were led by Allasani Peddana ('Andhra Kavita Pitamaha'); Ashtapradhan was Shivaji's 8-minister council."}, {"s": "s3", "q": "The iconic Stone Chariot and Musical Pillars of the Vittala Temple, as well as the Hazara Rama Temple, are located at:", "o": ["Thanjavur", "Madurai", "Badami", "Hampi (Vijayanagara, Karnataka — UNESCO site)"], "a": 3, "e": "Hampi's Vittala Temple Stone Chariot is depicted on the reverse of India's ₹50 currency note."}, {"s": "s3", "q": "What was the 'Nayankara' (Amara-Nayaka) system of the Vijayanagara Empire?", "o": ["A sea-trade guild", "A temple dance school", "A gold mint", "Military commanders (Nayakas) granted tax-collecting territories (Amaram) in exchange for maintaining troops"], "a": 3, "e": "Amara-Nayakas (analogous to Sultanate Iqtadars) maintained horses, elephants, and infantry and paid annual tribute to the Raya; village governance used the 12-member 'Ayagar' system."}, {"s": "s3", "q": "Which catastrophic battle fought on 23 January 1565 broke the power of the Vijayanagara Empire and led to the sacking of Hampi?", "o": ["Battle of Raichur", "Battle of Panipat", "Battle of Khanwa", "Battle of Talikota (Rakshasa-Tangadi / Bannihatti)"], "a": 3, "e": "A coalition of four Deccan Sultanates (Bijapur, Ahmadnagar, Golconda, Bidar — Berar abstained) defeated Aliya Rama Raya at Talikota (1565)."}, {"s": "s3", "q": "The fertile tract between the Krishna and Tungabhadra rivers, which was the constant bone of contention between Vijayanagara and the Bahmani Kingdom, was the:", "o": ["Konkan Coast", "Ganga-Yamuna Doab", "Raichur Doab", "Malabar Coast"], "a": 2, "e": "Control of the fertile Raichur Doab (and the Krishna-Godavari delta) drove nearly two centuries of Vijayanagara–Bahmani warfare."}, {"s": "s3", "q": "What were the famous gold coins issued by the Vijayanagara Empire called?", "o": ["Mohur", "Dinara", "Tanka", "Varaha (Pagoda / Hon)"], "a": 3, "e": "Vijayanagara gold Varahas (called Pagodas by Europeans) were prized across Indian Ocean trade networks."}, {"s": "s3", "q": "Who founded the Bahmani Kingdom in the Deccan in 1347 CE by rebelling against Muhammad bin Tughlaq, with his first capital at Gulbarga (Ahsanabad)?", "o": ["Yusuf Adil Shah", "Ala-ud-din Bahman Shah (Hasan Gangu / Zafar Khan)", "Ahmad Shah Wali", "Mahmud Gawan"], "a": 1, "e": "Ala-ud-din Bahman Shah founded the Bahmani Sultanate in 1347; Ahmad Shah Wali later shifted the capital from Gulbarga to Bidar (c. 1425)."}, {"s": "s3", "q": "Who was the brilliant Persian-born Prime Minister (Wazir) of the Bahmani Kingdom who reorganized its provinces into 8 'Tarafs' and built the famous Madrasa at Bidar?", "o": ["Malik Ambar", "Ibrahim Adil Shah", "Mahmud Gawan", "Quli Qutb Shah"], "a": 2, "e": "Mahmud Gawan (1463–1481) led Bahmani power to its zenith before being unjustly executed on a forged treason charge."}, {"s": "s3", "q": "Into how many independent Deccan Sultanates did the Bahmani Kingdom eventually disintegrate by the early 16th century?", "o": ["Two", "Five (Bijapur, Golconda, Ahmadnagar, Berar, Bidar)", "Three", "Seven"], "a": 1, "e": "The 5 Deccan Sultanates: Adil Shahi (Bijapur), Qutb Shahi (Golconda), Nizam Shahi (Ahmadnagar), Imad Shahi (Berar), and Barid Shahi (Bidar)."}, {"s": "s3", "q": "The 'Gol Gumbaz' at Bijapur (Karnataka), featuring one of the world's largest unsupported domes and a famous Whispering Gallery, is the mausoleum of:", "o": ["Ibrahim Adil Shah II", "Muhammad Adil Shah", "Quli Qutb Shah", "Yusuf Adil Shah"], "a": 1, "e": "Gol Gumbaz (completed 1656) is the tomb of Bijapur Sultan Muhammad Adil Shah; Ibrahim Adil Shah II wrote 'Kitab-i-Nauras' and was called 'Jagadguru'."}, {"s": "s3", "q": "Who founded the city of Hyderabad and built the iconic Charminar in 1591 CE (to commemorate the end of a plague)?", "o": ["Tipu Sultan", "Nizam-ul-Mulk", "Muhammad Quli Qutb Shah (Golconda)", "Quli Qutb Shah"], "a": 2, "e": "Muhammad Quli Qutb Shah (5th ruler of Golconda's Qutb Shahi dynasty) founded Hyderabad and built Charminar in 1591."}, {"s": "s3", "q": "Which brave queen of Ahmadnagar (and regent of Bijapur) heroically defended Ahmadnagar Fort against Akbar's Mughal army in 1595–96?", "o": ["Ahilyabai Holkar", "Rani Lakshmibai", "Chand Bibi", "Rani Durgavati"], "a": 2, "e": "Chand Bibi negotiated an honourable settlement with Prince Murad before later being killed during internal factional strife."}, {"s": "s3", "q": "Which Ethiopian-born military genius and Prime Minister of Ahmadnagar pioneered 'Bargi-giri' (guerrilla warfare) in the Deccan, later mastered by Shivaji?", "o": ["Malik Kafur", "Bairam Khan", "Mahmud Gawan", "Malik Ambar"], "a": 3, "e": "Malik Ambar held off Jahangir's Mughal forces for two decades and founded Khadki (later Aurangabad / Chhatrapati Sambhajinagar)."}, {"s": "s3", "q": "Which Sangama ruler of Vijayanagara earned the title 'Gajabetekara' (Hunter of Elephants) and recruited Turkish archers into his army?", "o": ["Devaraya II", "Harihara I", "Bukka I", "Virupaksha"], "a": 0, "e": "Devaraya II (r. 1424–1446) was the greatest Sangama ruler; Persian envoy Abdur Razzaq visited during his reign."}, {"s": "s3", "q": "Which Vijayanagara architectural hallmark features towering pyramidal entrance gateways and ornate pillared marriage halls ('Kalyana Mandapas')?", "o": ["Shikharas only", "Jharokhas", "Chhatris", "Raya Gopurams"], "a": 3, "e": "Monumental Raya Gopurams, Kalyana Mandapas, and Yali (mythical horse/lion) pillars define Vijayanagara temple architecture."}, {"s": "s3", "q": "Which Portuguese Governor of Goa captured Goa from the Bijapur Sultanate in 1510 CE and maintained friendly horse-trade relations with Krishnadevaraya?", "o": ["Nino da Cunha", "Francisco de Almeida", "Vasco da Gama", "Afonso de Albuquerque"], "a": 3, "e": "Albuquerque captured Goa from Yusuf Adil Shah of Bijapur in 1510 and supplied Arabian warhorses to Vijayanagara."}, {"s": "s4", "q": "In early medieval South India (Tamil Nadu), the Shaiva Bhakti saints and Vaishnava Bhakti saints were known respectively as:", "o": ["Nayanars (63 Shaiva) and Alvars (12 Vaishnava)", "Siddhas and Yogis", "Alvars (Shaiva) and Nayanars (Vaishnava)", "Sufis and Rishis"], "a": 0, "e": "63 Nayanars worshipped Shiva (Tirumurai), while 12 Alvars worshipped Vishnu (Nalayira Divya Prabandham; Andal was the lone female Alvar)."}, {"s": "s4", "q": "Who propounded the philosophy of 'Advaita Vedanta' (Absolute Non-Dualism) in the 8th century CE and established four Mathas at Sringeri, Puri, Dwarka, and Badrinath?", "o": ["Ramanujacharya", "Madhvacharya", "Vallabhacharya", "Adi Shankaracharya"], "a": 3, "e": "Adi Shankaracharya (born Kalady, Kerala) taught Advaita; Ramanuja taught Vishishtadvaita; Madhva taught Dvaita; Nimbarka Dvaitadvaita; Vallabha Shuddhadvaita."}, {"s": "s4", "q": "Who brought the Bhakti movement from South India to North India, preached in Hindi/vernacular, and had disciples from all castes including Kabir, Ravidas, and Dhanna?", "o": ["Tulsidas", "Surdas", "Ramananda", "Ramanujacharya"], "a": 2, "e": "Swami Ramananda (14th–15th century, Varanasi) bridged southern Vaishnava Bhakti and northern Nirguna/Saguna Bhakti."}, {"s": "s4", "q": "Which great Nirguna Bhakti saint (weaver from Varanasi, contemporary of Sikandar Lodi) preached Hindu-Muslim unity and whose couplets ('Dohas') are compiled in the 'Bijak'?", "o": ["Kabir", "Surdas", "Tulsidas", "Namdev"], "a": 0, "e": "Kabir rejected idol worship, caste, and empty ritual; his verses are preserved in Bijak and also included in Guru Granth Sahib."}, {"s": "s4", "q": "Who founded Sikhism (born 1469 CE at Talwandi / Nankana Sahib), preached 'Ik Onkar' (One God), and started the community kitchen 'Langar'?", "o": ["Guru Gobind Singh", "Guru Nanak Dev", "Guru Angad", "Guru Arjan Dev"], "a": 1, "e": "Guru Nanak (1469–1539) was the 1st Sikh Guru; Guru Angad invented Gurmukhi script; Guru Arjan compiled Adi Granth; Guru Gobind Singh (10th) founded the Khalsa in 1699."}, {"s": "s4", "q": "Who authored 'Ramcharitmanas' in Awadhi during Emperor Akbar's reign?", "o": ["Mirabai", "Goswami Tulsidas", "Valmiki", "Surdas"], "a": 1, "e": "Tulsidas (1532–1623) composed Ramcharitmanas and Hanuman Chalisa; blind poet Surdas composed 'Sursagar' in Braj Bhasha."}, {"s": "s4", "q": "Which Rajput princess of Merta (married into Mewar) became the most famous Saguna Krishna-Bhakti poetess of Rajasthan?", "o": ["Akka Mahadevi", "Andal", "Mirabai", "Lal Ded"], "a": 2, "e": "Mirabai's devotional bhajans to Giridhar Gopal are sung across India; Akka Mahadevi was a 12th-century Virashaiva saint of Karnataka; Lal Ded was a Kashmiri Shaiva mystic."}, {"s": "s4", "q": "Who founded the 'Ekasarana Dharma' (Neo-Vaishnavite Bhakti movement) and introduced 'Sattriya' dance and 'Namghar' prayer halls in Assam?", "o": ["Madhavdeva", "Srimanta Sankardeva", "Sri Chaitanya", "Kabir"], "a": 1, "e": "Srimanta Sankardeva (1449–1568) transformed Assamese religion, music (Borgeet), drama (Ankiya Naat), and dance (Sattriya)."}, {"s": "s4", "q": "Which 12th-century reformer of Karnataka founded the 'Lingayat / Virashaiva' movement rejecting caste hierarchy and temple rituals?", "o": ["Basavanna (Basaveshwara)", "Purandara Dasa", "Madhvacharya", "Eknath"], "a": 0, "e": "Basavanna composed Kannada 'Vachanas' and established the Anubhava Mantapa (spiritual parliament) at Kalyana."}, {"s": "s4", "q": "The Maharashtra Bhakti tradition ('Varkari' movement centred on Vitthala of Pandharpur) is associated with which group of saints?", "o": ["Chaitanya and Chandidas", "Alvars and Nayanars", "Jnaneswar, Namdev, Eknath, and Tukaram", "Kabir, Nanak, and Dadu"], "a": 2, "e": "Sant Jnaneswar (Jnaneswari), Namdev, Eknath, Tukaram (Abhangas), and Samarth Ramdas (Shivaji's spiritual mentor, Dasbodh) shaped Maharashtra Dharma."}, {"s": "s4", "q": "Who established the Chishti Sufi order (Silsila) in India at Ajmer (Rajasthan) in the late 12th century?", "o": ["Nizamuddin Auliya", "Baba Farid", "Salim Chishti", "Khwaja Moinuddin Chishti ('Gharib Nawaz')"], "a": 3, "e": "Khwaja Moinuddin Chishti arrived in India c. 1192 and settled at Ajmer, emphasizing love, tolerance, and Sama (devotional music)."}, {"s": "s4", "q": "Which celebrated Chishti Sufi saint of Delhi ('Mahbub-i-Ilahi' — Beloved of God) famously told Sultan Ghiyasuddin Tughlaq 'Hanooz Dilli Door Ast' (Delhi is still far away)?", "o": ["Shaikh Nizamuddin Auliya", "Nasiruddin Chiragh-i-Dehlavi", "Baba Farid", "Qutbuddin Bakhtiyar Kaki"], "a": 0, "e": "Nizamuddin Auliya (spiritual master of Amir Khusrau) lived through 7 Sultans and avoided royal courts."}, {"s": "s4", "q": "Which Chishti Sufi saint's Punjabi devotional verses are incorporated directly into the Sikh scripture 'Guru Granth Sahib'?", "o": ["Bahauddin Zakariya", "Baba Farid (Fariduddin Ganjshakar)", "Moinuddin Chishti", "Salim Chishti"], "a": 1, "e": "Baba Farid (1173–1266, Pakpattan) was the earliest major Punjabi poet and Nizamuddin Auliya's pir."}, {"s": "s4", "q": "Which Sufi order (founded in India by Bahauddin Zakariya at Multan) accepted royal grants, political office, and wealth — unlike the austere Chishtis?", "o": ["Naqshbandi Silsila", "Qadiri Silsila", "Chishti Silsila", "Suhrawardi Silsila"], "a": 3, "e": "Suhrawardi saints did not believe in poverty or avoiding the state; Bahauddin Zakariya was named 'Shaikh-ul-Islam' by Iltutmish."}, {"s": "s4", "q": "Which orthodox Sufi order (popularized in India by Khwaja Baqi Billah and Shaikh Ahmad Sirhindi) opposed Akbar's syncretic policies and rejected music (Sama)?", "o": ["Naqshbandi Silsila", "Shattari", "Qadiri", "Chishti"], "a": 0, "e": "Shaikh Ahmad Sirhindi ('Mujaddid Alf-i-Sani') led the conservative Naqshbandi order; Emperor Aurangzeb leaned toward it."}, {"s": "s4", "q": "Mughal Prince Dara Shikoh (and Princess Jahanara) was a devoted disciple of Mian Mir and Mullah Shah of which liberal Sufi order?", "o": ["Qadiri Silsila", "Suhrawardi", "Naqshbandi", "Firdausi"], "a": 0, "e": "Mian Mir (Qadiri Sufi saint of Lahore) is also traditionally remembered for laying the foundation stone of the Golden Temple (Harmandir Sahib) at Amritsar."}, {"s": "s4", "q": "In Sufi terminology, what do 'Khanqah' and 'Silsila' mean, respectively?", "o": ["Sufi hospice/monastery and spiritual chain/lineage of masters", "Poem and dance", "Tax and army", "Tomb and mosque"], "a": 0, "e": "Khanqah = Sufi hospice; Silsila = continuous spiritual chain; Pir/Murshid = master; Murid = disciple; Dargah = shrine/tomb; Urs = death anniversary."}, {"s": "s4", "q": "Emperor Akbar deeply revered which Chishti saint of Fatehpur Sikri, naming his son Prince Salim (Jahangir) after him?", "o": ["Gesu Daraz", "Nizamuddin Auliya", "Shaikh Salim Chishti", "Baba Farid"], "a": 2, "e": "Akbar built Fatehpur Sikri and a pure white marble tomb for Shaikh Salim Chishti."}, {"s": "s4", "q": "Who was the famous 15th-century Sufi saint of Gulbarga (Deccan) affectionately called 'Bandanawaz' (Benefactor of God's creatures)?", "o": ["Shah Jalal", "Nizamuddin Auliya", "Shaikh Burhanuddin Gharib", "Sayyid Muhammad Gesu Daraz"], "a": 3, "e": "Gesu Daraz settled in Gulbarga under Bahmani ruler Firoz Shah and authored early Dakani Urdu works."}, {"s": "s4", "q": "Who founded the 'Pushtimarg' (Path of Grace) and propounded 'Shuddhadvaita' (Pure Non-Dualism) centred on Krishna worship?", "o": ["Ramananda", "Chaitanya Mahaprabhu", "Madhvacharya", "Vallabhacharya"], "a": 3, "e": "Vallabhacharya (1479–1531) founded Pushtimarg and taught the Ashtachhap poets (including Surdas)."}, {"s": "s5", "q": "Who founded the Mughal Empire in India in 1526 CE using Ottoman-style artillery and the 'Tulughma' flanking tactic at the First Battle of Panipat?", "o": ["Zahir-ud-din Muhammad Babur", "Humayun", "Akbar", "Sher Shah"], "a": 0, "e": "Babur (descended from Timur on father's side and Genghis Khan on mother's) won 4 major battles: Panipat (1526), Khanwa (1527), Chanderi (1528), and Ghaghra (1529)."}, {"s": "s5", "q": "Which Mughal emperor lost his empire to Sher Shah Suri in 1540, spent 15 years in exile in Persia, recaptured Delhi in 1555, and died in 1556 after tumbling down the stairs of his library ('Sher Mandal')?", "o": ["Shah Jahan", "Jahangir", "Humayun", "Babur"], "a": 2, "e": "Historian Stanley Lane-Poole famously remarked that 'Humayun tumbled through life and tumbled out of it.'"}, {"s": "s5", "q": "Who was Emperor Akbar's loyal regent ('Khan-i-Khanan') who guided the young emperor to victory at the Second Battle of Panipat (1556) against Hemu?", "o": ["Bairam Khan", "Todar Mal", "Raja Man Singh", "Abul Fazl"], "a": 0, "e": "Bairam Khan served as Akbar's Wakil (regent) from 1556 to 1560 until Akbar assumed full personal control."}, {"s": "s5", "q": "Which revenue minister of Akbar perfected the 'Zabt' / 'Dahsala' (10-year average crop assessment) land revenue system in 1580?", "o": ["Raja Todar Mal", "Faizi", "Birbal", "Raja Bhagwan Das"], "a": 0, "e": "Raja Todar Mal (earlier trained under Sher Shah Suri) classified land into Polaj, Parauti, Chachar, and Banjar and fixed state demand at 1/3rd of average produce."}, {"s": "s5", "q": "In Emperor Akbar's 'Mansabdari' system (introduced 1571), what did the dual ranks 'Zat' and 'Sawar' signify?", "o": ["Age and caste", "Zat = personal rank/salary; Sawar = number of cavalrymen (horsemen) to maintain", "Land area and tax", "Infantry and navy"], "a": 1, "e": "Mansabdari combined civil and military bureaucracy; Jahangir later added 'Du-Aspa Sih-Aspa', and Shah Jahan introduced the 'Month-Scale'."}, {"s": "s5", "q": "In 1575, Akbar built the 'Ibadat Khana' (House of Worship) at Fatehpur Sikri for interfaith debates, and in 1582 he promulgated which syncretic ethical code ('Sulh-i-Kul' — universal peace)?", "o": ["Zabt", "Chauth", "Din-i-Ilahi (Tauhid-i-Ilahi)", "Jharokha"], "a": 2, "e": "Din-i-Ilahi had ~18–19 followers (Raja Birbal was the only prominent Hindu member); Akbar abolished Pilgrimage Tax (1563) and Jizya (1564)."}, {"s": "s5", "q": "Which Mughal Emperor's reign (1605–1627) is celebrated as the 'Golden Age of Mughal Painting' (featuring masters Ustad Mansur and Abul Hasan) and famous for his 'Chain of Justice' (Zanjir-i-Adl)?", "o": ["Akbar", "Jahangir (Salim)", "Shah Jahan", "Aurangzeb"], "a": 1, "e": "Jahangir installed a 60-bell golden Chain of Justice at Agra Fort and was a connoisseur of naturalist painting; he also executed the 5th Sikh Guru, Guru Arjan Dev (1606)."}, {"s": "s5", "q": "Who was the powerful Mughal Empress (real name Mehrunnisa) who virtually co-ruled the empire alongside Jahangir, issued coins in her own name, and led the 'Junta' faction?", "o": ["Jahanara", "Hamida Banu Begum", "Nur Jahan", "Mumtaz Mahal"], "a": 2, "e": "Nur Jahan married Jahangir in 1611 and built the marble Tomb of Itimad-ud-Daulah (her father) in Agra, pioneering Pietra Dura inlay."}, {"s": "s5", "q": "Which Mughal Emperor's reign (1628–1658) is acclaimed as the 'Golden Age of Mughal Architecture' (Taj Mahal, Red Fort Delhi, Jama Masjid, Peacock Throne)?", "o": ["Jahangir", "Shah Jahan (Khurram)", "Aurangzeb", "Akbar"], "a": 1, "e": "Shah Jahan shifted the Mughal capital from Agra to Shahjahanabad (Old Delhi) in 1638–48 and was imprisoned at Agra Fort by Aurangzeb (1658–66)."}, {"s": "s5", "q": "Which Mughal Emperor assumed the title 'Alamgir' (World Conqueror), was nicknamed 'Zinda Pir' (Living Saint) for his austere personal lifestyle, and reimposed Jizya in 1679?", "o": ["Farrukhsiyar", "Aurangzeb (r. 1658–1707)", "Bahadur Shah I", "Shah Jahan"], "a": 1, "e": "Aurangzeb banned court music, Jharokha Darshan, and Nauroz, executed the 9th Sikh Guru Tegh Bahadur (1675), and expanded the empire to its largest territorial extent (including Bijapur 1686 & Golconda 1687)."}, {"s": "s5", "q": "Which scholarly elder son of Shah Jahan translated 52 Upanishads into Persian under the title 'Sirr-i-Akbar' and wrote 'Majma-ul-Bahrain' (Mingling of the Two Oceans)?", "o": ["Dara Shikoh", "Murad Bakhsh", "Aurangzeb", "Shah Shuja"], "a": 0, "e": "Dara Shikoh was defeated by Aurangzeb at Samugarh (1658) and Deorai (1659) and executed in 1659."}, {"s": "s5", "q": "Who was the legendary court musician among Akbar's Navaratnas (born Ramtanu Pandey in Gwalior), credited with creating Raga Miyan ki Todi and Raga Darbari Kanada?", "o": ["Miyan Tansen", "Baiju Bawra", "Amir Khusrau", "Birbal"], "a": 0, "e": "Akbar honoured Tansen with the title 'Miyan'; his tomb stands in Gwalior beside his Sufi mentor Muhammad Ghaus."}, {"s": "s5", "q": "What was the real name of Akbar's witty courtier Raja Birbal?", "o": ["Mahesh Das", "Todar Mal", "Ramtanu Pandey", "Man Singh"], "a": 0, "e": "Mahesh Das ('Kavi Priya' / Raja Birbal) died in 1586 fighting the Yusufzai tribes in the Swat valley."}, {"s": "s5", "q": "Who led the Mughal army against Ahoms in Assam (capturing Garhgaon, 1662) and served as Aurangzeb's Governor of Bengal (shifting capital back to Dhaka)?", "o": ["Raja Man Singh", "Shaista Khan", "Murshid Quli Khan", "Mir Jumla"], "a": 3, "e": "Mir Jumla (1660–63) led the Assam campaign; Shaista Khan (Aurangzeb's maternal uncle, 1664–88) conquered Chittagong (1666) and brought legendary rice abundance to Bengal."}, {"s": "s5", "q": "Under which Mughal Emperor did the 1739 invasion of Persian ruler Nadir Shah occur (Battle of Karnal), resulting in the looting of the Peacock Throne and Koh-i-Noor diamond?", "o": ["Muhammad Shah ('Rangeela')", "Bahadur Shah II", "Aurangzeb", "Shah Alam II"], "a": 0, "e": "Nadir Shah defeated Muhammad Shah at Karnal (1739) and sacked Delhi."}, {"s": "s5", "q": "Who was the LAST Mughal Emperor, proclaimed symbolic leader of the 1857 Revolt and exiled by the British to Rangoon (Burma)?", "o": ["Bahadur Shah II (Zafar)", "Akbar II", "Jahandar Shah", "Shah Alam II"], "a": 0, "e": "Bahadur Shah Zafar (r. 1837–1857), an accomplished Urdu poet, died in exile in Rangoon in 1862."}, {"s": "s5", "q": "In Mughal administration, what were the roles of 'Mir Bakshi' and 'Diwan-i-Ala' (Wazir), respectively?", "o": ["Head of Military/Mansabdari administration and Head of Revenue/Finance", "Foreign Envoy and Spy", "Royal Kitchen and Mint", "Chief Judge and Police"], "a": 0, "e": "Mir Bakshi managed military salaries and Mansabs; Diwan managed finance; Sadr-us-Sudur handled religious grants; Mir Saman managed imperial workshops (Karkhanas)."}, {"s": "s5", "q": "Which Mughal Emperor abolished the 'Zabt' monopoly in Bengal and allowed the English East India Company to establish a factory at Surat (1613)?", "o": ["Jahangir", "Shah Jahan", "Aurangzeb", "Akbar"], "a": 0, "e": "Jahangir issued the 1613 Farman permitting the first permanent English factory at Surat (after British victory over the Portuguese at Swally in 1612)."}, {"s": "s5", "q": "In which year did Emperor Akbar conquer Bengal (defeating Afghan ruler Daud Khan Karrani at Tukaroi, 1575, and Rajmahal, 1576), making Bengal a Mughal Suba?", "o": ["1658", "1556", "1605", "1576"], "a": 3, "e": "The Battle of Rajmahal (July 1576) ended the Karrani Afghan Sultanate and formally annexed Bengal into the Mughal Empire."}, {"s": "s5", "q": "Which Mughal Emperor introduced the famous silver coin 'Rupiya' originally standardized by Sher Shah Suri, along with the gold 'Mohur' and copper 'Dam'?", "o": ["Farrukhsiyar", "Aurangzeb", "Akbar (standardized Mughal tri-metallic currency)", "Babur"], "a": 2, "e": "Akbar adopted Sher Shah's silver Rupiya (~178 grains) and gold Mohur, creating a uniform imperial currency system."}, {"s": "s6", "q": "Where was Chhatrapati Shivaji Maharaj born (1630 CE) and where was he formally crowned 'Chhatrapati' in June 1674?", "o": ["Born at Shivneri Fort; crowned at Raigad Fort", "Born at Raigad; crowned at Pune", "Born at Sinhagad; crowned at Purandar", "Born at Satara; crowned at Torna"], "a": 0, "e": "Shivaji (son of Shahaji Bhonsle and Jijabai) was born at Shivneri (1630) and crowned Chhatrapati at Raigad on 6 June 1674 by Gaga Bhatt."}, {"s": "s6", "q": "Shivaji's council of eight ministers was called the 'Ashtapradhan'. Who was the 'Peshwa' (Mukhya Pradhan) in this council?", "o": ["Commander-in-Chief", "Chief Justice", "Prime Minister (general administration & finance)", "Foreign Minister"], "a": 2, "e": "Ashtapradhan: Peshwa (PM), Amatya/Mazumdar (Finance), Sumant/Dabir (Foreign), Senapati/Sar-i-Naubat (Army), Sachiv (Correspondence), Mantri (Intelligence), Panditrao (Religion), Nyayadhish (Justice)."}, {"s": "s6", "q": "What were the two famous Maratha taxes 'Chauth' and 'Sardeshmukhi' levied on neighbouring territories?", "o": ["Chauth = 1/4th (25%) of land revenue (for protection from Maratha raids); Sardeshmukhi = additional 1/10th (10%)", "1/2 and 1/3", "1/5th and 1/20th", "Customs and salt tax"], "a": 0, "e": "Chauth (25%) and Sardeshmukhi (10%, claimed as hereditary chief headman) funded Maratha expansion across India."}, {"s": "s6", "q": "The Treaty of Purandar (June 1665) was signed between Shivaji and which Rajput general representing Emperor Aurangzeb?", "o": ["Jaswant Singh", "Mirza Raja Jai Singh I (of Amber)", "Shaista Khan", "Raja Man Singh"], "a": 1, "e": "Under the Treaty of Purandar (1665), Shivaji ceded 23 of his 35 forts to the Mughals and agreed to visit Aurangzeb's court at Agra (1666), from where he famously escaped in fruit baskets."}, {"s": "s6", "q": "Who became the first hereditary Peshwa (1713–1720) under Chhatrapati Shahu, transforming the Peshwa into the de facto head of the Maratha Empire?", "o": ["Madhavrao I", "Baji Rao I", "Balaji Vishwanath", "Balaji Baji Rao (Nana Saheb)"], "a": 2, "e": "Balaji Vishwanath (1713–20) secured Mughal imperial sanads for Chauth and Sardeshmukhi in the Deccan; his son Baji Rao I (1720–40) was undefeated in 40+ battles and preached 'Hindu Pad Padshahi'."}, {"s": "s6", "q": "Which Maratha Peshwa was in office during the catastrophic Third Battle of Panipat (14 January 1761) against Ahmad Shah Abdali?", "o": ["Balaji Baji Rao (Nana Saheb)", "Baji Rao II", "Madhavrao I", "Baji Rao I"], "a": 0, "e": "Sadashivrao Bhau and Vishwasrao led the Maratha army at Panipat (1761); Peshwa Balaji Baji Rao died of shock a few months later."}, {"s": "s6", "q": "Which treaty of 1802 signed by the last Peshwa Baji Rao II with Lord Wellesley forced the Marathas into the British Subsidiary Alliance and triggered the Second Anglo-Maratha War?", "o": ["Treaty of Bassein (31 December 1802)", "Treaty of Salbai (1782)", "Treaty of Purandar (1776)", "Treaty of Deogaon"], "a": 0, "e": "The Treaty of Bassein (1802) gave the British decisive leverage over the Maratha Confederacy; the Third Anglo-Maratha War (1817–18) abolished the Peshwaship completely."}, {"s": "s6", "q": "In what chronological order did the major European trading powers arrive in India?", "o": ["Dutch → Portuguese → English → French", "Portuguese → English → Dutch → French", "English → Portuguese → Dutch → French", "Portuguese → Dutch → English → Danes → French"], "a": 3, "e": "Portuguese (1498) → Dutch (1602/1605) → English (1600/1608) → Danes (1616/1620) → French (1664/1668)."}, {"s": "s6", "q": "Who was the first European to reach India by sea (landing at Calicut on 20 May 1498, welcomed by Zamorin)?", "o": ["Vasco da Gama", "Afonso de Albuquerque", "Pedro Alvares Cabral", "Christopher Columbus"], "a": 0, "e": "Vasco da Gama rounded the Cape of Good Hope guided by Gujarati/Arab navigator Abdul Majid and reached Kappad near Calicut in 1498."}, {"s": "s6", "q": "Which Portuguese Viceroy in India (1505–1509) introduced the 'Blue Water Policy' (Cartaze system — naval supremacy in the Indian Ocean rather than land forts)?", "o": ["Vasco da Gama", "Afonso de Albuquerque", "Francisco de Almeida", "Nino da Cunha"], "a": 2, "e": "Francisco de Almeida was the first Portuguese Viceroy; Albuquerque (2nd) captured Goa (1510); Nino da Cunha shifted the Portuguese capital from Cochin to Goa (1530)."}, {"s": "s6", "q": "Where did the Dutch East India Company (VOC, 1602) establish their first factory in India (1605) and their main Bengal headquarters?", "o": ["Surat and Calcutta", "Goa and Bandel", "Pondicherry and Chandernagore", "Masulipatnam (1605) and Chinsurah (Hooghly, WB)"], "a": 3, "e": "Bengal's European riverfront ('Little Europe on the Hooghly'): Portuguese = Bandel/Hooghly, Dutch = Chinsurah, Danes = Serampore, French = Chandernagore, British = Calcutta!"}, {"s": "s6", "q": "Who founded Calcutta in August 1690 by establishing an English factory at Sutanuti (later acquiring Zamindari of Sutanuti, Kalikata, and Govindapur in 1698)?", "o": ["Robert Clive", "Warren Hastings", "Job Charnock", "Gerald Aungier"], "a": 2, "e": "Job Charnock established the Sutanuti base in 1690 (Fort William built 1696–1700); Gerald Aungier is considered the founder of modern Bombay; Francis Day founded Madras (Fort St. George, 1639)."}, {"s": "s6", "q": "Where did the French East India Company (founded 1664 by Colbert under Louis XIV) establish their first factory in India (1668) and their main HQ (1674)?", "o": ["Surat (1668) and Pondicherry (1674, by Francois Martin)", "Bombay and Cochin", "Goa and Diu", "Calcutta and Madras"], "a": 0, "e": "Francois Caron set up the first French factory at Surat (1668); Francois Martin founded Pondicherry (1674); Chandernagore was their Bengal settlement."}, {"s": "s6", "q": "Which decisive battle during the Third Carnatic War (22 January 1760) saw British General Sir Eyre Coote defeat French General Count de Lally, ending French political ambitions in India?", "o": ["Battle of Plassey", "Battle of Wandiwash (Vandavasi, Tamil Nadu)", "Battle of Buxar", "Battle of Bedara"], "a": 1, "e": "Wandiwash (1760) settled the Anglo-French struggle in India; the Treaty of Paris (1763) restricted the French to unfortified trading posts like Pondicherry and Chandernagore."}, {"s": "s6", "q": "Which European power introduced the first printing press in India (at Goa in 1556) along with crops like tobacco, potato, tomato, chilli, and cashew?", "o": ["Portuguese", "British", "French", "Dutch"], "a": 0, "e": "The Portuguese brought the printing press (Goa, 1556) and New World crops (potato, tomato, chilli, tobacco, pineapple, papaya, cashew) to India."}, {"s": "s6", "q": "Who killed the Bijapur general Afzal Khan at Pratapgad Fort in 1659 using 'Wagh Nakh' (tiger claws)?", "o": ["Baji Rao I", "Chhatrapati Shivaji Maharaj", "Sambhaji", "Tanaji Malusare"], "a": 1, "e": "Shivaji outwitted Afzal Khan at Pratapgad (1659); Tanaji Malusare later died heroically recapturing Kondana (Sinhagad) Fort in 1670."}, {"s": "s6", "q": "Which Danish settlement on the Hooghly River in West Bengal became the celebrated hub of William Carey's Serampore Mission Press (1800) and Serampore College (1818)?", "o": ["Chandernagore", "Serampore (Frederiksnagore)", "Bandel", "Chinsurah"], "a": 1, "e": "The Danes protected Baptist missionaries William Carey, Joshua Marshman, and William Ward (the 'Serampore Trio') when the EIC restricted them in Calcutta."}, {"s": "s6", "q": "Who was the brilliant French Governor-General at Pondicherry (1742–1754) who first perfected the strategy of intervening in Indian dynastic politics using European-trained Sepoys?", "o": ["Joseph Francois Dupleix", "Francois Martin", "Count de Lally", "Bussy"], "a": 0, "e": "Dupleix dominated the First and early Second Carnatic Wars before Robert Clive's Siege of Arcot (1751) reversed French fortunes."}, {"s": "s6", "q": "Which treaty ended the First Anglo-Maratha War (1775–1782), giving the British 20 years of peace with the Marathas?", "o": ["Treaty of Mangalore", "Treaty of Salbai (1782)", "Treaty of Srirangapatna", "Treaty of Bassein"], "a": 1, "e": "Mahadji Scindia mediated the Treaty of Salbai (1782) during Warren Hastings's tenure."}, {"s": "s6", "q": "Which Mughal Emperor drove the Portuguese out of Hooghly in 1632 CE for piracy and slave trading?", "o": ["Jahangir", "Akbar", "Aurangzeb", "Shah Jahan (through Bengal Governor Qasim Khan)"], "a": 3, "e": "Shah Jahan ordered Bengal Subedar Qasim Khan to capture Hooghly from the Portuguese in 1632."}, {"s": "s7", "q": "Who fought the First (1191) and Second (1192) Battles of Tarain, and what was the outcome?", "o": ["Ghori won both", "Mahmud of Ghazni vs Jaipal", "Prithviraj Chauhan defeated Muhammad Ghori in 1191, but Muhammad Ghori defeated Prithviraj in 1192", "Prithviraj Chauhan won both"], "a": 2, "e": "The Second Battle of Tarain (1192) opened the Gangetic plains to Turkish conquest; Ghori then defeated Jaichand of Kannauj at Chandawar (1194)."}, {"s": "s7", "q": "In the Battle of Khanwa (16 March 1527), Babur defeated which formidable Rajput ruler of Mewar to consolidate Mughal rule in North India?", "o": ["Maharana Pratap", "Rana Sanga (Sangram Singh)", "Prithviraj Chauhan", "Medini Rai"], "a": 1, "e": "Babur declared Jihad, broke his wine cups, defeated Rana Sanga at Khanwa (1527), and assumed the title 'Ghazi'."}, {"s": "s7", "q": "In which two battles did Afghan leader Sher Shah Suri defeat Mughal Emperor Humayun to seize the throne of Delhi?", "o": ["Sirhind and Machhiwara", "Panipat (1526) and Khanwa (1527)", "Haldighati and Samugarh", "Battle of Chausa (1539) and Battle of Kannauj / Bilgram (1540)"], "a": 3, "e": "After Chausa (1539) and Kannauj (1540), Humayun fled India for 15 years until winning Machhiwara & Sirhind (1555)."}, {"s": "s7", "q": "Who fought the Second Battle of Panipat (5 November 1556)?", "o": ["Akbar (led by Bairam Khan) vs Hemu (Hemchandra Vikramaditya)", "Babur vs Ibrahim Lodi", "Humayun vs Sher Shah", "Marathas vs Ahmad Shah Abdali"], "a": 0, "e": "An arrow struck Hemu's eye when victory seemed near, securing Akbar's Mughal restoration."}, {"s": "s7", "q": "The famous Battle of Haldighati (18 June 1576) was fought between Maharana Pratap of Mewar and Akbar's Mughal army commanded by:", "o": ["Mirza Raja Jai Singh", "Shaista Khan", "Bairam Khan", "Raja Man Singh of Amber (and Asaf Khan)"], "a": 3, "e": "Maharana Pratap fought fiercely atop his loyal horse Chetak and continued guerrilla resistance until his death in 1597."}, {"s": "s7", "q": "The Battle of Samugarh (May 1658) decided the Mughal War of Succession in favour of:", "o": ["Shah Shuja", "Dara Shikoh", "Aurangzeb (and Murad Bakhsh) against Dara Shikoh", "Shah Jahan"], "a": 2, "e": "Aurangzeb won Dharmat (April 1658), Samugarh (May 1658), and Deorai (1659) to claim the Mughal throne."}, {"s": "s7", "q": "The Battle of Saraighat (1671, on the Brahmaputra River) saw Ahom general Lachit Borphukan decisively defeat the Mughal army led by:", "o": ["Mir Jumla", "Shaista Khan", "Ram Singh I (under Aurangzeb)", "Raja Man Singh"], "a": 2, "e": "Lachit Borphukan's naval victory at Saraighat (1671) preserved Assam's independence from Mughal rule; his birth anniversary (24 Nov) is Lachit Divas."}, {"s": "s7", "q": "In the Third Battle of Panipat (14 January 1761), Afghan invader Ahmad Shah Abdali (Durrani) defeated:", "o": ["The Sikhs", "The Maratha Confederacy (commanded by Sadashivrao Bhau)", "Mughals under Akbar", "The British"], "a": 1, "e": "Panipat III shattered Maratha imperial momentum, indirectly clearing the field for British East India Company expansion."}, {"s": "s7", "q": "Which Battle of 1757 laid the foundation of British political rule in Bengal, and which Battle of 1764 cemented British military supremacy over Bengal, Awadh, and the Mughal Emperor?", "o": ["Talikota (1565) and Panipat (1761)", "Wandiwash (1760) and Bedara (1759)", "Plassey (1757) and Buxar (1764)", "Seringapatam (1799) and Assaye (1803)"], "a": 2, "e": "Plassey (23 June 1757) was won via conspiracy; Buxar (22 Oct 1764) was a decisive military conquest leading to the 1765 Diwani grant."}, {"s": "s7", "q": "In which war and year was Tipu Sultan ('Tiger of Mysore') killed defending his capital Srirangapatna against Lord Wellesley's forces?", "o": ["Second Anglo-Mysore War (1784)", "Fourth Anglo-Mysore War (4 May 1799)", "First Anglo-Mysore War (1769)", "Third Anglo-Mysore War (1792)"], "a": 1, "e": "Haider Ali fought 1st & 2nd wars (died 1782); Tipu signed Treaty of Mangalore (1784) and Treaty of Srirangapatna (1792), and fell in the 4th War (1799)."}, {"s": "s7", "q": "Which decisive battle in the Second Anglo-Sikh War (February 1849 — 'Battle of the Guns') led to Lord Dalhousie's annexation of Punjab?", "o": ["Battle of Aliwal", "Battle of Chillianwala", "Battle of Gujrat (21 February 1849)", "Battle of Sobraon"], "a": 2, "e": "After the fierce draw at Chillianwala, British artillery prevailed at the Battle of Gujrat (1849), annexing Punjab and taking the Koh-i-Noor from young Maharaja Duleep Singh."}, {"s": "s7", "q": "The Battle of Tukaroi (1575) and Battle of Rajmahal (1576) were fought between the Mughals (Akbar) and which last Afghan dynasty of Bengal?", "o": ["Ilyas Shahi", "Karrani Dynasty (Daud Khan Karrani)", "Sur Dynasty", "Husain Shahi"], "a": 1, "e": "Daud Khan Karrani's defeat and death at Rajmahal (1576) ended the independent Bengal Sultanate."}, {"s": "s7", "q": "Which Battle of 1740 in Murshidabad brought Alivardi Khan to the throne of Bengal after defeating Sarfaraz Khan?", "o": ["Battle of Plassey", "Battle of Giria (10 April 1740)", "Battle of Udaynala", "Battle of Katwa"], "a": 1, "e": "Alivardi Khan defeated and killed Sarfaraz Khan at Giria (1740) to become Nawab of Bengal."}, {"s": "s7", "q": "Which battle of 1739 between Persian invader Nadir Shah and Mughal Emperor Muhammad Shah lasted barely three hours and exposed Mughal military collapse?", "o": ["Battle of Panipat", "Battle of Karnal (24 February 1739)", "Battle of Buxar", "Battle of Bhopal"], "a": 1, "e": "At Karnal (Haryana), Nadir Shah crushed the Mughal army and marched into Delhi."}, {"s": "s7", "q": "The Battle of Assaye (23 September 1803), later called by Arthur Wellesley (Duke of Wellington) his finest military victory, was fought during which war?", "o": ["First Anglo-Maratha War", "Fourth Anglo-Mysore War", "First Anglo-Sikh War", "Second Anglo-Maratha War (against Scindia & Bhonsle)"], "a": 3, "e": "Arthur Wellesley defeated the combined Maratha forces of Daulat Rao Scindia and Raghoji Bhonsle at Assaye (Maharashtra)."}, {"s": "s7", "q": "The Battle of Chanderi (1528) and Battle of Ghaghra (1529) were Babur's final two victories in India against, respectively:", "o": ["Sher Shah and Ibrahim Lodi", "Rana Sanga and Hemu", "Medini Rai (Malwa Rajputs) and Mahmud Lodi (Eastern Afghans + Nusrat Shah of Bengal)", "Marathas and Sikhs"], "a": 2, "e": "Mnemonic for Babur's 4 battles: Pa-Kha-Cha-Gha (Panipat 1526, Khanwa 1527, Chanderi 1528, Ghaghra 1529)."}, {"s": "s7", "q": "The Battle of Colachel (1741) is historic as one of the earliest victories of an Asian kingdom over a European naval power, when Travancore King Marthanda Varma defeated the:", "o": ["Portuguese", "French", "British", "Dutch East India Company"], "a": 3, "e": "Marthanda Varma's victory at Colachel (Tamil Nadu) broke Dutch colonial ambitions on the Malabar Coast."}, {"s": "s7", "q": "The Battle of Shakar Kheda (1724) enabled which Mughal nobleman to establish the independent state of Hyderabad (Asaf Jahi Dynasty)?", "o": ["Murshid Quli Khan", "Shuja-ud-Daulah", "Saadat Khan", "Nizam-ul-Mulk Asaf Jah I (Chin Qilich Khan)"], "a": 3, "e": "Nizam-ul-Mulk defeated Mughal governor Mubariz Khan at Shakar Kheda (1724), founding Hyderabad State."}, {"s": "s7", "q": "The Battle of Dharmat (1658) and Battle of Khajwa (1659) were part of which major conflict?", "o": ["Anglo-French Carnatic Wars", "Mughal War of Succession among Shah Jahan's four sons", "Revolt of 1857", "Maratha–Nizam Wars"], "a": 1, "e": "Aurangzeb defeated Jaswant Singh at Dharmat and Shah Shuja (Governor of Bengal) at Khajwa (1659)."}, {"s": "s7", "q": "In which 1751 siege did young Robert Clive famously hold out for 53 days with a tiny garrison, turning the tide of the Second Carnatic War in Britain's favour?", "o": ["Siege of Pondicherry", "Siege of Calcutta", "Siege of Arcot", "Siege of Srirangapatna"], "a": 2, "e": "Clive's daring capture and defence of Arcot (1751) shattered French prestige under Dupleix."}, {"s": "s8", "q": "Who was the chief architect of the Taj Mahal (built by Shah Jahan in Agra, 1632–1653, UNESCO site)?", "o": ["Ustad Ahmad Lahori", "Ustad Isa only", "Mirak Mirza Ghiyas", "Abul Fazl"], "a": 0, "e": "Ustad Ahmad Lahori was the chief architect of both the Taj Mahal and the Red Fort (Delhi); Mirak Mirza Ghiyas designed Humayun's Tomb."}, {"s": "s8", "q": "Which Mughal monument in Delhi (commissioned by Bega Begum / Haji Begum in 1569–70) is the first great garden-tomb ('Charbagh') in India and the architectural precursor to the Taj Mahal?", "o": ["Akbar's Tomb at Sikandra", "Red Fort", "Safdarjung's Tomb", "Humayun's Tomb"], "a": 3, "e": "Humayun's Tomb (UNESCO site) introduced the Persian Charbagh garden and double dome in red sandstone and white marble."}, {"s": "s8", "q": "Emperor Akbar built the towering 'Buland Darwaza' (54 m high, world's highest gateway) at Fatehpur Sikri in 1575–1601 to commemorate his conquest of:", "o": ["Bengal", "Gujarat", "Kabul", "Deccan"], "a": 1, "e": "Fatehpur Sikri (UNESCO site) also houses Panch Mahal, Diwan-i-Khas, Ibadat Khana, Jodha Bai's Palace, and Shaikh Salim Chishti's marble tomb."}, {"s": "s8", "q": "Which Agra mausoleum built by Empress Nur Jahan (1622–1628) was the FIRST Mughal structure made entirely of white marble with extensive 'Pietra Dura' semi-precious stone inlay ('Baby Taj')?", "o": ["Taj Mahal", "Bibi Ka Maqbara", "Akbar's Tomb", "Tomb of Itimad-ud-Daulah"], "a": 3, "e": "Itimad-ud-Daulah's Tomb (Nur Jahan's father Mirza Ghiyas Beg) marked the transition from Akbar's red sandstone to Shah Jahan's white marble."}, {"s": "s8", "q": "Where is 'Bibi Ka Maqbara' (built in 1660 by Aurangzeb / Prince Azam Shah for Dilras Banu Begum, often called the 'Taj of the Deccan') located?", "o": ["Hyderabad", "Aurangabad (Chhatrapati Sambhajinagar, Maharashtra)", "Agra", "Bijapur"], "a": 1, "e": "Bibi Ka Maqbara in Aurangabad was modelled closely on the Taj Mahal; Aurangzeb also built the Moti Masjid inside Delhi's Red Fort and Badshahi Mosque in Lahore."}, {"s": "s8", "q": "In which language did Babur write his famous autobiography 'Baburnama' (Tuzuk-i-Baburi), and who translated it into Persian under Akbar?", "o": ["Persian; Abul Fazl", "Chagatai Turki; Abdur Rahim Khan-i-Khanan", "Arabic; Faizi", "Urdu; Badauni"], "a": 1, "e": "Babur wrote Tuzuk-i-Baburi in Chagatai Turkish; Abdur Rahim Khan-i-Khanan translated it into Persian."}, {"s": "s8", "q": "Who authored 'Humayun-nama', the vivid eyewitness biography of Emperor Humayun?", "o": ["Gulbadan Begum (Humayun's sister)", "Jauhar Aftabchi", "Nizamuddin Ahmad", "Abul Fazl"], "a": 0, "e": "Princess Gulbadan Begum (Babur's daughter) wrote Humayun-nama at Emperor Akbar's request."}, {"s": "s8", "q": "Who authored 'Akbarnama' and its third volume 'Ain-i-Akbari' (detailed statistical and administrative gazetteer of Akbar's empire)?", "o": ["Faizi", "Tansen", "Abul Fazl", "Abdul Qadir Badauni"], "a": 2, "e": "Abul Fazl (Akbar's court historian, assassinated by Bir Singh Bundela at Prince Salim's instigation in 1602) wrote Akbarnama and Ain-i-Akbari."}, {"s": "s8", "q": "Which critical contemporary historian of Akbar's court secretly wrote 'Muntakhab-ut-Tawarikh' criticizing Akbar's liberal religious policies?", "o": ["Abul Fazl", "Abdul Hamid Lahori", "Nizamuddin Ahmad", "Abdul Qadir Badauni"], "a": 3, "e": "Badauni also translated the Ramayana and Mahabharata (Razmnama) into Persian at Akbar's translation bureau (Maktab Khana)."}, {"s": "s8", "q": "Which Mughal Emperor wrote his own autobiography 'Tuzuk-i-Jahangiri' in Persian?", "o": ["Jahangir", "Aurangzeb", "Akbar", "Shah Jahan"], "a": 0, "e": "Only TWO Mughal Emperors wrote their own autobiographies: Babur (Turki) and Jahangir (Persian)."}, {"s": "s8", "q": "Who authored 'Padshahnama' (Badshahnama), the official illustrated court chronicle of Emperor Shah Jahan?", "o": ["Abdul Hamid Lahori", "Khafi Khan", "Inayat Khan", "Abul Fazl"], "a": 0, "e": "Abdul Hamid Lahori wrote Padshahnama; Inayat Khan wrote Shahjahannama; Khafi Khan wrote Muntakhab-ul-Lubab (Aurangzeb's reign)."}, {"s": "s8", "q": "Who wrote the monumental Persian translation of the Mahabharata commissioned by Akbar, titled 'Razmnama' (Book of Wars)?", "o": ["Amir Khusrau", "Badauni, Naqib Khan, and Faizi (team led under Akbar)", "Abul Fazl alone", "Dara Shikoh"], "a": 1, "e": "Akbar's Maktab Khana translated Mahabharata as 'Razmnama', Lilavati (by Faizi), and Atharvaveda into Persian."}, {"s": "s8", "q": "Where are the tombs of Babur and Jahangir located, respectively?", "o": ["Sikandra and Aurangabad", "Delhi and Agra", "Kabul (Afghanistan) and Shahdara / Lahore (Pakistan)", "Lahore and Delhi"], "a": 2, "e": "Mughal tombs: Babur = Kabul; Humayun = Delhi; Akbar = Sikandra (Agra); Jahangir = Shahdara (Lahore); Shah Jahan = Taj Mahal (Agra); Aurangzeb = Khuldabad (Aurangabad)."}, {"s": "s8", "q": "Who built the 'Moti Masjid' (Pearl Mosque) inside Agra Fort vs. the 'Moti Masjid' inside Delhi's Red Fort?", "o": ["Both by Akbar", "Both by Shah Jahan", "Agra Fort Moti Masjid by Shah Jahan; Delhi Red Fort Moti Masjid by Aurangzeb", "Agra by Akbar; Delhi by Shah Jahan"], "a": 2, "e": "A classic WBPSC trap: Agra's Moti Masjid was built by Shah Jahan, while Delhi Red Fort's Moti Masjid was built by Aurangzeb!"}, {"s": "s8", "q": "What is the name of the famous Persian historical chronicle of Kashmir authored in Sanskrit in 1148 CE by Kalhana (later translated into Persian under Zain-ul-Abidin and Akbar)?", "o": ["Prithviraj Raso", "Rajatarangini", "Tarikh-i-Sher Shahi", "Tabaqat-i-Akbari"], "a": 1, "e": "Kalhana's 'Rajatarangini' (River of Kings) is regarded as India's first true chronological history; Chand Bardai wrote 'Prithviraj Raso'."}, {"s": "s8", "q": "Who authored 'Tarikh-i-Sher Shahi' (the primary biography and administrative record of Sher Shah Suri) on Akbar's orders?", "o": ["Abul Fazl", "Abbas Khan Sarwani", "Ziauddin Barani", "Minhaj-us-Siraj"], "a": 1, "e": "Abbas Khan Sarwani documented Sher Shah's revenue, currency, and Grand Trunk Road reforms."}, {"s": "s8", "q": "Where is Sher Shah Suri's magnificent octagonal red-sandstone mausoleum standing in the middle of an artificial lake located?", "o": ["Gaur", "Agra", "Jaunpur", "Sasaram (Bihar)"], "a": 3, "e": "Sher Shah's tomb at Sasaram (Bihar) is a masterpiece of Indo-Afghan architecture."}, {"s": "s8", "q": "Who authored the famous 16th-century Awadhi Sufi romance epic 'Padmavat' (1540) during Sher Shah Suri's reign?", "o": ["Malik Muhammad Jayasi", "Kabir", "Tulsidas", "Amir Khusrau"], "a": 0, "e": "Malik Muhammad Jayasi composed Padmavat in Awadhi in 1540 CE."}, {"s": "s8", "q": "Who compiled 'Fatwa-i-Alamgiri', the comprehensive digest of Islamic Hanafi jurisprudence commissioned during the Mughal era?", "o": ["Akbar", "Shah Jahan", "Aurangzeb (compiled by a board of scholars led by Shaikh Nizam)", "Firoz Shah Tughlaq"], "a": 2, "e": "Fatwa-i-Alamgiri was the largest legal code compiled in Mughal India during Aurangzeb's reign."}, {"s": "s8", "q": "Which decorative architectural technique — inlaying cut semi-precious stones (lapis lazuli, jasper, jade) into white marble in floral patterns — reached perfection in the Taj Mahal?", "o": ["Relief carving", "Fresco", "Terracotta", "Pietra Dura (Parchin Kari)"], "a": 3, "e": "Pietra Dura (Parchin Kari) became the signature decorative hallmark of Shah Jahan's white marble masterpieces."}];
+
+  const STORAGE_KEY = "wbpsc_block6_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
