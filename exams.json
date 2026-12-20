@@ -4,98 +4,339 @@
       "id": "wb-clerkship",
       "title": "WB Clerkship",
       "subtitle": "Study Hub & Resources",
-      "resources": [
-        { "title": "Synonym & Antonyms", "url": "exams/wb-clerkship/Synonyms_Antonyms.html", "type": "html" },
-        { "title": "Articles & Prepositions", "url": "exams/wb-clerkship/Articles_Prepositions.html", "type": "html" },
-        { "title": "GK / GS (BOOK)", "url": "exams/wb-clerkship/GK%20%26%20GS.html", "type": "html" },
-        { "title": "Current Affairs", "url": "exams/wb-clerkship/Current%20Affairs.html", "type": "html" },
-        { "title": "Subject Wise Revision", "url": "exams/wb-clerkship/SubjectWiseRevision.html", "type": "html" },
-        { "title": "Daily Mock", "url": "exams/wb-clerkship/dmock.html", "type": "html" },
-        { "title": "Quiz", "url": "exams/wb-clerkship/Quiz.html", "type": "html" },
-        { "title": "Subject Wise Test", "url": "exams/wb-clerkship/SubjectWiseTest.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "Articles & Prepositions",
+              "url": "exams/wb-clerkship/Articles_Prepositions.html",
+              "type": "html"
+            },
+            {
+              "title": "Synonym & Antonyms",
+              "url": "exams/wb-clerkship/Synonyms_Antonyms.html",
+              "type": "html"
+            },
+            {
+              "title": "Subject Wise Revision",
+              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
+              "type": "html"
+            },
+            {
+              "title": "GK / GS (BOOK)",
+              "url": "exams/wb-clerkship/GK%20%26%20GS.html",
+              "type": "html"
+            },
+            {
+              "title": "Current Affairs",
+              "url": "exams/wb-clerkship/Current%20Affairs.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Daily Mock",
+              "url": "exams/wb-clerkship/dmock.html",
+              "type": "html"
+            },
+            {
+              "title": "Quiz",
+              "url": "exams/wb-clerkship/Quiz.html",
+              "type": "html"
+            },
+            {
+              "title": "Subject Wise Test",
+              "url": "exams/wb-clerkship/SubjectWiseTest.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "wb-panchayet",
       "title": "WB Panchayet",
       "subtitle": "WB Panchayet Exam Prep",
-      "resources": [
-        { "title": "Mock", "url": "exams/wb-panchayet/mock.html", "type": "html" },
-        { "title": "English", "url": "exams/wb-panchayet/english.html", "type": "html" },
-        { "title": "Quant", "url": "exams/wb-panchayet/quant.html", "type": "html" },
-        { "title": "Bengali", "url": "exams/wb-panchayet/bengali.html", "type": "html" },
-        { "title": "GK / GS", "url": "exams/wb-panchayet/gk_gs.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English",
+              "url": "exams/wb-panchayet/english.html",
+              "type": "html"
+            },
+            {
+              "title": "Quant",
+              "url": "exams/wb-panchayet/quant.html",
+              "type": "html"
+            },
+            {
+              "title": "Bengali",
+              "url": "exams/wb-panchayet/bengali.html",
+              "type": "html"
+            },
+            {
+              "title": "GK / GS",
+              "url": "exams/wb-panchayet/gk_gs.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Mock",
+              "url": "exams/wb-panchayet/mock.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "ibps-so-it",
       "title": "IBPS SO IT",
       "subtitle": "IBPS SO IT Officer Prep",
-      "resources": [
-        { "title": "IT 30", "url": "exams/ibps-so-it/IBPS_SO_IT.HTML", "type": "html" },
-        { "title": "IT BOOK", "url": "exams/ibps-so-it/BOOK_SO_IT.html", "type": "html" },
-        { "title": "English 30", "url": "exams/ibps-so-it/English_Mock.html", "type": "html" },
-        { "title": "English Hard Quiz", "url": "exams/ibps-so-it/english_hard_quiz.html", "type": "html" },
-        { "title": "Mock By Claude", "url": "exams/ibps-so-it/IBPS_SO_IT_Claude.html", "type": "html" },
-        { "title": "Mock By ChatGPT", "url": "exams/ibps-so-it/IBPS_SO_IT_ChatGPT.html", "type": "html" },
-        { "title": "Mock Essay", "url": "exams/ibps-so-it/Essay.pdf", "type": "pdf" },
-        { "title": "Mock Essay 1", "url": "exams/ibps-so-it/Essay1.pdf", "type": "pdf" },
-        { "title": "IT YT", "url": "https://www.youtube.com/feed/playlists", "type": "external" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "IT BOOK",
+              "url": "exams/ibps-so-it/BOOK_SO_IT.html",
+              "type": "html"
+            },
+            {
+              "title": "Mock Essay",
+              "url": "exams/ibps-so-it/Essay.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Mock Essay 1",
+              "url": "exams/ibps-so-it/Essay1.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "IT YT",
+              "url": "https://www.youtube.com/feed/playlists",
+              "type": "external"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "IT 30",
+              "url": "exams/ibps-so-it/IBPS_SO_IT.HTML",
+              "type": "html"
+            },
+            {
+              "title": "English 30",
+              "url": "exams/ibps-so-it/English_Mock.html",
+              "type": "html"
+            },
+            {
+              "title": "English Hard Quiz",
+              "url": "exams/ibps-so-it/english_hard_quiz.html",
+              "type": "html"
+            },
+            {
+              "title": "Mock By Claude",
+              "url": "exams/ibps-so-it/IBPS_SO_IT_Claude.html",
+              "type": "html"
+            },
+            {
+              "title": "Mock By ChatGPT",
+              "url": "exams/ibps-so-it/IBPS_SO_IT_ChatGPT.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "icar-it",
       "title": "ICAR IT",
       "subtitle": "ICAR IT Officer Prep",
-      "resources": [
-        { "title": "Mock", "url": "exams/icar-it/mock.html", "type": "html" },
-        { "title": "English", "url": "exams/icar-it/english.html", "type": "html" },
-        { "title": "Quant", "url": "exams/icar-it/quant.html", "type": "html" },
-        { "title": "GK / GS", "url": "exams/icar-it/gk_gs.html", "type": "html" },
-        { "title": "General Agriculture", "url": "exams/icar-it/general_agriculture.html", "type": "html" },
-        { "title": "PK-IT", "url": "exams/icar-it/pk_it.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English",
+              "url": "exams/icar-it/english.html",
+              "type": "html"
+            },
+            {
+              "title": "Quant",
+              "url": "exams/icar-it/quant.html",
+              "type": "html"
+            },
+            {
+              "title": "GK / GS",
+              "url": "exams/icar-it/gk_gs.html",
+              "type": "html"
+            },
+            {
+              "title": "General Agriculture",
+              "url": "exams/icar-it/general_agriculture.html",
+              "type": "html"
+            },
+            {
+              "title": "PK-IT",
+              "url": "exams/icar-it/pk_it.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Mock",
+              "url": "exams/icar-it/mock.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bank-po",
       "title": "BANK PO",
       "subtitle": "Bank PO Exam Prep",
-      "resources": [
-        { "title": "Mock", "url": "exams/bank-po/mock.html", "type": "html" },
-        { "title": "English", "url": "exams/bank-po/english.html", "type": "html" },
-        { "title": "Quant", "url": "exams/bank-po/quant.html", "type": "html" },
-        { "title": "Reasoning", "url": "exams/bank-po/reasoning.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English",
+              "url": "exams/bank-po/english.html",
+              "type": "html"
+            },
+            {
+              "title": "Quant",
+              "url": "exams/bank-po/quant.html",
+              "type": "html"
+            },
+            {
+              "title": "Reasoning",
+              "url": "exams/bank-po/reasoning.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Mock",
+              "url": "exams/bank-po/mock.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bank-clerk",
       "title": "BANK CLERK",
       "subtitle": "Bank Clerk Exam Prep",
-      "resources": [
-        { "title": "Mock", "url": "exams/bank-clerk/mock.html", "type": "html" },
-        { "title": "English", "url": "exams/bank-clerk/english.html", "type": "html" },
-        { "title": "Quant", "url": "exams/bank-clerk/quant.html", "type": "html" },
-        { "title": "Reasoning", "url": "exams/bank-clerk/reasoning.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English",
+              "url": "exams/bank-clerk/english.html",
+              "type": "html"
+            },
+            {
+              "title": "Quant",
+              "url": "exams/bank-clerk/quant.html",
+              "type": "html"
+            },
+            {
+              "title": "Reasoning",
+              "url": "exams/bank-clerk/reasoning.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Mock",
+              "url": "exams/bank-clerk/mock.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "tcs-nqt",
       "title": "TCS NQT",
       "subtitle": "TCS NQT Placement Prep",
-      "resources": [
-        { "title": "Mock", "url": "exams/tcs-nqt/mock.html", "type": "html" },
-        { "title": "English", "url": "exams/tcs-nqt/english.html", "type": "html" },
-        { "title": "Quant", "url": "exams/tcs-nqt/quant.html", "type": "html" },
-        { "title": "Reasoning", "url": "exams/tcs-nqt/reasoning.html", "type": "html" },
-        { "title": "Coding", "url": "exams/tcs-nqt/coding.html", "type": "html" }
-      ],
-      "routine": []
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English",
+              "url": "exams/tcs-nqt/english.html",
+              "type": "html"
+            },
+            {
+              "title": "Quant",
+              "url": "exams/tcs-nqt/quant.html",
+              "type": "html"
+            },
+            {
+              "title": "Reasoning",
+              "url": "exams/tcs-nqt/reasoning.html",
+              "type": "html"
+            },
+            {
+              "title": "Coding",
+              "url": "exams/tcs-nqt/coding.html",
+              "type": "html"
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+            {
+              "title": "Mock",
+              "url": "exams/tcs-nqt/mock.html",
+              "type": "html"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
