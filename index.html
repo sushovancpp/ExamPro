@@ -304,14 +304,14 @@ body {
 .tabs i {
   position: absolute;
   top: 3.5px; bottom: 3.5px; left: 3.5px;
-  width: calc(50% - 3.5px);
+  width: calc((100% - 7px) / var(--n, 2));
   background: linear-gradient(180deg, rgba(72, 72, 74, 0.9), rgba(54, 54, 56, 0.9));
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10.5px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: transform 0.42s var(--bounce);
 }
-.tabs.b i { transform: translateX(100%); }
+.tabs i { transform: translateX(calc(var(--i, 0) * 100%)); }
 .tabs button {
   flex: 1;
   position: relative;
@@ -551,14 +551,14 @@ function bindCardGlow(root) {
 function setPageTab(pageEl, tabKey) {
   const tb = pageEl.querySelector('.tabs');
   if (!tb) return;
-  tb.classList.toggle('b', tabKey === 'b');
+  tb.style.setProperty('--i', tabKey);
   tb.querySelectorAll('button').forEach(btn => {
-    const on = btn.dataset.t === tabKey;
+    const on = btn.dataset.t === String(tabKey);
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-selected', on);
   });
   pageEl.querySelectorAll('.pane').forEach(pane => {
-    const on = pane.dataset.pane === tabKey;
+    const on = pane.dataset.pane === String(tabKey);
     pane.classList.toggle('on', on);
     if (on) {
       pane.querySelectorAll('.c, .pane > .r, .pane > .grp').forEach((el, i) => {
@@ -639,20 +639,40 @@ function renderChooserScreen() {
   });
 }
 
+function getSections(exam) {
+  if (Array.isArray(exam.sections) && exam.sections.length) return exam.sections;
+  const out = [];
+  if (Array.isArray(exam.routine) && exam.routine.length) out.push({ key: 'routine', label: 'Routine', routine: exam.routine });
+  if (Array.isArray(exam.resources) && exam.resources.length) out.push({ key: 'resources', label: 'Resources', resources: exam.resources });
+  return out;
+}
+
+function renderRoutineHTML(routine) {
+  return routine.map(item => {
+    if (item.group) {
+      return `<div class="grp">
+        <div class="h">${item.group}</div>
+        ${item.slots.map(s => renderSlotHTML(s, item.color)).join('')}
+      </div>`;
+    }
+    return renderSlotHTML(item);
+  }).join('');
+}
+
 function buildExamPageHTML(exam, index) {
-  const hasRoutine = Array.isArray(exam.routine) && exam.routine.length > 0;
-  const resourcesHTML = (exam.resources || []).map((r, i) => renderCardHTML(r, i)).join('');
-  const routineHTML = hasRoutine
-    ? exam.routine.map(item => {
-        if (item.group) {
-          return `<div class="grp">
-            <div class="h">${item.group}</div>
-            ${item.slots.map(s => renderSlotHTML(s, item.color)).join('')}
-          </div>`;
-        }
-        return renderSlotHTML(item);
-      }).join('')
-    : '';
+  const sections = getSections(exam);
+  const showTabs = sections.length > 1;
+
+  const tabsHTML = sections.map((s, i) =>
+    `<button type="button" role="tab" aria-selected="${i === 0}" class="${i === 0 ? 'on' : ''}" data-t="${i}">${s.label}</button>`
+  ).join('');
+
+  const panesHTML = sections.map((s, i) => {
+    const body = s.routine
+      ? renderRoutineHTML(s.routine)
+      : `<div class="sb">${(s.resources || []).map((r, j) => renderCardHTML(r, j)).join('')}</div>`;
+    return `<section class="pane ${i === 0 ? 'on' : ''}" data-pane="${i}" role="tabpanel">${body}</section>`;
+  }).join('');
 
   return `<section class="page" data-index="${index}" data-exam-id="${exam.id}">
     <div class="w">
@@ -667,14 +687,12 @@ function buildExamPageHTML(exam, index) {
         </div>
       </header>
 
-      <div class="tabs b ${hasRoutine ? '' : 'hidden'}" role="tablist">
+      <div class="tabs ${showTabs ? '' : 'hidden'}" role="tablist" style="--n:${sections.length};--i:0">
         <i></i>
-        <button type="button" role="tab" aria-selected="false" data-t="a">Routine</button>
-        <button type="button" role="tab" aria-selected="true" class="on" data-t="b">Resources</button>
+        ${tabsHTML}
       </div>
 
-      <section class="pane" data-pane="a" role="tabpanel">${routineHTML}</section>
-      <section class="pane on" data-pane="b" role="tabpanel"><div class="sb">${resourcesHTML}</div></section>
+      ${panesHTML}
     </div>
   </section>`;
 }
