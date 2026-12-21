@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>block_7</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 7 — Indian Economy, RBI, Budget, GST &amp; Schemes Quiz</h1>
+      <div class="header-sub">8 Sub-Blocks · 20 Questions Each · 160 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 160 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 8 Sub-Blocks (160 MCQs)</option>
+        <option value="s1">1. Five-Year Plans (1st to 12th) &amp; NITI Aayog (20)</option>
+        <option value="s2">2. National Income Accounting (GDP, GNP, NNP) &amp; Economic Sectors (20)</option>
+        <option value="s3">3. RBI, Monetary Policy Tools &amp; Banking Reforms (20)</option>
+        <option value="s4">4. Inflation, Financial Regulators &amp; Agricultural Revolutions (20)</option>
+        <option value="s5">5. Union Budget, GST Architecture &amp; Finance Commission (20)</option>
+        <option value="s6">6. Poverty, Inequality Indices &amp; Types of Unemployment (20)</option>
+        <option value="s7">7. Major Central Government Flagship Schemes (20)</option>
+        <option value="s8">8. West Bengal State Flagship Welfare Schemes (WBPSC High-Yield) (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search Five-Year Plans, NITI Aayog, GDP, RBI, GST, Finance Commission, PM-KISAN, or Lakshmir Bhandar...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. Five-Year Plans (1st to 12th) & NITI Aayog"}, {"id": "s2", "title": "2. National Income Accounting (GDP, GNP, NNP) & Economic Sectors"}, {"id": "s3", "title": "3. RBI, Monetary Policy Tools & Banking Reforms"}, {"id": "s4", "title": "4. Inflation, Financial Regulators & Agricultural Revolutions"}, {"id": "s5", "title": "5. Union Budget, GST Architecture & Finance Commission"}, {"id": "s6", "title": "6. Poverty, Inequality Indices & Types of Unemployment"}, {"id": "s7", "title": "7. Major Central Government Flagship Schemes"}, {"id": "s8", "title": "8. West Bengal State Flagship Welfare Schemes (WBPSC High-Yield)"}];
+  const MCQS = [{"s": "s1", "q": "The Planning Commission of India was established on 15 March 1950 by a Cabinet Resolution as a:", "o": ["Statutory body under the Planning Act, 1950", "Constitutional body under Article 280", "Non-constitutional and non-statutory body", "Judicial tribunal under the Ministry of Finance"], "a": 2, "e": "The Planning Commission was created by an executive resolution of the Union Cabinet on 15 March 1950, making it an extra-constitutional and non-statutory body."}, {"s": "s1", "q": "India's First Five-Year Plan (1951–1956) was based on which economic growth model?", "o": ["Lewis dual-sector model", "Gadgil formula", "Mahalanobis four-sector model", "Harrod–Domar model"], "a": 3, "e": "The First Five-Year Plan (1951–56) followed the Harrod–Domar model with primary emphasis on agriculture, irrigation, and power projects such as Bhakra-Nangal and Hirakud."}, {"s": "s1", "q": "Which Five-Year Plan is famously known as the Mahalanobis Plan for prioritizing rapid heavy industrialization?", "o": ["Second Five-Year Plan (1956–1961)", "First Five-Year Plan (1951–1956)", "Fourth Five-Year Plan (1969–1974)", "Third Five-Year Plan (1961–1966)"], "a": 0, "e": "The Second Five-Year Plan (1956–61), drafted by Prof. P. C. Mahalanobis, focused on heavy and basic industries, setting up steel plants at Bhilai, Durgapur, and Rourkela."}, {"s": "s1", "q": "The Durgapur Steel Plant in West Bengal was established during the Second Five-Year Plan with technical assistance from:", "o": ["Japan", "United Kingdom", "West Germany", "Soviet Union (USSR)"], "a": 1, "e": "During the Second Plan, Durgapur Steel Plant was built with UK assistance, Bhilai with Soviet assistance, and Rourkela with West German assistance."}, {"s": "s1", "q": "Which period in Indian economic planning is known as the 'Plan Holiday', when three Annual Plans were implemented instead of a Five-Year Plan?", "o": ["1990–1992", "1966–1969", "1978–1980", "1962–1965"], "a": 1, "e": "Following the Indo-Pak war (1965), severe droughts, and currency devaluation (1966), the Fourth Plan was deferred and three Annual Plans were run from 1966 to 1969."}, {"s": "s1", "q": "The famous slogan 'Garibi Hatao' (Eradicate Poverty) and the objective of self-reliance were central to which Five-Year Plan?", "o": ["Fifth Five-Year Plan (1974–1979)", "Seventh Five-Year Plan (1985–1990)", "Third Five-Year Plan (1961–1966)", "Sixth Five-Year Plan (1980–1985)"], "a": 0, "e": "The Fifth Five-Year Plan (1974–78, terminated a year early by the Janata Government) was drafted by D. P. Dhar with 'Garibi Hatao' and self-reliance as core goals."}, {"s": "s1", "q": "The concept of the 'Rolling Plan' (1978–1980) in India was introduced by the Janata Government based on the ideas of:", "o": ["Gunnar Myrdal", "Amartya Sen", "John Maynard Keynes", "Ragnar Nurkse"], "a": 0, "e": "Swedish economist Gunnar Myrdal proposed the Rolling Plan concept in 'Asian Drama', which the Morarji Desai-led Janata Government adopted in 1978."}, {"s": "s1", "q": "The 14 major Indian commercial banks were nationalized in July 1969 during which Five-Year Plan?", "o": ["Sixth Five-Year Plan (1980–1985)", "Third Five-Year Plan (1961–1966)", "Fourth Five-Year Plan (1969–1974)", "Fifth Five-Year Plan (1974–1979)"], "a": 2, "e": "Fourteen major commercial banks with deposits over Rs 50 crore were nationalized on 19 July 1969 during the Fourth Five-Year Plan."}, {"s": "s1", "q": "NABARD (National Bank for Agriculture and Rural Development) was established in 1982 during which Five-Year Plan?", "o": ["Sixth Five-Year Plan (1980–1985)", "Fifth Five-Year Plan (1974–1979)", "Eighth Five-Year Plan (1992–1997)", "Seventh Five-Year Plan (1985–1990)"], "a": 0, "e": "NABARD was set up on 12 July 1982 on the recommendation of the B. Sivaraman Committee during the Sixth Five-Year Plan."}, {"s": "s1", "q": "Which Five-Year Plan adopted the 'Rao–Manmohan Model' of Liberalization, Privatization, and Globalization (LPG) along with Indicative Planning?", "o": ["Tenth Five-Year Plan (2002–2007)", "Seventh Five-Year Plan (1985–1990)", "Ninth Five-Year Plan (1997–2002)", "Eighth Five-Year Plan (1992–1997)"], "a": 3, "e": "The Eighth Five-Year Plan (1992–97) followed the 1991 economic reforms, shifting India from imperative planning to indicative planning under P. V. Narasimha Rao and Dr. Manmohan Singh."}, {"s": "s1", "q": "Which Five-Year Plan had the official theme 'Faster and More Inclusive Growth'?", "o": ["Twelfth Five-Year Plan (2012–2017)", "Tenth Five-Year Plan (2002–2007)", "Eleventh Five-Year Plan (2007–2012)", "Ninth Five-Year Plan (1997–2002)"], "a": 2, "e": "The Eleventh Plan (2007–12), prepared by C. Rangarajan, had the theme 'Towards Faster and More Inclusive Growth'."}, {"s": "s1", "q": "What was the official theme of India's last Five-Year Plan, the Twelfth Five-Year Plan (2012–2017)?", "o": ["Food, Work and Productivity", "Growth with Social Justice and Equity", "Faster, More Inclusive and Sustainable Growth", "Towards Self-Reliant Modernization"], "a": 2, "e": "The Twelfth Five-Year Plan (2012–17) carried the theme 'Faster, More Inclusive and Sustainable Growth' before the Five-Year Plan system ended."}, {"s": "s1", "q": "Who authored the 1934 book 'Planned Economy for India', often regarded as the first blueprint of economic planning in India?", "o": ["Sir M. Visvesvaraya", "M. N. Roy", "Jawaharlal Nehru", "Dadabhai Naoroji"], "a": 0, "e": "Engineer-statesman Sir M. Visvesvaraya published 'Planned Economy for India' in 1934, proposing a 10-year plan to double national income."}, {"s": "s1", "q": "The 'Bombay Plan' (1944), a 15-year economic development proposal for post-independence India, was drafted by:", "o": ["The Reserve Bank of India", "The Indian National Congress under Subhas Chandra Bose", "Jayaprakash Narayan and socialist leaders", "Eight leading Indian industrialists including J. R. D. Tata and G. D. Birla"], "a": 3, "e": "The Bombay Plan (1944) was prepared by eight prominent Indian industrialists including J. R. D. Tata, G. D. Birla, Purshotamdas Thakurdas, and Kasturbhai Lalbhai."}, {"s": "s1", "q": "On which date did NITI Aayog officially replace the Planning Commission of India?", "o": ["1 January 2015", "26 January 2015", "15 August 2014", "1 April 2015"], "a": 0, "e": "NITI Aayog (National Institution for Transforming India) came into effect on 1 January 2015 via a Union Cabinet resolution."}, {"s": "s1", "q": "Who serves as the ex-officio Chairperson of NITI Aayog?", "o": ["The Union Finance Minister", "The Prime Minister of India", "The Cabinet Secretary", "The President of India"], "a": 1, "e": "Like the erstwhile Planning Commission, the Prime Minister of India is the ex-officio Chairperson of NITI Aayog."}, {"s": "s1", "q": "Who was appointed as the Vice Chairman of NITI Aayog in April 2026, succeeding Suman Bery?", "o": ["Arvind Panagariya", "B. V. R. Subrahmanyam", "Ashok Kumar Lahiri", "Rajiv Kumar"], "a": 2, "e": "Renowned economist and former 15th Finance Commission member Shri Ashok Kumar Lahiri was appointed Vice Chairman of NITI Aayog in April 2026."}, {"s": "s1", "q": "Who assumed charge as the Chief Executive Officer (CEO) of NITI Aayog in August 2026?", "o": ["Sindhushree Khullar", "Amitabh Kant", "Parameswaran Iyer", "Anurag Jain"], "a": 3, "e": "Senior IAS officer Shri Anurag Jain assumed charge as CEO of NITI Aayog on 17 August 2026."}, {"s": "s1", "q": "Which two core governance principles guide NITI Aayog's relationship between the Union and the States?", "o": ["Bicameral Federalism and Asymmetric Devolution", "Cooperative Federalism and Competitive Federalism", "Top-Down Planning and Imperative Budgeting", "Centralized Allocation and Fiscal Federalism"], "a": 1, "e": "NITI Aayog acts as a policy think tank promoting both Cooperative Federalism (via the Governing Council of CMs/LGs) and Competitive Federalism (via state rankings and indices)."}, {"s": "s1", "q": "Unlike the Planning Commission, NITI Aayog does NOT have the power to:", "o": ["Host the Atal Innovation Mission (AIM)", "Run the Aspirational Districts Programme", "Publish the SDG India Index and Multidimensional Poverty Index", "Allocate Plan funds to States and Central Ministries"], "a": 3, "e": "NITI Aayog is an advisory think tank without financial allocation powers; Union fund transfers are handled by the Ministry of Finance and Finance Commission recommendations."}, {"s": "s2", "q": "Gross Domestic Product (GDP) measures the total monetary value of all final goods and services produced:", "o": ["Within the domestic territory of a country during a given year", "By citizens of a country anywhere in the world during a year", "Excluding indirect taxes and including depreciation", "Only by the manufacturing and agricultural sectors"], "a": 0, "e": "GDP is a territorial concept measuring the market value of all final goods and services produced within a country's domestic territory in an accounting year."}, {"s": "s2", "q": "What is the exact relationship between Gross National Product (GNP) and Gross Domestic Product (GDP)?", "o": ["GNP = GDP - Depreciation", "GNP = GDP + Net Factor Income from Abroad (NFIA)", "GNP = GDP - Indirect Taxes + Subsidies", "GNP = GDP + Exports - Imports"], "a": 1, "e": "GNP adds income earned by domestic residents abroad and subtracts income earned by foreigners domestically: GNP = GDP + NFIA."}, {"s": "s2", "q": "How is Net National Product (NNP) derived from Gross National Product (GNP)?", "o": ["NNP = GNP + Subsidies", "NNP = GNP - Depreciation (Consumption of Fixed Capital)", "NNP = GNP - Net Indirect Taxes", "NNP = GNP - NFIA"], "a": 1, "e": "Subtracting depreciation (wear and tear of capital goods) from any 'Gross' aggregate yields its 'Net' counterpart: NNP = GNP − Depreciation."}, {"s": "s2", "q": "Which national income aggregate is strictly defined as 'National Income' in standard Indian economic textbooks?", "o": ["Gross Domestic Product at Market Price (GDP at MP)", "Net Domestic Product at Market Price (NDP at MP)", "Net National Product at Factor Cost (NNP at FC)", "Gross National Product at Market Price (GNP at MP)"], "a": 2, "e": "Net National Product at Factor Cost (NNP at FC) represents the true factor incomes (wages, rent, interest, profit) earned by normal residents and is formally called National Income."}, {"s": "s2", "q": "How do you convert a Market Price (MP) national income aggregate into a Factor Cost (FC) aggregate?", "o": ["Factor Cost = Market Price - Depreciation", "Factor Cost = Market Price + Direct Taxes", "Factor Cost = Market Price + Indirect Taxes - Subsidies", "Factor Cost = Market Price - Indirect Taxes + Subsidies"], "a": 3, "e": "Market prices include indirect taxes and exclude subsidies; therefore, Factor Cost = Market Price − Net Indirect Taxes (Indirect Taxes − Subsidies)."}, {"s": "s2", "q": "What is the formula for calculating Per Capita Income (PCI) of a country?", "o": ["National Income divided by Total Population", "Disposable Income divided by Number of Households", "Nominal GDP divided by Total Workforce", "GNP divided by Adult Literacy Count"], "a": 0, "e": "Per Capita Income equals National Income (NNP) divided by the country's mid-year total population, indicating average income per person."}, {"s": "s2", "q": "What is the key difference between Nominal GDP and Real GDP?", "o": ["Nominal GDP deducts depreciation, whereas Real GDP does not", "Nominal GDP includes agriculture, whereas Real GDP excludes it", "Nominal GDP uses current-year prices, whereas Real GDP uses constant base-year prices", "Nominal GDP is measured in US dollars, whereas Real GDP is in rupees"], "a": 2, "e": "Real GDP removes the distortion of inflation by valuing output at constant base-year prices, whereas Nominal GDP uses prevailing current prices."}, {"s": "s2", "q": "What does the GDP Deflator measure?", "o": ["The ratio of Nominal GDP to Real GDP multiplied by 100, capturing overall price inflation", "The share of agriculture in total GDP", "The rate of capital depreciation in manufacturing", "The gap between GNP and GDP caused by remittances"], "a": 0, "e": "GDP Deflator = (Nominal GDP / Real GDP) × 100. It is the broadest measure of inflation across all domestically produced goods and services."}, {"s": "s2", "q": "Which agency under the Ministry of Statistics and Programme Implementation (MoSPI) compiles India's official National Income (GDP) estimates?", "o": ["NITI Aayog", "Finance Commission of India", "Reserve Bank of India (RBI)", "National Statistical Office (NSO)"], "a": 3, "e": "In May 2019, CSO and NSSO were merged to form the National Statistical Office (NSO) under MoSPI, which compiles India's GDP and national accounts."}, {"s": "s2", "q": "Who made the first-ever attempt to estimate India's National Income and Per Capita Income (Rs 20 for 1867–68)?", "o": ["P. C. Mahalanobis", "R. C. Dutt", "V. K. R. V. Rao", "Dadabhai Naoroji"], "a": 3, "e": "Dadabhai Naoroji published the first estimate of India's national income in 'Poverty and Un-British Rule in India', putting per capita income at Rs 20."}, {"s": "s2", "q": "Who conducted the first scientific estimate of India's National Income (for 1931–32) by dividing the economy into agricultural and corporate sectors?", "o": ["Findlay Shirras", "Dr. V. K. R. V. Rao", "William Digby", "Dadabhai Naoroji"], "a": 1, "e": "Prof. V. K. R. V. Rao made the first scientific national income calculation for 1931–32 using a combination of the output and income methods."}, {"s": "s2", "q": "Who chaired the National Income Committee appointed by the Government of India in 1949?", "o": ["D. R. Gadgil", "C. D. Deshmukh", "Prof. P. C. Mahalanobis", "K. N. Raj"], "a": 2, "e": "The National Income Committee (1949) was chaired by Prof. P. C. Mahalanobis, with D. R. Gadgil and V. K. R. V. Rao as members."}, {"s": "s2", "q": "In the Expenditure Method of GDP calculation (Y = C + I + G + X - M), what does '(X - M)' represent?", "o": ["Net Factor Income from Abroad", "Net Capital Formation", "Net Exports (Exports minus Imports)", "Net Indirect Taxes"], "a": 2, "e": "In Y = C + I + G + (X − M), C is consumption, I is investment, G is government spending, and (X − M) is Net Exports."}, {"s": "s2", "q": "Which of the following is EXCLUDED from India's National Income calculation?", "o": ["Salaries paid to school teachers", "Old-age pensions and scholarships (transfer payments)", "Imputed rent of owner-occupied houses", "Profits earned by public sector undertakings"], "a": 1, "e": "Unilateral transfer payments such as pensions, scholarships, and gifts are excluded from national income because no corresponding good or service is produced in return."}, {"s": "s2", "q": "Gross Value Added (GVA) at basic prices plus product taxes minus product subsidies equals:", "o": ["GDP at Market Prices", "NNP at Factor Cost", "Net Domestic Product", "Personal Disposable Income"], "a": 0, "e": "Since the 2015 national accounts revision, India computes sector-wise output as GVA at basic prices and derives GDP at market prices by adding net product taxes."}, {"s": "s2", "q": "Agriculture, forestry, fishing, and mining belong to which sector of the economy?", "o": ["Secondary Sector", "Quaternary Sector", "Tertiary Sector", "Primary Sector"], "a": 3, "e": "The Primary Sector involves direct extraction and harvesting of natural resources, including agriculture, forestry, fishing, and mining/quarrying."}, {"s": "s2", "q": "Which sector currently contributes the LARGEST share (over 50%) to India's Gross Value Added (GVA)?", "o": ["Primary (Agriculture) Sector", "Tertiary (Services) Sector", "Secondary (Manufacturing) Sector", "Quinary Sector"], "a": 1, "e": "The Tertiary (Services) sector—covering IT, banking, trade, transport, and communications—accounts for more than half of India's GVA."}, {"s": "s2", "q": "Which sector still employs the LARGEST share of India's total workforce despite contributing less than one-fifth of GDP?", "o": ["Tertiary (Services) Sector", "Secondary (Industrial) Sector", "Quaternary (Research) Sector", "Primary (Agriculture and allied) Sector"], "a": 3, "e": "Agriculture and allied activities still absorb roughly 45% of India's workforce while contributing around 17–18% of GVA, highlighting disguised unemployment."}, {"s": "s2", "q": "Knowledge-based activities such as R&D, software development, data analytics, and consultancy are classified under which sector?", "o": ["Quaternary Sector", "Informal Sector", "Secondary Sector", "Primary Sector"], "a": 0, "e": "The Quaternary Sector is the intellectual, knowledge-based sub-sector of services covering research, IT, information generation, and consultancy."}, {"s": "s2", "q": "What is the 'Hindu Rate of Growth', a phrase coined by economist Prof. Raj Krishna?", "o": ["India's population growth rate between 1951 and 1981", "The annual growth rate of tax revenue prior to GST", "India's sluggish ~3.5% average annual GDP growth rate between 1950 and 1980", "The growth rate of agricultural output during the Green Revolution"], "a": 2, "e": "Prof. Raj Krishna coined 'Hindu Rate of Growth' in 1978 to describe India's persistent low annual GDP growth of about 3.5% from 1950 to 1980 before reforms."}, {"s": "s3", "q": "The Reserve Bank of India (RBI) was established on 1 April 1935 on the recommendation of which commission?", "o": ["Narasimham Committee", "Babington Smith Committee", "Simon Commission", "Hilton Young Commission (Royal Commission on Indian Currency and Finance)"], "a": 3, "e": "The Hilton Young Commission (1926) recommended setting up a central bank for India, leading to the RBI Act of 1934 and RBI's establishment on 1 April 1935."}, {"s": "s3", "q": "On which date was the Reserve Bank of India nationalized by the Government of India?", "o": ["19 July 1969", "1 January 1949", "1 April 1935", "15 August 1947"], "a": 1, "e": "Originally set up as a privately owned shareholders' bank in 1935, the RBI was nationalized on 1 January 1949 under the RBI (Transfer to Public Ownership) Act, 1948."}, {"s": "s3", "q": "Who was the first Indian Governor of the Reserve Bank of India?", "o": ["Benegal Rama Rau", "Sir Osborne Smith", "Manmohan Singh", "Sir C. D. Deshmukh"], "a": 3, "e": "Sir Osborne Smith was the first Governor of RBI (1935), while Sir C. D. Deshmukh became the first Indian Governor in 1943."}, {"s": "s3", "q": "Who is the 26th and current Governor of the Reserve Bank of India (assumed office in December 2024)?", "o": ["Urjit Patel", "Shaktikanta Das", "Raghuram Rajan", "Sanjay Malhotra"], "a": 3, "e": "Former Revenue Secretary Shri Sanjay Malhotra assumed office as the 26th Governor of RBI on 11 December 2024, succeeding Shaktikanta Das."}, {"s": "s3", "q": "Where was the original headquarters of the Reserve Bank of India located before it permanently shifted to Mumbai in 1937?", "o": ["Calcutta (Kolkata)", "Madras (Chennai)", "New Delhi", "Lahore"], "a": 0, "e": "The RBI's Central Office was initially established in Calcutta (Kolkata) in 1935 and permanently moved to Bombay (Mumbai) in 1937."}, {"s": "s3", "q": "What is the 'Repo Rate' in Indian monetary policy?", "o": ["The interest rate at which RBI lends short-term funds to commercial banks against government securities", "The rate at which commercial banks lend to their prime corporate borrowers", "The long-term penal rate charged on foreign exchange loans", "The percentage of deposits banks must keep in cash with RBI"], "a": 0, "e": "Repo (Repurchase Option) Rate is the benchmark policy rate at which RBI injects short-term liquidity into commercial banks against eligible government securities."}, {"s": "s3", "q": "When the RBI wants to control high inflation by absorbing excess money supply from the economy, it typically:", "o": ["Raises the Repo Rate and sells government securities in Open Market Operations", "Buys government securities in Open Market Operations", "Lowers the Repo Rate and reduces Cash Reserve Ratio", "Lowers the Statutory Liquidity Ratio"], "a": 0, "e": "A hawkish (tight) monetary policy raises the Repo Rate, increases CRR, and sells government bonds via OMO to drain excess liquidity and cool inflation."}, {"s": "s3", "q": "Cash Reserve Ratio (CRR) refers to the minimum percentage of Net Demand and Time Liabilities (NDTL) that commercial banks must hold:", "o": ["In gold and approved government securities with themselves", "In foreign currency reserves with the IMF", "In equity shares of public sector banks", "In cash balances with the RBI, earning zero interest"], "a": 3, "e": "Under CRR, scheduled commercial banks must keep a specified fraction of their NDTL purely in cash with the RBI, on which RBI pays no interest."}, {"s": "s3", "q": "Which of the following instruments can be held by commercial banks to meet their Statutory Liquidity Ratio (SLR) requirement?", "o": ["Cryptocurrency and foreign real estate", "Corporate debentures and private equity shares", "Cash, gold, and unencumbered approved government securities", "Only physical cash deposited at RBI vaults"], "a": 2, "e": "SLR requires banks to maintain a prescribed percentage of their NDTL in liquid assets—cash, gold, or approved government securities—with themselves before extending credit."}, {"s": "s3", "q": "How many members comprise the Monetary Policy Committee (MPC) of India, constituted under Section 45ZB of the RBI Act, 1934?", "o": ["10 members chaired by the Union Finance Minister", "6 members (3 from RBI and 3 external members appointed by the Central Government)", "4 members elected by Parliament", "5 members all nominated by the RBI Governor"], "a": 1, "e": "The 6-member MPC (3 RBI officials including the Governor as ex-officio Chairperson with a casting vote, plus 3 Government-appointed external experts) sets India's policy repo rate."}, {"s": "s3", "q": "What is the statutory inflation target mandated for the RBI's Monetary Policy Committee under the Flexible Inflation Targeting (FIT) framework?", "o": ["5% GDP deflator with a tolerance band of +/- 3%", "2% WPI inflation with a tolerance band of +/- 1%", "6% CPI inflation with no lower bound", "4% CPI inflation with a tolerance band of +/- 2% (i.e., 2% to 6%)"], "a": 3, "e": "India adopted Flexible Inflation Targeting in 2016 (based on the Urjit Patel Committee), mandating 4% headline CPI inflation within a 2%–6% tolerance band."}, {"s": "s3", "q": "What is the 'Standing Deposit Facility' (SDF) introduced by the RBI in April 2022?", "o": ["A long-term housing finance deposit scheme for rural banks", "A collateral-free liquidity absorption tool acting as the floor of the LAF corridor", "An emergency penal lending window above the Repo Rate", "A statutory reserve kept in physical gold"], "a": 1, "e": "SDF allows RBI to absorb excess liquidity from banks without providing government securities as collateral, replacing fixed-rate Reverse Repo as the LAF corridor floor."}, {"s": "s3", "q": "Under the RBI's Liquidity Adjustment Facility (LAF), the ceiling of the interest rate corridor is determined by the:", "o": ["Standing Deposit Facility (SDF) Rate", "Savings Deposit Rate", "Marginal Standing Facility (MSF) Rate", "Cash Reserve Ratio (CRR)"], "a": 2, "e": "The MSF Rate (typically 25 bps above the Repo Rate) is the overnight penal borrowing window for banks and forms the upper ceiling of the LAF corridor."}, {"s": "s3", "q": "In India, who issues the One-Rupee currency note and all coins, and whose signature appears on the One-Rupee note?", "o": ["Ministry of Finance; signed by the Finance Secretary", "State Bank of India; signed by the SBI Chairman", "NITI Aayog; signed by the Prime Minister", "Reserve Bank of India; signed by the RBI Governor"], "a": 0, "e": "Under the Coinage Act and RBI Act, the Government of India (Ministry of Finance) issues Rs 1 notes (signed by the Finance Secretary) and all coins; RBI issues all higher-denomination notes."}, {"s": "s3", "q": "Which bank was formed in 1955 by nationalizing the Imperial Bank of India (earlier formed by merging the three Presidency Banks in 1921)?", "o": ["Punjab National Bank", "Bank of India", "Central Bank of India", "State Bank of India (SBI)"], "a": 3, "e": "The Banks of Bengal, Bombay, and Madras merged in 1921 to form the Imperial Bank of India, which was nationalized on 1 July 1955 as the State Bank of India on the Gorwala Committee's recommendation."}, {"s": "s3", "q": "The landmark Banking Sector Reforms of 1991 and 1998—recommending reduction of SLR/CRR, NPA norms, and capital adequacy—were headed by:", "o": ["C. Rangarajan", "Nachiket Mor", "P. J. Nayak", "M. Narasimham"], "a": 3, "e": "The Narasimham Committee I (1991) and II (1998) laid the blueprint for modern Indian banking reforms, including prudential NPA recognition, Basel norms, and private bank entry."}, {"s": "s3", "q": "A bank loan in India is generally classified as a Non-Performing Asset (NPA) when interest or principal remains overdue for more than:", "o": ["90 days", "30 days", "180 days", "365 days"], "a": 0, "e": "Under RBI prudential norms, a standard loan turns into an NPA if interest and/or principal instalment remains overdue for more than 90 days."}, {"s": "s3", "q": "In the RBI's monetary aggregates, which measure is known as 'Broad Money' and is the most commonly used indicator of money supply?", "o": ["M1", "M2", "M3", "M0"], "a": 2, "e": "M3 (M1 + net time deposits of commercial banks) is Broad Money, whereas M1 is Narrow Money and M0 is Reserve Money (High-Powered Money)."}, {"s": "s3", "q": "Regional Rural Banks (RRBs) were first established on 2 October 1975 with equity shared among Central Govt, State Govt, and Sponsor Bank in the ratio:", "o": ["50 : 15 : 35", "51 : 25 : 24", "60 : 20 : 20", "40 : 30 : 30"], "a": 0, "e": "RRBs (starting with Prathama Bank in Moradabad) have an ownership structure of 50% Central Government, 15% State Government, and 35% Sponsor Bank."}, {"s": "s3", "q": "Under the RBI's Priority Sector Lending (PSL) norms, domestic scheduled commercial banks must allocate what percentage of Adjusted Net Bank Credit (ANBC) to priority sectors?", "o": ["40%", "75%", "50%", "25%"], "a": 0, "e": "Domestic commercial banks have a 40% PSL target (covering agriculture, MSMEs, education, housing, etc.), while RRBs and Small Finance Banks have a 75% target."}, {"s": "s4", "q": "Which type of inflation occurs when aggregate demand in the economy exceeds aggregate supply ('too much money chasing too few goods')?", "o": ["Structural Deflation", "Demand-Pull Inflation", "Cost-Push Inflation", "Imported Disinflation"], "a": 1, "e": "Demand-pull inflation arises from excess aggregate demand over productive capacity, whereas cost-push inflation stems from rising input costs like crude oil or wages."}, {"s": "s4", "q": "What economic condition is described by the term 'Stagflation'?", "o": ["Zero inflation with full employment", "Falling prices combined with rapid GDP growth", "High inflation combined with stagnant economic growth and high unemployment", "Hyperinflation driven solely by agricultural surplus"], "a": 2, "e": "Stagflation combines economic stagnation (slow growth and high unemployment) with persistent high inflation, posing a severe dilemma for policymakers."}, {"s": "s4", "q": "What is the distinction between 'Disinflation' and 'Deflation'?", "o": ["Both terms mean an identical drop in prices below zero", "Disinflation applies only to food, while Deflation applies to fuel", "Disinflation means negative GDP, while Deflation means positive GDP", "Disinflation is a slowdown in the rate of inflation, while Deflation is an actual fall in the general price level"], "a": 3, "e": "During disinflation, prices still rise but at a slower pace (e.g., 7% down to 4%); during deflation, inflation turns negative and general prices fall."}, {"s": "s4", "q": "Core Inflation excludes which two volatile components from headline Consumer Price Index (CPI) inflation?", "o": ["Healthcare and Transport", "Housing and Education", "Clothing and Footwear", "Food and Fuel (Energy)"], "a": 3, "e": "Core inflation strips out volatile food and energy prices to reveal the underlying, persistent trend of price increases in the economy."}, {"s": "s4", "q": "Which office publishes India's Wholesale Price Index (WPI), and does WPI include services?", "o": ["Office of the Economic Adviser (DPIIT, Ministry of Commerce); NO, WPI covers only goods", "Reserve Bank of India; YES, WPI covers only services", "National Statistical Office (MoSPI); YES, WPI covers goods and services", "Labour Bureau; NO, WPI covers only food items"], "a": 0, "e": "WPI is compiled monthly by the Office of the Economic Adviser (Ministry of Commerce & Industry) and tracks only goods (not services), whereas CPI (by NSO) covers both goods and services."}, {"s": "s4", "q": "The Phillips Curve illustrates an inverse short-run trade-off between:", "o": ["Income inequality and Per capita GDP", "Inflation rate and Unemployment rate", "Interest rate and Foreign exchange reserves", "Tax rate and Tax revenue"], "a": 1, "e": "Proposed by A. W. Phillips, the Phillips Curve shows that lower unemployment is generally associated with higher wage/price inflation in the short run."}, {"s": "s4", "q": "During a period of unexpected high inflation, which group generally benefits the most?", "o": ["Holders of idle cash balances", "Creditors (lenders) earning fixed nominal interest", "Fixed-income pensioners", "Debtors (borrowers), because they repay loans in money with lower real purchasing power"], "a": 3, "e": "Inflation erodes the real value of fixed debt obligations, benefiting borrowers (debtors) at the expense of lenders (creditors) and fixed-income earners."}, {"s": "s4", "q": "The Securities and Exchange Board of India (SEBI) was given statutory status in 1992 to regulate:", "o": ["Capital markets, stock exchanges, and mutual funds", "Commercial banks and cooperative banks", "Agricultural mandis and cold storages", "Life and general insurance companies"], "a": 0, "e": "Established non-statutorily in 1988, SEBI gained statutory powers via the SEBI Act, 1992 (headquartered in Mumbai) to regulate securities markets and protect investors."}, {"s": "s4", "q": "Where is the headquarters of the Insurance Regulatory and Development Authority of India (IRDAI) located?", "o": ["Hyderabad", "Bengaluru", "Mumbai", "New Delhi"], "a": 0, "e": "IRDAI, established under the IRDA Act, 1999 (on the Malhotra Committee's recommendation), is headquartered in Hyderabad, Telangana."}, {"s": "s4", "q": "Which statutory body regulates the National Pension System (NPS) and Atal Pension Yojana (APY) in India?", "o": ["SIDBI", "SEBI", "PFRDA (Pension Fund Regulatory and Development Authority)", "EPFO"], "a": 2, "e": "PFRDA, headquartered in New Delhi and governed by the PFRDA Act, 2013, regulates the NPS and APY pension ecosystem."}, {"s": "s4", "q": "Where is the headquarters of SIDBI (Small Industries Development Bank of India), the apex body for MSME financing?", "o": ["Ahmedabad", "Mumbai", "Kolkata", "Lucknow"], "a": 3, "e": "Established on 2 April 1990 under an Act of Parliament, SIDBI is headquartered in Lucknow, Uttar Pradesh."}, {"s": "s4", "q": "Which regulator oversees the International Financial Services Centre (IFSC) at GIFT City in Gandhinagar, Gujarat?", "o": ["RBI alone", "EXIM Bank", "IFSCA (International Financial Services Centres Authority)", "SEBI alone"], "a": 2, "e": "IFSCA was established in 2020 under the IFSCA Act, 2019 as a unified regulator for banking, insurance, capital markets, and bullion at GIFT City IFSC."}, {"s": "s4", "q": "Who is hailed as the 'Father of the Green Revolution in India' (awarded Bharat Ratna posthumously in 2024)?", "o": ["Norman Borlaug", "Dr. M. S. Swaminathan", "Dr. Verghese Kurien", "Sam Pitroda"], "a": 1, "e": "Dr. M. S. Swaminathan spearheaded India's Green Revolution (high-yielding wheat and rice varieties) in the late 1960s; Norman Borlaug is the Father of the global Green Revolution."}, {"s": "s4", "q": "The White Revolution ('Operation Flood', launched in 1970) made India the world's largest producer of milk under the leadership of:", "o": ["Hiralal Chaudhuri", "Durgesh Patel", "Dr. Verghese Kurien", "Vishal Tewari"], "a": 2, "e": "Dr. Verghese Kurien ('Milkman of India') founded Amul and led NDDB's Operation Flood, transforming India into the top global milk producer."}, {"s": "s4", "q": "Which agricultural revolution in India is associated with a massive boost in fish and aquaculture production, pioneered by Dr. Hiralal Chaudhuri and Dr. Arun Krishnan?", "o": ["Blue Revolution", "Yellow Revolution", "Silver Revolution", "Pink Revolution"], "a": 0, "e": "The Blue Revolution (Neel Kranti) focuses on inland and marine fisheries and aquaculture development."}, {"s": "s4", "q": "The Yellow Revolution in India, associated with Sam Pitroda, aimed at self-sufficiency in:", "o": ["Jute and golden fibre", "Honey and horticulture", "Poultry and eggs", "Edible oilseeds (mustard, groundnut, sunflower)"], "a": 3, "e": "The Yellow Revolution (1986–87) focused on increasing edible oilseed production through the Technology Mission on Oilseeds."}, {"s": "s4", "q": "Which agricultural revolution is linked to Jute production—a crop of special economic importance to West Bengal?", "o": ["Silver Fibre Revolution", "Grey Revolution", "Brown Revolution", "Golden Fibre Revolution"], "a": 3, "e": "Golden Fibre Revolution pertains to Jute (West Bengal is India's largest producer), whereas Silver Fibre Revolution pertains to Cotton."}, {"s": "s4", "q": "Match the revolution correctly: The 'Silver Revolution' in India is associated with:", "o": ["Fertilizer production", "Milk and dairy products", "Egg and poultry production", "Onion and prawn production"], "a": 2, "e": "The Silver Revolution boosted egg and poultry production; Grey Revolution is for fertilizers, Pink for onions/prawns/pharma, and Golden for horticulture/honey."}, {"s": "s4", "q": "Which institution recommends the Minimum Support Price (MSP) for 22 mandated agricultural crops in India?", "o": ["Commission for Agricultural Costs and Prices (CACP)", "NITI Aayog", "Food Corporation of India (FCI)", "NABARD"], "a": 0, "e": "CACP recommends MSPs (and Fair & Remunerative Price for sugarcane) to the Cabinet Committee on Economic Affairs (CCEA), which announces the final prices."}, {"s": "s4", "q": "The 'Round Revolution' and 'Red Revolution' in Indian agriculture respectively denote:", "o": ["Potato production; Meat and Tomato production", "Cotton production; Apple production", "Oilseeds production; Tea production", "Wheat production; Chilli production"], "a": 0, "e": "Round Revolution targets potato production, while Red Revolution (led by Vishal Tewari) focuses on meat and tomato production."}, {"s": "s5", "q": "Under which Article of the Indian Constitution is the Union Budget referred to as the 'Annual Financial Statement'?", "o": ["Article 280", "Article 110", "Article 112", "Article 265"], "a": 2, "e": "The word 'Budget' does not appear in the Constitution; Article 112 mandates laying the Annual Financial Statement before both Houses of Parliament."}, {"s": "s5", "q": "In which year was the separate Railway Budget merged with the Union General Budget on the recommendation of the Bibek Debroy Committee?", "o": ["2019 (Union Budget 2019–20)", "2015 (Union Budget 2015–16)", "2017 (Union Budget 2017–18)", "2014 (Union Budget 2014–15)"], "a": 2, "e": "Ending a 92-year-old British-era practice (started in 1924 via the Acworth Committee), the Railway Budget was merged into the General Budget from FY 2017–18."}, {"s": "s5", "q": "What is the exact formula for 'Fiscal Deficit' in the Union Budget?", "o": ["Total Expenditure minus Total Receipts excluding borrowings", "Fiscal Deficit minus Interest Payments", "Capital Expenditure minus Capital Receipts", "Revenue Expenditure minus Revenue Receipts"], "a": 0, "e": "Fiscal Deficit = Total Expenditure − (Revenue Receipts + Non-debt Capital Receipts). It reflects the government's total borrowing requirement for the year."}, {"s": "s5", "q": "What does 'Primary Deficit' represent in public finance?", "o": ["Capital Expenditure minus Disinvestment proceeds", "Fiscal Deficit minus Interest Payments on past borrowings", "Total Tax Revenue minus Total Subsidies", "Revenue Deficit minus Grants for creation of capital assets"], "a": 1, "e": "Primary Deficit = Fiscal Deficit − Interest Payments. It shows how much the government needs to borrow purely to meet current-year expenses excluding past debt interest."}, {"s": "s5", "q": "Which of the following is classified as 'Capital Expenditure' in the Union Budget?", "o": ["Interest payments on public debt", "Construction of national highways and repayment of loan principal", "Food and fertilizer subsidies", "Payment of government employee salaries and pensions"], "a": 1, "e": "Capital Expenditure either creates physical/financial assets (like highways, railways, machinery) or reduces liabilities (loan principal repayment)."}, {"s": "s5", "q": "Which Act enacted in 2003 aims to ensure fiscal discipline and reduce India's fiscal deficit and public debt to sustainable levels?", "o": ["FRBM Act (Fiscal Responsibility and Budget Management Act, 2003)", "FEMA Act, 1999", "PMLA Act, 2002", "IBC Code, 2016"], "a": 0, "e": "The FRBM Act, 2003 mandates fiscal transparency, medium-term fiscal policy statements, and glide paths for deficit and debt-to-GDP reduction."}, {"s": "s5", "q": "Which Constitutional Amendment Act introduced the Goods and Services Tax (GST) in India?", "o": ["100th Constitutional Amendment Act, 2015", "103rd Constitutional Amendment Act, 2019", "101st Constitutional Amendment Act, 2016", "102nd Constitutional Amendment Act, 2018"], "a": 2, "e": "The 101st Constitutional Amendment Act, 2016 enabled the rollout of GST across India on 1 July 2017."}, {"s": "s5", "q": "Under which Article of the Constitution was the GST Council constituted?", "o": ["Article 246A", "Article 279A", "Article 280", "Article 269A"], "a": 1, "e": "Article 279A establishes the GST Council chaired by the Union Finance Minister, with State Finance Ministers as members."}, {"s": "s5", "q": "In the GST Council, what is the voting weightage of the Central Government and the State Governments combined, and what majority is required for decisions?", "o": ["Centre 2/3rd, States 1/3rd; unanimous consent required", "Centre 1/3rd, States 2/3rd; decisions require at least 3/4th (75%) weighted majority", "Centre 1/2, States 1/2; simple majority of 51%", "Equal 1 vote per member; 2/3rd majority"], "a": 1, "e": "The Centre holds 1/3rd weightage and States together hold 2/3rd; every GST Council decision needs at least a 3/4th (75%) majority of weighted votes cast."}, {"s": "s5", "q": "GST in India is best described as a:", "o": ["Destination-based, multi-stage, value-added indirect tax", "Wealth and inheritance tax", "Origin-based direct income tax", "Single-point cascading manufacturing duty"], "a": 0, "e": "GST is a comprehensive, destination-based indirect tax levied on value addition at each stage with seamless Input Tax Credit (ITC), eliminating cascading ('tax on tax')."}, {"s": "s5", "q": "Which component of GST is levied and collected by the Central Government on inter-state supply of goods and services (and imports)?", "o": ["UTGST (Union Territory GST)", "IGST (Integrated GST) under Article 269A", "SGST (State GST)", "CGST (Central GST)"], "a": 1, "e": "IGST applies to inter-state supplies and imports under Article 269A; it is collected by the Centre and apportioned between the Centre and the destination State."}, {"s": "s5", "q": "Which of the following commodities is constitutionally kept OUTSIDE the purview of GST?", "o": ["Alcoholic liquor for human consumption", "Packaged food grains", "Textiles and footwear", "Banking and telecom services"], "a": 0, "e": "Article 366(12A) permanently excludes alcoholic liquor for human consumption from GST; five petroleum products are temporarily outside GST until the GST Council notifies a date."}, {"s": "s5", "q": "Which state became the FIRST in India to ratify the GST Constitutional Amendment Bill (122nd Amendment Bill) in August 2016?", "o": ["Gujarat", "West Bengal", "Assam", "Maharashtra"], "a": 2, "e": "Assam became the first Indian state to ratify the GST Constitution Amendment Bill on 12 August 2016."}, {"s": "s5", "q": "The Finance Commission of India is a quasi-judicial constitutional body constituted every five years by the President under:", "o": ["Article 275", "Article 324", "Article 280", "Article 148"], "a": 2, "e": "Under Article 280, the President constitutes a Finance Commission every five years (consisting of a Chairman and four other members) to recommend Centre–State fiscal sharing."}, {"s": "s5", "q": "Who chaired the 16th Finance Commission of India, whose report covers the five-year award period 2026–27 to 2030–31?", "o": ["Vijay Kelkar", "Y. V. Reddy", "N. K. Singh", "Dr. Arvind Panagariya"], "a": 3, "e": "Former NITI Aayog Vice Chairman Dr. Arvind Panagariya chaired the 16th Finance Commission, which submitted its report for 2026–31 (tabled in Parliament on 1 February 2026)."}, {"s": "s5", "q": "What percentage share of the divisible pool of central taxes did the 16th Finance Commission (2026–31) recommend for devolution to the States?", "o": ["41%", "42%", "45%", "38%"], "a": 0, "e": "The 16th Finance Commission retained vertical devolution to states at 41% of the divisible pool of central taxes—matching the 15th Finance Commission's level."}, {"s": "s5", "q": "Which NEW horizontal devolution criterion (with 10% weightage) was introduced by the 16th Finance Commission (2026–31)?", "o": ["Contribution to GDP", "Income Distance", "Demographic Performance", "Forest and Ecology"], "a": 0, "e": "The 16th Finance Commission dropped 'Tax and Fiscal Efforts' (2.5% in 15th FC) and introduced 'Contribution to GDP' with a 10% weightage in its horizontal formula."}, {"s": "s5", "q": "Who was the Chairman of the First Finance Commission of India (constituted in 1951)?", "o": ["A. K. Chanda", "K. Santhanam", "K. C. Neogy", "P. V. Rajamannar"], "a": 2, "e": "K. C. Neogy chaired the First Finance Commission (1951) for the award period 1952–57."}, {"s": "s5", "q": "Which curve illustrates that beyond an optimal tax rate, raising tax rates further actually reduces total government tax revenue?", "o": ["Lorenz Curve", "Kuznets Curve", "Engel Curve", "Laffer Curve"], "a": 3, "e": "The Laffer Curve, popularized by Arthur Laffer, shows an inverted-U relationship between tax rates and tax revenue."}, {"s": "s5", "q": "Which of the following is a DIRECT tax in India?", "o": ["Goods and Services Tax (GST)", "Corporate Income Tax and Securities Transaction Tax (STT)", "Customs Duty", "Excise Duty on Petroleum"], "a": 1, "e": "In a direct tax (Income Tax, Corporate Tax, STT), the impact and incidence fall on the same person; indirect taxes (GST, Customs, Excise) can be shifted to consumers."}, {"s": "s6", "q": "Which graphical curve represents the cumulative distribution of income or wealth in a society to measure economic inequality?", "o": ["Phillips Curve", "Lorenz Curve", "Laffer Curve", "Indifference Curve"], "a": 1, "e": "Developed by Max O. Lorenz (1905), the Lorenz Curve plots cumulative income share against cumulative population; the farther it bows from the 45-degree line of equality, the higher the inequality."}, {"s": "s6", "q": "What do the extreme values 0 and 1 of the Gini Coefficient signify?", "o": ["0 means perfect equality and 1 means maximum inequality", "0 means zero unemployment and 1 means full employment", "0 means deflation and 1 means hyperinflation", "0 means maximum inequality and 1 means perfect equality"], "a": 0, "e": "Derived from the Lorenz Curve, the Gini Coefficient ranges from 0 (everyone has equal income) to 1 (one individual holds all income)."}, {"s": "s6", "q": "The Global Multidimensional Poverty Index (MPI) is jointly published by UNDP and:", "o": ["Oxford Poverty and Human Development Initiative (OPHI)", "International Monetary Fund (IMF)", "World Bank", "World Economic Forum (WEF)"], "a": 0, "e": "UNDP and OPHI publish the Global MPI across three equally weighted dimensions: Health, Education, and Standard of Living."}, {"s": "s6", "q": "Which agency publishes India's National Multidimensional Poverty Index (MPI), using 12 indicators across Health, Education, and Standard of Living?", "o": ["NITI Aayog", "SEBI", "Labour Bureau", "Reserve Bank of India"], "a": 0, "e": "NITI Aayog computes India's National MPI using NFHS data across 3 dimensions and 12 indicators (adding Maternal Health and Bank Account to the 10 global MPI indicators)."}, {"s": "s6", "q": "Which three dimensions are combined to calculate the Human Development Index (HDI), created by Mahbub ul Haq and Amartya Sen?", "o": ["GDP growth, Inflation, and Literacy", "Health (Life Expectancy), Education (Schooling), and Standard of Living (GNI per capita PPP)", "Infant Mortality, Carbon Emissions, and Per Capita Income", "Employment rate, Export volume, and Life Expectancy"], "a": 1, "e": "Published annually by UNDP since 1990, HDI measures human development through life expectancy at birth, mean/expected years of schooling, and GNI per capita (PPP)."}, {"s": "s6", "q": "In 1979, the Y. K. Alagh Committee defined India's poverty line based on daily per-capita nutritional intake of:", "o": ["1,800 kcal uniformly across rural and urban India", "3,000 kcal in rural areas and 2,500 kcal in urban areas", "2,100 kcal in rural areas and 2,400 kcal in urban areas", "2,400 kcal in rural areas and 2,100 kcal in urban areas"], "a": 3, "e": "The Alagh Committee set higher calorie norms for rural areas (2,400 kcal/day) than urban areas (2,100 kcal/day) to account for heavier physical labour."}, {"s": "s6", "q": "Which poverty estimation committee moved away from calorie-only norms and adopted a uniform Mixed Reference Period (MRP) basket covering food, health, and education?", "o": ["Dandekar–Rath Committee (1971)", "Alagh Committee (1979)", "Lakdawala Committee (1993)", "Suresh Tendulkar Committee (2009)"], "a": 3, "e": "The Tendulkar Committee (2009) shifted from calorie-anchored poverty lines to a broader consumption basket (including private health and education) using MRP."}, {"s": "s6", "q": "The C. Rangarajan Committee (2014) revised India's poverty threshold to monthly per-capita expenditure of:", "o": ["Rs 972 in rural areas and Rs 1,407 in urban areas (at 2011–12 prices)", "Rs 816 in rural areas and Rs 1,000 in urban areas", "Rs 2,000 in rural areas and Rs 3,000 in urban areas", "Rs 500 in rural areas and Rs 750 in urban areas"], "a": 0, "e": "The Rangarajan Committee (2014) set the poverty line at Rs 32/day (Rs 972/month) rural and Rs 47/day (Rs 1,407/month) urban, higher than the Tendulkar thresholds (Rs 816 / Rs 1,000)."}, {"s": "s6", "q": "What is the key difference between Absolute Poverty and Relative Poverty?", "o": ["There is no conceptual difference between the two", "Absolute poverty means inability to meet basic subsistence needs, whereas relative poverty compares one's income to the societal average", "Absolute poverty measures wealth, whereas relative poverty measures inflation", "Absolute poverty exists only in developed nations, whereas relative poverty exists only in developing nations"], "a": 1, "e": "Absolute poverty uses a fixed survival threshold (food, shelter, healthcare), while relative poverty measures economic deprivation relative to the median/average living standard of a society."}, {"s": "s6", "q": "What is 'Disguised Unemployment', widely prevalent in Indian agriculture?", "o": ["Workers voluntarily refuse jobs while waiting for higher wages", "More workers are engaged in a task than needed, so the marginal productivity of extra workers is zero", "Workers lack digital skills required by modern IT firms", "Workers lose jobs temporarily during an economic recession"], "a": 1, "e": "In disguised (hidden) unemployment, removing surplus workers from a farm does not reduce total output because their marginal productivity is zero."}, {"s": "s6", "q": "When an agricultural labourer has work during sowing and harvesting months but remains jobless during the rest of the year, it is called:", "o": ["Cyclical Unemployment", "Technological Unemployment", "Frictional Unemployment", "Seasonal Unemployment"], "a": 3, "e": "Seasonal unemployment arises in industries tied to weather or annual cycles—such as agriculture, sugar mills, and seasonal tourism."}, {"s": "s6", "q": "Temporary unemployment experienced by a worker while switching from one job to another is known as:", "o": ["Chronic Unemployment", "Disguised Unemployment", "Structural Unemployment", "Frictional Unemployment"], "a": 3, "e": "Frictional unemployment is short-term, transitional joblessness during job search or career transitions and exists even in healthy economies."}, {"s": "s6", "q": "Unemployment caused by a long-term mismatch between the skills possessed by workers and the skills demanded by evolving industries is called:", "o": ["Cyclical Unemployment", "Seasonal Unemployment", "Voluntary Unemployment", "Structural Unemployment"], "a": 3, "e": "Structural unemployment occurs due to fundamental shifts in the economy—such as automation, decline of traditional trades, or skill gaps."}, {"s": "s6", "q": "Which type of unemployment rises during an economic recession or downturn due to deficient aggregate demand and falls during recovery?", "o": ["Frictional Unemployment", "Disguised Unemployment", "Cyclical Unemployment", "Seasonal Unemployment"], "a": 2, "e": "Cyclical unemployment tracks the business cycle—spiking during recessions when firms cut production and shrinking during economic booms."}, {"s": "s6", "q": "Which official survey conducted by the National Statistical Office (NSO) measures India's Unemployment Rate and Labour Force Participation Rate (LFPR)?", "o": ["National Family Health Survey (NFHS)", "Economic Census", "Periodic Labour Force Survey (PLFS)", "Annual Survey of Industries (ASI)"], "a": 2, "e": "Launched in 2017 by NSO (MoSPI), the Periodic Labour Force Survey (PLFS) provides quarterly urban and annual all-India employment and unemployment estimates."}, {"s": "s6", "q": "Under NSO employment measurement, which approach uses a reference period of the preceding 365 days to classify a person's employment status?", "o": ["Current Daily Status (CDS) approach", "Current Weekly Status (CWS) approach", "Usual Status (Principal + Subsidiary) approach", "Hourly Wage Status approach"], "a": 2, "e": "NSO uses three measures: Usual Status (365-day reference), Current Weekly Status (7-day reference), and Current Daily Status (half-day intensity over 7 days)."}, {"s": "s6", "q": "What does the 'Kuznets Curve' hypothesize about the relationship between economic development and income inequality?", "o": ["Inequality first rises during early industrialization and then declines at higher levels of per-capita income (inverted-U)", "Inequality decreases linearly from the start of growth", "Inequality rises infinitely with education", "Inequality remains strictly constant regardless of GDP"], "a": 0, "e": "Nobel laureate Simon Kuznets proposed an inverted-U curve where income inequality initially widens during industrialization and later narrows as welfare and education expand."}, {"s": "s6", "q": "What is the 'Global Hunger Index' (GHI) jointly published by Concern Worldwide and Welthungerhilfe based on?", "o": ["Food inflation, MSP, and Grain exports", "Per capita GDP, Literacy, and Life Expectancy", "Undernourishment, Child Stunting, Child Wasting, and Child Mortality", "Obesity rate, Adult mortality, and Calorie supply"], "a": 2, "e": "GHI scores countries on a 100-point scale using four indicators: undernourishment, child stunting, child wasting (under 5), and under-five mortality rate."}, {"s": "s6", "q": "What does 'Okun's Law' describe in macroeconomics?", "o": ["The tendency of bad money to drive out good money", "The share of household income spent on food as income rises", "The direct link between money supply and interest rates", "An empirical inverse relationship between a country's unemployment rate and its GDP growth"], "a": 3, "e": "Arthur Okun observed that reducing unemployment by 1 percentage point typically requires GDP to grow significantly faster than its potential trend rate."}, {"s": "s6", "q": "Which economic law states that as household income rises, the proportion of income spent on food decreases (even if absolute food spending rises)?", "o": ["Gresham's Law", "Engel's Law", "Say's Law", "Wagner's Law"], "a": 1, "e": "Engel's Law (Ernst Engel) observes that poorer households devote a higher share of their budget to food, and that share falls as income increases."}, {"s": "s7", "q": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA), enacted in 2005, legally guarantees how many days of unskilled wage employment per financial year to every rural household?", "o": ["60 days", "100 days", "150 days", "200 days"], "a": 1, "e": "MGNREGA (launched 2 February 2006) guarantees at least 100 days of wage employment per year to adult members of rural households willing to do unskilled manual work (with at least 1/3rd participation for women)."}, {"s": "s7", "q": "Pradhan Mantri Jan Dhan Yojana (PMJDY), launched on 28 August 2014, is the world's largest flagship mission for:", "o": ["Free rural broadband connectivity", "Financial inclusion via zero-balance Basic Savings Bank Deposit (BSBD) accounts and RuPay debit cards", "Crop insurance against natural calamities", "Urban metro rail construction"], "a": 1, "e": "PMJDY provides universal banking access with zero-balance accounts, RuPay debit cards, Rs 2 lakh accident insurance cover, and a Rs 10,000 overdraft facility."}, {"s": "s7", "q": "Under Pradhan Mantri Kisan Samman Nidhi (PM-KISAN), eligible landholding farmer families receive direct income support of:", "o": ["Rs 10,000 per year in two equal instalments", "Rs 12,000 per year paid monthly", "Rs 4,000 per year as a one-time grant", "Rs 6,000 per year in three equal instalments of Rs 2,000 each"], "a": 3, "e": "Launched in February 2019 (effective Dec 2018), PM-KISAN transfers Rs 6,000 annually via DBT in three four-monthly instalments of Rs 2,000 directly into farmers' bank accounts."}, {"s": "s7", "q": "Ayushman Bharat — Pradhan Mantri Jan Arogya Yojana (AB-PMJAY), launched in September 2018, provides cashless secondary and tertiary health cover up to:", "o": ["Rs 5 lakh per family per year", "Rs 1 lakh per family per year", "Rs 2 lakh per individual per year", "Rs 10 lakh per family per year"], "a": 0, "e": "AB-PMJAY offers Rs 5 lakh per family per year for hospitalization at empanelled public and private hospitals (also extended in 2024 to all senior citizens aged 70+ regardless of income)."}, {"s": "s7", "q": "Pradhan Mantri Ujjwala Yojana (PMUY), launched from Ballia (Uttar Pradesh) on 1 May 2016, aims to provide:", "o": ["Deposit-free LPG cooking gas connections to women from BPL/poor households", "Piped drinking water to rural schools", "Free LED bulbs to urban households", "Solar rooftop panels to farmers"], "a": 0, "e": "PMUY (and Ujjwala 2.0) provides clean cooking fuel (LPG connections) to adult women from poor households to replace polluting firewood and biomass."}, {"s": "s7", "q": "Under Pradhan Mantri MUDRA Yojana (PMMY), what are the loan categories designed for non-corporate, non-farm micro and small enterprises?", "o": ["Shishu (up to Rs 50,000), Kishore (Rs 50,000–5 lakh), Tarun (Rs 5–10 lakh), and Tarun Plus (Rs 10–20 lakh)", "Bronze, Silver, Gold, and Platinum tiers", "Micro (up to Rs 1 lakh) and Macro (above Rs 10 lakh) only", "Kisan, Vyapar, and Udyog tiers"], "a": 0, "e": "Launched in April 2015, PMMY offers collateral-free business loans under Shishu, Kishore, Tarun, and the enhanced Tarun Plus category (up to Rs 20 lakh for borrowers who repaid earlier Tarun loans)."}, {"s": "s7", "q": "Under Pradhan Mantri Fasal Bima Yojana (PMFBY), what are the maximum uniform premium rates payable by farmers for Kharif crops, Rabi crops, and Commercial/Horticultural crops respectively?", "o": ["2% (Kharif), 1.5% (Rabi), and 5% (Commercial/Horticultural)", "1% (Kharif), 1% (Rabi), and 2% (Commercial)", "4% (Kharif), 2% (Rabi), and 8% (Commercial)", "5% (Kharif), 3% (Rabi), and 10% (Commercial)"], "a": 0, "e": "PMFBY (launched 2016) caps farmer premiums at 2% for Kharif, 1.5% for Rabi, and 5% for annual commercial/horticultural crops, with the balance subsidized by Centre and States."}, {"s": "s7", "q": "Jal Jeevan Mission (JJM), launched on 15 August 2019 under the Ministry of Jal Shakti, aims to provide:", "o": ["Functional Household Tap Connections (FHTC) supplying 55 litres per capita per day to every rural household", "Free irrigation canals for every district", "Desalination plants for coastal cities only", "Hydroelectric dams on all Himalayan rivers"], "a": 0, "e": "Jal Jeevan Mission ('Har Ghar Jal') targets safe and adequate piped drinking water (55 LPCD) through individual tap connections to all rural households."}, {"s": "s7", "q": "PM SVANidhi (PM Street Vendor's AtmaNirbhar Nidhi), launched in June 2020, provides affordable collateral-free working capital loans to:", "o": ["Deep-sea fishermen", "Rural dairy cooperatives", "Urban street vendors", "Handloom weavers in Northeast India"], "a": 2, "e": "PM SVANidhi (Ministry of Housing and Urban Affairs) supports street vendors with graded working capital micro-loans (starting at Rs 10,000, then Rs 20,000 and Rs 50,000) and interest subsidy."}, {"s": "s7", "q": "Atal Pension Yojana (APY), launched in May 2015 for unorganized sector workers aged 18–40, guarantees a minimum monthly pension after age 60 of:", "o": ["Rs 2,500 to Rs 15,000 per month", "Rs 500 to Rs 1,500 per month", "Rs 10,000 flat per month", "Rs 1,000 to Rs 5,000 per month"], "a": 3, "e": "Administered by PFRDA, APY offers guaranteed monthly pensions of Rs 1,000, Rs 2,000, Rs 3,000, Rs 4,000, or Rs 5,000 starting at age 60 depending on contributions."}, {"s": "s7", "q": "Pradhan Mantri Suraksha Bima Yojana (PMSBY) provides an accidental death and full disability insurance cover of Rs 2 lakh at an annual premium of:", "o": ["Rs 500 per year (for all ages)", "Rs 20 per year (for ages 18–70)", "Rs 436 per year (for ages 18–50)", "Rs 120 per year (for ages 21–60)"], "a": 1, "e": "PMSBY costs Rs 20/year for Rs 2 lakh accident cover (ages 18–70); PM Jeevan Jyoti Bima Yojana (PMJJBY) costs Rs 436/year for Rs 2 lakh life cover (ages 18–50)."}, {"s": "s7", "q": "Which flagship scheme was launched on 22 January 2015 from Panipat, Haryana to address the declining Child Sex Ratio and promote girls' education?", "o": ["Beti Bachao Beti Padhao (BBBP)", "Mahila Shakti Kendra", "Sukanya Samriddhi Yojana only", "Stand-Up India"], "a": 0, "e": "Beti Bachao Beti Padhao (and the companion Sukanya Samriddhi savings account for girls below age 10) was launched on 22 January 2015 from Panipat."}, {"s": "s7", "q": "PM Vishwakarma Yojana, launched on 17 September 2023, provides end-to-end training, toolkit incentives, and concessional credit to:", "o": ["Software startups in Tier-2 cities", "Commercial airline pilots and aviation engineers", "Traditional artisans and craftspeople across 18 trades (carpenters, goldsmiths, potters, weavers, etc.)", "Exporters of agricultural spices"], "a": 2, "e": "PM Vishwakarma supports traditional artisans working with hands and tools across 18 trades with Rs 15,000 toolkit e-vouchers, skill stipends, and 5% collateral-free loans up to Rs 3 lakh."}, {"s": "s7", "q": "PM Surya Ghar: Muft Bijli Yojana (launched in 2024) aims to install rooftop solar systems in 1 crore households by providing up to how many units of free electricity per month?", "o": ["300 units per month", "100 units per month", "500 units per month", "750 units per month"], "a": 0, "e": "PM Surya Ghar: Muft Bijli Yojana offers central financial subsidy up to Rs 78,000 (for 3 kW systems) to deliver up to 300 units of free rooftop solar electricity monthly."}, {"s": "s7", "q": "Swachh Bharat Mission (SBM) was launched on 2 October 2014 with the initial goal of achieving an Open Defecation Free (ODF) India by:", "o": ["26 January 2020", "1 January 2025", "15 August 2022 (75th year of Independence)", "2 October 2019 (150th birth anniversary of Mahatma Gandhi)"], "a": 3, "e": "SBM (Gramin and Urban) was launched on Gandhi Jayanti 2014 to eliminate open defecation by Mahatma Gandhi's 150th birth anniversary on 2 October 2019, followed by SBM 2.0 (ODF Plus)."}, {"s": "s7", "q": "The Production Linked Incentive (PLI) Scheme was introduced by the Government of India across 14 key sectors primarily to:", "o": ["Fund free university textbooks", "Subsidize state electricity distribution losses", "Boost domestic manufacturing, exports, and global supply-chain competitiveness", "Provide direct cash transfers to landless agricultural labourers"], "a": 2, "e": "PLI rewards companies with financial incentives linked to incremental sales of domestically manufactured goods in sectors like electronics, pharma, autos, and solar PV."}, {"s": "s7", "q": "PM Gati Shakti (National Master Plan), launched in October 2021, is a digital GIS platform designed to integrate:", "o": ["Primary health centres with vaccine cold chains", "Multi-modal infrastructure connectivity across 16 Central Ministries (railways, roads, ports, aviation, logistics)", "All state police stations under a single database", "Agricultural mandis with foreign commodity exchanges"], "a": 1, "e": "PM Gati Shakti coordinates integrated planning and execution of multi-modal infrastructure projects across 16 ministries to cut logistics costs."}, {"s": "s7", "q": "Which central scheme provides a 100% central subsidy for free foodgrains (5 kg per person per month to Priority Households and 35 kg per family to Antyodaya households) under NFSA?", "o": ["PM Matsya Sampada Yojana", "Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY)", "Mid-Day Meal / PM POSHAN", "One Nation One Fertilizer"], "a": 1, "e": "PMGKAY provides free foodgrains to roughly 81 crore NFSA beneficiaries and has been extended for five years from 1 January 2024."}, {"s": "s7", "q": "Stand-Up India Scheme (launched April 2016) facilitates bank loans between Rs 10 lakh and Rs 1 crore specifically for greenfield enterprises set up by:", "o": ["Only retired defence personnel", "At least one SC/ST borrower and at least one Woman borrower per bank branch", "Cooperative sugar factories", "Foreign institutional investors in SEZs"], "a": 1, "e": "Stand-Up India promotes entrepreneurship among SC, ST, and women borrowers by mandating bank loans of Rs 10 lakh–1 crore for greenfield ventures in manufacturing, services, or trading."}, {"s": "s7", "q": "The Soil Health Card Scheme (launched in February 2015 from Suratgarh, Rajasthan) carries which official slogan?", "o": ["Per Drop, More Crop", "Jai Jawan, Jai Kisan", "Swasth Dharaa, Khet Haraa", "Har Khet Ko Paani"], "a": 2, "e": "Soil Health Card carries the motto 'Swasth Dharaa, Khet Haraa' (Healthy Earth, Green Farm) and assesses 12 soil nutrient parameters every two years."}, {"s": "s8", "q": "West Bengal's globally acclaimed 'Kanyashree Prakalpa' (launched in 2013) won First Place at which prestigious international award in June 2017?", "o": ["United Nations Public Service Award (UNPSA)", "WHO Global Health Award", "World Bank Governance Prize", "UNESCO Confucius Prize for Literacy"], "a": 0, "e": "Kanyashree Prakalpa won the 1st Prize in the UN Public Service Award (Asia-Pacific) at The Hague in June 2017 for empowering adolescent girls and curbing child marriage."}, {"s": "s8", "q": "Under West Bengal's Kanyashree Prakalpa, what are the financial benefits under K1 (annual scholarship) and K2 (one-time grant at age 18)?", "o": ["K1: Rs 750 per month; K2: Rs 1 lakh one-time grant", "K1: Rs 5,000 per year; K2: Rs 50,000 one-time grant", "K1: Rs 2,500 per year; K2: Rs 10,000 one-time grant", "K1: Rs 1,000 per year (ages 13–18); K2: Rs 25,000 one-time grant at age 18"], "a": 3, "e": "Kanyashree provides Rs 1,000/year under K1 for unmarried girls aged 13–18 in school, Rs 25,000 one-time under K2 at age 18 if unmarried and enrolled, and PG stipends under K3."}, {"s": "s8", "q": "Following the Rs 500 monthly hike announced in the West Bengal 2026–27 State Budget (February 2026), what is the monthly financial assistance under 'Lakshmir Bhandar'?", "o": ["Rs 1,700/month for SC/ST women and Rs 1,500/month for General/other eligible women", "Rs 1,200/month for SC/ST women and Rs 1,000/month for General women", "Rs 1,000/month for SC/ST women and Rs 500/month for General women", "Rs 2,500/month flat for all women"], "a": 0, "e": "Launched in 2021 for women aged 25–60 in West Bengal, Lakshmir Bhandar was hiked by Rs 500 in February 2026 to Rs 1,700/month (SC/ST) and Rs 1,500/month (General/others)."}, {"s": "s8", "q": "What is the eligible age bracket for women beneficiaries under West Bengal's Lakshmir Bhandar Scheme?", "o": ["30 to 70 years", "21 to 65 years", "25 to 60 years", "18 to 45 years"], "a": 2, "e": "Lakshmir Bhandar covers permanent resident women of West Bengal aged 25–60 years who are not regular government employees or government pensioners."}, {"s": "s8", "q": "Under West Bengal's 'Swasthya Sathi' scheme (launched December 2016), cashless health insurance of up to Rs 5 lakh per family per year is issued via a smart card strictly in the name of:", "o": ["Every individual child below 18", "The local Gram Panchayat Pradhan", "The eldest male earner of the family", "The female head of the family"], "a": 3, "e": "Swasthya Sathi provides universal cashless health cover up to Rs 5 lakh/family/year, with the smart card issued in the name of the woman head of the household."}, {"s": "s8", "q": "What is the maximum education loan limit and simple interest rate under the West Bengal Student Credit Card Scheme (WBSCC), launched in June 2021?", "o": ["Up to Rs 2 lakh at 6% simple interest", "Up to Rs 10 lakh at 4% simple interest (with state government guarantee)", "Up to Rs 5 lakh at 8% compound interest", "Up to Rs 20 lakh at 0% interest"], "a": 1, "e": "WBSCC offers collateral-free education loans up to Rs 10 lakh at 4% simple interest (3% if interest is paid during the study period) for students up to age 40 studying in India or abroad."}, {"s": "s8", "q": "West Bengal's 'Rupashree Prakalpa' (launched in 2018) provides a one-time financial grant of Rs 25,000 for:", "o": ["Maternity nutrition for pregnant mothers", "Setting up a women-led handloom unit", "The marriage of an adult daughter (aged 18+) from economically stressed families (annual income up to Rs 1.5 lakh)", "Purchasing a laptop for college admission"], "a": 2, "e": "Rupashree Prakalpa gives a one-time Rs 25,000 grant directly to the bride's bank account before marriage if she is at least 18 years old and her family's annual income does not exceed Rs 1.5 lakh."}, {"s": "s8", "q": "Under West Bengal's 'Sabooj Sathi' scheme (launched in 2015), what benefit is distributed to students of Classes IX to XII in government and government-aided schools and madrasas?", "o": ["Free school uniforms and shoes only", "Free smartphones", "Free solar study lamps", "Free bicycles"], "a": 3, "e": "Sabooj Sathi distributes free bicycles to students (both boys and girls) in Classes IX–XII to improve school retention and mobility, especially in rural Bengal."}, {"s": "s8", "q": "What is the objective of West Bengal's 'Taruner Swapna' scheme (launched in 2021)?", "o": ["Providing free coaching for WBCS and UPSC exams", "Offering Rs 5 lakh startup loans to engineering graduates", "Providing a one-time Rs 10,000 grant to Higher Secondary students of govt/aided schools to buy a smartphone or tablet", "Distributing free sports kits to village clubs"], "a": 2, "e": "Taruner Swapna transfers Rs 10,000 directly into the bank accounts of Class XI/XII students in government/government-aided schools and madrasas to purchase a smartphone or tablet for digital learning."}, {"s": "s8", "q": "West Bengal's 'Krishak Bandhu' scheme (launched in 2019, enhanced as Krishak Bandhu Natun in 2021) provides farmers with annual financial assistance plus a death benefit of:", "o": ["Rs 2 lakh lump-sum death benefit (for farmers aged 18–60)", "Rs 50,000 death benefit", "Rs 10 lakh death benefit", "Rs 5 lakh death benefit"], "a": 0, "e": "Krishak Bandhu (Natun) offers Rs 4,000 to Rs 10,000/year crop assistance in two instalments (Kharif & Rabi) along with a Rs 2 lakh lump-sum death benefit to the family of a deceased farmer aged 18–60."}, {"s": "s8", "q": "Which West Bengal outreach campaign, launched in December 2020, delivers flagship welfare schemes directly to citizens through doorstep camps at Gram Panchayat and Municipal Ward levels?", "o": ["Paray Samadhan", "Duare Sarkar ('Government at the Doorstep')", "Banglar Mati Banglar Jal", "Didir Suraksha Kawach"], "a": 1, "e": "Duare Sarkar holds periodic neighbourhood camps where residents can apply on the spot for Lakshmir Bhandar, Swasthya Sathi, Khadya Sathi, Caste Certificates, and other state schemes."}, {"s": "s8", "q": "West Bengal's 'Bhabishyat Credit Card Scheme' (WBBCCS, launched in 2023) provides self-employment loans to youth aged 18–45 up to:", "o": ["Rs 25 lakh (for export units only)", "Rs 1 lakh (interest-free)", "Rs 5 lakh (with 10% state margin-money subsidy up to Rs 25,000)", "Rs 10 lakh (with 50% subsidy)"], "a": 2, "e": "WBBCCS enables West Bengal youth aged 18–45 to access collateral-free business loans up to Rs 5 lakh with a 10% state subsidy (capped at Rs 25,000) and state credit guarantee."}, {"s": "s8", "q": "Which West Bengal scheme ensures subsidized/free foodgrains through the Public Distribution System (PDS) to over 9 crore residents?", "o": ["Matir Srishti", "Sufal Bangla", "Maa Canteen", "Khadya Sathi"], "a": 3, "e": "Khadya Sathi (launched January 2016) provides subsidized/free rice and wheat via digital ration cards, covering nearly 90% of West Bengal's population."}, {"s": "s8", "q": "Under West Bengal's 'Maa' Canteen scheme (launched in February 2021), a cooked meal of rice, dal, vegetable curry, and egg curry is provided to the poor at a nominal price of:", "o": ["Rs 10 per meal", "Rs 2 per meal", "Rs 15 per meal", "Rs 5 per meal"], "a": 3, "e": "Maa Canteens, run largely by women's Self-Help Groups (SHGs), serve hot nutritious meals for Rs 5 per plate with a Rs 15 subsidy per plate from the state government."}, {"s": "s8", "q": "West Bengal's 'Utkarsh Bangla' scheme (launched in 2016), which also won the UN WSIS Prize, focuses on:", "o": ["Placement-linked short-term vocational skill training for youth", "Free crop insurance for potato farmers", "Rural road concretization", "Solar street lighting in municipalities"], "a": 0, "e": "Utkarsh Bangla (under PBSSD) imparts free, industry-aligned vocational training to school dropouts and youth to boost employability."}, {"s": "s8", "q": "Which West Bengal welfare scheme provides a monthly unemployment assistance allowance of Rs 1,500 to registered job-seekers enrolled in the Employment Bank?", "o": ["Lokprasar Prakalpa", "Sikshashree", "Aikyashree", "Yuvashree"], "a": 3, "e": "Yuvashree (launched in 2013) provides Rs 1,500/month to registered unemployed youth to help them acquire skills and improve employability."}, {"s": "s8", "q": "What is the primary focus of West Bengal's 'Pathashree–Rastashree' scheme?", "o": ["Construction and repair of rural and semi-urban roads across districts", "Setting up primary schools in tea gardens", "Building pedestrian bridges across the Hooghly River", "Providing free bus passes to college students"], "a": 0, "e": "Pathashree–Rastashree is the state government's dedicated rural road construction and repair programme improving last-mile connectivity across West Bengal."}, {"s": "s8", "q": "West Bengal's 'Gatidhara' scheme (run by the Transport Department) assists registered unemployed youth in:", "o": ["Purchasing commercial vehicles for self-employment with a state subsidy up to Rs 1 lakh", "Learning marine navigation at Haldia Port", "Buying electric bicycles for school commute", "Getting free railway season tickets"], "a": 0, "e": "Gatidhara provides a 30% state subsidy (up to Rs 1 lakh) on bank loans to help unemployed youth buy commercial vehicles and become self-employed."}, {"s": "s8", "q": "Which West Bengal scholarship scheme targets meritorious students from economically weaker sections from Class XI to Postgraduate and PhD levels (offering Rs 12,000 to Rs 60,000+ per year)?", "o": ["Samabyathi", "Sikshashree", "Swami Vivekananda Merit-cum-Means Scholarship (SVMCM / Bikash Bhavan Scholarship)", "Sabooj Shree"], "a": 2, "e": "SVMCM is West Bengal's premier merit-cum-means scholarship for HS, UG, PG, engineering, medical, and research students with annual family income up to Rs 2.5 lakh."}, {"s": "s8", "q": "Which West Bengal scheme provides a one-time Rs 2,000 financial grant to poor families to perform the last rites/cremation of a deceased family member?", "o": ["Taposili Bandhu", "Jai Johar", "Snehaloy", "Samabyathi"], "a": 3, "e": "Samabyathi gives a Rs 2,000 funeral grant; Taposili Bandhu and Jai Johar provide Rs 1,000/month old-age pensions to SC and ST senior citizens (aged 60+) respectively."}];
+
+  const STORAGE_KEY = "wbpsc_block7_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
