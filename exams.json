@@ -46,6 +46,11 @@
               "type": "html"
             },
             {
+              "title": "CA Quiz",
+              "url": "exams/wb-clerkship/CaQuiz.html",
+              "type": "html"
+            },
+            {
               "title": "Quiz",
               "url": "exams/wb-clerkship/Quiz.html",
               "type": "html"
