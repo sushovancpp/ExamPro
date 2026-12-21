@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>block_8</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --bg-soft: #fafafa;
+    --bg-muted: #f4f4f5;
+    --border-light: #e4e4e7;
+    --border: #d4d4d8;
+    --border-dark: #a1a1aa;
+    --text-muted: #71717a;
+    --text-soft: #3f3f46;
+    --text: #18181b;
+    --black: #000000;
+    /* Green & Red strictly for Correct / Wrong answer logic */
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Header — Pure Monochrome */
+  .header {
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
+    padding: 18px 20px 14px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.015em;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .score-box {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--black);
+    background: var(--bg-muted);
+    border: 1.5px solid var(--black);
+    padding: 6px 13px;
+    border-radius: 6px;
+  }
+
+  /* Control Bar — Pure Black/Grey/White */
+  .controls {
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+  }
+  .controls-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-box, .search-box {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 7px 11px;
+    outline: none;
+  }
+  .select-box { font-weight: 600; max-width: 100%; cursor: pointer; }
+  .search-box { flex: 1 1 240px; }
+  .select-box:focus, .search-box:focus { border-color: var(--black); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08); }
+
+  .btn {
+    border: 1px solid var(--border-dark);
+    background: var(--white);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-muted); border-color: var(--black); }
+  .btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.print-btn { margin-left: auto; background: var(--text); color: var(--white); border-color: var(--text); }
+  .btn.print-btn:hover { background: var(--black); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Sub-Block Section */
+  .sub-section { margin-bottom: 30px; }
+  .sub-banner {
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--black);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-banner h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+  }
+  .sub-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-score {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .sub-reset {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-soft);
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-reset:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--black);
+    color: var(--white);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  /* 4-in-1-Row Desktop / 2x2 Tablet / 1-Col Mobile */
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 860px) {
+    .opts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--black);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ONLY Green & Red for Correct / Wrong Answer Logic */
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 750;
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 700;
+  }
+
+  .exp-box {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 11px;
+    background: var(--bg-soft);
+    border-left: 3.5px solid var(--black);
+    border-radius: 0 5px 5px 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .exp-box.show { display: block; }
+  .exp-box.is-right { border-left-color: var(--ok-border); }
+  .exp-box.is-wrong { border-left-color: var(--err-border); }
+  .exp-box strong { color: var(--black); }
+
+  .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-dark);
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .header, .controls, .wrap { padding-left: 12px; padding-right: 12px; }
+    .btn.print-btn { margin-left: 0; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .controls, .sub-reset { display: none !important; }
+    .q-card { break-inside: avoid; }
+    .sub-banner { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Block 8 — Art, Culture, UNESCO (45 Sites), World Orgs, Awards &amp; Firsts Quiz</h1>
+      <div class="header-sub">9 Sub-Blocks · 20 Questions Each · 180 Interactive MCQs</div>
+    </div>
+    <div class="score-box" id="overallScore">Score: 0 / 180 answered (0 correct · 0%)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <select id="subSelect" class="select-box" aria-label="Select Sub-Block">
+        <option value="all">All 9 Sub-Blocks (180 MCQs)</option>
+        <option value="s1">1. 8 Classical Dances &amp; High-Yield State-Wise Folk Dances (20)</option>
+        <option value="s2">2. Musical Instruments &amp; Legendary Maestros (20)</option>
+        <option value="s3">3. Traditional Paintings, Festivals &amp; 11 Classical Languages of India (20)</option>
+        <option value="s4">4. Iconic Temples &amp; UNESCO World Heritage Sites in India (45 Sites as of Dec 2026) (20)</option>
+        <option value="s5">5. Major International Organisations — HQ, Founding &amp; Current Heads (Dec 2026) (20)</option>
+        <option value="s6">6. Major National &amp; International Awards (20)</option>
+        <option value="s7">7. Iconic Books &amp; Authors + Must-Know National &amp; International Days (20)</option>
+        <option value="s8">8. Famous Sports Cups, Trophies &amp; Static GK Superlatives (20)</option>
+        <option value="s9">9. First in India &amp; First in West Bengal (High-Yield Static GK) (20)</option>
+      </select>
+      <button type="button" id="fAll" class="btn active">All</button>
+      <button type="button" id="fUnanswered" class="btn">Unanswered</button>
+      <button type="button" id="fWrong" class="btn">Wrong Only</button>
+      <button type="button" id="btnResetAll" class="btn">Reset Quiz</button>
+      <button type="button" id="btnPrint" class="btn print-btn">Print / PDF</button>
+    </div>
+    <div class="row">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search Classical Dances, Maestros, UNESCO 45 Sites, UN/World Bank, Bharat Ratna, Cups, or Firsts in WB...">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="quizRoot"></div>
+  <div id="emptyMsg" class="empty-msg hidden">No questions match your current filter or search.</div>
+</main>
+
+<script>
+(() => {
+  const SUB_BLOCKS = [{"id": "s1", "title": "1. 8 Classical Dances & High-Yield State-Wise Folk Dances"}, {"id": "s2", "title": "2. Musical Instruments & Legendary Maestros"}, {"id": "s3", "title": "3. Traditional Paintings, Festivals & 11 Classical Languages of India"}, {"id": "s4", "title": "4. Iconic Temples & UNESCO World Heritage Sites in India (45 Sites as of Dec 2026)"}, {"id": "s5", "title": "5. Major International Organisations — HQ, Founding & Current Heads (Dec 2026)"}, {"id": "s6", "title": "6. Major National & International Awards"}, {"id": "s7", "title": "7. Iconic Books & Authors + Must-Know National & International Days"}, {"id": "s8", "title": "8. Famous Sports Cups, Trophies & Static GK Superlatives"}, {"id": "s9", "title": "9. First in India & First in West Bengal (High-Yield Static GK)"}];
+  const MCQS = [{"s": "s1", "q": "Which of the following is the oldest surviving classical dance form of India, originating from the temples of Tamil Nadu and codified from Bharata Muni's Natyashastra?", "o": ["Bharatanatyam", "Kathak", "Sattriya", "Mohiniyattam"], "a": 0, "e": "Bharatanatyam (formerly Sadir or Dasi Attam) originated in Tamil Nadu's temples and was revived in the 20th century by Rukmini Devi Arundale and E. Krishna Iyer."}, {"s": "s1", "q": "Which two classical dance forms recognized by the Sangeet Natak Akademi originate from Kerala?", "o": ["Kathakali and Mohiniyattam", "Bharatanatyam and Kuchipudi", "Kuchipudi and Mohiniyattam", "Kathakali and Odissi"], "a": 0, "e": "Kerala is home to two of India's eight classical dances: Kathakali (elaborate dance-drama with painted faces) and Mohiniyattam (graceful solo dance of the enchantress)."}, {"s": "s1", "q": "Sattriya, recognized as India's eighth classical dance form by Sangeet Natak Akademi in 2000, was introduced in the 15th century in Assam by:", "o": ["Srimanta Sankardeva", "Jayadeva", "Chaitanya Mahaprabhu", "Siddhendra Yogi"], "a": 0, "e": "Vaishnava saint-reformer Srimanta Sankardeva introduced Sattriya in the monastic institutions (Sattras) of Assam as a medium for propagating neo-Vaishnavism."}, {"s": "s1", "q": "Which classical dance form of Andhra Pradesh derives its name from a village in Krishna district and famously features the 'Tarangam' (dancing on the rim of a brass plate)?", "o": ["Manipuri", "Odissi", "Kuchipudi", "Bharatanatyam"], "a": 2, "e": "Kuchipudi (codified by Siddhendra Yogi) is renowned for dramatic storytelling and the virtuosic Tarangam sequence balancing on a brass plate's edges."}, {"s": "s1", "q": "The signature 'Tribhanga' (three-bend) posture—curving at the neck, waist, and knee—is the hallmark of which Indian classical dance?", "o": ["Kathak", "Kathakali", "Odissi", "Manipuri"], "a": 2, "e": "Odissi (from Odisha) is celebrated for its sculptural grace, fluid torso movements, and the iconic Tribhanga and Chowk postures inspired by Konark and Puri temple carvings."}, {"s": "s1", "q": "Which classical dance form of North India evolved from temple storytellers ('Kathakars') to Mughal courts and is divided into Lucknow, Jaipur, and Banaras gharanas?", "o": ["Kathak", "Manipuri", "Kuchipudi", "Sattriya"], "a": 0, "e": "Kathak is the sole classical dance form of North India, characterized by intricate rhythmic footwork (tatkar), fast spins (chakkars), and Hindustani music accompaniment."}, {"s": "s1", "q": "In which classical dance form do dancers wear the distinctive barrel-shaped stiff skirt called 'Kumil' (Potloi) while performing Ras Leela themes of Radha and Krishna?", "o": ["Sattriya", "Mohiniyattam", "Odissi", "Manipuri"], "a": 3, "e": "Manipuri (from Manipur) features gentle, lyrical movements, devotional Ras Leela themes, Pung Cholom drumming, and the cylindrical Kumil costume."}, {"s": "s1", "q": "Legendary maestro Pandit Birju Maharaj (Padma Vibhushan, 1986) was the foremost exponent of which gharana of Kathak?", "o": ["Banaras Gharana", "Raigarh Gharana", "Lucknow Gharana (Kalka-Bindadin lineage)", "Jaipur Gharana"], "a": 2, "e": "Pandit Birju Maharaj belonged to the Kalka-Bindadin lineage of the Lucknow Gharana, renowned for subtle abhinaya (expressions) and grace."}, {"s": "s1", "q": "Guru Kelucharan Mohapatra is universally revered as the greatest modern architect and guru of which classical dance form?", "o": ["Kathakali", "Manipuri", "Bharatanatyam", "Odissi"], "a": 3, "e": "Padma Vibhushan awardee Guru Kelucharan Mohapatra revived Odissi in the 20th century and trained icons like Sanjukta Panigrahi and Sonal Mansingh."}, {"s": "s1", "q": "Purulia Chhau, famous for vibrant handcrafted paper-mache masks depicting mythological episodes (Ramayana/Mahabharata), is a UNESCO-listed semi-classical folk dance of:", "o": ["Punjab", "Rajasthan", "West Bengal", "Kerala"], "a": 2, "e": "Chhau has three styles: Purulia Chhau (West Bengal), Seraikela Chhau (Jharkhand), and Mayurbhanj Chhau (Odisha, performed without masks). It was inscribed on UNESCO's Intangible Cultural Heritage list in 2010."}, {"s": "s1", "q": "Which traditional devotional masked folk dance of North Bengal (Malda district) is performed during the Chaitra Sankranti festival?", "o": ["Bihu", "Gambhira", "Ghoomar", "Lavani"], "a": 1, "e": "Gambhira is a celebrated folk dance-theatre and song tradition of Malda district in West Bengal, blending social satire with devotion to Lord Shiva."}, {"s": "s1", "q": "Which energetic harvest and spring folk dance of Assam is performed during Bohag (Rongali) Bihu?", "o": ["Rouf", "Garba", "Bihu", "Cheraw"], "a": 2, "e": "Bihu dance is Assam's signature folk dance performed by young men and women to the beats of dhol, pepa (buffalo-horn pipe), and gogona."}, {"s": "s1", "q": "Ghoomar and Kalbelia (a UNESCO Intangible Cultural Heritage serpent-charmer dance) are iconic folk dances of:", "o": ["Haryana", "Gujarat", "Madhya Pradesh", "Rajasthan"], "a": 3, "e": "Ghoomar (originally of the Bhil tribe and Rajput women) and Kalbelia (of the Kalbelia community, UNESCO-listed in 2010) hail from Rajasthan."}, {"s": "s1", "q": "Garba (inscribed on UNESCO's Intangible Cultural Heritage list in 2023) and Dandiya Raas are traditional folk dances of:", "o": ["Gujarat", "Maharashtra", "Karnataka", "Bihar"], "a": 0, "e": "Garba of Gujarat, performed around a lit clay lamp (garbo) during Navratri, became India's 15th entry on UNESCO's Intangible Cultural Heritage list in December 2023."}, {"s": "s1", "q": "Lavani and Tamasha are traditional folk dance and music-theatre forms native to which Indian state?", "o": ["Goa", "Telangana", "Maharashtra", "Chhattisgarh"], "a": 2, "e": "Lavani (known for fast dholki rhythm and nine-yard Nauvari sarees) and Tamasha are flagship folk performing arts of Maharashtra."}, {"s": "s1", "q": "Yakshagana, an elaborate traditional night-long folk dance-drama combining colourful headgear, dialogue, and percussion, belongs to:", "o": ["Karnataka", "Andhra Pradesh", "Tamil Nadu", "Odisha"], "a": 0, "e": "Yakshagana is the iconic traditional theatre-dance form of coastal and Malnad Karnataka (and Kasaragod in Kerala)."}, {"s": "s1", "q": "Cheraw, popularly known as the 'Bamboo Dance' where dancers step rhythmically between clapped bamboo staves, is the signature folk dance of:", "o": ["Nagaland", "Sikkim", "Mizoram", "Arunachal Pradesh"], "a": 2, "e": "Cheraw is the oldest and most famous traditional folk dance of Mizoram."}, {"s": "s1", "q": "Rouf (or Rauf) is a traditional harvest and festive folk dance performed by women in which Indian Union Territory?", "o": ["Lakshadweep", "Puducherry", "Jammu and Kashmir", "Ladakh"], "a": 2, "e": "Rouf is a graceful spring and Eid folk dance of the Kashmir Valley performed by women standing in two facing rows."}, {"s": "s1", "q": "Bhangra and Giddha are vibrant traditional folk dances of Punjab; what is the key distinction between them?", "o": ["Bhangra is traditionally performed by men and Giddha is performed by women", "Bhangra uses bamboo sticks and Giddha uses masks", "Bhangra is from Himachal Pradesh and Giddha is from Haryana", "Bhangra is a classical dance and Giddha is a tribal dance"], "a": 0, "e": "Bhangra (celebrating Baisakhi harvest) is traditionally a men's dance, while Giddha (with rhythmic clapping and boliyan couplets) is Punjab's signature women's folk dance."}, {"s": "s1", "q": "Which folk dance of Himachal Pradesh is performed during Dussehra and holds a Guinness World Record for the largest folk dance ensemble?", "o": ["Nati", "Gotipua", "Pandavani", "Bidesia"], "a": 0, "e": "Kullu Nati is the most famous traditional folk dance of Himachal Pradesh; Pandavani is from Chhattisgarh, Bidesia from Bihar, and Gotipua from Odisha."}, {"s": "s2", "q": "Bharat Ratna awardee Pandit Ravi Shankar achieved global fame as a virtuoso of which string instrument?", "o": ["Sarod", "Sitar", "Santoor", "Violin"], "a": 1, "e": "Pandit Ravi Shankar (Bharat Ratna, 1999) popularized the Indian Sitar worldwide and belonged to the Maihar Gharana under Ustad Allauddin Khan."}, {"s": "s2", "q": "Ustad Bismillah Khan (Bharat Ratna, 2001), who performed at the Red Fort on the eve of India's Independence in 1947, was a legendary maestro of the:", "o": ["Bansuri (Flute)", "Sarangi", "Shehnai", "Tabla"], "a": 2, "e": "Ustad Bismillah Khan elevated the Shehnai from a folk ceremonial wind instrument to the classical concert stage."}, {"s": "s2", "q": "Ustad Zakir Hussain (Padma Vibhushan, 2023; multi-Grammy winner) and his father Ustad Alla Rakha are iconic maestros of which percussion instrument?", "o": ["Tabla", "Pakhawaj", "Mridangam", "Ghatam"], "a": 0, "e": "Ustad Alla Rakha and Ustad Zakir Hussain of the Punjab Gharana brought global recognition to the Indian Tabla."}, {"s": "s2", "q": "Pandit Shivkumar Sharma and Pandit Bhajan Sopori are legendary exponents who brought which Kashmiri 100-string folk instrument into Hindustani classical music?", "o": ["Surbahar", "Sarod", "Santoor", "Rudra Veena"], "a": 2, "e": "Pandit Shivkumar Sharma adapted the traditional Kashmiri hammered dulcimer—the Santoor—for Hindustani classical raga performance."}, {"s": "s2", "q": "Pandit Hariprasad Chaurasia and Pandit Pannalal Ghosh are celebrated maestros of which wind instrument?", "o": ["Nadaswaram", "Harmonium", "Bansuri (Bamboo Flute)", "Shehnai"], "a": 2, "e": "Pannalal Ghosh pioneered the Bansuri in Hindustani classical music, and Pandit Hariprasad Chaurasia became its most famous modern virtuoso."}, {"s": "s2", "q": "Ustad Amjad Ali Khan and Ustad Ali Akbar Khan are legendary maestros of which fretless plucked string instrument?", "o": ["Sarangi", "Sitar", "Veena", "Sarod"], "a": 3, "e": "Ustad Ali Akbar Khan (Maihar Gharana) and Ustad Amjad Ali Khan (Senia Bangash Gharana) are titans of the Sarod."}, {"s": "s2", "q": "Which legendary Carnatic vocalist became the FIRST musician ever to be awarded the Bharat Ratna (in 1998)?", "o": ["Pandit Ravi Shankar", "M. S. Subbulakshmi", "Pandit Bhimsen Joshi", "Lata Mangeshkar"], "a": 1, "e": "M. S. Subbulakshmi received the Bharat Ratna in 1998 (and the Ramon Magsaysay Award in 1974), becoming the first musician honored with India's highest civilian award."}, {"s": "s2", "q": "Pandit Bhimsen Joshi (Bharat Ratna, 2009) was a towering Hindustani classical vocalist of which gharana?", "o": ["Patiala Gharana", "Gwalior Gharana", "Kirana Gharana", "Agra Gharana"], "a": 2, "e": "Pandit Bhimsen Joshi was the most celebrated exponent of the Kirana Gharana, renowned for his khayal singing and devotional abhangs."}, {"s": "s2", "q": "Ustad Vilayat Khan, Pandit Nikhil Banerjee, and Anoushka Shankar are famous exponents of which musical instrument?", "o": ["Santoor", "Tabla", "Sarod", "Sitar"], "a": 3, "e": "Ustad Vilayat Khan (Etawah/Imdadkhani Gharana) pioneered the gayaki ang (vocal style) on the Sitar; Nikhil Banerjee and Anoushka Shankar are also acclaimed sitarists."}, {"s": "s2", "q": "Which bowed string instrument—often said to come closest to the human voice—is associated with maestros Ustad Sultan Khan and Pandit Ram Narayan?", "o": ["Dilruba", "Violin", "Sarangi", "Esraj"], "a": 2, "e": "Pandit Ram Narayan popularized the Sarangi as a solo classical concert instrument, alongside Ustad Sultan Khan and Ustad Bundu Khan."}, {"s": "s2", "q": "Grammy Award-winning maestro Pandit Vishwa Mohan Bhatt is the creator and virtuoso of which modified slide-guitar instrument?", "o": ["Rudra Veena", "Mohan Veena", "Saraswati Veena", "Vichitra Veena"], "a": 1, "e": "Pandit Vishwa Mohan Bhatt invented the 20-string Mohan Veena and won the 1994 Grammy Award for 'A Meeting by the River' with Ry Cooder."}, {"s": "s2", "q": "T. H. 'Vikku' Vinayakram (Grammy winner) is globally renowned as a master of which clay-pot percussion instrument of Carnatic music?", "o": ["Mridangam", "Morsing", "Kanjira", "Ghatam"], "a": 3, "e": "T. H. Vinayakram popularized the Ghatam (an earthen clay pot percussion instrument) on international stages, including with the fusion group Shakti."}, {"s": "s2", "q": "In the traditional Indian classification of musical instruments (from Bharata's Natyashastra), 'Sushira Vadya' refers to:", "o": ["Membrane percussion instruments (like Tabla, Mridangam)", "Solid idiophones (like Manjira, Ghatam)", "Wind instruments (like Bansuri, Shehnai, Nadaswaram)", "Stringed instruments (like Sitar, Veena)"], "a": 2, "e": "Natyashastra classifies instruments into four categories: Tata (strings), Sushira (wind), Avanaddha (percussion with skin/membrane), and Ghana (solid percussion)."}, {"s": "s2", "q": "Which trio of 18th–19th century saint-composers is revered as the 'Trinity of Carnatic Music'?", "o": ["Kabir, Mirabai, and Surdas", "Tyagaraja, Muthuswami Dikshitar, and Syama Sastri", "Tansen, Baiju Bawra, and Amir Khusrau", "Purandara Dasa, Annamacharya, and Jayadeva"], "a": 1, "e": "Tyagaraja, Muthuswami Dikshitar, and Syama Sastri—all born in Tiruvarur (Tamil Nadu)—form the Trinity of Carnatic Music; Purandara Dasa is called the 'Pitamaha' (Father) of Carnatic Music."}, {"s": "s2", "q": "Who is traditionally credited with inventing the Tabla and Sitar (or early precursors) and pioneering Qawwali and Khayal in medieval India?", "o": ["Ustad Faiyaz Khan", "Swami Haridas", "Amir Khusrau", "Mian Tansen"], "a": 2, "e": "Amir Khusrau (1253–1325), the 'Parrot of India' (Tuti-e-Hind), blended Persian and Indian musical traditions and is credited with Qawwali, Tarana, and early forms of Sitar/Tabla."}, {"s": "s2", "q": "L. Subramaniam, Lalgudi Jayaraman, and N. Rajam are legendary Indian maestros of which instrument?", "o": ["Flute", "Veena", "Mandolin", "Violin"], "a": 3, "e": "L. Subramaniam and Lalgudi Jayaraman are icons of Carnatic violin, while Dr. N. Rajam is renowned for Hindustani classical violin."}, {"s": "s2", "q": "U. Srinivas, often called the 'Mozart of Indian classical music', pioneered which Western instrument in Carnatic classical music?", "o": ["Electric Mandolin", "Piano", "Clarinet", "Saxophone"], "a": 0, "e": "Uppalapu Srinivas ('Mandolin Srinivas') adapted the electric mandolin to Carnatic music; Kadri Gopalnath similarly pioneered the Saxophone in Carnatic music."}, {"s": "s2", "q": "Which traditional single-stringed folk instrument is the signature accompaniment of Bengal's mystic Baul singers?", "o": ["Ravanahatha", "Tumbi", "Ektara", "Algoza"], "a": 2, "e": "Baul minstrels of West Bengal and Bangladesh (inscribed by UNESCO as Intangible Cultural Heritage in 2005/2008) sing mystical songs accompanied by the Ektara, Dotara, and Duggi."}, {"s": "s2", "q": "Ustad Rashid Khan (Padma Bhushan, 2022), who spent much of his career in Kolkata at the ITC Sangeet Research Academy, belonged to which Hindustani vocal gharana?", "o": ["Rampur–Sahaswan Gharana", "Bhendi Bazar Gharana", "Jaipur–Atrauli Gharana", "Mewati Gharana"], "a": 0, "e": "Ustad Rashid Khan was the foremost torchbearer of the Rampur–Sahaswan Gharana and a beloved figure of Kolkata's classical music scene."}, {"s": "s2", "q": "Which is the oldest Hindustani classical vocal gharana in India?", "o": ["Gwalior Gharana", "Patiala Gharana", "Indore Gharana", "Kirana Gharana"], "a": 0, "e": "The Gwalior Gharana (dating back to the 16th century under Emperor Akbar's reign and Nathan Peerbaksh) is recognized as the oldest khayal gharana."}, {"s": "s3", "q": "Madhubani (Mithila) folk painting, traditionally created with natural pigments and geometric motifs by women, originates from which state?", "o": ["Bihar", "Rajasthan", "Odisha", "Gujarat"], "a": 0, "e": "Madhubani (Mithila) art hails from the Mithila region of Bihar and holds a GI tag."}, {"s": "s3", "q": "Warli tribal painting, characterized by minimalist white geometric figures (circles, triangles, squares) painted on mud-ochre walls, belongs to:", "o": ["Tamil Nadu", "Assam", "Maharashtra", "Jharkhand"], "a": 2, "e": "Warli art is practiced by the Warli tribe of northern Maharashtra (Palghar/Thane belt) using rice-paste pigment on red ochre walls."}, {"s": "s3", "q": "Kalighat Patachitra—famous for bold sweeping brush strokes, mythological themes, and 19th-century social satire—originated around Kalighat Temple in:", "o": ["Kolkata, West Bengal", "Kochi, Kerala", "Thanjavur, Tamil Nadu", "Puri, Odisha"], "a": 0, "e": "Kalighat painting flourished in 19th-century Calcutta and deeply influenced modern Bengali painter Jamini Roy."}, {"s": "s3", "q": "Pattachitra ('cloth-picture'), renowned for intricate mythological scroll paintings of Lord Jagannath and natural mineral colours, is the traditional art of:", "o": ["Nagaland", "Odisha (and West Bengal)", "Punjab", "Himachal Pradesh"], "a": 1, "e": "Pattachitra is a classic cloth-based scroll painting tradition of Odisha (Raghurajpur, Puri) and Bengal (Medinipur/Pingla Patuas)."}, {"s": "s3", "q": "Kalamkari ('pen-craft') hand-painted or block-printed cotton textile art using natural dyes is traditionally associated with:", "o": ["Uttar Pradesh (Lucknow)", "Rajasthan (Jaipur)", "Andhra Pradesh (Srikalahasti and Machilipatnam)", "Kashmir (Srinagar)"], "a": 2, "e": "Kalamkari of Andhra Pradesh has two major styles: Srikalahasti (freehand pen drawing) and Machilipatnam (block-printed)."}, {"s": "s3", "q": "Tanjore (Thanjavur) painting, distinguished by rich surface relief, gold foil overlay, and embedded semi-precious stones, belongs to:", "o": ["Goa", "Tamil Nadu", "Madhya Pradesh", "Karnataka"], "a": 1, "e": "Thanjavur painting developed under the Nayakas and Marathas of Thanjavur in Tamil Nadu, typically depicting Hindu deities on wooden panels."}, {"s": "s3", "q": "Phad scroll painting (depicting folk deities Pabuji and Devnarayan) and Pichwai paintings (of Shrinathji at Nathdwara) belong to:", "o": ["Gujarat", "Madhya Pradesh", "Bihar", "Rajasthan"], "a": 3, "e": "Phad (Bhilwara) and Pichwai (Nathdwara) are iconic traditional cloth painting schools of Rajasthan."}, {"s": "s3", "q": "Thangka scroll paintings depicting Buddhist deities and mandalas on cotton or silk are native to:", "o": ["Odisha and Chhattisgarh", "Gujarat and Rajasthan", "Kerala and Tamil Nadu", "Sikkim, Ladakh, Himachal Pradesh, and Arunachal Pradesh (Himalayan Buddhist belt)"], "a": 3, "e": "Thangka paintings are sacred Tibetan-Buddhist art forms preserved across India's Himalayan monasteries."}, {"s": "s3", "q": "The Hornbill Festival—popularly called the 'Festival of Festivals'—is celebrated every December in which northeastern state?", "o": ["Tripura", "Nagaland (at Kisama Heritage Village near Kohima)", "Manipur", "Meghalaya"], "a": 1, "e": "Held annually from 1–10 December in Nagaland, the Hornbill Festival showcases the music, dance, crafts, and cuisine of all Naga tribes."}, {"s": "s3", "q": "In which Indian state is the Ambubachi Mela held annually at the Kamakhya Temple atop Nilachal Hill?", "o": ["Assam (Guwahati)", "Odisha", "West Bengal", "Sikkim"], "a": 0, "e": "Ambubachi Mela is celebrated every June at the Kamakhya Shakti Peetha in Guwahati, Assam."}, {"s": "s3", "q": "Durga Puja in Kolkata was inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity in which year?", "o": ["2017", "2019", "2023", "2021"], "a": 3, "e": "In December 2021, UNESCO inscribed 'Durga Puja in Kolkata' on its Intangible Cultural Heritage list—the first festival in Asia to achieve this distinction."}, {"s": "s3", "q": "Poush Mela (founded in 1894 by Maharshi Debendranath Tagore) is an iconic winter cultural and Baul music fair held in:", "o": ["Santiniketan, Birbhum (West Bengal)", "Darjeeling (West Bengal)", "Bishnupur, Bankura (West Bengal)", "Cooch Behar (West Bengal)"], "a": 0, "e": "Poush Mela celebrates the Bengali harvest month of Poush at Santiniketan, bringing together Baul singers, tribal dancers, and Bengal artisans."}, {"s": "s3", "q": "Onam (featuring Vallam Kali snake-boat races) and Pongal (four-day harvest festival featuring Jallikattu) are flagship harvest festivals of which two states respectively?", "o": ["Karnataka and Andhra Pradesh", "Kerala and Tamil Nadu", "Tamil Nadu and Kerala", "Goa and Maharashtra"], "a": 1, "e": "Onam (celebrating King Mahabali's return) is Kerala's state festival, while Thai Pongal is Tamil Nadu's major harvest festival."}, {"s": "s3", "q": "The Losar festival (Tibetan/Himalayan New Year) and Saga Dawa are prominent Buddhist festivals celebrated in:", "o": ["Odisha and Jharkhand", "Rajasthan and Gujarat", "Kerala and Lakshadweep", "Sikkim, Ladakh, and Arunachal Pradesh"], "a": 3, "e": "Losar marks the New Year in Buddhist Himalayan communities across Ladakh, Sikkim, Himachal Pradesh, and Arunachal Pradesh."}, {"s": "s3", "q": "How many languages in India currently hold the official 'Classical Language' status following the Union Cabinet's decision on 3 October 2024?", "o": ["14 languages", "11 languages", "6 languages", "8 languages"], "a": 1, "e": "On 3 October 2024, the Union Cabinet added 5 languages (Marathi, Pali, Prakrit, Assamese, Bengali) to the existing 6, taking the total to 11 Classical Languages."}, {"s": "s3", "q": "Which language was the VERY FIRST to be declared a Classical Language of India (in October 2004)?", "o": ["Sanskrit", "Kannada", "Tamil", "Telugu"], "a": 2, "e": "Tamil was the first language accorded Classical status on 12 October 2004, followed by Sanskrit (2005), Kannada and Telugu (2008), Malayalam (2013), and Odia (2014)."}, {"s": "s3", "q": "Which five languages were newly conferred Classical Language status by the Government of India on 3 October 2024?", "o": ["Bengali, Assamese, Marathi, Pali, and Prakrit", "Assamese, Manipuri, Nepali, Sindhi, and Kashmiri", "Marathi, Konkani, Maithili, Bodo, and Dogri", "Bengali, Hindi, Gujarati, Punjabi, and Urdu"], "a": 0, "e": "Bengali, Assamese, Marathi, Pali, and Prakrit were approved as Classical Languages on 3 October 2024—a major WBPSC milestone for Bengali."}, {"s": "s3", "q": "Out of India's 11 Classical Languages, which TWO are NOT listed in the Eighth Schedule of the Indian Constitution?", "o": ["Sanskrit and Odia", "Pali and Prakrit", "Bengali and Assamese", "Malayalam and Kannada"], "a": 1, "e": "Nine of the 11 Classical Languages are included among the 22 Eighth Schedule languages; Pali and Prakrit are Classical Languages that are not in the Eighth Schedule."}, {"s": "s3", "q": "Which of the following major Indian languages is NOT among the 11 officially recognized Classical Languages of India?", "o": ["Odia", "Gujarati", "Marathi", "Bengali"], "a": 1, "e": "The 11 Classical Languages are Tamil, Sanskrit, Kannada, Telugu, Malayalam, Odia, Marathi, Pali, Prakrit, Assamese, and Bengali. Gujarati (like Hindi, Punjabi, Urdu) is in the 8th Schedule but not a Classical Language."}, {"s": "s3", "q": "Under the Ministry of Culture's revised criteria, what minimum antiquity of early texts/recorded history is required for a language to qualify as a Classical Language of India?", "o": ["500 to 700 years", "At least 500 years of printed books", "3,000 to 4,000 years", "1,500 to 2,000 years"], "a": 3, "e": "The criteria require high antiquity of early texts/recorded history spanning 1,500–2,000 years, a valued body of ancient literature, and distinct knowledge/epigraphic traditions."}, {"s": "s4", "q": "As of December 2026, how many UNESCO World Heritage Sites does India have in total (Cultural, Natural, and Mixed)?", "o": ["42 sites (34 Cultural, 7 Natural, 1 Mixed)", "45 sites (37 Cultural, 7 Natural, 1 Mixed)", "40 sites (32 Cultural, 7 Natural, 1 Mixed)", "48 sites (40 Cultural, 7 Natural, 1 Mixed)"], "a": 1, "e": "With the inscription of the Ancient Buddhist Site of Sarnath in July 2026, India reached 45 UNESCO World Heritage Sites: 37 Cultural, 7 Natural, and 1 Mixed."}, {"s": "s4", "q": "Which historic site in Uttar Pradesh was inscribed in July 2026 (at the 48th UNESCO World Heritage Committee session in Busan) as India's 45th UNESCO World Heritage Site?", "o": ["Barabar Caves", "Ancient Buddhist Site of Sarnath", "Sun Temple of Modhera", "Gwalior Fort"], "a": 1, "e": "The Ancient Buddhist Site of Sarnath (where Gautama Buddha delivered his first sermon) became India's 45th UNESCO World Heritage Site on 25 July 2026."}, {"s": "s4", "q": "Which group of 12 historic forts (11 in Maharashtra and Gingee Fort in Tamil Nadu) was inscribed in 2025 as India's 44th UNESCO World Heritage Site?", "o": ["Maratha Military Landscapes of India", "Hill Forts of Rajasthan", "Deccan Sultanate Fortresses", "Chola Coastal Citadels"], "a": 0, "e": "Maratha Military Landscapes of India—spanning 12 forts built or developed between the 17th and 19th centuries including Raigad, Shivneri, Pratapgad, Sindhudurg, and Gingee—became India's 44th UNESCO site in 2025."}, {"s": "s4", "q": "India's 43rd UNESCO World Heritage Site (inscribed in July 2024)—the first Cultural World Heritage Site from Northeast India—is:", "o": ["Living Root Bridges (Meghalaya)", "Moidams – the Mound-Burial System of the Ahom Dynasty (Charaideo, Assam)", "Kamakhya Temple (Guwahati, Assam)", "Unakoti Rock Sculptures (Tripura)"], "a": 1, "e": "The royal mound-burial tombs (Moidams) of the Ahom dynasty at Charaideo in Assam were inscribed in July 2024 during the 46th World Heritage Committee session held in New Delhi."}, {"s": "s4", "q": "Which iconic cultural institution in West Bengal, founded by Rabindranath Tagore, was inscribed as India's 41st UNESCO World Heritage Site in September 2023?", "o": ["Hazarduari Palace (Murshidabad)", "Victoria Memorial Hall (Kolkata)", "Bishnupur Terracotta Temples (Bankura)", "Santiniketan (Birbhum district)"], "a": 3, "e": "Santiniketan (home to Visva-Bharati) became India's 41st UNESCO World Heritage Site in 2023, making it West Bengal's third UNESCO World Heritage property."}, {"s": "s4", "q": "Which THREE UNESCO World Heritage Sites are located in (or include) West Bengal?", "o": ["Santiniketan, Bishnupur Temples, and Howrah Bridge", "Sundarbans, Victoria Memorial, and Dakshineswar Temple", "Sundarbans National Park, Darjeeling Himalayan Railway (Mountain Railways), and Santiniketan", "Jaldapara, Darjeeling Railway, and Belur Math"], "a": 2, "e": "West Bengal's three UNESCO World Heritage Sites are Sundarbans National Park (Natural, 1987), Darjeeling Himalayan Railway (Cultural, 1999), and Santiniketan (Cultural, 2023)."}, {"s": "s4", "q": "Which is India's ONLY 'Mixed' (both Cultural and Natural) UNESCO World Heritage Site?", "o": ["Western Ghats", "Sundarbans National Park (West Bengal)", "Nanda Devi and Valley of Flowers National Parks", "Khangchendzonga National Park (Sikkim)"], "a": 3, "e": "Inscribed in 2016, Khangchendzonga National Park in Sikkim is India's sole Mixed UNESCO World Heritage Site."}, {"s": "s4", "q": "Which four sites were the VERY FIRST from India to be inscribed on the UNESCO World Heritage List in 1983?", "o": ["Kaziranga, Sundarbans, Hampi, and Khajuraho", "Ajanta Caves, Ellora Caves, Agra Fort, and Taj Mahal", "Qutb Minar, Red Fort, Konark Sun Temple, and Sanchi Stupa", "Mahabalipuram, Fatehpur Sikri, Elephanta, and Bodh Gaya"], "a": 1, "e": "In 1983, Ajanta Caves, Ellora Caves (Maharashtra), Agra Fort, and the Taj Mahal (Uttar Pradesh) became India's inaugural four UNESCO World Heritage Sites."}, {"s": "s4", "q": "The 'Sacred Ensembles of the Hoysalas' (India's 42nd UNESCO site, 2023) consists of star-shaped temples at Belur, Halebidu, and Somanathapura in which state?", "o": ["Telangana", "Maharashtra", "Tamil Nadu", "Karnataka"], "a": 3, "e": "The 12th–13th century Hoysala temples—Chennakeshava (Belur), Hoysaleswara (Halebidu), and Keshava (Somanathapura)—are in Karnataka."}, {"s": "s4", "q": "The Kakatiya Rudreshwara (Ramappa) Temple (inscribed 2021), famous for lightweight 'floating bricks' and sandbox foundation technology, is located in:", "o": ["Tamil Nadu", "Odisha", "Telangana (Mulugu district)", "Andhra Pradesh"], "a": 2, "e": "Built in 1213 CE under the Kakatiya dynasty, Ramappa Temple in Telangana became India's 39th UNESCO site in 2021 (followed by Dholavira as the 40th)."}, {"s": "s4", "q": "The Sun Temple at Konark (Odisha), shaped like a colossal stone chariot with 24 wheels and famously called the 'Black Pagoda', was built in the 13th century by:", "o": ["King Rajaraja Chola I", "King Narasimhadeva I (Eastern Ganga dynasty)", "King Krishnadevaraya", "King Anantavarman Chodaganga"], "a": 1, "e": "Built c. 1250 CE by Narasimhadeva I of the Eastern Ganga dynasty, Konark Sun Temple (UNESCO site, 1984) exemplifies Kalinga Nagara architecture."}, {"s": "s4", "q": "The Brihadisvara Temple at Thanjavur (Tamil Nadu), a masterpiece of Dravidian architecture with a massive monolithic granite dome, was built by:", "o": ["Narasimhavarman I", "Rajendra Chola I", "Pulakeshin II", "Rajaraja Chola I (c. 1010 CE)"], "a": 3, "e": "Brihadisvara Temple at Thanjavur, along with Gangaikonda Cholapuram and Airavatesvara (Darasuram), forms the UNESCO 'Great Living Chola Temples'."}, {"s": "s4", "q": "The Khajuraho Group of Monuments (Madhya Pradesh), celebrated for Nagara-style shikhara temples like Kandariya Mahadeva, was built by which dynasty?", "o": ["Pallava dynasty", "Chandela dynasty (10th–11th century CE)", "Solanki dynasty", "Rashtrakuta dynasty"], "a": 1, "e": "The Chandela rulers built the Hindu and Jain temples of Khajuraho, inscribed by UNESCO in 1986."}, {"s": "s4", "q": "The Kailasa Temple (Cave 16) at Ellora—the world's largest monolithic rock-cut temple carved top-down from a single basalt cliff—was commissioned by:", "o": ["Satavahana King Gautamiputra Satakarni", "Pallava King Mahendravarman I", "Chalukya King Vikramaditya II", "Rashtrakuta King Krishna I"], "a": 3, "e": "Built in the 8th century CE under Rashtrakuta ruler Krishna I, Kailasa Temple at Ellora is dedicated to Lord Shiva."}, {"s": "s4", "q": "The Dilwara Jain Temples, renowned for exquisitely carved white marble ceilings, are located at:", "o": ["Palitana, Gujarat", "Mount Abu, Rajasthan", "Shravanabelagola, Karnataka", "Parasnath, Jharkhand"], "a": 1, "e": "Built between the 11th and 13th centuries CE by Solanki ministers (Vimal Shah, Vastupal-Tejpal), the Dilwara Temples at Mount Abu are pinnacles of Maru-Gurjara architecture."}, {"s": "s4", "q": "The terracotta temples of Bishnupur (Bankura district, West Bengal), such as Jor-Bangla, Rasmancha, and Shyamrai, were built by the:", "o": ["Pala kings of Bengal", "Sena kings of Nadia", "Malla kings of Mallabhum", "Nawabs of Murshidabad"], "a": 2, "e": "The Malla rulers (like Bir Hambir and Raghunath Singha) built Bishnupur's iconic Chala and Ratna terracotta temples in the 17th–18th centuries."}, {"s": "s4", "q": "Dakshineswar Kali Temple (1855) on the eastern bank of the Hooghly River near Kolkata—associated with Sri Ramakrishna Paramahamsa—was founded by:", "o": ["Raja Nabakrishna Deb", "Rani Rashmoni", "Maharshi Debendranath Tagore", "Maharaja Krishnachandra"], "a": 1, "e": "Built in classic Bengali Navaratna (nine-spired) style by philanthropist Rani Rashmoni, Dakshineswar Kali Temple was consecrated in 1855."}, {"s": "s4", "q": "Rani ki Vav (the Queen's Stepwell), featured on India's Rs 100 currency note and inscribed by UNESCO in 2014, is located in:", "o": ["Bhopal, Madhya Pradesh", "Jaipur, Rajasthan", "Aurangabad, Maharashtra", "Patan, Gujarat"], "a": 3, "e": "Built in the 11th century CE by Queen Udayamati in memory of Solanki King Bhima I, Rani ki Vav is an inverted-temple subterranean stepwell in Patan."}, {"s": "s4", "q": "Which architectural feature distinguishes the South Indian 'Dravida' temple style from the North Indian 'Nagara' temple style?", "o": ["Curvilinear Rekha-Prasada Shikhara with Amalaka and Kalasha and no boundary wall", "Horseshoe-shaped Chaitya arches only", "Bulbous double dome with Pietra Dura inlay", "Pyramidal Vimana, towering entrance Gopurams, and compound walls with a water tank"], "a": 3, "e": "Dravida temples feature stepped pyramidal vimanas, grand gopuram gateways, and enclosed courtyards, whereas Nagara temples have curvilinear shikharas topped by an amalaka."}, {"s": "s4", "q": "Which was the FIRST Indian city to be declared a UNESCO World Heritage City (in 2017), later joined by Jaipur in 2019?", "o": ["Historic City of Ahmedabad (Gujarat)", "Udaipur (Rajasthan)", "Old Delhi", "Varanasi (Uttar Pradesh)"], "a": 0, "e": "The walled Historic City of Ahmedabad became India's first UNESCO World Heritage City in 2017, followed by Jaipur City in 2019."}, {"s": "s5", "q": "The United Nations (UN) was officially founded on 24 October 1945 (headquartered in New York). Who is the UN Secretary-General serving through December 2026?", "o": ["Tedros Adhanom Ghebreyesus (Ethiopia)", "António Guterres (Portugal)", "Kofi Annan (Ghana)", "Ban Ki-moon (South Korea)"], "a": 1, "e": "António Guterres became the 9th UN Secretary-General on 1 January 2017 and served two five-year terms through 31 December 2026."}, {"s": "s5", "q": "Which is the ONLY principal organ of the United Nations headquartered OUTSIDE New York (at the Peace Palace in The Hague, Netherlands)?", "o": ["UN General Assembly (UNGA)", "Economic and Social Council (ECOSOC)", "UN Security Council (UNSC)", "International Court of Justice (ICJ)"], "a": 3, "e": "Of the six principal UN organs, five are in New York; only the International Court of Justice (15 judges, 9-year term) sits in The Hague, Netherlands."}, {"s": "s5", "q": "Where is the headquarters of UNESCO located, and who is its Director-General as of December 2026?", "o": ["Geneva, Switzerland; Audrey Azoulay (France)", "Paris, France; Khaled El-Enany (Egypt)", "Rome, Italy; Qu Dongyu (China)", "Vienna, Austria; Irina Bokova (Bulgaria)"], "a": 1, "e": "UNESCO (founded 1945) is headquartered in Paris. Former Egyptian antiquities minister Khaled El-Enany succeeded Audrey Azoulay as UNESCO Director-General."}, {"s": "s5", "q": "Where is the headquarters of the World Health Organization (WHO, founded 7 April 1948)?", "o": ["Geneva, Switzerland", "Paris, France", "New York, USA", "London, UK"], "a": 0, "e": "WHO is headquartered in Geneva, Switzerland; its founding day (7 April) is observed annually as World Health Day."}, {"s": "s5", "q": "Who is the current President of the World Bank Group (headquartered in Washington, D.C.), the first Indian-origin person to hold the post?", "o": ["Raghuram Rajan", "Kristalina Georgieva", "Ajay Banga", "David Malpass"], "a": 2, "e": "Ajay Banga assumed office as the 14th President of the World Bank Group in June 2023 and continues to lead the institution in 2026."}, {"s": "s5", "q": "Who is the Managing Director of the International Monetary Fund (IMF, headquartered in Washington, D.C.) as of December 2026?", "o": ["Christine Lagarde (France)", "Ngozi Okonjo-Iweala (Nigeria)", "Gita Gopinath (India/USA)", "Kristalina Georgieva (Bulgaria)"], "a": 3, "e": "Kristalina Georgieva has led the IMF since 2019 (reappointed for a second five-year term beginning October 2024)."}, {"s": "s5", "q": "The World Trade Organization (WTO), which replaced GATT on 1 January 1995 under the Marrakesh Agreement, is headquartered in:", "o": ["Washington, D.C., USA", "Brussels, Belgium", "Geneva, Switzerland", "Vienna, Austria"], "a": 2, "e": "WTO is headquartered in Geneva, Switzerland, and is led by Director-General Ngozi Okonjo-Iweala (the first woman and first African to head WTO)."}, {"s": "s5", "q": "Where is the headquarters of the Asian Development Bank (ADB, founded 1966)?", "o": ["Beijing, China", "Mandaluyong, Metro Manila (Philippines)", "Singapore", "Tokyo, Japan"], "a": 1, "e": "ADB is headquartered in Manila, Philippines; by contrast, AIIB is in Beijing and the BRICS New Development Bank (NDB) is in Shanghai."}, {"s": "s5", "q": "Where is the headquarters of the International Labour Organization (ILO, founded 1919 — Nobel Peace Prize 1969)?", "o": ["Rome, Italy", "New York, USA", "Geneva, Switzerland", "Paris, France"], "a": 2, "e": "ILO (founded in 1919 under the Treaty of Versailles) is headquartered in Geneva and is the oldest specialized UN agency."}, {"s": "s5", "q": "Which THREE major UN food and agriculture agencies are all headquartered in Rome, Italy?", "o": ["IMF, World Bank, and WTO", "IAEA, UNIDO, and OPEC", "WHO, UNICEF, and UNHCR", "FAO, World Food Programme (WFP), and IFAD"], "a": 3, "e": "Rome hosts the 'UN Food Hub': Food and Agriculture Organization (FAO), World Food Programme (WFP, 2020 Nobel Peace Prize), and International Fund for Agricultural Development (IFAD)."}, {"s": "s5", "q": "Where is the headquarters of the International Atomic Energy Agency (IAEA) and OPEC located?", "o": ["Vienna, Austria", "Geneva, Switzerland", "London, UK", "Brussels, Belgium"], "a": 0, "e": "Vienna, Austria hosts IAEA, OPEC (Organization of the Petroleum Exporting Countries), and UNIDO."}, {"s": "s5", "q": "Where is the permanent Secretariat of SAARC (South Asian Association for Regional Cooperation, founded 8 December 1985 in Dhaka) located?", "o": ["New Delhi, India", "Kathmandu, Nepal", "Colombo, Sri Lanka", "Dhaka, Bangladesh"], "a": 1, "e": "Although SAARC was founded in Dhaka in 1985, its permanent Secretariat is in Kathmandu, Nepal. Its 8 members are Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan, and Sri Lanka."}, {"s": "s5", "q": "Where is the headquarters of BIMSTEC (Bay of Bengal Initiative for Multi-Sectoral Technical and Economic Cooperation)?", "o": ["Kathmandu, Nepal", "Bangkok, Thailand", "Dhaka, Bangladesh", "Kolkata, India"], "a": 2, "e": "BIMSTEC (founded 1997 via the Bangkok Declaration) has its permanent Secretariat in Dhaka, Bangladesh, linking 7 Bay of Bengal countries (Bangladesh, Bhutan, India, Myanmar, Nepal, Sri Lanka, Thailand)."}, {"s": "s5", "q": "Where is the Secretariat of ASEAN (Association of Southeast Asian Nations, founded 1967) located?", "o": ["Singapore", "Bangkok, Thailand", "Kuala Lumpur, Malaysia", "Jakarta, Indonesia"], "a": 3, "e": "ASEAN (established by the 1967 Bangkok Declaration) has its Secretariat in Jakarta, Indonesia."}, {"s": "s5", "q": "Which treaty-based international organization—jointly launched by India and France in 2015—is the FIRST international organization headquartered in India (Gurugram, Haryana)?", "o": ["Coalition for Disaster Resilient Infrastructure (CDRI)", "International Solar Alliance (ISA)", "Global Biofuels Alliance", "New Development Bank"], "a": 1, "e": "The International Solar Alliance (ISA), launched at COP21 in Paris (2015), is headquartered in Gurugram, Haryana."}, {"s": "s5", "q": "Where is the headquarters of the United Nations Environment Programme (UNEP, founded 1972) located?", "o": ["Nairobi, Kenya", "Bonn, Germany", "Geneva, Switzerland", "Montreal, Canada"], "a": 0, "e": "UNEP (and UN-Habitat) are headquartered in Nairobi, Kenya—making Nairobi the only UN headquarters city in the Global South."}, {"s": "s5", "q": "Where is the headquarters of INTERPOL (International Criminal Police Organization)?", "o": ["The Hague, Netherlands", "London, UK", "Vienna, Austria", "Lyon, France"], "a": 3, "e": "INTERPOL (founded 1923) has its General Secretariat in Lyon, France."}, {"s": "s5", "q": "Where is the headquarters of the International Olympic Committee (IOC) located?", "o": ["Paris, France", "Zurich, Switzerland", "Athens, Greece", "Lausanne, Switzerland"], "a": 3, "e": "IOC is headquartered in Lausanne, Switzerland (the 'Olympic Capital'); FIFA is in Zurich, Switzerland, and ICC is in Dubai, UAE."}, {"s": "s5", "q": "Where is the headquarters of NATO (North Atlantic Treaty Organization, founded 1949)?", "o": ["London, UK", "Berlin, Germany", "Washington, D.C., USA", "Brussels, Belgium"], "a": 3, "e": "NATO's political headquarters is in Brussels, Belgium (with Finland and Sweden joining in 2023 and 2024 as its 31st and 32nd members)."}, {"s": "s5", "q": "Which FIVE countries are the Permanent Members (P5) with veto power in the UN Security Council?", "o": ["USA, UK, France, Russia, and China", "USA, France, China, Brazil, and Russia", "USA, UK, Germany, Japan, and India", "UK, France, Russia, China, and Italy"], "a": 0, "e": "The UN Security Council has 15 members: 5 Permanent (USA, UK, France, Russia, China) with veto power, and 10 Non-Permanent members elected for 2-year terms."}, {"s": "s6", "q": "Who were the FIRST THREE recipients of the Bharat Ratna when India's highest civilian award was instituted in 1954?", "o": ["C. Rajagopalachari, Dr. S. Radhakrishnan, and Sir C. V. Raman", "Dr. B. R. Ambedkar, Vallabhbhai Patel, and Maulana Azad", "Jawaharlal Nehru, Sardar Patel, and Rajendra Prasad", "Mahatma Gandhi, Rabindranath Tagore, and Subhas Chandra Bose"], "a": 0, "e": "Instituted on 2 January 1954, the inaugural Bharat Ratna was conferred on C. Rajagopalachari, Dr. Sarvepalli Radhakrishnan, and Nobel physicist Sir C. V. Raman."}, {"s": "s6", "q": "Who was the FIRST person to receive the Bharat Ratna posthumously (in 1966)?", "o": ["Sardar Vallabhbhai Patel", "K. Kamaraj", "Lal Bahadur Shastri", "Dr. B. R. Ambedkar"], "a": 2, "e": "Former Prime Minister Lal Bahadur Shastri became the first posthumous recipient of the Bharat Ratna in 1966."}, {"s": "s6", "q": "Which TWO non-Indian citizens have been awarded the Bharat Ratna?", "o": ["Albert Einstein and Winston Churchill", "Dalai Lama and Aung San Suu Kyi", "Mother Teresa and Martin Luther King Jr.", "Khan Abdul Ghaffar Khan (1987) and Nelson Mandela (1990)"], "a": 3, "e": "Khan Abdul Ghaffar Khan ('Frontier Gandhi', 1987) and Nelson Mandela (1990) are the only two foreign nationals honored with the Bharat Ratna (Mother Teresa was a naturalized Indian citizen)."}, {"s": "s6", "q": "Who is the ONLY sportsperson and youngest recipient ever to be awarded the Bharat Ratna (in 2014)?", "o": ["Sachin Tendulkar", "Kapil Dev", "Major Dhyan Chand", "Viswanathan Anand"], "a": 0, "e": "Cricketer Sachin Tendulkar received the Bharat Ratna in 2014 (at age 40), becoming both the youngest and the only sportsperson to receive the honor."}, {"s": "s6", "q": "Which is India's highest wartime gallantry award for conspicuous bravery in the presence of the enemy?", "o": ["Ashoka Chakra", "Kirti Chakra", "Maha Vir Chakra", "Param Vir Chakra (PVC)"], "a": 3, "e": "Param Vir Chakra is the highest wartime gallantry award (first awarded posthumously to Major Somnath Sharma in 1947); Ashoka Chakra is the highest peacetime gallantry award."}, {"s": "s6", "q": "Who was the FIRST recipient of the Jnanpith Award (India's highest literary honor, instituted in 1961 and first awarded in 1965)?", "o": ["G. Sankara Kurup (Malayalam)", "Tarashankar Bandyopadhyay (Bengali)", "Sumitranandan Pant (Hindi)", "Ashapurna Devi (Bengali)"], "a": 0, "e": "Malayalam poet G. Sankara Kurup won the first Jnanpith Award in 1965 for 'Odakkuzhal'; Tarashankar Bandyopadhyay (1966) was the first Bengali winner, and Ashapurna Devi (1976) was the first woman winner."}, {"s": "s6", "q": "Who was the FIRST recipient of the Dadasaheb Phalke Award (India's highest award in cinema, instituted in 1969)?", "o": ["Devika Rani", "Prithviraj Kapoor", "Satyajit Ray", "B. N. Sircar"], "a": 0, "e": "Actress Devika Rani received the inaugural Dadasaheb Phalke Award in 1969; Satyajit Ray received it in 1984 (and an Honorary Oscar in 1992)."}, {"s": "s6", "q": "The Major Dhyan Chand Khel Ratna Award (formerly Rajiv Gandhi Khel Ratna, instituted 1991–92) is India's highest sporting honor. Who was its VERY FIRST recipient?", "o": ["Karnam Malleswari (Weightlifting)", "Viswanathan Anand (Chess)", "Sachin Tendulkar (Cricket)", "Geet Sethi (Billiards)"], "a": 1, "e": "Chess Grandmaster Viswanathan Anand won the inaugural Khel Ratna Award in 1991–92; Dronacharya Award honors outstanding sports coaches."}, {"s": "s6", "q": "The Shanti Swarup Bhatnagar Prize (now part of Rashtriya Vigyan Puraskar — Vigyan Yuva-SSB) is awarded by CSIR for excellence in:", "o": ["Journalism and Mass Media", "Science and Technology (for scientists under age 45)", "Agricultural Extension", "Classical Music and Dance"], "a": 1, "e": "Named after CSIR founder Dr. Shanti Swarup Bhatnagar, it is India's most prestigious multidisciplinary science award for young researchers."}, {"s": "s6", "q": "In which FIVE original categories were the Nobel Prizes first awarded in 1901, and which sixth prize was added in 1968–69?", "o": ["Physics, Biology, Economics, Literature, and Peace; Chemistry was added later", "Physics, Chemistry, Physiology or Medicine, Literature, and Peace; Economic Sciences was added later (1969)", "All six prizes including Economics were awarded from 1901", "Physics, Chemistry, Mathematics, Literature, and Peace; Medicine was added later"], "a": 1, "e": "Alfred Nobel's will established five prizes (1901); Sweden's central bank (Sveriges Riksbank) instituted the Prize in Economic Sciences in 1968 (first awarded 1969). Note: there is no Nobel Prize in Mathematics."}, {"s": "s6", "q": "Which Nobel Prize is awarded in Oslo, Norway (by the Norwegian Nobel Committee) rather than in Stockholm, Sweden?", "o": ["Nobel Prize in Physics", "Nobel Prize in Literature", "Nobel Peace Prize", "Nobel Prize in Economic Sciences"], "a": 2, "e": "Five Nobel Prizes are awarded in Stockholm, Sweden, while the Nobel Peace Prize is uniquely awarded in Oslo, Norway."}, {"s": "s6", "q": "Rabindranath Tagore became the FIRST Asian and first non-European to win the Nobel Prize in Literature in 1913 for which collection of poems?", "o": ["Sonar Tari", "Ghare-Baire", "Gitanjali (Song Offerings)", "Gora"], "a": 2, "e": "Rabindranath Tagore won the 1913 Nobel Prize in Literature for his English translation of 'Gitanjali', with an introduction by W. B. Yeats."}, {"s": "s6", "q": "Which Bengali-born economist won the 1998 Nobel Memorial Prize in Economic Sciences for his work on welfare economics, social choice theory, and famines?", "o": ["Abhijit Banerjee", "Amartya Sen", "Prasanta Chandra Mahalanobis", "Kaushik Basu"], "a": 1, "e": "Amartya Sen won the 1998 Nobel Prize in Economics (and Bharat Ratna in 1999); fellow Bengali-origin economist Abhijit Banerjee won the 2019 Nobel Prize in Economics."}, {"s": "s6", "q": "The Ramon Magsaysay Award—often called 'Asia's Nobel Prize'—is awarded annually in Manila (Philippines). Who was the FIRST Indian to receive it (in 1958)?", "o": ["Acharya Vinoba Bhave", "Mother Teresa", "Satyajit Ray", "C. D. Deshmukh"], "a": 0, "e": "Acharya Vinoba Bhave (founder of the Bhoodan Movement) won the inaugural Ramon Magsaysay Award for Community Leadership in 1958."}, {"s": "s6", "q": "Which prestigious international award is widely regarded as the 'Nobel Prize of Mathematics' (awarded annually by the King of Norway)?", "o": ["Pritzker Prize", "Abel Prize", "Pulitzer Prize", "Booker Prize"], "a": 1, "e": "The Abel Prize (and the quadrennial Fields Medal for mathematicians under 40) are the highest honors in mathematics."}, {"s": "s6", "q": "The Pritzker Prize—won by Indian architect Balkrishna Doshi in 2018—is the world's highest honor in:", "o": ["Classical Music", "Environmental Conservation", "Architecture", "Journalism"], "a": 2, "e": "Often called the 'Nobel Prize of Architecture', the Pritzker Architecture Prize was awarded to Indian modernist architect B. V. Doshi in 2018."}, {"s": "s6", "q": "The Pulitzer Prize (administered by Columbia University, USA) is awarded for excellence in:", "o": ["International Diplomacy", "Journalism, Literature, and Musical Composition", "Cinema and Television", "Physics and Astronomy"], "a": 1, "e": "Instituted in 1917 via Joseph Pulitzer's will, the Pulitzer Prize honors achievements in US journalism, letters, drama, and music."}, {"s": "s6", "q": "Who became the FIRST Indian citizen to win the Booker Prize (in 1997) for her novel 'The God of Small Things'?", "o": ["Aravind Adiga", "Kiran Desai", "Geetanjali Shree", "Arundhati Roy"], "a": 3, "e": "Arundhati Roy won the 1997 Booker Prize (followed by Kiran Desai in 2006 and Aravind Adiga in 2008); Geetanjali Shree's 'Tomb of Sand' (translated by Daisy Rockwell) won the 2022 International Booker Prize."}, {"s": "s6", "q": "The Kalinga Prize, instituted in 1952 with a grant from Biju Patnaik and administered by UNESCO, is awarded for:", "o": ["Classical Literature", "Human Rights Advocacy", "Wildlife Filmmaking", "Popularization of Science"], "a": 3, "e": "The UNESCO Kalinga Prize rewards exceptional contributions in communicating and popularizing science to the general public."}, {"s": "s6", "q": "The Turing Award (given by the Association for Computing Machinery) is universally regarded as the 'Nobel Prize of':", "o": ["Economics", "Medicine", "Literature", "Computer Science"], "a": 3, "e": "Named after British mathematician Alan Turing, the ACM A. M. Turing Award is the highest distinction in Computer Science (won by Indian-American Raj Reddy in 1994)."}, {"s": "s7", "q": "Who authored 'The Discovery of India' (written during his imprisonment at Ahmednagar Fort in 1942–46) and 'Glimpses of World History'?", "o": ["Jawaharlal Nehru", "Mahatma Gandhi", "Dr. Rajendra Prasad", "Maulana Abul Kalam Azad"], "a": 0, "e": "Jawaharlal Nehru wrote 'The Discovery of India' in Ahmednagar Fort Jail; Maulana Azad wrote 'India Wins Freedom' and Rajendra Prasad wrote 'India Divided'."}, {"s": "s7", "q": "Who wrote the classic Bengali novel 'Anandamath' (1882), which contains India's National Song 'Vande Mataram'?", "o": ["Bankim Chandra Chattopadhyay", "Michael Madhusudan Dutt", "Rabindranath Tagore", "Sarat Chandra Chattopadhyay"], "a": 0, "e": "Bankim Chandra Chattopadhyay's 'Anandamath' (set against the Sannyasi Rebellion) introduced 'Vande Mataram', first sung at the 1896 Calcutta Congress session by Rabindranath Tagore."}, {"s": "s7", "q": "Who authored the iconic Bengali play 'Nil Darpan' (1860), exposing the exploitation of indigo cultivators in Bengal?", "o": ["Bibhutibhushan Bandyopadhyay", "Girish Chandra Ghosh", "Ishwar Chandra Vidyasagar", "Dinabandhu Mitra"], "a": 3, "e": "Dinabandhu Mitra wrote 'Nil Darpan' (The Indigo Mirror); it was translated into English by Michael Madhusudan Dutt and published by Rev. James Long."}, {"s": "s7", "q": "Who wrote the celebrated Bengali novel 'Pather Panchali' (1929), later adapted by Satyajit Ray into his internationally acclaimed 1955 film?", "o": ["Bibhutibhushan Bandyopadhyay", "Tarashankar Bandyopadhyay", "Manik Bandyopadhyay", "Sunil Gangopadhyay"], "a": 0, "e": "Bibhutibhushan Bandyopadhyay wrote 'Pather Panchali' and its sequel 'Aparajito'; Manik Bandyopadhyay wrote 'Padma Nadir Majhi' and 'Putul Nacher Itikatha'."}, {"s": "s7", "q": "Who is the author of 'Wings of Fire' (autobiography), 'Ignited Minds', and 'India 2020'?", "o": ["Dr. Homi J. Bhabha", "Dr. S. Radhakrishnan", "Dr. Vikram Sarabhai", "Dr. A. P. J. Abdul Kalam"], "a": 3, "e": "India's 11th President and 'Missile Man', Dr. A. P. J. Abdul Kalam, co-authored 'Wings of Fire' with Arun Tiwari."}, {"s": "s7", "q": "Who authored 'Annihilation of Caste' (1936) and 'The Problem of the Rupee: Its Origin and Its Solution'?", "o": ["E. V. Ramasamy Periyar", "Gopal Krishna Gokhale", "Dr. B. R. Ambedkar", "Jyotirao Phule"], "a": 2, "e": "Dr. B. R. Ambedkar wrote 'Annihilation of Caste' and his 1923 LSE thesis 'The Problem of the Rupee', which influenced the Hilton Young Commission in setting up RBI."}, {"s": "s7", "q": "Who wrote 'The Indian Struggle' (1920–1942), chronicling India's freedom movement?", "o": ["Lala Lajpat Rai", "Netaji Subhas Chandra Bose", "Surendranath Banerjea", "Bal Gangadhar Tilak"], "a": 1, "e": "Subhas Chandra Bose authored 'The Indian Struggle'; Lala Lajpat Rai wrote 'Unhappy India', Tilak wrote 'Gita Rahasya', and Surendranath Banerjea wrote 'A Nation in Making'."}, {"s": "s7", "q": "Who authored the famous 19th-century Gujarati/English book 'Hind Swaraj' (1909) and the autobiography 'The Story of My Experiments with Truth'?", "o": ["C. Rajagopalachari", "Vinoba Bhave", "Mahatma Gandhi", "Sardar Vallabhbhai Patel"], "a": 2, "e": "Mahatma Gandhi wrote 'Hind Swaraj' aboard SS Kildonan Castle in 1909 while travelling from London to South Africa."}, {"s": "s7", "q": "Who wrote 'Malgudi Days' and 'The Guide' (Sahitya Akademi Award, 1960)?", "o": ["Ruskin Bond", "Raja Rao", "R. K. Narayan", "Mulk Raj Anand"], "a": 2, "e": "R. K. Narayan created the fictional South Indian town of Malgudi; Mulk Raj Anand wrote 'Untouchable' and 'Coolie', and Raja Rao wrote 'Kanthapura'."}, {"s": "s7", "q": "Who authored 'Train to Pakistan' (1956), a landmark novel on the Partition of India?", "o": ["Amitav Ghosh", "Salman Rushdie", "Vikram Seth", "Khushwant Singh"], "a": 3, "e": "Khushwant Singh wrote 'Train to Pakistan'; Salman Rushdie wrote 'Midnight's Children', Vikram Seth wrote 'A Suitable Boy', and Amitav Ghosh wrote 'The Shadow Lines' and 'The Hungry Tide'."}, {"s": "s7", "q": "National Youth Day in India is celebrated every year on 12 January to commemorate the birth anniversary of:", "o": ["Rabindranath Tagore", "Netaji Subhas Chandra Bose", "Dr. A. P. J. Abdul Kalam", "Swami Vivekananda"], "a": 3, "e": "12 January is National Youth Day (Swami Vivekananda's birth anniversary); 23 January is Parakram Diwas (Netaji Subhas Chandra Bose's birth anniversary)."}, {"s": "s7", "q": "Why is 28 February celebrated every year across India as 'National Science Day'?", "o": ["To mark the founding of ISRO", "To commemorate the launch of Aryabhata satellite", "To commemorate Sir C. V. Raman's discovery of the Raman Effect on 28 February 1928", "To mark the birth anniversary of Dr. Homi Bhabha"], "a": 2, "e": "Sir C. V. Raman announced the discovery of the Raman Effect (inelastic scattering of light) in Kolkata on 28 February 1928, winning the 1930 Nobel Prize in Physics."}, {"s": "s7", "q": "On which date is 'Pravasi Bharatiya Divas' (Non-Resident Indian Day) observed to mark Mahatma Gandhi's return from South Africa in 1915?", "o": ["9 January", "30 January", "25 January", "15 January"], "a": 0, "e": "9 January is Pravasi Bharatiya Divas; 15 January is Army Day; 25 January is National Voters' Day; 30 January is Martyrs' Day."}, {"s": "s7", "q": "Which date is observed globally as 'International Mother Language Day' (proclaimed by UNESCO in 1999 in honour of the 1952 Bengali Language Movement)?", "o": ["8 March", "22 April", "21 February", "14 September"], "a": 2, "e": "21 February (Ekushey February) commemorates the 1952 Bengali Language Movement martyrs in Dhaka; UNESCO declared it International Mother Language Day in 1999."}, {"s": "s7", "q": "World Environment Day (led by UNEP since 1973) is celebrated annually on:", "o": ["22 March", "22 April", "5 June", "16 September"], "a": 2, "e": "5 June is World Environment Day (marking the 1972 Stockholm Conference); 22 March is World Water Day; 22 April is Earth Day; 16 September is World Ozone Day."}, {"s": "s7", "q": "National Statistics Day in India is celebrated every year on 29 June on the birth anniversary of which eminent Bengali statistician?", "o": ["C. R. Rao", "Meghnad Saha", "Satyendra Nath Bose", "Prof. Prasanta Chandra Mahalanobis"], "a": 3, "e": "29 June honors Prof. P. C. Mahalanobis, founder of the Indian Statistical Institute (ISI, Kolkata) and architect of the Second Five-Year Plan."}, {"s": "s7", "q": "National Doctors' Day in India is celebrated every year on 1 July in memory of which legendary physician and former Chief Minister of West Bengal?", "o": ["Dr. Nilratan Sircar", "Dr. Bidhan Chandra Roy", "Dr. Kadambini Ganguly", "Dr. Upendranath Brahmachari"], "a": 1, "e": "1 July marks both the birth and death anniversary of Bharat Ratna Dr. Bidhan Chandra Roy (1882–1962), West Bengal's second Chief Minister."}, {"s": "s7", "q": "National Sports Day in India is celebrated on 29 August to honour the birth anniversary of:", "o": ["Major Dhyan Chand", "Milkha Singh", "P. T. Usha", "K. D. Jadhav"], "a": 0, "e": "29 August commemorates hockey wizard Major Dhyan Chand (3 Olympic Gold medals: 1928, 1932, 1936)."}, {"s": "s7", "q": "On which date is 'Constitution Day' (Samvidhan Diwas) celebrated in India to mark the adoption of the Constitution in 1949?", "o": ["26 January", "15 August", "2 October", "26 November"], "a": 3, "e": "The Constituent Assembly adopted the Constitution on 26 November 1949 (commenced on 26 January 1950); 26 November is also National Milk Day (Dr. Verghese Kurien's birthday)."}, {"s": "s7", "q": "International Day of Yoga (21 June) and Human Rights Day (10 December) commemorate which events respectively?", "o": ["Autumn Equinox; Founding of UNESCO", "Winter Solstice; Signing of the Geneva Convention", "Spring Equinox; Founding of the United Nations", "Summer Solstice in the Northern Hemisphere; Adoption of the Universal Declaration of Human Rights (1948)"], "a": 3, "e": "UN declared 21 June (the longest day in the Northern Hemisphere) as International Day of Yoga in 2014; 10 December marks the UNGA's adoption of the UDHR in 1948."}, {"s": "s8", "q": "Which is the OLDEST football tournament in Asia (founded in Shimla in 1888 and currently hosted mainly in Kolkata)?", "o": ["Santosh Trophy", "Durand Cup", "Subroto Cup", "IFA Shield"], "a": 1, "e": "The Durand Cup (1888) is Asia's oldest and the world's third-oldest football tournament; the IFA Shield (1893, Kolkata) and Santosh Trophy (inter-state) are also premier Indian football trophies."}, {"s": "s8", "q": "The Thomas Cup and the Uber Cup are the premier biennial world team championships in which sport?", "o": ["Table Tennis", "Lawn Tennis", "Squash", "Badminton (Thomas Cup for Men, Uber Cup for Women)"], "a": 3, "e": "Thomas Cup (men's) and Uber Cup (women's) are world badminton team championships; India won its historic first Thomas Cup title in 2022. Sudirman Cup is mixed-team badminton."}, {"s": "s8", "q": "The Davis Cup (men's) and Billie Jean King Cup (formerly Fed Cup, women's) are premier international team tournaments in:", "o": ["Lawn Tennis", "Hockey", "Golf", "Polo"], "a": 0, "e": "Davis Cup and Billie Jean King Cup are international Lawn Tennis team events; the four Grand Slams are Australian Open, French Open, Wimbledon, and US Open."}, {"s": "s8", "q": "The Ryder Cup and Walker Cup are prestigious international trophies associated with which sport?", "o": ["Golf", "Yachting", "Rowing", "Polo"], "a": 0, "e": "The Ryder Cup (Europe vs USA) and Walker Cup are iconic Golf tournaments."}, {"s": "s8", "q": "The Sultan Azlan Shah Cup, Beighton Cup (oldest hockey tournament in India, started in Kolkata in 1895), and Aga Khan Cup belong to:", "o": ["Football", "Cricket", "Field Hockey", "Polo"], "a": 2, "e": "Beighton Cup (Kolkata, 1895), Aga Khan Cup, Dhyan Chand Trophy, Rangaswami Cup, and Sultan Azlan Shah Cup are all premier Field Hockey trophies."}, {"s": "s8", "q": "Ranji Trophy, Duleep Trophy, Irani Cup, Deodhar Trophy, and Vijay Hazare Trophy are premier domestic tournaments in India for:", "o": ["Kabaddi", "Hockey", "Cricket", "Football"], "a": 2, "e": "All five are BCCI domestic cricket tournaments (Ranji = first-class states, Duleep = zonal, Irani = Ranji winner vs Rest of India, Vijay Hazare = List A 50-over)."}, {"s": "s8", "q": "The Ezra Cup (started in Kolkata in 1880 — one of the world's oldest trophies) is associated with which sport?", "o": ["Chess", "Polo", "Rowing", "Cricket"], "a": 1, "e": "The Ezra Cup (1880), instituted by the Calcutta Polo Club (the world's oldest surviving polo club, 1862), is associated with Polo."}, {"s": "s8", "q": "The Swaythling Cup (Men) and Corbillon Cup (Women) are world championship trophies in:", "o": ["Volleyball", "Table Tennis", "Badminton", "Basketball"], "a": 1, "e": "Swaythling Cup (Men's Team) and Corbillon Cup (Women's Team) are awarded at the World Table Tennis Championships."}, {"s": "s8", "q": "Which is the LONGEST river bridge over water in India (9.15 km, connecting Assam and Arunachal Pradesh across the Lohit River)?", "o": ["Bogibeel Bridge", "Atal Setu (MTHL) is a sea bridge", "Bhupen Hazarika Setu (Dhola–Sadiya Bridge)", "Mahatma Gandhi Setu"], "a": 2, "e": "Bhupen Hazarika Setu (9.15 km) is India's longest river bridge, while Mumbai Trans Harbour Link / Atal Setu (21.8 km, opened Jan 2024) is India's longest sea bridge."}, {"s": "s8", "q": "Which is the HIGHEST dam in India (260.5 metres) and on which river is it built?", "o": ["Sardar Sarovar Dam on the Narmada River (Gujarat)", "Hirakud Dam on the Mahanadi River (Odisha)", "Bhakra Dam on the Sutlej River (Himachal Pradesh)", "Tehri Dam on the Bhagirathi River (Uttarakhand)"], "a": 3, "e": "Tehri Dam (260.5 m) is India's highest dam; Bhakra Dam (226 m) is India's highest concrete gravity dam; Hirakud Dam (Odisha) is India's longest earthen dam."}, {"s": "s8", "q": "Which is the LARGEST freshwater lake in India and the LARGEST brackish-water lagoon in India respectively?", "o": ["Wular Lake (Jammu & Kashmir) and Chilika Lake (Odisha)", "Sambhar Lake (Rajasthan) and Kolleru Lake (AP)", "Dal Lake (J&K) and Pulicat Lake (AP/TN)", "Loktak Lake (Manipur) and Vembanad Lake (Kerala)"], "a": 0, "e": "Wular Lake (J&K) is India's largest freshwater lake; Chilika Lake (Odisha) is India's largest brackish-water lagoon; Sambhar Lake (Rajasthan) is India's largest inland salt lake."}, {"s": "s8", "q": "Which is the LONGEST railway platform in the world (1,507 metres, certified by Guinness World Records in 2023)?", "o": ["Gorakhpur Junction (Uttar Pradesh)", "Kollam Junction (Kerala)", "Shree Siddharoodha Swamiji Hubballi Junction (Karnataka)", "Kharagpur Junction (West Bengal)"], "a": 2, "e": "Hubballi Junction in Karnataka (1,507 m) surpassed Gorakhpur (1,366 m) and Kollam (1,180 m) to become the world's longest railway platform."}, {"s": "s8", "q": "Which Indian state has the LONGEST coastline (approx. 1,600 km), and which state is the LARGEST by geographical area?", "o": ["Maharashtra (longest coastline) and Uttar Pradesh (largest area)", "Andhra Pradesh (longest coastline) and Madhya Pradesh (largest area)", "Tamil Nadu (longest coastline) and Maharashtra (largest area)", "Gujarat (longest coastline) and Rajasthan (largest area)"], "a": 3, "e": "Gujarat has India's longest mainland coastline (~1,600 km, followed by Andhra Pradesh); Rajasthan (342,239 sq km) is India's largest state by area, while Goa is the smallest."}, {"s": "s8", "q": "Which is the HIGHEST waterfall in India (455 metres, tiered cascade in Shimoga district, Karnataka)?", "o": ["Nohkalikai Falls (Meghalaya)", "Kunchikal Falls (Varahi River, Karnataka)", "Dudhsagar Falls (Goa)", "Jog Falls (Sharavathi River, Karnataka)"], "a": 1, "e": "Kunchikal Falls (455 m) is India's highest tiered waterfall, while Nohkalikai Falls (340 m, Meghalaya) is India's tallest single-drop plunge waterfall."}, {"s": "s8", "q": "Which is the WORLD'S largest river island (located in the Brahmaputra River in Assam) and the WORLD'S largest delta?", "o": ["Sagar Island (WB) and Godavari Delta", "Majuli Island (Assam) and Sundarbans / Ganga–Brahmaputra Delta", "Umananda Island (Assam) and Mahanadi Delta", "Rameswaram Island (TN) and Kaveri Delta"], "a": 1, "e": "Majuli (Assam) is the world's largest inhabited river island (and India's first island district), and the Ganga–Brahmaputra (Sundarbans) Delta is the world's largest delta."}, {"s": "s8", "q": "Which is the HIGHEST mountain peak lying entirely/partly within India's administered territory (8,586 m) and the highest peak of West Bengal (3,636 m)?", "o": ["K2 (Ladakh) and Falut (Darjeeling)", "Kamet (Uttarakhand) and Gorgaburu (Purulia)", "Nanda Devi (Uttarakhand) and Tiger Hill (Darjeeling)", "Kangchenjunga (Sikkim) and Sandakphu (Darjeeling, West Bengal)"], "a": 3, "e": "Kangchenjunga (8,586 m, Sikkim–Nepal border) is India's highest peak in administered territory (K2 at 8,611 m lies in PoK); Sandakphu (3,636 m, Singalila Ridge) is West Bengal's highest peak."}, {"s": "s8", "q": "Which is the LARGEST museum in India (and the oldest multipurpose museum in the Asia-Pacific region, founded in 1814)?", "o": ["Indian Museum, Kolkata", "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya, Mumbai", "Salar Jung Museum, Hyderabad", "National Museum, New Delhi"], "a": 0, "e": "Founded in 1814 by the Asiatic Society of Bengal (with Dr. Nathaniel Wallich as first curator), the Indian Museum on Park Street, Kolkata is India's oldest and largest museum."}, {"s": "s8", "q": "Which is the LARGEST stadium in the world by seating capacity (~132,000 spectators)?", "o": ["Eden Gardens, Kolkata", "Salt Lake Stadium (Yuva Bharati Krirangan), Kolkata", "Melbourne Cricket Ground (Australia)", "Narendra Modi Stadium, Ahmedabad (Gujarat)"], "a": 3, "e": "Narendra Modi Stadium (Motera, Ahmedabad) has a capacity of 132,000, making it the world's largest cricket and sports stadium."}, {"s": "s8", "q": "Which is the LONGEST National Highway in India (connecting Srinagar in Jammu & Kashmir to Kanyakumari in Tamil Nadu)?", "o": ["NH 16", "NH 19", "NH 27", "NH 44"], "a": 3, "e": "NH 44 (~3,745 km, North–South Corridor) is India's longest highway, followed by NH 27 (East–West Corridor, Porbandar to Silchar)."}, {"s": "s8", "q": "Which is the WETTEST inhabited place on Earth (average annual rainfall ~11,872 mm), located in East Khasi Hills, Meghalaya?", "o": ["Mawsynram", "Cherrapunji (Sohra)", "Mahabaleshwar (Maharashtra)", "Agumbe (Karnataka)"], "a": 0, "e": "Mawsynram in Meghalaya receives the highest average annual rainfall on Earth, narrowly surpassing nearby Cherrapunji (Sohra)."}, {"s": "s9", "q": "Who was the FIRST Indian to qualify for the Indian Civil Service (ICS) in 1863?", "o": ["Romesh Chunder Dutt", "Subhas Chandra Bose", "Surendranath Banerjea", "Satyendranath Tagore"], "a": 3, "e": "Satyendranath Tagore (elder brother of Rabindranath Tagore) cleared the ICS examination in London in June 1863 and joined service in 1864."}, {"s": "s9", "q": "Who was the FIRST Governor-General of independent India and the FIRST (and only) Indian Governor-General of independent India respectively?", "o": ["Lord Mountbatten and C. Rajagopalachari", "Lord Mountbatten and Dr. Rajendra Prasad", "C. Rajagopalachari and Jawaharlal Nehru", "Warren Hastings and Lord William Bentinck"], "a": 0, "e": "Lord Mountbatten was the first Governor-General of independent India (1947–48), succeeded by C. Rajagopalachari (1948–50), the only Indian to hold the office."}, {"s": "s9", "q": "Who was the FIRST Chief Minister of West Bengal after Independence (1947–1948)?", "o": ["Dr. Prafulla Chandra Ghosh", "Dr. Bidhan Chandra Roy", "Ajoy Kumar Mukherjee", "Jyoti Basu"], "a": 0, "e": "Dr. Prafulla Chandra Ghosh served as the first Chief Minister (Premier) of West Bengal from 15 August 1947 to 22 January 1948, succeeded by Dr. Bidhan Chandra Roy."}, {"s": "s9", "q": "Who was the FIRST Governor of West Bengal after Independence (1947–1948)?", "o": ["Kailash Nath Katju", "Harendra Coomar Mookerjee", "C. Rajagopalachari", "Padmaja Naidu"], "a": 2, "e": "Chakravarti Rajagopalachari served as the first Governor of West Bengal (Aug 1947 – June 1948) before becoming Governor-General of India; Padmaja Naidu was West Bengal's first (and longest-serving) woman Governor."}, {"s": "s9", "q": "Who was the FIRST Chief Justice of the Supreme Court of India (appointed 26 January 1950)?", "o": ["Sir Elijah Impey", "Justice Bijan Kumar Mukherjea", "Justice H. J. Kania", "Justice M. Patanjali Sastri"], "a": 2, "e": "Justice Harilal Jekisundas Kania was the first Chief Justice of India; Sir Elijah Impey was the first Chief Justice of the colonial Supreme Court at Fort William, Calcutta (1774)."}, {"s": "s9", "q": "Who was the FIRST Chief Election Commissioner (CEC) of India (1950–1958), who hailed from Bengal?", "o": ["V. S. Ramadevi", "Sukumar Sen", "K. V. K. Sundaram", "T. N. Seshan"], "a": 1, "e": "ICS officer Sukumar Sen (born in Bengal) oversaw India's first two General Elections (1951–52 and 1957); V. S. Ramadevi was India's first woman CEC."}, {"s": "s9", "q": "Who were the FIRST TWO women graduates of Calcutta University (and the British Empire in India, 1883), one of whom also became South Asia's first practicing woman physician?", "o": ["Kadambini Ganguly and Chandramukhi Basu", "Pritilata Waddedar and Kalpana Datta", "Sarojini Naidu and Annie Besant", "Begum Rokeya and Swarnakumari Devi"], "a": 0, "e": "Kadambini Ganguly and Chandramukhi Basu graduated from Bethune College (Calcutta University) in 1883; Kadambini Ganguly went on to graduate from Calcutta Medical College (1886)."}, {"s": "s9", "q": "Who was the FIRST woman Chief Minister of an Indian state (Uttar Pradesh, 1963) and the FIRST woman Governor of an Indian state (United Provinces, 1947) respectively?", "o": ["Mamata Banerjee and Padmaja Naidu", "Sarojini Naidu and Indira Gandhi", "Vijayalakshmi Pandit and Sucheta Kripalani", "Sucheta Kripalani and Sarojini Naidu"], "a": 3, "e": "Sucheta Kripalani (born in Ambala, married to J. B. Kripalani) was India's first woman CM (UP, 1963), and Sarojini Naidu was India's first woman Governor (UP, 1947)."}, {"s": "s9", "q": "Who was the FIRST woman Judge of the Supreme Court of India (appointed in 1989)?", "o": ["Justice Indira Banerjee", "Justice Leila Seth", "Justice Anna Chandy", "Justice M. Fathima Beevi"], "a": 3, "e": "Justice M. Fathima Beevi was the first woman Supreme Court judge (1989); Anna Chandy was India's first woman High Court judge (Kerala, 1959), and Leila Seth was the first woman Chief Justice of a High Court (Himachal Pradesh, 1991)."}, {"s": "s9", "q": "Who became the FIRST Indian woman President of the Indian National Congress (Kanpur Session, 1925)?", "o": ["Sarojini Naidu", "Aruna Asaf Ali", "Nellie Sengupta", "Annie Besant"], "a": 0, "e": "Annie Besant was the first woman INC President (Calcutta, 1917), while Sarojini Naidu was the first Indian woman INC President (Kanpur, 1925)."}, {"s": "s9", "q": "Who was the FIRST Indian woman to swim across the English Channel (in 1959, hailed from Kolkata)?", "o": ["Karnam Malleswari", "Bula Choudhury", "Arati Saha", "Bachendri Pal"], "a": 2, "e": "Bengali swimmer Arati Saha crossed the English Channel on 29 September 1959 (becoming the first Asian woman to do so and the first Indian sportswoman to receive the Padma Shri in 1960); Mihir Sen was the first Indian man (1958)."}, {"s": "s9", "q": "Who was the FIRST Indian woman to climb Mount Everest (on 23 May 1984)?", "o": ["Arunima Sinha", "Premlata Agarwal", "Santosh Yadav", "Bachendri Pal"], "a": 3, "e": "Bachendri Pal summited Everest in 1984; Santosh Yadav became the first woman to climb Everest twice (1992, 1993); Arunima Sinha became the first female amputee to scale Everest (2013)."}, {"s": "s9", "q": "Who was the FIRST individual Olympic medalist for independent India (Bronze in Wrestling at the 1952 Helsinki Olympics)?", "o": ["Norman Pritchard", "Abhinav Bindra", "K. D. Jadhav (Khashaba Dadasaheb Jadhav)", "Leander Paes"], "a": 2, "e": "K. D. Jadhav won India's first post-independence individual Olympic medal (1952); Abhinav Bindra won India's first individual Olympic Gold (Shooting, Beijing 2008); Karnam Malleswari was India's first woman Olympic medalist (Sydney 2000)."}, {"s": "s9", "q": "Which was India's FIRST Metro Rail system, inaugurated on 24 October 1984 between Esplanade and Bhowanipore?", "o": ["Delhi Metro", "Kolkata Metro", "Mumbai Metro", "Chennai Metro"], "a": 1, "e": "Kolkata Metro (1984) was India's first metro rail, and in March 2024 it also inaugurated India's first underwater metro tunnel beneath the Hooghly River (Howrah Maidan–Esplanade)."}, {"s": "s9", "q": "Which was India's FIRST newspaper, started in Calcutta on 29 January 1780?", "o": ["Hicky's Bengal Gazette (by James Augustus Hicky)", "Samachar Darpan", "The Hindu", "Sambad Kaumudi"], "a": 0, "e": "Hicky's Bengal Gazette (1780) was Asia's first printed English newspaper; Samachar Darpan (Serampore, 1818) was the first Bengali weekly newspaper, and Udant Martand (Calcutta, 1826) was India's first Hindi newspaper."}, {"s": "s9", "q": "Which was the FIRST High Court established in India (on 1 July 1862 under the Indian High Courts Act, 1861)?", "o": ["Allahabad High Court", "Madras High Court", "Bombay High Court", "Calcutta High Court"], "a": 3, "e": "The High Court of Judicature at Fort William (Calcutta High Court) was formally established on 1 July 1862, followed by Bombay (14 Aug 1862) and Madras (15 Aug 1862)."}, {"s": "s9", "q": "Which was the FIRST modern university established in India (on 24 January 1857)?", "o": ["University of Calcutta", "University of Bombay", "University of Allahabad", "University of Madras"], "a": 0, "e": "Following Wood's Despatch (1854), the University of Calcutta was established first on 24 January 1857, followed by Bombay (July 1857) and Madras (September 1857)."}, {"s": "s9", "q": "Where was India's FIRST hydroelectric power station commissioned in 1897?", "o": ["Shivanasamudra (Karnataka)", "Sidrapong (Darjeeling, West Bengal)", "Mettur (Tamil Nadu)", "Bhakra (Punjab)"], "a": 1, "e": "Sidrapong Hydroelectric Power Station in Darjeeling (10 November 1897, 130 kW) was India's (and Asia's) first hydroelectric plant; Shivanasamudra (1902) was India's first major commercial hydro project."}, {"s": "s9", "q": "Which was India's FIRST product to receive a Geographical Indication (GI) tag (in 2004–05)?", "o": ["Kancheepuram Silk (TN)", "Alphonso Mango (Maharashtra)", "Banarasi Saree (UP)", "Darjeeling Tea (West Bengal)"], "a": 3, "e": "Darjeeling Tea from West Bengal became the very first Indian product registered under the Geographical Indications of Goods Act in 2004–05."}, {"s": "s9", "q": "Who was the FIRST Indian citizen to travel into space (aboard Soyuz T-11 on 3 April 1984)?", "o": ["Kalpana Chawla", "Squadron Leader Rakesh Sharma", "Group Captain Shubhanshu Shukla", "Sunita Williams"], "a": 1, "e": "Wing Commander (then Squadron Leader) Rakesh Sharma flew aboard Soviet Soyuz T-11 in 1984 and famously told PM Indira Gandhi that India looked 'Saare Jahan Se Accha' from space."}];
+
+  const STORAGE_KEY = "wbpsc_block8_bw_quiz_v1";
+  let answers = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (_) {}
+  }
+
+  let selectedSub = "all";
+  let statusFilter = "all";
+  let query = "";
+
+  const quizRoot = document.getElementById("quizRoot");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const overallScore = document.getElementById("overallScore");
+  const subSelect = document.getElementById("subSelect");
+  const searchInput = document.getElementById("searchInput");
+  const fAll = document.getElementById("fAll");
+  const fUnanswered = document.getElementById("fUnanswered");
+  const fWrong = document.getElementById("fWrong");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updateScoreboard() {
+    const total = MCQS.length;
+    let answered = 0, correct = 0;
+    for (let i = 0; i < total; i++) {
+      if (answers[i]) {
+        answered++;
+        if (answers[i].correct) correct++;
+      }
+    }
+    const pct = answered ? Math.round((correct / answered) * 100) : 0;
+    overallScore.textContent = `Score: ${answered} / ${total} answered (${correct} correct · ${pct}%)`;
+  }
+
+  function updateFilterButtons() {
+    fAll.classList.toggle("active", statusFilter === "all");
+    fUnanswered.classList.toggle("active", statusFilter === "unanswered");
+    fWrong.classList.toggle("active", statusFilter === "wrong");
+  }
+
+  function render() {
+    updateScoreboard();
+    updateFilterButtons();
+    quizRoot.innerHTML = "";
+    const qLower = query.trim().toLowerCase();
+    let shownCount = 0;
+
+    SUB_BLOCKS.forEach((sb) => {
+      if (selectedSub !== "all" && sb.id !== selectedSub) return;
+
+      const items = [];
+      MCQS.forEach((m, idx) => {
+        if (m.s === sb.id) items.push({ ...m, idx });
+      });
+
+      let subAns = 0, subOk = 0;
+      items.forEach((m) => {
+        if (answers[m.idx]) {
+          subAns++;
+          if (answers[m.idx].correct) subOk++;
+        }
+      });
+
+      const visible = items.filter((m) => {
+        const st = answers[m.idx];
+        if (statusFilter === "unanswered" && st) return false;
+        if (statusFilter === "wrong" && (!st || st.correct)) return false;
+        if (qLower) {
+          const hay = (m.q + " " + m.o.join(" ") + " " + m.e).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) return;
+
+      const sec = document.createElement("section");
+      sec.className = "sub-section";
+
+      const banner = document.createElement("div");
+      banner.className = "sub-banner";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = sb.title;
+
+      const meta = document.createElement("div");
+      meta.className = "sub-meta";
+
+      const badge = document.createElement("span");
+      badge.className = "sub-score";
+      badge.textContent = `${subAns} / ${items.length} answered · ${subOk} correct`;
+
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "sub-reset";
+      rBtn.textContent = "Reset Section";
+      rBtn.addEventListener("click", () => {
+        items.forEach((m) => delete answers[m.idx]);
+        save();
+        render();
+      });
+
+      meta.appendChild(badge);
+      meta.appendChild(rBtn);
+      banner.appendChild(h2);
+      banner.appendChild(meta);
+      sec.appendChild(banner);
+
+      visible.forEach((m) => {
+        shownCount++;
+        const localNo = items.findIndex((x) => x.idx === m.idx) + 1;
+        const st = answers[m.idx];
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.innerHTML = `<span class="q-num">Q${localNo}</span>${m.q}`;
+        card.appendChild(qEl);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        m.o.forEach((optText, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          if (st) {
+            b.disabled = true;
+            if (oIdx === m.a) b.classList.add("correct");
+            else if (oIdx === st.chosen) b.classList.add("wrong");
+          }
+          b.addEventListener("click", () => {
+            if (answers[m.idx]) return;
+            answers[m.idx] = { chosen: oIdx, correct: oIdx === m.a };
+            save();
+            render();
+          });
+          opts.appendChild(b);
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "exp-box" + (st ? (" show " + (st.correct ? "is-right" : "is-wrong")) : "");
+        exp.innerHTML = `<strong>Explanation:</strong> ${m.e}`;
+
+        card.appendChild(opts);
+        card.appendChild(exp);
+        sec.appendChild(card);
+      });
+
+      quizRoot.appendChild(sec);
+    });
+
+    emptyMsg.classList.toggle("hidden", shownCount > 0);
+  }
+
+  subSelect.addEventListener("change", (e) => { selectedSub = e.target.value; render(); });
+  fAll.addEventListener("click", () => { statusFilter = "all"; render(); });
+  fUnanswered.addEventListener("click", () => { statusFilter = "unanswered"; render(); });
+  fWrong.addEventListener("click", () => { statusFilter = "wrong"; render(); });
+  searchInput.addEventListener("input", (e) => { query = e.target.value; render(); });
+  btnPrint.addEventListener("click", () => window.print());
+  btnResetAll.addEventListener("click", () => {
+    MCQS.forEach((m, idx) => {
+      if (selectedSub === "all" || m.s === selectedSub) delete answers[idx];
+    });
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
