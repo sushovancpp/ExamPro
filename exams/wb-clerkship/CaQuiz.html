@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWS Current Affairs 2026 Quiz</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-mid: #ffffff;
+    --accent-bright: #ffffff;
+    --accent-ice: #ffffff;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Floating Settings Icon at Bottom-Right (no border, no circle, no fill) */
+  .settings-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .settings-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: rotate(24deg);
+  }
+
+  .settings-fab:active {
+    transform: scale(0.92);
+  }
+
+  .settings-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: #22c55e;
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: #4ade80;
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: #ef4444;
+    border-style: solid;
+    color: var(--white-muted);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-label {
+    text-decoration: line-through;
+    text-decoration-color: #ef4444;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: #f87171;
+  }
+
+  .opt-btn.is-dimmed {
+    opacity: 0.45;
+  }
+
+  /* Explanation */
+  .q-exp {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #0a0a0a;
+    border: 1px solid #262626;
+    border-left: 3px solid #22c55e;
+    color: var(--white-soft);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .q-exp-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4ade80;
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel */
+  .scroll-sentinel {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white-dim);
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--white-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 15px;
+  }
+
+  /* Settings Drawer Overlay & Panel */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .settings-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(360px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .settings-drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+  }
+
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .drawer-close:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white-muted);
+  }
+
+  /* Stats Grid inside Settings */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 2px;
+  }
+
+  .progress-track {
+    height: 5px;
+    background: var(--bg-elevated);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #ffffff;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Segmented Control (Language) */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--white-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--white-pure);
+    color: #000000;
+  }
+
+  /* Search Input & Select */
+  .dark-input, .dark-select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .dark-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .dark-input:focus, .dark-select:focus {
+    border-color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--accent-deep);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    font-weight: 600;
+  }
+
+  /* Stopwatch inside Settings */
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .timer-display {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .timer-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .btn-sm:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .btn-sm.primary {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+  }
+
+  /* Action Buttons */
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .action-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  /* In-Page Confirm Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: min(360px, 100%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
+  }
+
+  .modal-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-msg {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    color: var(--white-muted);
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+      border-radius: 12px;
+    }
+    .q-text {
+      font-size: 15px;
+    }
+    .options-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .opt-btn {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .settings-fab {
+      bottom: 14px;
+      right: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div class="quiz-feed" id="quizFeed"></div>
+  <div class="scroll-sentinel" id="scrollSentinel"></div>
+</main>
+
+<button type="button" class="settings-fab" id="settingsFab" aria-label="Open quiz settings" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </svg>
+</button>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="settings-drawer" id="settingsDrawer" aria-label="Quiz settings">
+  <div class="drawer-header">
+    <span class="drawer-title" id="drawerTitle">Settings</span>
+    <button type="button" class="drawer-close" id="drawerClose" aria-label="Close settings">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="section-label" id="lblProgress">Progress</div>
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div class="stat-val" id="statAttempted">0/225</div>
+          <div class="stat-lbl" id="lblAttempted">Done</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="statCorrect">0</div>
+          <div class="stat-lbl" id="lblCorrect">Right</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="statWrong">0</div>
+          <div class="stat-lbl" id="lblWrong">Wrong</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="statAccuracy">0%</div>
+          <div class="stat-lbl" id="lblAccuracy">Acc</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblLanguage">Language</div>
+      <div class="segmented">
+        <button type="button" class="seg-btn active" id="langEnBtn" data-lang="en">English</button>
+        <button type="button" class="seg-btn" id="langBnBtn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblSearch">Search</div>
+      <input type="search" class="dark-input" id="searchInput" placeholder="Search questions (EN / বাংলা)...">
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblChapter">Chapter / Block</div>
+      <select class="dark-select" id="chapterSelect" aria-label="Chapter selector"></select>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblCategory">Topic</div>
+      <div class="pill-wrap" id="categoryPills"></div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblStatus">Status</div>
+      <div class="pill-wrap" id="statusPills">
+        <button type="button" class="pill-btn active" data-status="all" id="stAll">All</button>
+        <button type="button" class="pill-btn" data-status="unanswered" id="stUnanswered">Unanswered</button>
+        <button type="button" class="pill-btn" data-status="wrong" id="stWrong">Wrong Only</button>
+        <button type="button" class="pill-btn" data-status="bookmarked" id="stBookmarked">Bookmarked</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblTimer">Stopwatch</div>
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisplay">00:00:00</span>
+        <div class="timer-actions">
+          <button type="button" class="btn-sm primary" id="timerToggleBtn">Start</button>
+          <button type="button" class="btn-sm" id="timerResetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label" id="lblActions">Reset &amp; Controls</div>
+      <div class="action-stack">
+        <button type="button" class="action-btn" id="clearFiltersBtn">Clear All Filters</button>
+        <button type="button" class="action-btn" id="resetViewBtn">Reset Current View</button>
+        <button type="button" class="action-btn" id="resetAllBtn">Reset Entire Quiz</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 class="modal-title" id="modalTitle">Confirm Reset</h2>
+    <p class="modal-msg" id="modalMsg"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-sm" id="modalCancelBtn">Cancel</button>
+      <button type="button" class="btn-sm primary" id="modalConfirmBtn">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const QUESTIONS = [{"id":1,"ts":"1:48","cat":"Awards & Honours","d":1,"a":0,"q":"Who won the prestigious 2026 Nobel Peace Prize?","o":["Navi Pillay","Narges Mohammadi","Volker Türk","António Guterres"],"e":"South African jurist Navi Pillay was awarded the 2026 Nobel Peace Prize.","qb":"২০২৬ সালের মর্যাদাপূর্ণ নোবেল শান্তি পুরস্কার কে লাভ করেছেন?","ob":["নাভি পিল্লাই","নার্গেস মোহাম্মদি","ভলকার তুর্ক","আন্তোনিও গুতেরেস"],"eb":"দক্ষিণ আফ্রিকার বাসিন্দা নাভি পিল্লাই ২০২৬ সালের নোবেল শান্তি পুরস্কার লাভ করেছেন।"},{"id":2,"ts":"2:04","cat":"Sports","d":1,"a":3,"q":"Who became the youngest Formula One World Champion in history in 2026?","o":["Max Verstappen","Oscar Piastri","Lando Norris","Kimi Antonelli"],"e":"Italian racing driver Kimi Antonelli became the youngest Formula One World Champion in history in 2026.","qb":"২০২৬ সালে ফর্মুলা ওয়ান ইতিহাসে সর্বকনিষ্ঠ বিশ্ব চ্যাম্পিয়ন কে হয়েছেন?","ob":["ম্যাক্স ভার্স্টাপেন","অস্কার পিয়াস্ট্রি","ল্যান্ডো নরিস","কিমি আন্তোনেলি"],"eb":"ইতালির ফর্মুলা ওয়ান রেসার কিমি আন্তোনেলি ২০২৬ সালে সর্বকনিষ্ঠ বিশ্ব চ্যাম্পিয়ন হয়েছেন।"},{"id":3,"ts":"2:37","cat":"Science, Space & Tech","d":1,"a":0,"q":"Which organization developed and unveiled the DNA atlas 'AlphaGenome Atlas' recently in the news?","o":["Google","Microsoft","Meta","OpenAI"],"e":"Google developed and unveiled AlphaGenome Atlas, a comprehensive DNA atlas.","qb":"সম্প্রতি খবরে থাকা ডিএনএ অ্যাটলাস 'আলফাজিনোম অ্যাটলাস' কোন সংস্থা তৈরি বা উন্মোচন করেছে?","ob":["গুগল","মাইক্রোসফট","মেটা","ওপেনএআই"],"eb":"আলফাজিনোম অ্যাটলাস (ডিএনএ অ্যাটলাস) গুগল তৈরি ও উন্মোচন করেছে।"},{"id":4,"ts":"3:04","cat":"Appointments & Polity","d":1,"a":2,"q":"Who recently took charge as India's third Chief of Defence Staff (CDS)?","o":["General Dhiraj Seth","General Upendra Dwivedi","General N. S. Raja Subramani","General Anil Chauhan"],"e":"General N. S. Raja Subramani was appointed as India's third Chief of Defence Staff (CDS).","qb":"সম্প্রতি ভারতের তৃতীয় চিফ অফ ডিফেন্স স্টাফ (CDS) হিসেবে কে দায়িত্ব গ্রহণ করেছেন?","ob":["জেনারেল ধীরজ শেঠ","জেনারেল উপেন্দ্র দ্বিবেদী","জেনারেল এন. এস. রাজা সুব্রমণি","জেনারেল অনিল চৌহান"],"eb":"জেনারেল এন. এস. রাজা সুব্রমণি ভারতের তৃতীয় চিফ অফ ডিফেন্স স্টাফ (CDS) হিসেবে নিযুক্ত হয়েছেন।"},{"id":5,"ts":"3:43","cat":"Sports","d":1,"a":1,"q":"Who was selected as the Laureus World Sportsman of the Year in 2026?","o":["Novak Djokovic","Carlos Alcaraz","Jannik Sinner","Kylian Mbappé"],"e":"Spanish tennis star Carlos Alcaraz won the 2026 Laureus World Sportsman of the Year award, while Belarus's Aryna Sabalenka won Sportswoman of the Year.","qb":"২০২৬ সালে লরিয়াস ওয়ার্ল্ড স্পোর্টসম্যান অফ দ্য ইয়ার কে নির্বাচিত হয়েছেন?","ob":["নোভাক জকোভিচ","কার্লোস আলকারাজ","জানিক সিনার","কিলিয়ান এমবাপে"],"eb":"টেনিস তারকা কার্লোস আলকারাজ ২০২৬ লরিয়াস ওয়ার্ল্ড স্পোর্টসম্যান অফ দ্য ইয়ার এবং বেলারুশের আরিনা সাবালেঙ্কা স্পোর্টসওম্যান অফ দ্য ইয়ার নির্বাচিত হয়েছেন।"},{"id":6,"ts":"4:07","cat":"Sports","d":1,"a":0,"q":"Which country hosted the 2026 Winter Olympics?","o":["Italy","France","Switzerland","Norway"],"e":"The 2026 Winter Olympics were hosted in Milan and Cortina, Italy, with Norway topping the medal tally.","qb":"২০২৬ সালের শীতকালীন অলিম্পিক কোন দেশে আয়োজিত হয়?","ob":["ইতালি","ফ্রান্স","সুইজারল্যান্ড","নরওয়ে"],"eb":"২০২৬ সালের শীতকালীন অলিম্পিক ইতালির মিলান ও কর্টিনা শহরে অনুষ্ঠিত হয় এবং নরওয়ে পদক তালিকায় শীর্ষস্থান দখল করে।"},{"id":7,"ts":"4:52","cat":"Appointments & Polity","d":1,"a":1,"q":"Who was nominated as the next Chief Executive Officer (CEO) of Apple?","o":["Eddy Cue","John Ternus","Jeff Williams","Craig Federighi"],"e":"Apple nominated John Ternus as its next Chief Executive Officer (CEO).","qb":"অ্যাপলের পরবর্তী প্রধান নির্বাহী কর্মকর্তা (CEO) হিসেবে কাকে মনোনীত করা হয়েছে?","ob":["এডি কিউ","জন টার্নাস","জেফ উইলিয়ামস","ক্রেগ ফেডেরিগি"],"eb":"অ্যাপল জন টার্নাসকে তাদের পরবর্তী সিইও (CEO) হিসেবে মনোনীত করেছে।"},{"id":8,"ts":"5:16","cat":"Appointments & Polity","d":1,"a":2,"q":"Who recently became the new Chief Minister of Tamil Nadu from the TVK political party?","o":["M. K. Stalin","Udhayanidhi Stalin","C. Joseph Vijay","Edappadi K. Palaniswami"],"e":"TVK (Tamilaga Vettri Kazhagam) founder C. Joseph Vijay became the new Chief Minister of Tamil Nadu.","qb":"সম্প্রতি টিভিকে (TVK) রাজনৈতিক দল থেকে তামিলনাড়ুর নতুন মুখ্যমন্ত্রী কে হয়েছেন?","ob":["এম. কে. স্ট্যালিন","উদয়নিধি স্ট্যালিন","সি. জোসেফ বিজয়","এডাপ্পাডি কে. পালানিস্বামী"],"eb":"টিভিকে দলের প্রতিষ্ঠাতা সি. জোসেফ বিজয় তামিলনাড়ুর নতুন মুখ্যমন্ত্রী হিসেবে দায়িত্ব গ্রহণ করেছেন।"},{"id":9,"ts":"5:40","cat":"Appointments & Polity","d":1,"a":3,"q":"Who is the current Chief Minister of Bihar mentioned in the 2026 current affairs?","o":["Nitish Kumar","Vijay Kumar Sinha","Tejashwi Yadav","Samrat Choudhary"],"e":"Samrat Choudhary is serving as the Chief Minister of Bihar.","qb":"২০২৬ সালের কারেন্ট অ্যাফেয়ার্স অনুযায়ী বিহারের বর্তমান মুখ্যমন্ত্রী কে?","ob":["নীতীশ কুমার","বিজয় কুমার সিনহা","তেজস্বী যাদব","সম্রাট চৌধুরী"],"eb":"বর্তমানে বিহারের মুখ্যমন্ত্রী পদে রয়েছেন সম্রাট চৌধুরী।"},{"id":10,"ts":"5:54","cat":"Appointments & Polity","d":1,"a":0,"q":"Who became the Chief Minister of West Bengal after the 2026 assembly elections?","o":["Suvendu Adhikari","Mamata Banerjee","Sukanta Majumdar","Dilip Ghosh"],"e":"Following the 2026 West Bengal assembly elections, BJP formed the government for the first time with Suvendu Adhikari as Chief Minister.","qb":"২০২৬ সালের বিধানসভা নির্বাচনের পর পশ্চিমবঙ্গের মুখ্যমন্ত্রী কে হয়েছেন?","ob":["শুভেন্দু অধিকারী","মমতা বন্দ্যোপাধ্যায়","সুকান্ত মজুমদার","দিলীপ ঘোষ"],"eb":"২০২৬ সালের নির্বাচনে পশ্চিমবঙ্গে প্রথমবারের মতো বিজেপি সরকার গঠন করে এবং শুভেন্দু অধিকারী মুখ্যমন্ত্রী হন।"},{"id":11,"ts":"6:09","cat":"Appointments & Polity","d":1,"a":2,"q":"Who became the Chief Minister of Assam for a second consecutive term in 2026?","o":["Sarbananda Sonowal","Pijush Hazarika","Himanta Biswa Sarma","Gaurav Gogoi"],"e":"Himanta Biswa Sarma returned as the Chief Minister of Assam for his second term in 2026.","qb":"২০২৬ সালে অসমের দ্বিতীয়বারের মতো মুখ্যমন্ত্রী কে নিযুক্ত হয়েছেন?","ob":["সর্বানন্দ সোনোয়াল","পীযূষ হাজারিকা","হিমন্ত বিশ্বশর্মা","গৌরব গগৈ"],"eb":"হিমন্ত বিশ্বশর্মা ২০২৬ সালে দ্বিতীয়বারের মতো অসমের মুখ্যমন্ত্রী হিসেবে নিযুক্ত হয়েছেন।"},{"id":12,"ts":"6:27","cat":"Appointments & Polity","d":1,"a":1,"q":"Who became the Chief Minister of Keralam (formerly Kerala) after the 2026 elections?","o":["Ramesh Chennithala","V. D. Satheesan","Pinarayi Vijayan","Shashi Tharoor"],"e":"UDF leader V. D. Satheesan became the Chief Minister of Keralam in 2026.","qb":"২০২৬ সালের নির্বাচনের পর কেরালাম (পূর্বতন কেরালা) রাজ্যের মুখ্যমন্ত্রী কে হয়েছেন?","ob":["রমেশ চেন্নিথালা","ভি. ডি. সতীশান","পিনারাই বিজয়ন","শশী থারুর"],"eb":"ইউডিএফ জোট জয়ী হওয়ার পর ভি. ডি. সতীশান কেরালাম রাজ্যের নতুন মুখ্যমন্ত্রী হয়েছেন।"},{"id":13,"ts":"6:52","cat":"Appointments & Polity","d":1,"a":3,"q":"Who was re-appointed as the Chief Minister of the Union Territory of Puducherry in 2026?","o":["Omar Abdullah","Rekha Gupta","V. Narayanasamy","N. Rangasamy"],"e":"N. Rangasamy was re-appointed as Chief Minister of Puducherry. Among India's three UTs with assemblies, Delhi's CM is Rekha Gupta and Jammu & Kashmir's CM is Omar Abdullah.","qb":"২০২৬ সালে কেন্দ্রশাসিত অঞ্চল পুদুচেরির মুখ্যমন্ত্রী হিসেবে কে পুনরায় নিযুক্ত হয়েছেন?","ob":["ওমর আবদুল্লাহ","রেখা গুপ্তা","ভি. নারায়ণস্বামী","এন. রঙ্গস্বামী"],"eb":"এন. রঙ্গস্বামী পুনরায় পুদুচেরির মুখ্যমন্ত্রী হয়েছেন। ভারতের বিধানসভাযুক্ত বাকি দুটি কেন্দ্রশাসিত অঞ্চল দিল্লির মুখ্যমন্ত্রী রেখা গুপ্তা এবং জম্মু ও কাশ্মীরের মুখ্যমন্ত্রী ওমর আবদুল্লাহ।"},{"id":14,"ts":"7:24","cat":"Sports","d":1,"a":0,"q":"What was the official mascot of the 23rd Commonwealth Games held in Glasgow in 2026?","o":["Finnie","Honohon","Clyde","Perry"],"e":"The official mascot of the 23rd Commonwealth Games 2026 in Glasgow, Scotland was Finnie.","qb":"২০২৬ সালে স্কটল্যান্ডের গ্লাসগোতে অনুষ্ঠিত ২৩তম কমনওয়েলথ গেমসের অফিসিয়াল ম্যাসকটের নাম কী ছিল?","ob":["ফিনি","হোনোহন","ক্লাইড","পেরি"],"eb":"গ্লাসগোতে অনুষ্ঠিত ২৩তম কমনওয়েলথ গেমস ২০২৬-এর অফিসিয়াল ম্যাসকট ছিল ফিনি।"},{"id":15,"ts":"7:52","cat":"Sports","d":1,"a":3,"q":"What was the official mascot of the 2026 Asian Games held in Aichi-Nagoya, Japan?","o":["Chenchen","Miraitowa","Finnie","Honohon"],"e":"The 2026 Asian Games were held in Aichi and Nagoya, Japan, and its mascot was Honohon.","qb":"জাপানের আইচি-নাগোয়াতে অনুষ্ঠিত ২০২৬ এশিয়ান গেমসের ম্যাসকট কী ছিল?","ob":["চেনচেন","মিরাইতোয়া","ফিনি","হোনোহন"],"eb":"জাপানের আইচি ও নাগোয়া শহরে অনুষ্ঠিত ২০২৬ এশিয়ান গেমসের ম্যাসকট ছিল হোনোহন।"},{"id":16,"ts":"8:15","cat":"Science, Space & Tech","d":2,"a":2,"q":"At which nuclear power station did India's first Prototype Fast Breeder Reactor (PFBR) achieve criticality?","o":["Tarapur Atomic Power Station","Kudankulam Nuclear Power Station","Kalpakkam Nuclear Power Station","Kakrapar Atomic Power Station"],"e":"India's first Prototype Fast Breeder Reactor (PFBR) achieved criticality at Kalpakkam in Tamil Nadu.","qb":"ভারতের প্রথম প্রোটোটাইপ ফাস্ট ব্রিডার রিঅ্যাক্টর (PFBR) কোন পারমাণবিক বিদ্যুৎ কেন্দ্রে ক্রিটিক্যালিটি অর্জন করেছে?","ob":["তারাপুর পারমাণবিক বিদ্যুৎ কেন্দ্র","কুদনকুলাম পারমাণবিক বিদ্যুৎ কেন্দ্র","কালপক্কম পারমাণবিক বিদ্যুৎ কেন্দ্র","কাকরাপার পারমাণবিক বিদ্যুৎ কেন্দ্র"],"eb":"তামিলনাড়ুর কালপক্কম পারমাণবিক বিদ্যুৎ কেন্দ্রে ভারতের প্রথম প্রোটোটাইপ ফাস্ট ব্রিডার রিঅ্যাক্টর ক্রিটিক্যালিটি অর্জন করেছে।"},{"id":17,"ts":"8:49","cat":"Awards & Honours","d":1,"a":1,"q":"Which film directed by Paul Thomas Anderson won Best Picture at the 98th Academy Awards (Oscars 2026)?","o":["The Brutalist","One Battle After Another","Hamnet","Sinners"],"e":"'One Battle After Another' won Best Picture and Paul Thomas Anderson won Best Director at the 98th Oscars. Michael B. Jordan (Sinners) won Best Actor and Jessie Buckley (Hamnet) won Best Actress.","qb":"৯৮তম অ্যাকাডেমি অ্যাওয়ার্ডসে (অস্কার ২০২৬) পল থমাস অ্যান্ডারসন পরিচালিত কোন ছবিটি সেরা চলচ্চিত্রের সম্মান পেয়েছে?","ob":["দ্য ব্রুটালিস্ট","ওয়ান ব্যাটল আফটার অ্যানাদার","হ্যামনেট","সিনার্স"],"eb":"পল থমাস অ্যান্ডারসন পরিচালিত 'ওয়ান ব্যাটল আফটার অ্যানাদার' সেরা চলচ্চিত্র ও সেরা পরিচালকের পুরস্কার জিতেছে। সেরা অভিনেতা মাইকেল বি. জর্ডান (সিনার্স) এবং সেরা অভিনেত্রী জেসি বাকলি (হ্যামনেট)।"},{"id":18,"ts":"9:42","cat":"National & States","d":1,"a":3,"q":"Which international organization honoured India's Gangetic Dolphin recovery programme?","o":["IUCN","WWF","UNESCO","UNEP"],"e":"The United Nations Environment Programme (UNEP), headquartered in Nairobi, Kenya, honoured India's Gangetic Dolphin (India's national aquatic animal) recovery programme.","qb":"ভারতের গাঙ্গেয় ডলফিন পুনরুদ্ধার কর্মসূচিকে কোন আন্তর্জাতিক সংস্থা সম্মানিত করেছে?","ob":["আইইউসিএন (IUCN)","ডব্লিউডব্লিউএফ (WWF)","ইউনেস্কো (UNESCO)","ইউএনইপি (UNEP)"],"eb":"কেনিয়ার নাইরোবিতে সদর দপ্তর বিশিষ্ট ইউএনইপি (UNEP) ভারতের জাতীয় জলজ প্রাণী গাঙ্গেয় ডলফিন (শুশুক) পুনরুদ্ধার কর্মসূচিকে সম্মানিত করেছে।"},{"id":19,"ts":"10:16","cat":"Appointments & Polity","d":1,"a":1,"q":"What is the official name of the law providing 33% reservation for women in Parliament and State Legislatures (106th Constitutional Amendment)?","o":["Mahila Sashaktikaran Act","Nari Shakti Vandan Adhiniyam","Nari Adhikar Bill","Mahila Samman Adhiniyam"],"e":"Passed via the 106th Constitutional Amendment Act (2023), the Nari Shakti Vandan Adhiniyam provides 33% reservation for women and returned to headlines after being linked with the 107th Amendment (132nd Bill) on delimitation.","qb":"ভারতের সংসদ ও রাজ্য বিধানসভাগুলোতে মহিলাদের জন্য ৩৩ শতাংশ আসন সংরক্ষণের আইনটির পোশাকি নাম কী?","ob":["মহিলা সশক্তিকরণ আইন","নারী শক্তি বন্দন অধিনিয়ম","নারী অধিকার বিল","মহিলা সম্মান অধিনিয়ম"],"eb":"১০৬তম সংবিধান সংশোধনীর (২০২৩) মাধ্যমে পাস হওয়া 'নারী শক্তি বন্দন অধিনিয়ম' সম্প্রতি ১০৭তম সংশোধনী (১৩২তম বিল) ডিলিমিটেশন বিলের সাথে যুক্ত হওয়ায় পুনরায় শিরোনামে এসেছে।"},{"id":20,"ts":"11:27","cat":"International & Summits","d":1,"a":2,"q":"The armed group 'Houthis', recently in the news, is primarily active in which country?","o":["Iraq","Lebanon","Yemen","Syria"],"e":"The Houthis are primarily active in Yemen (while Hezbollah is active in Lebanon).","qb":"সম্প্রতি খবরের শিরোনামে থাকা সশস্ত্র গোষ্ঠী হুতি (Houthis) প্রধানত কোন দেশে সক্রিয়?","ob":["ইরাক","লেবানন","ইয়েমেন","সিরিয়া"],"eb":"হুতি গোষ্ঠী প্রধানত ইয়েমেনে সক্রিয় (আর লেবাননে সক্রিয় গোষ্ঠী হলো হিজবুল্লাহ)।"},{"id":21,"ts":"12:00","cat":"Indexes, Days & Books","d":1,"a":0,"q":"Which special day is observed in India every year on 24 July?","o":["Income Tax Day","GST Day","Statistics Day","Kargil Vijay Diwas"],"e":"Income Tax Day (Aaykar Diwas) is observed in India every year on 24 July.","qb":"প্রতিবছর ২৪ জুলাই তারিখে ভারতের কোন বিশেষ দিবসটি পালন করা হয়?","ob":["আয়কর দিবস","জিএসটি দিবস","পরিসংখ্যান দিবস","কারগিল বিজয় দিবস"],"eb":"প্রতিবছর ২৪শে জুলাই ভারতে আয়কর দিবস পালন করা হয়।"},{"id":22,"ts":"12:26","cat":"National & States","d":1,"a":3,"q":"Which is India's first 'Musical Road' that plays the song 'Jai Ho' when vehicles drive over it?","o":["Samruddhi Mahamarg","Atal Setu","Delhi-Mumbai Expressway","Mumbai Coastal Road"],"e":"Mumbai Coastal Road became India's first musical road, playing A. R. Rahman's Oscar-winning song 'Jai Ho'.","qb":"ভারতের প্রথম মিউজিক্যাল রোড কোনটি, যেখানে গাড়ি চালালে 'জয় হো' গান বাজে?","ob":["সমৃদ্ধি মহামার্গ","অটল সেতু","দিল্লি-মুম্বাই এক্সপ্রেসওয়ে","মুম্বাই কোস্টাল রোড"],"eb":"মুম্বাই কোস্টাল রোড হলো ভারতের প্রথম মিউজিক্যাল রোড, যেখানে গাড়ি চালালে এ. আর. রহমানের 'জয় হো' গান বাজে।"},{"id":23,"ts":"12:43","cat":"Sports","d":1,"a":0,"q":"Who became the all-time highest goal scorer in FIFA World Cup history with 22 goals in 2026?","o":["Kylian Mbappé","Miroslav Klose","Lionel Messi","Cristiano Ronaldo"],"e":"France's Kylian Mbappé scored 10 goals in the 2026 FIFA World Cup (reaching 22 overall) to become the all-time top scorer and win his second consecutive Golden Boot.","qb":"ফিফা ফুটবল বিশ্বকাপের ইতিহাসে ২২টি গোল করে সর্বকালের সর্বোচ্চ গোলদাতা হওয়ার নজির কে গড়েছেন?","ob":["কিলিয়ান এমবাপে","মিরোস্লাভ ক্লোসা","লিওনেল মেসি","ক্রিস্টিয়ানো রোনালদো"],"eb":"ফ্রান্সের কিলিয়ান এমবাপে ২০২৬ বিশ্বকাপে ১০টি গোলসহ মোট ২২টি গোল করে সর্বকালের সর্বোচ্চ গোলদাতা হয়েছেন এবং টানা দ্বিতীয়বার গোল্ডেন বুট জিতেছেন।"},{"id":24,"ts":"13:08","cat":"Sports","d":1,"a":1,"q":"Which country won the 2026 FIFA World Cup by defeating Argentina in the final?","o":["Germany","Spain","Brazil","France"],"e":"Spain defeated Argentina in the 2026 FIFA World Cup final (hosted by USA, Canada & Mexico with 48 teams). Rodri won the Golden Ball, Pau Cubarsí won Young Player, and Unai Simón won the Golden Glove.","qb":"২০২৬ সালের ফিফা ফুটবল বিশ্বকাপের ফাইনালে আর্জেন্টিনাকে হারিয়ে কোন দেশ চ্যাম্পিয়ন হয়েছে?","ob":["জার্মানি","স্পেন","ব্রাজিল","ফ্রান্স"],"eb":"৪৮টি দেশের প্রথম ফিফা বিশ্বকাপে (২০২৬) আর্জেন্টিনাকে হারিয়ে স্পেন চ্যাম্পিয়ন হয়েছে। রদ্রি গোল্ডেন বল, পাও কুবার্সি ইয়ং প্লেয়ার এবং উনাই সিমন গোল্ডেন গ্লাভস জিতেছেন।"},{"id":25,"ts":"14:30","cat":"Indexes, Days & Books","d":1,"a":2,"q":"On which date is International Yoga Day celebrated every year?","o":["22 March","5 June","21 June","22 April"],"e":"International Yoga Day is celebrated globally every year on 21 June.","qb":"প্রতিবছর কোন তারিখে আন্তর্জাতিক যোগ দিবস পালিত হয়?","ob":["২২শে মার্চ","৫ই জুন","২১শে জুন","২২শে এপ্রিল"],"eb":"প্রতিবছর ২১শে জুন আন্তর্জাতিক যোগ দিবস পালন করা হয়।"},{"id":26,"ts":"14:44","cat":"National & States","d":1,"a":0,"q":"Which state became India's first completely paperless and digital judiciary state?","o":["Sikkim","Kerala","Himachal Pradesh","Goa"],"e":"Sikkim became India's first state to establish a completely paperless digital judiciary.","qb":"সম্পূর্ণ কাগজবিহীন ও ডিজিটাল বিচারব্যবস্থা গড়ে তুলে ভারতের প্রথম পেপারলেস জুডিশিয়ারি রাজ্য হয়েছে কোনটি?","ob":["সিকিম","কেরালা","হিমাচল প্রদেশ","গোয়া"],"eb":"সিকিম ভারতের প্রথম সম্পূর্ণ কাগজবিহীন (পেপারলেস) ডিজিটাল বিচারব্যবস্থা যুক্ত রাজ্যে পরিণত হয়েছে।"},{"id":27,"ts":"15:00","cat":"Appointments & Polity","d":2,"a":3,"q":"Who was appointed as the Managing Director and CEO of Air India in August 2026?","o":["Campbell Wilson","Vinay Dube","Pieter Elbers","Tewolde GebreMariam"],"e":"GebreMariam was appointed as the MD and CEO of Air India in August 2026.","qb":"২০২৬ সালের আগস্ট মাসে এয়ার ইন্ডিয়ার ম্যানেজিং ডিরেক্টর (MD) ও সিইও (CEO) হিসেবে কাকে নিযুক্ত করা হয়েছে?","ob":["ক্যাম্পবেল উইলসন","বিনয় দুবে","পিটার এলবার্স","গ্যাব্রেমারিয়াম"],"eb":"২০২৬ সালের আগস্টে গ্যাব্রেমারিয়ামকে এয়ার ইন্ডিয়ার নতুন এমডি ও সিইও নিযুক্ত করা হয়েছে।"},{"id":28,"ts":"15:26","cat":"National & States","d":1,"a":2,"q":"Where was the 59th International Film Festival of India (IFFI) held?","o":["Kolkata","Mumbai","Goa","New Delhi"],"e":"The 59th International Film Festival of India was held in Goa.","qb":"৫৯তম আন্তর্জাতিক চলচ্চিত্র উৎসব (IFFI) কোথায় অনুষ্ঠিত হয়েছে?","ob":["কলকাতা","মুম্বাই","গোয়া","নতুন দিল্লি"],"eb":"৫৯তম আন্তর্জাতিক চলচ্চিত্র উৎসব সম্প্রতি গোয়াতে অনুষ্ঠিত হয়েছে।"},{"id":29,"ts":"15:37","cat":"Sports","d":1,"a":1,"q":"Who became the first Indian player to win the World Junior Squash Championship final?","o":["Saurav Ghosal","Anahat Singh","Joshna Chinappa","Dipika Pallikal"],"e":"Indian squash sensation Anahat Singh became the first Indian player to win the World Junior Squash Championship.","qb":"ওয়ার্ল্ড জুনিয়র স্কোয়াশ চ্যাম্পিয়নশিপ ফাইনালে জয়ী প্রথম ভারতীয় খেলোয়াড় কে?","ob":["সৌরভ ঘোষাল","অনাহত সিং","জোশনা চিনাপ্পা","দীপিকা পাল্লিকাল"],"eb":"ভারতের বিখ্যাত স্কোয়াশ খেলোয়াড় অনাহত সিং প্রথম ভারতীয় হিসেবে ওয়ার্ল্ড জুনিয়র স্কোয়াশ চ্যাম্পিয়নশিপ জিতেছেন।"},{"id":30,"ts":"16:00","cat":"Indexes, Days & Books","d":2,"a":3,"q":"What was the official theme of World Environment Day 2026 (observed on 5 June)?","o":["Beat Plastic Pollution","Only One Earth","Land Restoration and Drought Resilience","Inspired by Nature, For Climate, For Our Future"],"e":"World Environment Day 2026 (5 June, hosted by Baku, Azerbaijan) carried the theme 'Inspired by Nature, For Climate, For Our Future'.","qb":"২০২৬ সালের বিশ্ব পরিবেশ দিবসের (৫ই জুন) অফিসিয়াল থিম কী রাখা হয়েছে?","ob":["বিট প্লাস্টিক পলিউশন","অনলি ওয়ান আর্থ","ল্যান্ড রেস্টোরেশন অ্যান্ড ড্রট রেজিলিয়েন্স","ইন্সপায়ার্ড বাই নেচার, ফর ক্লাইমেট, ফর আওয়ার ফিউচার"],"eb":"৫ই জুন ২০২৬ বিশ্ব পরিবেশ দিবসের থিম ছিল 'ইন্সপায়ার্ড বাই নেচার, ফর ক্লাইমেট, ফর আওয়ার ফিউচার' এবং এর আন্তর্জাতিক আয়োজক দেশ ছিল আজারবাইজান (বাকু)।"},{"id":31,"ts":"16:50","cat":"Indexes, Days & Books","d":2,"a":2,"q":"What were the 2026 themes for International Day of Forests (21 March) and World Water Day (22 March) respectively?","o":["Forests and Food; Groundwater","Forests and Health; Glacier Preservation","Forests and Economics; Water and Gender","Forests and Innovation; Water for Peace"],"e":"In 2026, International Day of Forests (21 March) had the theme 'Forests and Economics', while World Water Day (22 March) had the theme 'Water and Gender'.","qb":"২০২৬ সালে বিশ্ব বন দিবস (২১শে মার্চ) এবং বিশ্ব জল দিবসের (২২শে মার্চ) থিম যথাক্রমে কী ছিল?","ob":["বন ও খাদ্য; ভূগর্ভস্থ জল","বন ও স্বাস্থ্য; হিমবাহ সংরক্ষণ","বন ও অর্থনীতি; জল ও লিঙ্গ","বন ও উদ্ভাবন; শান্তির জন্য জল"],"eb":"২০২৬ সালের ২১শে মার্চ বিশ্ব বন দিবসের থিম ছিল 'ফরেস্ট অ্যান্ড ইকোনমিক্স' (বন ও অর্থনীতি) এবং ২২শে মার্চ বিশ্ব জল দিবসের থিম ছিল 'ওয়াটার অ্যান্ড জেন্ডার' (জল ও লিঙ্গ)।"},{"id":32,"ts":"18:10","cat":"International & Summits","d":1,"a":0,"q":"In May 2026, WHO declared an international health emergency due to an Ebola virus outbreak in which two African countries?","o":["DR Congo and Uganda","Kenya and Tanzania","Nigeria and Ghana","Sudan and Ethiopia"],"e":"In May 2026, WHO declared a health emergency following an Ebola virus outbreak in Congo and Uganda.","qb":"২০২৬ সালের মে মাসে বিশ্ব স্বাস্থ্য সংস্থা (WHO) কোন দুটি দেশে ছড়িয়ে পড়া ইবোলা ভাইরাসের প্রাদুর্ভাবকে আন্তর্জাতিক জরুরি অবস্থা ঘোষণা করেছে?","ob":["কঙ্গো ও উগান্ডা","কেনিয়া ও তানজানিয়া","নাইজেরিয়া ও ঘানা","সুদান ও ইথিওপিয়া"],"eb":"আফ্রিকার কঙ্গো এবং উগান্ডায় ইবোলা ভাইরাস ব্যাপকভাবে ছড়িয়ে পড়ায় WHO আন্তর্জাতিক স্বাস্থ্য জরুরি অবস্থা ঘোষণা করে।"},{"id":33,"ts":"18:34","cat":"Appointments & Polity","d":1,"a":1,"q":"Who was recently appointed as the new Governor of Keralam (Kerala)?","o":["Rajendra Arlekar","Om Prakash Mathur","Dushyant Gautam","R. N. Ravi"],"e":"Om Prakash Mathur was appointed Governor of Keralam; Rajendra Arlekar moved to Tamil Nadu, R. N. Ravi to West Bengal, and Dushyant Gautam became Governor of Sikkim.","qb":"সম্প্রতি কাকে কেরালামের নতুন রাজ্যপাল হিসেবে নিযুক্ত করা হয়েছে?","ob":["রাজেন্দ্র আরলেকার","ওম প্রকাশ মাথুর","দুশ্যন্ত গৌতম","আর. এন. রবি"],"eb":"ওম প্রকাশ মাথুর কেরালামের রাজ্যপাল হয়েছেন। এছাড়া রাজেন্দ্র আরলেকার তামিলনাড়ু, আর. এন. রবি পশ্চিমবঙ্গ এবং দুশ্যন্ত গৌতম সিকিমের রাজ্যপাল নিযুক্ত হয়েছেন।"},{"id":34,"ts":"19:28","cat":"Sports","d":1,"a":0,"q":"Who won the 2026 US Open Men's Singles tennis title?","o":["Alexander Zverev","Daniil Medvedev","Jannik Sinner","Carlos Alcaraz"],"e":"Germany's Alexander Zverev won both the 2026 US Open and French Open Men's Singles titles. Carlos Alcaraz won the Australian Open, and Jannik Sinner won Wimbledon.","qb":"২০২৬ সালের ইউএস ওপেন পুরুষদের সিঙ্গেলস খেতাব কে জয় করেছেন?","ob":["আলেকজান্ডার জভেরেভ","দানিল মেদভেদেভ","জানিক সিনার","কার্লোস আলকারাজ"],"eb":"জার্মানির আলেকজান্ডার জভেরেভ ২০২৬ ইউএস ওপেন ও ফ্রেঞ্চ ওপেন জিতেছেন। অস্ট্রেলিয়ান ওপেন কার্লোস আলকারাজ এবং উইম্বলডন জানিক সিনার জিতেছেন।"},{"id":35,"ts":"20:25","cat":"Sports","d":2,"a":3,"q":"Who won the 2026 Wimbledon Women's Singles title?","o":["Mirra Andreeva","Aryna Sabalenka","Elena Rybakina","Linda Nosková"],"e":"Linda Nosková won the 2026 Wimbledon Women's Singles title, while Elena Rybakina won the Australian Open & US Open and Mirra Andreeva won the French Open.","qb":"২০২৬ সালের উইম্বলডন মহিলাদের সিঙ্গেলস খেতাব কে জিতেছেন?","ob":["মিরা আন্দ্রেভা","আরিনা সাবালেঙ্কা","এলেনা রিবাকিনা","লিন্ডা নোসকোভা"],"eb":"২০২৬ সালের মহিলাদের উইম্বলডন জিতেছেন লিন্ডা নোসকোভা। ইউএস ও অস্ট্রেলিয়ান ওপেন এলেনা রিবাকিনা এবং ফ্রেঞ্চ ওপেন মিরা আন্দ্রেভা জিতেছেন।"},{"id":36,"ts":"20:50","cat":"International & Summits","d":1,"a":1,"q":"Who emerged as Nepal's youngest-ever Prime Minister after the 2026 general elections?","o":["Pushpa Kamal Dahal","Balendra Shah","K. P. Sharma Oli","Rabi Lamichhane"],"e":"Balendra Shah (Rastriya Swatantra Party) became Nepal's youngest-ever Prime Minister following the 2026 general elections.","qb":"২০২৬ সালের নেপালের সাধারণ নির্বাচনের পর দেশটির সর্বকনিষ্ঠ প্রধানমন্ত্রী হিসেবে কে আত্মপ্রকাশ করেছেন?","ob":["পুষ্প কমল দহল","বালেন্দ্র শাহ","কে. পি. শর্মা অলি","রবি লামিছানে"],"eb":"রাষ্ট্রীয় স্বতন্ত্র পার্টির বালেন্দ্র শাহ নেপালের ইতিহাসে সর্বকনিষ্ঠ প্রধানমন্ত্রী হয়েছেন।"},{"id":37,"ts":"21:16","cat":"Science, Space & Tech","d":1,"a":2,"q":"What is the name of NASA's first crewed lunar mission in over 50 years (which orbited the Moon with Christina Koch as the first woman)?","o":["Lunar Gateway","Artemis I","Artemis II","Apollo 18"],"e":"NASA's Artemis II mission carried four crew members—including Christina Koch, the first woman to orbit the Moon—around the lunar orbit and returned safely.","qb":"৫০ বছরেরও বেশি সময় পর চাঁদের কক্ষপথ ঘুরে আসা নাসার প্রথম মনুষ্যবাহী চন্দ্র অভিযানের নাম কী?","ob":["লুনার গেটওয়ে","আর্টেমিস ১ (Artemis I)","আর্টেমিস ২ (Artemis II)","অ্যাপোলো ১৮"],"eb":"নাসার আর্টেমিস ২ মিশন চারজন নভোচারীকে (যার মধ্যে প্রথম মহিলা হিসেবে ক্রিস্টিনা কোচ ছিলেন) নিয়ে চাঁদের কক্ষপথ ঘুরে সফলভাবে ফিরে এসেছে।"},{"id":38,"ts":"21:54","cat":"Sports","d":1,"a":3,"q":"Where will the 2030 and 2034 Asian Games be held respectively?","o":["Dubai (UAE) and Muscat (Oman)","Tokyo (Japan) and Seoul (South Korea)","New Delhi (India) and Bangkok (Thailand)","Doha (Qatar) and Riyadh (Saudi Arabia)"],"e":"After Aichi-Nagoya (2026), the 2030 Asian Games will be hosted in Doha, Qatar, and the 2034 Asian Games in Riyadh, Saudi Arabia.","qb":"২০৩০ এবং ২০৩৪ সালের এশিয়ান গেমস যথাক্রমে কোন শহরে অনুষ্ঠিত হবে?","ob":["দুবাই (ইউএই) ও মাস্কাট (ওমান)","টোকিও (জাপান) ও সিউল (দক্ষিণ কোরিয়া)","নতুন দিল্লি (ভারত) ও ব্যাংকক (থাইল্যান্ড)","দোহা (কাতার) ও রিয়াদ (সৌদি আরব)"],"eb":"২০২৬ এশিয়ান গেমস জাপানের আইচি-নাগোয়াতে হওয়ার পর ২০৩০ সালের এশিয়ান গেমস কাতারের দোহায় এবং ২০৩৪ সালের এশিয়ান গেমস সৌদি আরবের রিয়াদে অনুষ্ঠিত হবে।"},{"id":39,"ts":"23:46","cat":"Sports","d":1,"a":2,"q":"How many gold medals did India win at the 2026 Commonwealth Games in Glasgow?","o":["39","9","13","17"],"e":"India won 39 total medals (13 Gold, 17 Silver, 9 Bronze) to finish 4th overall, while Australia topped the medal table. India won the most medals (10, including 7 golds) in Boxing.","qb":"২০২৬ সালের গ্লাসগো কমনওয়েলথ গেমসে ভারত মোট কয়টি স্বর্ণপদক অর্জন করেছে?","ob":["৩৯টি","৯টি","১৩টি","১৭টি"],"eb":"২০২৬ কমনওয়েলথ গেমসে ভারত মোট ৩৯টি পদক (১৩ সোনা, ১৭ রুপো, ৯ ব্রোঞ্জ) জিতে চতুর্থ স্থান অধিকার করে; অস্ট্রেলিয়া শীর্ষে ছিল। ভারত বক্সিংয়ে সর্বাধিক (৭টি সোনা সহ ১০টি) পদক জিতেছে।"},{"id":40,"ts":"25:06","cat":"Sports","d":2,"a":0,"q":"Asmita Dey created history at the 2026 Commonwealth Games by becoming the first Indian to win gold in which sport?","o":["Judo","Boxing","Weightlifting","Athletics"],"e":"Asmita Dey won India's first-ever Commonwealth Games gold medal in Judo. Mirabai Chanu also made a record of three consecutive CWG golds in weightlifting.","qb":"অস্মিতা দে ২০২৬ কমনওয়েলথ গেমসে প্রথম ভারতীয় হিসেবে কোন খেলায় স্বর্ণপদক জিতে ইতিহাস গড়েছেন?","ob":["জুডো","বক্সিং","ভারোত্তোলন","অ্যাথলেটিক্স"],"eb":"অস্মিতা দে জুডো খেলায় প্রথম ভারতীয় হিসেবে কমনওয়েলথ গেমসে স্বর্ণপদক জিতেছেন।"},{"id":41,"ts":"26:26","cat":"Sports","d":2,"a":1,"q":"How many total medals did India win at the 2026 Asian Games in Aichi-Nagoya, finishing 4th overall?","o":["39","85","107","70"],"e":"India won 85 medals and finished 4th at the 2026 Asian Games (China finished 1st). Also, India will host the 2030 Commonwealth Games.","qb":"২০২৬ সালের এশিয়ান গেমসে ভারত মোট কতটি পদক জিতে পদক তালিকায় চতুর্থ স্থান অধিকার করেছে?","ob":["৩৯টি","৮৫টি","১০৭টি","৭০টি"],"eb":"২০২৬ এশিয়ান গেমসে ভারত ৮৫টি পদক জিতে চতুর্থ স্থান অধিকার করে (চীন প্রথম স্থানে ছিল)।"},{"id":42,"ts":"27:20","cat":"National & States","d":1,"a":3,"q":"By which year has India pledged to achieve Net Zero carbon emissions to combat climate change?","o":["2047","2060","2050","2070"],"e":"India has committed globally to achieving Net Zero emissions by the year 2070.","qb":"জলবায়ু পরিবর্তন মোকাবিলায় ভারত কত সালের মধ্যে 'নেট জিরো' নির্গমনের বৈশ্বিক অঙ্গীকার করেছে?","ob":["২০৪৭","২০৬০","২০৫০","২০৭০"],"eb":"ভারত ২০৭০ সালের মধ্যে নেট জিরো কার্বন নির্গমনের লক্ষ্যমাত্রা নির্ধারণ করেছে।"},{"id":43,"ts":"27:29","cat":"Appointments & Polity","d":1,"a":0,"q":"Who has been appointed as the first woman Inspector General (IG) of CRPF's elite commando force CoBRA?","o":["Sanyukta Parashar","Nina Singh","Rashmi Shukla","Charu Sinha"],"e":"IPS officer Sanyukta Parashar became the first woman Inspector General (IG) of CRPF's CoBRA commando force.","qb":"সিআরপিএফ-এর এলিট কমান্ডো বাহিনী 'কোবরা' (CoBRA)-এর প্রথম মহিলা ইন্সপেক্টর জেনারেল (IG) হিসেবে কাকে নিযুক্ত করা হয়েছে?","ob":["সংযুক্তা পরাশর","নীনা সিং","রশ্মি শুক্লা","চারু সিনহা"],"eb":"সংযুক্তা পরাশর সিআরপিএফ-এর কোবরা বাহিনীর প্রথম মহিলা ইন্সপেক্টর জেনারেল নিযুক্ত হয়েছেন।"},{"id":44,"ts":"28:06","cat":"International & Summits","d":2,"a":2,"q":"Which of the following countries were recently removed from the FATF (Financial Action Task Force) Grey List?","o":["Bulgaria only","Monaco only","Bulgaria, Ivory Coast, and Monaco (All of these)","Ivory Coast only"],"e":"Bulgaria, Ivory Coast, and Monaco were all removed from the FATF Grey List.","qb":"ফিন্যান্সিয়াল অ্যাকশন টাস্ক ফোর্স (FATF)-এর গ্রে লিস্ট থেকে সম্প্রতি কোন দেশগুলোকে বাদ দেওয়া হয়েছে?","ob":["শুধু বুলগেরিয়া","শুধু মোনাকো","বুলগেরিয়া, আইভরি কোস্ট ও মোনাকো (উপরের সবগুলোই)","শুধু আইভরি কোস্ট"],"eb":"বুলগেরিয়া, আইভরি কোস্ট এবং মোনাকো—এই তিনটি দেশকেই সম্প্রতি FATF-এর গ্রে লিস্ট থেকে বাদ দেওয়া হয়েছে।"},{"id":45,"ts":"28:43","cat":"National & States","d":1,"a":1,"q":"Which state has been recognized as India's first Organic Fisheries Cluster?","o":["Ladakh","Sikkim","Assam","Kerala"],"e":"Sikkim received recognition as India's first Organic Fisheries Cluster, while Ladakh became India's first 100% organic-agriculture Union Territory.","qb":"ভারতের প্রথম অর্গানিক ফিশারিজ ক্লাস্টার (জৈব মৎস্যচাষ ক্লাস্টার) হিসেবে কোন স্থানটি স্বীকৃতি পেয়েছে?","ob":["লাদাখ","সিকিম","অসম","কেরালা"],"eb":"সিকিম ভারতের প্রথম অর্গানিক ফিশারিজ ক্লাস্টার হিসেবে স্বীকৃতি পেয়েছে (আর লাদাখ হলো ভারতের প্রথম সম্পূর্ণ জৈব কৃষিভিত্তিক কেন্দ্রশাসিত অঞ্চল)।"},{"id":46,"ts":"29:30","cat":"National & States","d":1,"a":3,"q":"India's first hydrogen train was inaugurated between which two stations in Haryana?","o":["Rohtak and Hisar","Gurugram and Faridabad","Ambala and Panipat","Jind and Sonipat"],"e":"India's first hydrogen-powered train was inaugurated on the Jind–Sonipat route in Haryana.","qb":"ভারতের প্রথম হাইড্রোজেন ট্রেন হরিয়ানার কোন দুটি স্থানের মধ্যে উদ্বোধন করা হয়েছে?","ob":["রোহতক এবং হিসার","গুরুগ্রাম এবং ফরিদাবাদ","আম্বালা এবং পানিপথ","জিন্দ এবং সোনিপথ"],"eb":"ভারতের প্রথম হাইড্রোজেন ট্রেন হরিয়ানার জিন্দ এবং সোনিপথের মধ্যে উদ্বোধন করা হয়েছে।"},{"id":47,"ts":"29:48","cat":"National & States","d":1,"a":2,"q":"Which Union Territory recently achieved 100% full literacy status?","o":["Dadra and Nagar Haveli","Puducherry","Lakshadweep","Chandigarh"],"e":"Lakshadweep (followed by Jammu & Kashmir) recently crossed 100% literacy status.","qb":"সম্প্রতি কোন কেন্দ্রশাসিত অঞ্চল ১০০ শতাংশ সম্পূর্ণ সাক্ষরতার মর্যাদা অর্জন করেছে?","ob":["দাদরা ও নগর হাভেলি","পুদুচেরি","লাক্ষাদ্বীপ","চণ্ডীগড়"],"eb":"লাক্ষাদ্বীপ (এবং এরপর জম্মু ও কাশ্মীর) সম্প্রতি ১০০% সম্পূর্ণ সাক্ষরতার মর্যাদা অর্জন করেছে।"},{"id":48,"ts":"30:17","cat":"Defence & Exercises","d":1,"a":1,"q":"Which brand of high-quality rice was recently launched for Indian Army jawans?","o":["Jawan Gold","Bharat Rice","Sena Rice","Krishi Bharat"],"e":"The Indian Army launched high-quality 'Bharat Rice' for its jawans.","qb":"ভারতীয় সেনাবাহিনী সম্প্রতি জওয়ানদের জন্য কোন ব্র্যান্ডের উচ্চমানের চাল চালু করেছে?","ob":["জওয়ান গোল্ড","ভারত রাইস","সেনা রাইস","কৃষি ভারত"],"eb":"ভারতীয় সেনাবাহিনী জওয়ানদের জন্য 'ভারত রাইস' ব্র্যান্ডের উচ্চমানের চাল চালু করেছে।"},{"id":49,"ts":"30:30","cat":"International & Summits","d":1,"a":0,"q":"Which country hosted the global celebrations of World Environment Day 2026?","o":["Azerbaijan","Saudi Arabia","South Korea","Brazil"],"e":"Azerbaijan (capital: Baku) hosted the international celebrations of World Environment Day 2026 on 5 June.","qb":"২০২৬ সালের বিশ্ব পরিবেশ দিবসের আন্তর্জাতিক উদযাপনের আয়োজক দেশ কোনটি ছিল?","ob":["আজারবাইজান","সৌদি আরব","দক্ষিণ কোরিয়া","ব্রাজিল"],"eb":"আজারবাইজানের রাজধানী বাকুতে ২০২৬ সালের বিশ্ব পরিবেশ দিবসের মূল আন্তর্জাতিক অনুষ্ঠান অনুষ্ঠিত হয়।"},{"id":50,"ts":"30:47","cat":"Appointments & Polity","d":1,"a":1,"q":"Who were appointed as the new Vice Chairman and CEO of NITI Aayog respectively?","o":["Arvind Panagariya and Amitabh Kant","Ashok Kumar Lahiri and Anurag Jain","Rajiv Kumar and Parameswaran Iyer","Suman Bery and B. V. R. Subrahmanyam"],"e":"Ashok Kumar Lahiri was appointed Vice Chairman of NITI Aayog, and Anurag Jain became its CEO.","qb":"নীতি আয়োগের নতুন ভাইস চেয়ারম্যান এবং সিইও (CEO) হিসেবে যথাক্রমে কাকে নিযুক্ত করা হয়েছে?","ob":["অরবিন্দ পানাগরিয়া ও অমিতাভ কান্ত","অশোক কুমার লাহিড়ী ও অনুরাগ জৈন","রাজীব কুমার ও পরমেশ্বরন আইয়ার","সুমন বেরি ও বি. ভি. আর. সুব্রহ্মণ্যম"],"eb":"নীতি আয়োগের নতুন ভাইস চেয়ারম্যান হয়েছেন অশোক কুমার লাহিড়ী এবং সিইও পদে নিযুক্ত হয়েছেন অনুরাগ জৈন।"},{"id":51,"ts":"31:17","cat":"Science, Space & Tech","d":1,"a":0,"q":"Which NASA spacecraft recently achieved the historic milestone of reaching a distance of one light-day from Earth?","o":["Voyager 1","Pioneer 10","Voyager 2","New Horizons"],"e":"NASA's Voyager 1—the farthest human-made object from Earth—reached the milestone of one light-day away from Earth.","qb":"নাসার কোন মহাকাশযান সম্প্রতি পৃথিবী থেকে এক আলোক-দিন (One Light-Day) দূরত্বে পৌঁছানোর ঐতিহাসিক মাইলফলক অর্জন করেছে?","ob":["ভয়েজার ১ (Voyager 1)","পায়োনিয়ার ১০","ভয়েজার ২ (Voyager 2)","নিউ হরাইজনস"],"eb":"মানুষের তৈরি পৃথিবী থেকে সবচেয়ে দূরে অবস্থিত মহাকাশযান নাসার 'ভয়েজার ১' এক আলোক-দিন দূরত্বে পৌঁছানোর নজির গড়েছে।"},{"id":52,"ts":"31:58","cat":"Indexes, Days & Books","d":1,"a":3,"q":"Which state topped NITI Aayog's Export Preparedness Index (EPI) report released in 2026?","o":["Gujarat","Tamil Nadu","Karnataka","Maharashtra"],"e":"Maharashtra secured the top rank in NITI Aayog's Export Preparedness Index (EPI 2024 report released in 2026).","qb":"২০২৬ সালে প্রকাশিত নীতি আয়োগের রপ্তানি প্রস্তুতি সূচকে (Export Preparedness Index) ভারতের কোন রাজ্য শীর্ষস্থান অধিকার করেছে?","ob":["গুজরাট","তামিলনাড়ু","কর্ণাটক","মহারাষ্ট্র"],"eb":"নীতি আয়োগের রপ্তানি প্রস্তুতি সূচকে মহারাষ্ট্র রাজ্য ভারতের মধ্যে শীর্ষস্থান দখল করেছে।"},{"id":53,"ts":"32:17","cat":"Science, Space & Tech","d":1,"a":2,"q":"What is the name of India's first privately built orbital rocket launched by Skyroot Aerospace?","o":["Dhruv-1","Agnibaan","Vikram-I","Vikram-S"],"e":"Private space-tech startup Skyroot Aerospace launched India's first privately built orbital rocket, Vikram-I.","qb":"স্কাইরুট অ্যারোস্পেস কর্তৃক উৎক্ষেপিত ভারতের প্রথম বেসরকারিভাবে তৈরি অরবিটাল রকেট কোনটি?","ob":["ধ্রুব-১","অগ্নিবাণ","বিক্রম-১ (Vikram-I)","বিক্রম-এস (Vikram-S)"],"eb":"বেসরকারি মহাকাশ সংস্থা স্কাইরুট অ্যারোস্পেস ভারতের প্রথম বেসরকারি অরবিটাল রকেট 'বিক্রম-১' উৎক্ষেপণ করেছে।"},{"id":54,"ts":"32:40","cat":"Appointments & Polity","d":1,"a":3,"q":"Whom has UNICEF India recently appointed as its Celebrity Advocate?","o":["Sania Mirza","Alia Bhatt","Sunita Williams","Smriti Mandhana"],"e":"Indian women's cricket team captain Smriti Mandhana was appointed as UNICEF India's Celebrity Advocate.","qb":"সম্প্রতি ইউনিসেফ ইন্ডিয়া (UNICEF India) কাকে তাদের সেলিব্রিটি অ্যাডভোকেট হিসেবে নিযুক্ত করেছে?","ob":["সানিয়া মির্জা","আলিয়া ভাট","সুনীতা উইলিয়ামস","স্মৃতি মান্ধানা"],"eb":"ভারতীয় মহিলা ক্রিকেট দলের অধিনায়ক স্মৃতি মান্ধানাকে ইউনিসেফ ইন্ডিয়া তাদের সেলিব্রিটি অ্যাডভোকেট নিযুক্ত করেছে।"},{"id":55,"ts":"33:18","cat":"Awards & Honours","d":2,"a":1,"q":"Who won the 2026 Booker Prize for the novel 'The End of Everything'?","o":["David Szalay","M. John Harrison","Samantha Harvey","Paul Lynch"],"e":"M. John Harrison won the 2026 Booker Prize for 'The End of Everything', also becoming the oldest recipient of the award.","qb":"২০২৬ সালে 'দ্য এন্ড অফ এভরিথিং' উপন্যাসের জন্য কে বুকার পুরস্কার লাভ করেছেন?","ob":["ডেভিড স্যালে","এম. জন হ্যারিসন","সামান্থা হার্ভে","পল লিঞ্চ"],"eb":"এম. জন হ্যারিসন 'দ্য এন্ড অফ এভরিথিং' উপন্যাসের জন্য সর্ববয়োজ্যেষ্ঠ ব্যক্তি হিসেবে ২০২৬ বুকার পুরস্কার জিতেছেন।"},{"id":56,"ts":"33:41","cat":"National & States","d":2,"a":2,"q":"Who became the first person in India to legally receive passive euthanasia with Supreme Court approval in 2026?","o":["Aruna Shanbaug","Common Cause Petitioner","Harish Rana","Ramesh Verma"],"e":"Under Article 21 of the Constitution, the Supreme Court approved passive euthanasia for Harish Rana in 2026. Under Article 21, SC also recognized walking on footpaths as a fundamental right.","qb":"২০২৬ সালে সুপ্রিম কোর্টের অনুমোদনে ভারতের প্রথম আইনিভাবে প্যাসিভ ইউথানেশিয়া (স্বেচ্ছামৃত্যু) প্রাপ্ত ব্যক্তি কে?","ob":["অরুণা শানবাগ","রমেশ ভার্মা","হরিশ রানা","সুরেশ শর্মা"],"eb":"সংবিধানের ২১ নম্বর ধারার অধীনে সুপ্রিম কোর্টের অনুমোদনে হরিশ রানা ভারতের প্রথম আইনিভাবে প্যাসিভ ইউথানেশিয়া প্রাপ্ত ব্যক্তি।"},{"id":57,"ts":"35:30","cat":"International & Summits","d":1,"a":0,"q":"Which political party won control of the US House of Representatives and Senate in the November 2026 midterm elections?","o":["Democratic Party","Libertarian Party","Republican Party","Green Party"],"e":"The Democratic Party won control of Congress in the November 2026 US midterm elections, while Donald Trump (47th President, Republican Party) remained President.","qb":"২০২৬ সালের নভেম্বরের মধ্যবর্তী নির্বাচনে যুক্তরাষ্ট্রের প্রতিনিধি সভা ও সিনেটের নিয়ন্ত্রণ কোন রাজনৈতিক দল লাভ করেছে?","ob":["ডেমোক্রেটিক পার্টি","লিবার্টারিয়ান পার্টি","রিপাবলিকান পার্টি","গ্রিন পার্টি"],"eb":"২০২৬ সালের মার্কিন মধ্যবর্তী নির্বাচনে ডেমোক্রেটিক পার্টি সংখ্যাগরিষ্ঠতা অর্জন করেছে।"},{"id":58,"ts":"36:22","cat":"National & States","d":1,"a":3,"q":"Which Indian site was recently recognized as India's 45th UNESCO World Heritage Site?","o":["Moidams of Assam","Santiniketan","Maratha Military Landscapes","Sarnath"],"e":"Sarnath in Uttar Pradesh—home to the Dhamek Stupa, Chaukhandi Stupa, and Ashoka's Lion Capital—became India's 45th UNESCO World Heritage Site.","qb":"সম্প্রতি ভারতের কোন স্থানটি ৪৫তম ইউনেস্কো ওয়ার্ল্ড হেরিটেজ সাইট হিসেবে স্বীকৃতি লাভ করেছে?","ob":["অসমের মৈদাম","শান্তিনিকেতন","মারাঠা সামরিক দুর্গ","সারনাথ"],"eb":"উত্তরপ্রদেশের সারনাথ (যেখানে ধামেক স্তূপ, চৌখন্ডি স্তূপ ও অশোক স্তম্ভ অবস্থিত) ভারতের ৪৫তম ইউনেস্কো বিশ্ব ঐতিহ্যবাহী স্থান হিসেবে স্বীকৃতি পেয়েছে।"},{"id":59,"ts":"37:00","cat":"Sports","d":1,"a":1,"q":"Who became the first Indian to win the Grand Chess Tour title?","o":["Viswanathan Anand","R. Praggnanandhaa","D. Gukesh","Arjun Erigaisi"],"e":"R. Praggnanandhaa won the Grand Chess Tour title, while his sister R. Vaishali won the FIDE Women's Candidates Tournament.","qb":"প্রথম ভারতীয় হিসেবে গ্র্যান্ড চেস ট্যুর খেতাব কে জয় করেছেন?","ob":["বিশ্বনাথন আনন্দ","আর. প্রজ্ঞানন্দ","ডি. গুকেশ","অর্জুন এরিগাইসি"],"eb":"আর. প্রজ্ঞানন্দ প্রথম ভারতীয় হিসেবে গ্র্যান্ড চেস ট্যুর জিতেছেন এবং তাঁর বোন বৈশালী রমেশবাবু ফিডে উইমেনস ক্যান্ডিডেটস টুর্নামেন্ট জিতেছেন।"},{"id":60,"ts":"37:28","cat":"Defence & Exercises","d":1,"a":0,"q":"What is the name of India's first recently launched Fleet Support Ship?","o":["Surya","Vikrant","Samudra","Nilgiri"],"e":"India's first Fleet Support Ship has been named 'Surya'.","qb":"সম্প্রতি চালু হওয়া ভারতের প্রথম ফ্লিট সাপোর্ট শিপটির (Fleet Support Ship) নাম কী রাখা হয়েছে?","ob":["সূর্য","বিক্রান্ত","সমুদ্র","নীলগিরি"],"eb":"ভারতের প্রথম ফ্লিট সাপোর্ট শিপটির নাম রাখা হয়েছে 'সূর্য'।"},{"id":61,"ts":"37:41","cat":"National & States","d":2,"a":2,"q":"Which lake in Arunachal Pradesh was recently designated as India's 101st Ramsar Site?","o":["Sukhna Wetland","Suraha Tal","Glow Lake","Sauj Jheel"],"e":"India now has 103 Ramsar Sites: 100th is Suraha Tal (UP), 101st is Glow Lake (Kamlang Tiger Reserve, Arunachal Pradesh's first), 102nd is Sukhna Wetland (Chandigarh), and 103rd is Sauj Jheel (UP).","qb":"অরুণাচল প্রদেশের কোন হ্রদটি সম্প্রতি ভারতের ১০১তম রামসার সাইট হিসেবে স্বীকৃতি পেয়েছে?","ob":["সুখনা ওয়েটল্যান্ড","সুরহা তাল","গ্লো লেক (Glow Lake)","সৌজ ঝিল"],"eb":"ভারতে বর্তমানে ১০৩টি রামসার সাইট রয়েছে: ১০০তম সুরহা তাল (ইউপি), ১০১তম গ্লো লেক (অরুণাচল প্রদেশের প্রথম), ১০২তম সুখনা ওয়েটল্যান্ড (চণ্ডীগড়) এবং ১০৩তম সৌজ ঝিল (ইউপি)।"},{"id":62,"ts":"38:26","cat":"Science, Space & Tech","d":1,"a":3,"q":"Which space agency is leading the Martian Moons eXploration (MMX) mission to study Mars's moon Phobos?","o":["ISRO (India)","ESA (Europe)","NASA (USA)","JAXA (Japan)"],"e":"Japan's space agency JAXA is leading the Martian Moons eXploration (MMX) mission targeting Phobos.","qb":"মঙ্গল গ্রহের উপগ্রহ ফোবস পর্যবেক্ষণের জন্য 'মার্শিয়ান মুনস এক্সপ্লোরেশন' (MMX) মিশনটি কোন মহাকাশ সংস্থার নেতৃত্বে পরিচালিত হচ্ছে?","ob":["ইসরো (ভারত)","ইসা (ইউরোপ)","নাসা (যুক্তরাষ্ট্র)","জাক্সা (জাপান)"],"eb":"জাপানের মহাকাশ সংস্থা জাক্সা (JAXA) মঙ্গলের উপগ্রহ ফোবস পর্যবেক্ষণের জন্য মার্শিয়ান মুনস এক্সপ্লোরেশন মিশন পরিচালনা করছে।"},{"id":63,"ts":"38:57","cat":"Indexes, Days & Books","d":1,"a":1,"q":"According to the Henley Passport Index 2026 (where India ranks 81st), how many countries offer visa-free or visa-on-arrival access to Indian citizens?","o":["49","55","62","58"],"e":"In the 2026 Henley Passport Index, Singapore holds the most powerful passport, while India ranks 81st with visa-free or visa-on-arrival access to 55 destinations.","qb":"হেনলি পাসপোর্ট ইনডেক্স ২০২৬ অনুযায়ী ভারতীয় নাগরিকরা কতগুলি দেশে ভিসা-মুক্ত বা ভিসা-অন-অ্যারাইভাল সুবিধা পান?","ob":["৪৯টি","৫৫টি","৬২টি","৫৮টি"],"eb":"হেনলি পাসপোর্ট ইনডেক্স ২০২৬-এ সিঙ্গাপুর শীর্ষে এবং ভারত ৮১তম স্থানে রয়েছে; ভারতীয় নাগরিকরা ৫৫টি দেশে ভিসা-অন-অ্যারাইভাল সুবিধা পান।"},{"id":64,"ts":"39:36","cat":"National & States","d":1,"a":2,"q":"India's first bullet train project, targeted by August 2027, will connect which two cities?","o":["Mumbai and Pune","Delhi and Varanasi","Mumbai and Ahmedabad","Chennai and Bengaluru"],"e":"India's first bullet train corridor will connect Mumbai and Ahmedabad.","qb":"আগস্ট ২০২৭-এর মধ্যে ভারতের প্রথম বুলেট ট্রেন প্রকল্পটি কোন দুটি শহরের মধ্যে সংযোগ স্থাপন করবে?","ob":["মুম্বাই ও পুনে","দিল্লি ও বারাণসী","মুম্বাই ও আহমেদাবাদ","চেন্নাই ও বেঙ্গালুরু"],"eb":"ভারতের প্রথম বুলেট ট্রেন প্রকল্পটি মুম্বাই এবং আহমেদাবাদের মধ্যে সংযোগ স্থাপন করবে।"},{"id":65,"ts":"39:54","cat":"Awards & Honours","d":1,"a":0,"q":"Who won the Best Actress award at the 72nd National Film Awards (for 2024, presented in 2026)?","o":["Yami Gautam","Kriti Sanon","Rani Mukerji","Alia Bhatt"],"e":"Yami Gautam won Best Actress for 'Article 370' (also Best Film, directed by Aditya Suhas). Kartik Aaryan (Chandu Champion) and Mammootty (Bramayugam) shared Best Actor, and Anant Nag received the Dadasaheb Phalke Award.","qb":"৭২তম জাতীয় চলচ্চিত্র পুরস্কারে (২০২৪-এর জন্য, ২০২৬-এ প্রদত্ত) কোন অভিনেত্রী সেরা অভিনেত্রীর পুরস্কার জিতেছেন?","ob":["ইয়ামি গৌতম","কৃতি স্যানন","রানী মুখার্জি","আলিয়া ভাট"],"eb":"'আর্টিকেল ৩৭০' ছবির জন্য ইয়ামি গৌতম সেরা অভিনেত্রী ও ছবিটি সেরা চলচ্চিত্র হয়েছে। যুগ্মভাবে সেরা অভিনেতা কার্তিক আরিয়ান ও মামুট্টি, এবং দাদাসাহেব ফালকে পুরস্কার পেয়েছেন অনন্ত নাগ।"},{"id":66,"ts":"42:01","cat":"International & Summits","d":1,"a":3,"q":"Which country joined the BRICS New Development Bank (NDB) as its 10th member?","o":["Egypt","Saudi Arabia","Algeria","Uzbekistan"],"e":"Uzbekistan joined the Shanghai-headquartered New Development Bank (NDB) as its 10th member and the only member from Central Asia.","qb":"নিউ ডেভেলপমেন্ট ব্যাংক (NDB)-এর দশম সদস্য হিসেবে কোন দেশ যোগদান করেছে?","ob":["মিশর","সৌদি আরব","আলজেরিয়া","উজবেকিস্তান"],"eb":"মধ্য এশিয়ার একমাত্র দেশ হিসেবে উজবেকিস্তান সাংহাইয়ে সদর দপ্তর বিশিষ্ট ব্রিকস নিউ ডেভেলপমেন্ট ব্যাংকের দশম সদস্য হয়েছে।"},{"id":67,"ts":"42:25","cat":"Awards & Honours","d":1,"a":0,"q":"Which country conferred its highest civilian honour 'Bintang Adipurna' on Prime Minister Narendra Modi?","o":["Indonesia","Brunei","Singapore","Malaysia"],"e":"Indonesia conferred its highest civilian award 'Bintang Adipurna' on PM Narendra Modi, who also visited the UNESCO-listed Prambanan Temple complex during the trip.","qb":"সম্প্রতি কোন দেশ প্রধানমন্ত্রী নরেন্দ্র মোদিকে তাদের সর্বোচ্চ বেসামরিক সম্মান 'বিনতাং আদিপূর্ণা'-য় ভূষিত করেছে?","ob":["ইন্দোনেশিয়া","ব্রুনেই","সিঙ্গাপুর","মালয়েশিয়া"],"eb":"ইন্দোনেশিয়া প্রধানমন্ত্রী নরেন্দ্র মোদিকে 'বিনতাং আদিপূর্ণা' সম্মানে ভূষিত করেছে; এই সফরে তিনি প্রাম্বানান মন্দির কমপ্লেক্সও পরিদর্শন করেন।"},{"id":68,"ts":"43:05","cat":"Awards & Honours","d":2,"a":1,"q":"Which film directed by Lakshmipriya Devi won Best Children's and Family Film at the 79th BAFTA Awards?","o":["Chhello Show","Boong","All We Imagine as Light","Laapataa Ladies"],"e":"Lakshmipriya Devi's 'Boong' became the first film to win the Best Children's and Family Film category at the 79th BAFTA Awards.","qb":"৭৯তম বাফটা (BAFTA) অ্যাওয়ার্ডসে লক্ষ্মীপ্রিয়া দেবী পরিচালিত কোন ছবিটি সেরা শিশু ও পারিবারিক চলচ্চিত্র বিভাগে জয়ী হয়েছে?","ob":["ছেলো শো","বুং (Boong)","অল উই ইমাজিন অ্যাজ লাইট","লাপাতা লেডিজ"],"eb":"লক্ষ্মীপ্রিয়া দেবী পরিচালিত 'বুং' ৭৯তম বাফটা অ্যাওয়ার্ডসে সেরা শিশু ও পারিবারিক চলচ্চিত্র বিভাগে জয়ী হয়েছে।"},{"id":69,"ts":"43:35","cat":"Sports","d":1,"a":2,"q":"Which footballer won the prestigious 2026 Men's Ballon d'Or award?","o":["Kylian Mbappé","Lamine Yamal","Harry Kane","Rodri"],"e":"England striker Harry Kane won the 2026 Men's Ballon d'Or.","qb":"২০২৬ সালের পুরুষদের মর্যাদাপূর্ণ ব্যালন ডি'অর (Ballon d'Or) অর্জন করেছেন কোন ফুটবলার?","ob":["কিলিয়ান এমবাপে","লামিন ইয়ামাল","হ্যারি কেন","রদ্রি"],"eb":"ইংল্যান্ডের ফুটবলার হ্যারি কেন ২০২৬ সালের পুরুষদের ব্যালন ডি'অর পুরস্কার জিতেছেন।"},{"id":70,"ts":"43:50","cat":"National & States","d":1,"a":1,"q":"Which Indian state was recently declared the 'Ginger Capital of India' by NITI Aayog?","o":["Meghalaya","Mizoram","Assam","Sikkim"],"e":"NITI Aayog declared Mizoram as the Ginger Capital of India.","qb":"নীতি আয়োগ সম্প্রতি ভারতের কোন রাজ্যকে 'জিঞ্জার ক্যাপিটাল অফ ইন্ডিয়া' (আদা রাজধানী) ঘোষণা করেছে?","ob":["মেঘালয়","মিজোরাম","অসম","সিকিম"],"eb":"নীতি আয়োগ মিজোরাম রাজ্যকে ভারতের 'জিঞ্জার ক্যাপিটাল' ঘোষণা করেছে।"},{"id":71,"ts":"44:10","cat":"Sports","d":1,"a":3,"q":"Which former Indian men's cricket captain was inducted into the ICC Hall of Fame in 2026?","o":["Virat Kohli","MS Dhoni","Kapil Dev","Sourav Ganguly"],"e":"Former Indian captain Sourav Ganguly and former women's cricketer Anjum Chopra were inducted into the ICC Hall of Fame in 2026.","qb":"২০২৬ সালে কোন প্রাক্তন ভারতীয় ক্রিকেট অধিনায়ককে আইসিসি (ICC) হল অফ ফেমে অন্তর্ভুক্ত করা হয়েছে?","ob":["বিরাট কোহলি","মহেন্দ্র সিং ধোনি","কপিল দেব","সৌরভ গঙ্গোপাধ্যায়"],"eb":"২০২৬ সালে সৌরভ গঙ্গোপাধ্যায় এবং মহিলা ক্রিকেটার অঞ্জুম চোপড়াকে আইসিসি হল অফ ফেমে অন্তর্ভুক্ত করা হয়েছে।"},{"id":72,"ts":"44:35","cat":"International & Summits","d":2,"a":0,"q":"Which UNESCO World Heritage temple complex did PM Narendra Modi visit during his Indonesia tour?","o":["Prambanan Temple Complex","Borobudur Temple","Tanah Lot","Angkor Wat"],"e":"PM Narendra Modi visited the UNESCO World Heritage Prambanan Temple complex in Indonesia.","qb":"প্রধানমন্ত্রী নরেন্দ্র মোদি ইন্দোনেশিয়া সফরের সময় কোন ইউনেস্কো ওয়ার্ল্ড হেরিটেজ মন্দির কমপ্লেক্স পরিদর্শন করেছেন?","ob":["প্রাম্বানান মন্দির কমপ্লেক্স","বোরোবুদুর মন্দির","তানাহ লট","অ্যাংকর ভাট"],"eb":"ইন্দোনেশিয়া সফরের সময় প্রধানমন্ত্রী নরেন্দ্র মোদি ইউনেস্কো ওয়ার্ল্ড হেরিটেজ সাইট প্রাম্বানান মন্দির কমপ্লেক্স পরিদর্শন করেছেন।"},{"id":73,"ts":"44:53","cat":"National & States","d":2,"a":2,"q":"Which Indian state became the first to operationalize exploration licences for Rare Earth Elements?","o":["Odisha","Andhra Pradesh","Rajasthan","Jharkhand"],"e":"Rajasthan became the first state to issue exploration licences for Rare Earth Elements (essential for AI chips). India also signed the 'Pax Silica' rare-earth agreement with the US.","qb":"বিরল মৃত্তিকা মৌল (Rare Earth Elements) অনুসন্ধানের জন্য লাইসেন্স কার্যকর করা ভারতের প্রথম রাজ্য কোনটি?","ob":["ওড়িশা","অন্ধ্রপ্রদেশ","রাজস্থান","ঝাড়খণ্ড"],"eb":"রাজস্থান বিরল মৃত্তিকা মৌল অনুসন্ধানের লাইসেন্স কার্যকর করা প্রথম রাজ্য। এছাড়া বিরল মৌল নিয়ে ভারতের সাথে আমেরিকার 'প্যাক্স সিলিকা' চুক্তি হয়েছে।"},{"id":74,"ts":"45:42","cat":"International & Summits","d":1,"a":0,"q":"In which country was the 2026 Shanghai Cooperation Organisation (SCO) Summit hosted?","o":["Kyrgyzstan (Bishkek)","Uzbekistan (Tashkent)","China (Beijing)","Kazakhstan (Astana)"],"e":"The 2026 SCO Summit was hosted in Bishkek, the capital of Kyrgyzstan.","qb":"২০২৬ সালে সাংহাই কোঅপারেশন অর্গানাইজেশন (SCO)-এর শীর্ষ সম্মেলন কোন দেশে আয়োজিত হয়েছে?","ob":["কিরগিজস্তান (বিশকেক)","উজবেকিস্তান (তাশখন্দ)","চীন (বেইজিং)","কাজাখস্তান (আস্তানা)"],"eb":"কিরগিজস্তানের রাজধানী বিশকেকে ২০২৬ সালের SCO শীর্ষ সম্মেলন অনুষ্ঠিত হয়েছে।"},{"id":75,"ts":"45:56","cat":"National & States","d":1,"a":3,"q":"Which country named the recent Bay of Bengal cyclone 'Agan'?","o":["Bangladesh","India","Oman","Iran"],"e":"Among the 2026 Bay of Bengal cyclones, 'Agan' was named by Iran, 'Murasu' (meaning drum in Tamil) by India, and 'Arnab' by Bangladesh.","qb":"সম্প্রতি বঙ্গোপসাগরে সৃষ্ট ঘূর্ণিঝড় 'আগান'-এর নামকরণ কোন দেশ করেছে?","ob":["বাংলাদেশ","ভারত","ওমান","ইরান"],"eb":"২০২৬ সালের ঘূর্ণিঝড়গুলোর মধ্যে 'আগান' নামটি দিয়েছে ইরান, 'মুরাসু' দিয়েছে ভারত এবং 'অর্ণব' নামটি দিয়েছে বাংলাদেশ।"},{"id":76,"ts":"46:41","cat":"Defence & Exercises","d":1,"a":2,"q":"Between India and which country was the joint military exercise 'DUSTLIK 2026' conducted?","o":["Tajikistan","Kazakhstan","Uzbekistan","Kyrgyzstan"],"e":"Joint military exercise DUSTLIK 2026 was held between India and Uzbekistan.","qb":"ভারত ও কোন দেশের মধ্যে যৌথ সামরিক মহড়া 'দুস্তলিক ২০২৬' (DUSTLIK 2026) অনুষ্ঠিত হয়েছে?","ob":["তাজিকিস্তান","কাজাখস্তান","উজবেকিস্তান","কিরগিজস্তান"],"eb":"যৌথ সামরিক মহড়া 'দুস্তলিক' ভারত ও উজবেকিস্তানের মধ্যে অনুষ্ঠিত হয়।"},{"id":77,"ts":"46:58","cat":"Sports","d":2,"a":1,"q":"Who became the first Indian woman to reach Everest Base Camp by bicycle?","o":["Arunima Sinha","Divya Singh","Shivangi Pathak","Anshu Jamsenpa"],"e":"Divya Singh became the first Indian woman to cycle to Everest Base Camp.","qb":"সাইকেল চড়ে এভারেস্ট বেস ক্যাম্পে পৌঁছানো প্রথম ভারতীয় মহিলা কে হয়েছেন?","ob":["অরুণিমা সিনহা","দিব্যা সিং","শিবাঙ্গী পাঠক","অংশু জামসেনপা"],"eb":"দিব্যা সিং প্রথম ভারতীয় মহিলা হিসেবে সাইকেল চালিয়ে এভারেস্ট বেস ক্যাম্পে পৌঁছেছেন।"},{"id":78,"ts":"47:54","cat":"Awards & Honours","d":2,"a":0,"q":"Who won the Miss Universe India 2026 crown?","o":["Kalia Liz Mejo","Nandini Gupta","Rhea Singha","Sini Shetty"],"e":"Kalia Liz Mejo from Keralam won the Miss Universe India 2026 title.","qb":"মিস ইউনিভার্স ইন্ডিয়া ২০২৬-এর মুকুট কে জিতেছেন?","ob":["কালিয়া লিজ মেজো","নন্দিনী গুপ্তা","রিয়া সিংহা","সিনি শেঠি"],"eb":"কেরালাম রাজ্যের বাসিন্দা কালিয়া লিজ মেজো মিস ইউনিভার্স ইন্ডিয়া ২০২৬ খেতাব জিতেছেন।"},{"id":79,"ts":"48:26","cat":"National & States","d":1,"a":3,"q":"Which Indian literary texts were recently inscribed in UNESCO's Memory of the World Register?","o":["Rajatarangini only","Mahabharata only","Arthashastra only","Rajatarangini, Mahabharata, and Arthashastra (All of these)"],"e":"All three classic Indian texts—Rajatarangini, Mahabharata, and Arthashastra—were recently added to UNESCO's Memory of the World Register.","qb":"ইউনেস্কোর 'মেমোরি অফ দ্য ওয়ার্ল্ড রেজিস্টারে' সম্প্রতি ভারতের কোন সাহিত্য গ্রন্থগুলো যুক্ত হয়েছে?","ob":["শুধু রাজতরঙ্গিণী","শুধু মহাভারত","শুধু অর্থশাস্ত্র","রাজতরঙ্গিণী, মহাভারত ও অর্থশাস্ত্র (উপরের সবগুলোই)"],"eb":"রাজতরঙ্গিণী, মহাভারত এবং অর্থশাস্ত্র—এই তিনটি গ্রন্থই সম্প্রতি ইউনেস্কোর মেমোরি অফ দ্য ওয়ার্ল্ড রেজিস্টারে অন্তর্ভুক্ত হয়েছে।"},{"id":80,"ts":"49:00","cat":"Sports","d":1,"a":1,"q":"Who became the oldest footballer to score in the knockout stage of the FIFA World Cup?","o":["Luka Modrić","Cristiano Ronaldo","Lionel Messi","Pepe"],"e":"Portugal's Cristiano Ronaldo became the oldest player to score in a FIFA World Cup knockout match.","qb":"ফিফা বিশ্বকাপের নকআউট পর্বে গোল করা প্রবীণতম ফুটবলার হওয়ার গৌরব কে অর্জন করেছেন?","ob":["লুকা মদ্রিচ","ক্রিস্টিয়ানো রোনালদো","লিওনেল মেসি","পেপে"],"eb":"পর্তুগালের ক্রিস্টিয়ানো রোনালদো ফিফা বিশ্বকাপের নকআউট পর্বে গোল করা সবচেয়ে প্রবীণ ফুটবলার হয়েছেন।"},{"id":81,"ts":"49:20","cat":"International & Summits","d":1,"a":2,"q":"Which country became the first in Southeast Asia to completely eliminate rabies?","o":["Maldives","Nepal","Bhutan","Sri Lanka"],"e":"Bhutan became the first country in the Southeast Asia region to completely eliminate rabies.","qb":"দক্ষিণ-পূর্ব এশিয়া অঞ্চলে জলাতঙ্ক (Rabies) সম্পূর্ণরূপে নির্মূলকারী প্রথম দেশ কোনটি?","ob":["মালদ্বীপ","নেপাল","ভুটান","শ্রীলঙ্কা"],"eb":"ভুটান দক্ষিণ-পূর্ব এশিয়া অঞ্চলে জলাতঙ্ক সম্পূর্ণরূপে নির্মূলকারী প্রথম দেশে পরিণত হয়েছে।"},{"id":82,"ts":"49:35","cat":"International & Summits","d":1,"a":3,"q":"Where were the 49th ASEAN Summit and the 2026 QUAD Summit held?","o":["Kuala Lumpur (Malaysia)","Bangkok (Thailand)","Jakarta (Indonesia)","Manila (Philippines)"],"e":"Both the 49th ASEAN Summit (along with the India-ASEAN Summit) and the 2026 QUAD Summit were held in Manila, Philippines.","qb":"৪৯তম আসিয়ান (ASEAN) শীর্ষ সম্মেলন এবং ২০২৬ কোয়াড (QUAD) সম্মেলন কোথায় অনুষ্ঠিত হয়েছে?","ob":["কুয়ালালামপুর (মালয়েশিয়া)","ব্যাংকক (থাইল্যান্ড)","জাকার্তা (ইন্দোনেশিয়া)","ম্যানিলা (ফিলিপাইনস)"],"eb":"ফিলিপাইনসের ম্যানিলাতে ৪৯তম আসিয়ান শীর্ষ সম্মেলন, ইন্ডিয়া-আসিয়ান সামিট এবং ২০২৬ কোয়াড সামিট অনুষ্ঠিত হয়েছে।"},{"id":83,"ts":"50:25","cat":"Awards & Honours","d":1,"a":0,"q":"In which city was the 2026 Earthshot Prize ceremony held?","o":["Mumbai","Singapore","Cape Town","London"],"e":"The 2026 Earthshot Prize ceremony was held in Mumbai, attended by the Prince and Princess of Wales.","qb":"২০২৬ সালের আর্থশট প্রাইজ (Earthshot Prize) প্রদান অনুষ্ঠানটি কোন শহরে অনুষ্ঠিত হয়েছে?","ob":["মুম্বাই","সিঙ্গাপুর","কেপ টাউন","লন্ডন"],"eb":"২০২৬ সালের আর্থশট প্রাইজ প্রদান অনুষ্ঠানটি মুম্বাইতে অনুষ্ঠিত হয়েছে।"},{"id":84,"ts":"50:50","cat":"National & States","d":1,"a":2,"q":"Which legendary Padma Vibhushan Pandavani folk singer from Chhattisgarh passed away in 2026?","o":["Usha Uthup","Sharda Sinha","Teejan Bai","Asha Bhosle"],"e":"Legendary Pandavani folk singer Teejan Bai (along with playback icon Asha Bhosle and politician Madan Mitra) passed away in 2026.","qb":"ছত্তিশগড়ের ঐতিহ্যবাহী পান্ডবানী লোকসংগীতের কোন কিংবদন্তি পদ্মবিভূষণ শিল্পী ২০২৬ সালে প্রয়াত হয়েছেন?","ob":["ঊষা উত্থুপ","সারদা সিনহা","তীজন বাই","আশা ভোঁসলে"],"eb":"ছত্তিশগড়ের বিখ্যাত পান্ডবানী লোকসংগীত শিল্পী তীজন বাই ২০২৬ সালে প্রয়াত হয়েছেন।"},{"id":85,"ts":"51:15","cat":"Defence & Exercises","d":1,"a":1,"q":"The tri-services joint military exercise 'Tiger Triumph' is conducted between India and which country?","o":["Australia","United States","France","United Kingdom"],"e":"Tiger Triumph is a tri-services humanitarian and amphibious joint military exercise between India and the United States.","qb":"ভারত ও কোন দেশের মধ্যে ত্রিবাহিনী যৌথ সামরিক মহড়া 'টাইগার ট্রায়াম্ফ' (Tiger Triumph) অনুষ্ঠিত হয়?","ob":["অস্ট্রেলিয়া","যুক্তরাষ্ট্র","ফ্রান্স","যুক্তরাজ্য"],"eb":"টাইগার ট্রায়াম্ফ হলো ভারত এবং মার্কিন যুক্তরাষ্ট্রের মধ্যে অনুষ্ঠিত একটি ত্রিবাহিনী যৌথ সামরিক মহড়া।"},{"id":86,"ts":"51:38","cat":"Sports","d":1,"a":0,"q":"Which city will host the 2032 Summer Olympic Games?","o":["Brisbane","Ahmedabad","Paris","Los Angeles"],"e":"The 2032 Summer Olympics will be held in Brisbane, Australia, while the 2028 Summer Olympics will be hosted in Los Angeles, USA.","qb":"২০৩২ সালের গ্রীষ্মকালীন অলিম্পিক গেমস কোন শহরে অনুষ্ঠিত হবে?","ob":["ব্রিসবেন","আহমেদাবাদ","প্যারিস","লস অ্যাঞ্জেলেস"],"eb":"২০৩২ সালের অলিম্পিক গেমস অস্ট্রেলিয়ার ব্রিসবেন শহরে অনুষ্ঠিত হবে (এবং ২০২৮ সালের অলিম্পিক হবে লস অ্যাঞ্জেলেসে)।"},{"id":87,"ts":"52:32","cat":"International & Summits","d":2,"a":3,"q":"India recently signed a Government-to-Government (G2G) agreement in the oil and gas sector with which country?","o":["Maldives","Sri Lanka","UAE","Mauritius"],"e":"India signed a G2G oil and gas sector agreement with Mauritius.","qb":"সম্প্রতি ভারত কোন দেশের সাথে তেল ও গ্যাস খাতে সরকারি স্তরে (G2G) চুক্তি স্বাক্ষর করেছে?","ob":["মালদ্বীপ","শ্রীলঙ্কা","সংযুক্ত আরব আমিরাত","মরিশাস"],"eb":"ভারত ও মরিশাসের মধ্যে তেল ও গ্যাস খাতে সরকারি স্তরে (G2G) চুক্তি স্বাক্ষরিত হয়েছে।"},{"id":88,"ts":"52:50","cat":"International & Summits","d":1,"a":1,"q":"US forces arrested President Nicolás Maduro of which oil-rich country under 'Operation Absolute Resolve'?","o":["Cuba","Venezuela","Colombia","Bolivia"],"e":"US forces arrested Venezuelan President Nicolás Maduro under Operation Absolute Resolve. Venezuela holds the world's largest crude oil reserves.","qb":"মার্কিন সামরিক বাহিনী 'অপারেশন অ্যাবসলিউট রিজলভ'-এর অধীনে কোন দেশের রাষ্ট্রপতি নিকোলাস মাদুরোকে গ্রেপ্তার করেছে?","ob":["কিউবা","ভেনেজুয়েলা","কলম্বিয়া","বলিভিয়া"],"eb":"মার্কিন সামরিক বাহিনী বিশ্বের বৃহত্তম অপরিশোধিত তেলের ভাণ্ডার সমৃদ্ধ দেশ ভেনেজুয়েলার রাষ্ট্রপতি নিকোলাস মাদুরোকে গ্রেপ্তার করে।"},{"id":89,"ts":"54:54","cat":"Awards & Honours","d":1,"a":2,"q":"Which noted Tamil lyricist and writer was selected for the 60th Jnanpith Award?","o":["Gulzar","Vinod Kumar Shukla","R. Vairamuthu","Rambhadracharya"],"e":"Renowned Tamil lyricist R. Vairamuthu was selected for India's highest literary honour, the 60th Jnanpith Award.","qb":"সাহিত্য ক্ষেত্রে দেশের সর্বোচ্চ সম্মান ৬০তম জ্ঞানপীঠ পুরস্কারের জন্য কোন প্রখ্যাত তামিল গীতিকার নির্বাচিত হয়েছেন?","ob":["গুলজার","বিনোদ কুমার শুক্লা","আর. বৈরামুথু","রামভদ্রাচার্য"],"eb":"প্রখ্যাত তামিল লেখক ও গীতিকার আর. বৈরামুথু ৬০তম জ্ঞানপীঠ পুরস্কারের জন্য নির্বাচিত হয়েছেন।"},{"id":90,"ts":"55:23","cat":"National & States","d":1,"a":0,"q":"Which date has the West Bengal government decided to officially observe as 'Paschimbanga Divas' (West Bengal Day)?","o":["20 June","23 January","15 April","1 May"],"e":"The West Bengal government announced 20 June as the official West Bengal Day.","qb":"পশ্চিমবঙ্গ সরকার প্রতিবছর কোন তারিখটিকে আনুষ্ঠানিকভাবে 'পশ্চিমবঙ্গ দিবস' হিসেবে পালন করার সিদ্ধান্ত নিয়েছে?","ob":["২০শে জুন","২৩শে জানুয়ারি","১৫ই এপ্রিল","১লা মে"],"eb":"পশ্চিমবঙ্গ সরকার ২০শে জুন তারিখটিকে আনুষ্ঠানিকভাবে পশ্চিমবঙ্গ দিবস হিসেবে পালন করার ঘোষণা করেছে।"},{"id":91,"ts":"55:42","cat":"Awards & Honours","d":2,"a":3,"q":"Which famous painting by Raja Ravi Varma recently sold for a record ₹167.2 crore, becoming India's most expensive painting?","o":["Hamsa Damayanti","Galaxy of Musicians","Shakuntala","Yashoda and Krishna"],"e":"Raja Ravi Varma's 'Yashoda and Krishna' sold for ₹167.2 crore, setting a record in Indian art history.","qb":"সম্প্রতি রাজা রবি বর্মার কোন বিখ্যাত চিত্রকর্মটি ১৬৭.২ কোটি টাকায় বিক্রি হয়ে ভারতের সবচেয়ে দামি চিত্রকর্মে পরিণত হয়েছে?","ob":["হংস ও দময়ন্তী","গ্যালাক্সি অফ মিউজিশিয়ানস","শকুন্তলা","যশোদা ও কৃষ্ণ"],"eb":"রাজা রবি বর্মার আঁকা 'যশোদা ও কৃষ্ণ' চিত্রকর্মটি ১৬৭.২ কোটি টাকায় বিক্রি হয়ে ভারতের ইতিহাসে সবচেয়ে দামি পেইন্টিং হয়েছে।"},{"id":92,"ts":"56:10","cat":"Awards & Honours","d":1,"a":1,"q":"Who was honoured with India's highest peacetime gallantry award, the Ashoka Chakra, on Republic Day 2026?","o":["Prashanth Nair","Shubhanshu Shukla","Ajit Krishnan","Rakesh Sharma"],"e":"Astronaut Shubhanshu Shukla, the first Indian to visit the International Space Station (and author of 'Second Orbit'), received the Ashoka Chakra on Republic Day 2026.","qb":"২০২৬ সালের প্রজাতন্ত্র দিবসে কাকে ভারতের সর্বোচ্চ শান্তিকালীন বীরত্বের পুরস্কার 'অশোক চক্র' সম্মানে ভূষিত করা হয়েছে?","ob":["প্রশান্ত নায়ার","শুভাংশু শুক্লা","অজিত কৃষ্ণন","রাকেশ শর্মা"],"eb":"আন্তর্জাতিক মহাকাশ স্টেশন (ISS) পরিদর্শনকারী প্রথম ভারতীয় শুভাংশু শুক্লা ২০২৬ প্রজাতন্ত্র দিবসে অশোক চক্র লাভ করেছেন।"},{"id":93,"ts":"56:32","cat":"Awards & Honours","d":1,"a":2,"q":"Which film directed by Aditya Dhar won Best Picture at the 2026 IIFA / Filmfare Awards?","o":["Stree 2","Article 370","Dhurandhar","Chhaava"],"e":"'Dhurandhar' won Best Picture and Aditya Dhar won Best Director.","qb":"২০২৬ সালের আইফা / ফিল্মফেয়ার পুরস্কারে আদিত্য ধর পরিচালিত কোন ছবিটি সেরা চলচ্চিত্রের পুরস্কার লাভ করেছে?","ob":["স্ত্রী ২","আর্টিকেল ৩৭০","ধুরন্ধর","ছাভা"],"eb":"আদিত্য ধর পরিচালিত 'ধুরন্ধর' সেরা চলচ্চিত্র এবং তিনি নিজে সেরা পরিচালকের খেতাব জিতেছেন।"},{"id":94,"ts":"57:00","cat":"International & Summits","d":2,"a":3,"q":"Which international organization recognized India's 'Nari Banking' programme as a global model?","o":["IMF","World Economic Forum","World Bank","United Nations (UN)"],"e":"The United Nations (UN) recognized India's Nari Banking initiative as a global model.","qb":"কোন আন্তর্জাতিক সংস্থা ভারতের 'নারী ব্যাংকিং' কর্মসূচিকে গ্লোবাল মডেল হিসেবে স্বীকৃতি দিয়েছে?","ob":["আইএমএফ (IMF)","ওয়ার্ল্ড ইকোনমিক ফোরাম","বিশ্বব্যাংক","জাতিসংঘ (UN)"],"eb":"জাতিসংঘ (UN) ভারতের নারী ব্যাংকিং কর্মসূচিকে গ্লোবাল মডেল হিসেবে স্বীকৃতি দিয়েছে।"},{"id":95,"ts":"57:28","cat":"Awards & Honours","d":2,"a":1,"q":"Who became the first footballer to win Spain's prestigious Princess of Asturias Award?","o":["Cristiano Ronaldo","Lionel Messi","Iker Casillas","Andrés Iniesta"],"e":"Lionel Messi became the first footballer to receive Spain's Princess of Asturias Award.","qb":"প্রথম ফুটবলার হিসেবে স্পেনের মর্যাদাপূর্ণ 'প্রিন্সেস অফ আস্তুরিয়াস অ্যাওয়ার্ড' কে লাভ করেছেন?","ob":["ক্রিস্টিয়ানো রোনালদো","লিওনেল মেসি","ইকার ক্যাসিয়াস","আন্দ্রেস ইনিয়েস্তা"],"eb":"পৃথিবীর প্রথম ফুটবলার হিসেবে লিওনেল মেসি স্পেনের প্রিন্সেস অফ আস্তুরিয়াস অ্যাওয়ার্ড লাভ করেছেন।"},{"id":96,"ts":"57:46","cat":"International & Summits","d":1,"a":0,"q":"What was the name of the US military operation launched against Iran in February 2026?","o":["Operation Epic Fury","Operation Desert Storm","Operation Midnight Hammer","Operation Absolute Resolve"],"e":"In February 2026, the US launched 'Operation Epic Fury' against Iran, leading to the death of Ayatollah Ali Khamenei and a blockade of the Strait of Hormuz (which connects the Persian Gulf and Gulf of Oman).","qb":"২০২৬ সালের ফেব্রুয়ারি মাসে আমেরিকা ইরানের ওপর যে সামরিক অভিযান শুরু করে, তার নাম কী?","ob":["অপারেশন এপিক ফিউরি","অপারেশন ডেজার্ট স্টর্ম","অপারেশন মিডনাইট হ্যামার","অপারেশন অ্যাবসলিউট রিজলভ"],"eb":"২০২৬ সালের ফেব্রুয়ারিতে আমেরিকা ইরানের ওপর 'অপারেশন এপিক ফিউরি' চালায়, যার ফলে আয়াতুল্লাহ আলি খামেনি নিহত হন এবং হরমুজ প্রণালীতে অবরোধ সৃষ্টি হয়।"},{"id":97,"ts":"58:48","cat":"Sports","d":1,"a":2,"q":"Which country won the FIH Men's Hockey World Cup 2026 (co-hosted by Netherlands and Belgium)?","o":["Netherlands","Belgium","Germany","Australia"],"e":"Germany defended its title to win the 2026 FIH Men's Hockey World Cup hosted by the Netherlands and Belgium.","qb":"নেদারল্যান্ডস ও বেলজিয়ামে আয়োজিত এফআইএইচ (FIH) পুরুষ হকি বিশ্বকাপ ২০২৬-এর খেতাব কোন দেশ জিতেছে?","ob":["নেদারল্যান্ডস","বেলজিয়াম","জার্মানি","অস্ট্রেলিয়া"],"eb":"জার্মানি ২০২৬ সালের এফআইএইচ পুরুষ হকি বিশ্বকাপ জিতেছে (আয়োজক ছিল নেদারল্যান্ডস ও বেলজিয়াম)।"},{"id":98,"ts":"59:26","cat":"Defence & Exercises","d":2,"a":3,"q":"The joint exercise 'Rahat Mitra' is conducted between the armed forces of India and which country?","o":["Bangladesh","Nepal","Sri Lanka","Myanmar"],"e":"Rahat Mitra is conducted between the armed forces of India and Myanmar.","qb":"'রাহাত মিত্র' সামরিক মহড়াটি ভারত ও কোন দেশের সশস্ত্র বাহিনীর মধ্যে অনুষ্ঠিত হয়?","ob":["বাংলাদেশ","নেপাল","শ্রীলঙ্কা","মায়ানমার"],"eb":"'রাহাত মিত্র' মহড়া ভারত এবং মায়ানমারের সশস্ত্র বাহিনীর মধ্যে অনুষ্ঠিত হয়।"},{"id":99,"ts":"59:42","cat":"Indexes, Days & Books","d":1,"a":1,"q":"What was the theme of World Earth Day 2026 (observed on 22 April)?","o":["Invest in Our Planet","Our Power, Our Planet","Planet vs. Plastics","Restore Our Earth"],"e":"World Earth Day (22 April) 2026 had the theme 'Our Power, Our Planet'.","qb":"২০২৬ সালে বিশ্ব ধরিত্রী দিবসের (২২শে এপ্রিল) প্রতিপাদ্য বা থিম কী ছিল?","ob":["ইনভেস্ট ইন আওয়ার প্ল্যানেট","আওয়ার পাওয়ার, আওয়ার প্ল্যানেট","প্ল্যানেট ভার্সেস প্লাস্টিকস","রেস্টোর আওয়ার আর্থ"],"eb":"২২শে এপ্রিল পালিত ২০২৬ বিশ্ব ধরিত্রী দিবসের থিম ছিল 'আওয়ার পাওয়ার, আওয়ার প্ল্যানেট'।"},{"id":100,"ts":"1:01:01","cat":"Indexes, Days & Books","d":1,"a":2,"q":"On which date is Indian Air Force Day celebrated every year?","o":["26 July","15 January","8 October","4 December"],"e":"Indian Air Force Day is observed on 8 October, Indian Navy Day on 4 December, and Indian Army Day on 15 January.","qb":"ভারতে প্রতিবছর কোন তারিখে বায়ুসেনা দিবস (Air Force Day) পালিত হয়?","ob":["২৬শে জুলাই","১৫ই জানুয়ারি","৮ই অক্টোবর","৪ঠা ডিসেম্বর"],"eb":"ভারতে ৮ই অক্টোবর বায়ুসেনা দিবস, ৪ঠা ডিসেম্বর নৌসেনা দিবস এবং ১৫ই জানুয়ারি সেনা দিবস পালন করা হয়।"},{"id":101,"ts":"1:01:27","cat":"Sports","d":1,"a":0,"q":"Who became India's 100th Chess Grandmaster?","o":["Anuj Shrivatri","R. Vaishali","Shyaamnikhil P","Pranav Venkatesh"],"e":"Anuj Shrivatri achieved the milestone of becoming India's 100th Chess Grandmaster.","qb":"দাবা খেলায় ভারতের ১০০তম গ্র্যান্ডমাস্টার হওয়ার গৌরব কে অর্জন করেছেন?","ob":["অনুজ শ্রীবাস্তব","বৈশালী রমেশবাবু","শ্যামনিখিল পি","প্রণব ভেঙ্কটেশ"],"eb":"অনুজ শ্রীবাস্তব ভারতের ১০০তম দাবা গ্র্যান্ডমাস্টার হয়েছেন।"},{"id":102,"ts":"1:01:44","cat":"Sports","d":1,"a":3,"q":"In which country was the 2026 FIDE Chess Olympiad (won by India) held?","o":["India (Chennai)","Hungary (Budapest)","Azerbaijan (Baku)","Uzbekistan (Samarkand)"],"e":"The 2026 Chess Olympiad was held in Samarkand, Uzbekistan, and was won by India.","qb":"২০২৬ সালের ফিডে দাবা অলিম্পিয়াড (যেটিতে ভারত জয়ী হয়েছে) কোন দেশে অনুষ্ঠিত হয়েছে?","ob":["ভারত (চেন্নাই)","হাঙ্গেরি (বুদাপেস্ট)","আজারবাইজান (বাকু)","উজবেকিস্তান (সমরকন্দ)"],"eb":"২০২৬ সালের দাবা অলিম্পিয়াড উজবেকিস্তানের সমরকন্দে অনুষ্ঠিত হয় এবং ভারত এতে চ্যাম্পিয়ন হয়।"},{"id":103,"ts":"1:02:03","cat":"Sports","d":1,"a":2,"q":"Which cricketer won the Orange Cap in TATA IPL 2026 (won by Royal Challengers Bengaluru)?","o":["Shubman Gill","Yashasvi Jaiswal","Vaibhav Suryavanshi","Virat Kohli"],"e":"Royal Challengers Bengaluru (RCB) won TATA IPL 2026, and Vaibhav Suryavanshi won the Orange Cap for scoring the most runs.","qb":"২০২৬ সালের টাটা আইপিএল (চ্যাম্পিয়ন: আরসিবি)-এ কোন ক্রিকেটার অরেঞ্জ ক্যাপ জিতেছেন?","ob":["শুভমন গিল","যশস্বী জয়সওয়াল","বৈভব সূর্যবংশী","বিরাট কোহলি"],"eb":"২০২৬ সালের টাটা আইপিএল জিতেছে রয়্যাল চ্যালেঞ্জার্স বেঙ্গালুরু (RCB) এবং সর্বোচ্চ রান করে অরেঞ্জ ক্যাপ জিতেছেন বৈভব সূর্যবংশী।"},{"id":104,"ts":"1:02:31","cat":"Awards & Honours","d":1,"a":0,"q":"Which civilian honour was conferred on Bengali actor Prosenjit Chatterjee in 2026?","o":["Padma Shri","Dadasaheb Phalke Award","Padma Bhushan","Padma Vibhushan"],"e":"Prosenjit Chatterjee received the Padma Shri in 2026 along with other West Bengal awardees including Kumar Bose (Tabla), Tripti Mukherjee (Kantha), Harimadhab Mukhopadhyay (Theatre), Tarun Bhattacharya (Santoor), Jyotish Debnath (Jamdani), and Rabilal Tudu (Santali literature).","qb":"২০২৬ সালে বাঙালি অভিনেতা প্রসেনজিৎ চট্টোপাধ্যায় কোন রাষ্ট্রীয় সম্মানে ভূষিত হয়েছেন?","ob":["পদ্মশ্রী","দাদাসাহেব ফালকে পুরস্কার","পদ্মভূষণ","পদ্মবিভূষণ"],"eb":"২০২৬ সালে প্রসেনজিৎ চট্টোপাধ্যায় পদ্মশ্রী পুরস্কার পেয়েছেন। এছাড়া পশ্চিমবঙ্গ থেকে কুমার বসু (তবলা), তরুণ ভট্টাচার্য (সন্তুর), জ্যোতিষ দেবনাথ (জামদানি) ও রবিলাল টুডু (সাঁওতালি সাহিত্য) পদ্মশ্রী পেয়েছেন।"},{"id":105,"ts":"1:03:31","cat":"Appointments & Polity","d":1,"a":1,"q":"Who was recently appointed as India's 29th Chief of the Air Staff?","o":["Dhiraj Seth","Ashutosh Dixit","Amar Preet Singh","Krishna Swaminathan"],"e":"Ashutosh Dixit became India's 29th Chief of the Air Staff. Dhiraj Seth is Chief of Army Staff, Krishna Swaminathan is Chief of Naval Staff, and General N. S. Raja Subramani is Chief of Defence Staff (CDS).","qb":"সম্প্রতি ভারতের ২৯তম বিমান বাহিনীর প্রধান (Chief of the Air Staff) হিসেবে কাকে নিযুক্ত করা হয়েছে?","ob":["ধীরজ শেঠ","আশুতোষ দীক্ষিত","অমর প্রীত সিং","কৃষ্ণ স্বামীনাথন"],"eb":"আশুতোষ দীক্ষিত ভারতের ২৯তম বিমান বাহিনীর প্রধান হয়েছেন। সেনাপ্রধান ধীরজ শেঠ, নৌবাহিনী প্রধান কৃষ্ণ স্বামীনাথন এবং সিডিএস জেনারেল রাজা সুব্রমণি।"},{"id":106,"ts":"1:04:23","cat":"National & States","d":1,"a":3,"q":"Which portal/app was recently launched by the Income Tax Department to assist taxpayers?","o":["Tax Seva","Aaykar Mitra","E-Kar","Kar Saathi"],"e":"The Income Tax Department launched the 'Kar Saathi' portal/app to help taxpayers under the new tax regime.","qb":"সম্প্রতি আয়কর বিভাগ করদাতাদের সহায়তার জন্য কোন পোর্টাল/অ্যাপ চালু করেছে?","ob":["ট্যাক্স সেবা","আয়কর মিত্র","ই-কর","কর সাথী (Kar Saathi)"],"eb":"করদাতাদের সহায়তার জন্য আয়কর বিভাগ 'কর সাথী' পোর্টাল চালু করেছে।"},{"id":107,"ts":"1:04:40","cat":"Defence & Exercises","d":1,"a":2,"q":"The kamikaze unmanned drone 'Shahed-136', recently in the news, is manufactured by which country?","o":["Israel","Russia","Iran","Turkey"],"e":"Shahed-136 is an Iranian suicide/kamikaze drone. Also in the news were Israel's Iron Dome and the US's THAAD air defence systems.","qb":"সম্প্রতি খবরের শিরোনামে আসা আত্মঘাতী ড্রোন 'শাহেদ-১৩৬' (Shahed-136) কোন দেশের তৈরি?","ob":["ইসরায়েল","রাশিয়া","ইরান","তুরস্ক"],"eb":"শাহেদ-১৩৬ হলো ইরানের তৈরি মনুষ্যবিহীন আত্মঘাতী (কামিকাজে) ড্রোন। এছাড়া ইসরায়েলের 'আয়রন ডোম' ও আমেরিকার 'থাড' (THAAD) প্রতিরক্ষা ব্যবস্থাও খবরে ছিল।"},{"id":108,"ts":"1:05:35","cat":"Sports","d":1,"a":0,"q":"Who was inducted into the International Tennis Hall of Fame in August 2026?","o":["Roger Federer","Andy Murray","Serena Williams","Rafael Nadal"],"e":"Swiss tennis legend Roger Federer was inducted into the International Tennis Hall of Fame in August 2026.","qb":"২০২৬ সালের আগস্টে কাকে ইন্টারন্যাশনাল টেনিস হল অফ ফেমে অন্তর্ভুক্ত করা হয়েছে?","ob":["রজার ফেদেরার","অ্যান্ডি মারে","সেরেনা উইলিয়ামস","রাফায়েল নাদাল"],"eb":"সুইজারল্যান্ডের কিংবদন্তি টেনিস তারকা রজার ফেদেরারকে ইন্টারন্যাশনাল টেনিস হল অফ ফেমে অন্তর্ভুক্ত করা হয়েছে।"},{"id":109,"ts":"1:05:56","cat":"International & Summits","d":2,"a":1,"q":"Which countries were elected as non-permanent members of the UN Security Council for the 2026–27 term?","o":["Latvia and Liberia only","Bahrain, Colombia, DR Congo, Latvia, and Liberia (All of these)","DR Congo and Bahrain only","Bahrain and Colombia only"],"e":"Bahrain, Colombia, DR Congo, Latvia, and Liberia were all elected for the 2-year non-permanent UNSC term (10 non-permanent + 5 permanent members).","qb":"২০২৬–২৭ মেয়াদের জন্য জাতিসংঘের নিরাপত্তা পরিষদের নতুন অস্থায়ী সদস্য নির্বাচিত হয়েছে কোন দেশগুলো?","ob":["শুধু লাটভিয়া ও লাইবেরিয়া","বাহরাইন, কলম্বিয়া, কঙ্গো, লাটভিয়া ও লাইবেরিয়া (উপরের সবগুলোই)","শুধু কঙ্গো ও বাহরাইন","শুধু বাহরাইন ও কলম্বিয়া"],"eb":"বাহরাইন, কলম্বিয়া, কঙ্গো, লাটভিয়া এবং লাইবেরিয়া—সবগুলো দেশই দুই বছরের মেয়াদে জাতিসংঘ নিরাপত্তা পরিষদের অস্থায়ী সদস্য নির্বাচিত হয়েছে।"},{"id":110,"ts":"1:06:30","cat":"National & States","d":1,"a":2,"q":"Which reserve in Madhya Pradesh has emerged as India's third cheetah conservation centre?","o":["Kanha Tiger Reserve","Gandhi Sagar Sanctuary","Veerangana Durgavati Tiger Reserve","Kuno National Park"],"e":"After Kuno National Park (1st) and Gandhi Sagar Sanctuary (2nd), Veerangana Durgavati Tiger Reserve in Madhya Pradesh is India's third cheetah habitat.","qb":"মধ্যপ্রদেশের কোন সংরক্ষণাগারটি ভারতের তৃতীয় চিতা সংরক্ষণ কেন্দ্র হিসেবে আত্মপ্রকাশ করেছে?","ob":["কানহা টাইগার রিজার্ভ","গান্ধী সাগর অভয়ারণ্য","বীরাঙ্গনা দুর্গাবতী টাইগার রিজার্ভ","কুনো জাতীয় উদ্যান"],"eb":"কুনো জাতীয় উদ্যান (প্রথম) এবং গান্ধী সাগর অভয়ারণ্যের (দ্বিতীয়) পর মধ্যপ্রদেশের বীরাঙ্গনা দুর্গাবতী টাইগার রিজার্ভ ভারতের তৃতীয় চিতা সংরক্ষণ কেন্দ্র হয়েছে।"},{"id":111,"ts":"1:06:56","cat":"Sports","d":1,"a":3,"q":"Which country won the 2026 ICC Men's T20 World Cup (co-hosted by India and Sri Lanka)?","o":["Australia","South Africa","England","India"],"e":"India won the 2026 ICC Men's T20 World Cup—its second consecutive and third overall T20 World Cup title.","qb":"ভারত ও শ্রীলঙ্কায় আয়োজিত ২০২৬ সালের আইসিসি পুরুষ টি-টোয়েন্টি বিশ্বকাপ কোন দেশ জিতেছে?","ob":["অস্ট্রেলিয়া","দক্ষিণ আফ্রিকা","ইংল্যান্ড","ভারত"],"eb":"ভারত টানা দ্বিতীয়বার এবং মোট তৃতীয়বারের মতো আইসিসি পুরুষ টি-টোয়েন্টি বিশ্বকাপ জিতে ইতিহাস গড়েছে।"},{"id":112,"ts":"1:07:10","cat":"Sports","d":1,"a":0,"q":"Star footballer Neymar Jr., who announced his retirement from international football in 2026, played for which country?","o":["Brazil","Portugal","Argentina","Uruguay"],"e":"Neymar Jr. represented Brazil in international football.","qb":"আন্তর্জাতিক ফুটবল থেকে অবসর ঘোষণা করা তারকা ফুটবলার নেইমার জুনিয়র কোন দেশের খেলোয়াড় ছিলেন?","ob":["ব্রাজিল","পর্তুগাল","আর্জেন্টিনা","উরুগুয়ে"],"eb":"নেইমার জুনিয়র ব্রাজিলের হয়ে আন্তর্জাতিক ফুটবল খেলতেন।"},{"id":113,"ts":"1:07:24","cat":"Indexes, Days & Books","d":2,"a":1,"q":"What is the title of former Indian President Ram Nath Kovind's newly published autobiography?","o":["Wings of Fire","Triumph of the Indian Republic: My Life, My Struggles","The Presidential Years","My Country My Life"],"e":"Former 14th President Ram Nath Kovind published his autobiography titled 'Triumph of the Indian Republic: My Life, My Struggles'.","qb":"ভারতের প্রাক্তন রাষ্ট্রপতি রামনাথ কোবিন্দের সম্প্রতি প্রকাশিত আত্মজীবনীমূলক গ্রন্থটির নাম কী?","ob":["উইংস অফ ফায়ার","ট্রায়াম্ফ অফ দ্য ইন্ডিয়ান রিপাবলিক: মাই লাইফ, মাই স্ট্রাগলস","দ্য প্রেসিডেনশিয়াল ইয়ার্স","মাই কান্ট্রি মাই লাইফ"],"eb":"ভারতের প্রাক্তন ১৪তম রাষ্ট্রপতি রামনাথ কোবিন্দের আত্মজীবনীর নাম 'ট্রায়াম্ফ অফ দ্য ইন্ডিয়ান রিপাবলিক: মাই লাইফ, মাই স্ট্রাগলস'।"},{"id":114,"ts":"1:07:41","cat":"National & States","d":1,"a":0,"q":"Which Independence Day did India celebrate in 2026 (marking the launch of the 'Saptadhara' roadmap for Viksit Bharat 2047)?","o":["80th","78th","81st","79th"],"e":"India celebrated its 80th Independence Day on 15 August 2026, where PM Modi unveiled the 'Saptadhara' roadmap towards Viksit Bharat 2047.","qb":"২০২৬ সালে ভারত কততম স্বাধীনতা দিবস পালন করেছে?","ob":["৮০তম","৭৮তম","৮১তম","৭৯তম"],"eb":"২০২৬ সালে ভারত ৮০তম স্বাধীনতা দিবস পালন করেছে এবং এই উপলক্ষে প্রধানমন্ত্রী বিকশিত ভারত ২০৪৭-এর জন্য 'সপ্তধারা' রোডম্যাপ চালু করেছেন।"},{"id":115,"ts":"1:08:13","cat":"Sports","d":2,"a":1,"q":"Where were the 2026 Senior World Wrestling Championships and World Boxing Championships held respectively?","o":["Bishkek (Kyrgyzstan) and Doha (Qatar)","Astana (Kazakhstan) and Ulaanbaatar (Mongolia)","Belgrade (Serbia) and Tashkent (Uzbekistan)","Paris (France) and Tokyo (Japan)"],"e":"The 2026 World Wrestling Championships were held in Astana, Kazakhstan, and the World Boxing Championships in Ulaanbaatar, Mongolia.","qb":"২০২৬ সালের সিনিয়র বিশ্ব কুস্তি চ্যাম্পিয়নশিপ এবং বিশ্ব বক্সিং চ্যাম্পিয়নশিপ যথাক্রমে কোথায় অনুষ্ঠিত হয়েছে?","ob":["বিশকেক (কিরগিজস্তান) ও দোহা (কাতার)","আস্তানা (কাজাখস্তান) ও উলানবাটর (মঙ্গোলিয়া)","বেলগ্রেড (সার্বিয়া) ও তাশখন্দ (উজবেকিস্তান)","প্যারিস (ফ্রান্স) ও টোকিও (জাপান)"],"eb":"বিশ্ব কুস্তি চ্যাম্পিয়নশিপ কাজাখস্তানের রাজধানী আস্তানায় এবং বিশ্ব বক্সিং চ্যাম্পিয়নশিপ মঙ্গোলিয়ার রাজধানী উলানবাটরে অনুষ্ঠিত হয়েছে।"},{"id":116,"ts":"1:09:01","cat":"Defence & Exercises","d":1,"a":2,"q":"Between India and which country was the 33rd naval exercise 'SIMBEX 2026' conducted?","o":["Sri Lanka","Thailand","Singapore","Indonesia"],"e":"SIMBEX is conducted between India and Singapore. Key army exercises also covered: Surya Kiran (Nepal), Yudh Abhyas & Vajra Prahar (USA), Dharma Guardian (Japan), Garuda Shakti (Indonesia), KAZIND (Kazakhstan), Khanjar (Kyrgyzstan), Cyclone (Egypt), Maitree (Thailand), Mitra Shakti (Sri Lanka), and Nomadic Elephant (Mongolia).","qb":"ভারত ও কোন দেশের মধ্যে ৩৩তম নৌ-মহড়া 'সিমবেক্স ২০২৬' (SIMBEX 2026) অনুষ্ঠিত হয়েছে?","ob":["শ্রীলঙ্কা","থাইল্যান্ড","সিঙ্গাপুর","ইন্দোনেশিয়া"],"eb":"সিমবেক্স (SIMBEX) ভারত ও সিঙ্গাপুরের মধ্যে অনুষ্ঠিত নৌ-মহড়া। এছাড়া সূর্যকিরণ (নেপাল), ধর্ম গার্ডিয়ান (জাপান), নোম্যাডিক এলিফ্যান্ট (মঙ্গোলিয়া) ও খঞ্জর (কিরগিজস্তান) উল্লেখযোগ্য।"},{"id":117,"ts":"1:10:38","cat":"Defence & Exercises","d":1,"a":3,"q":"Which Raising Day did the Indo-Tibetan Border Police (ITBP) celebrate on 24 October 2026?","o":["66th","62nd","64th","65th"],"e":"ITBP celebrated its 65th Raising Day on 24 October 2026.","qb":"২০২৬ সালের ২৪শে অক্টোবর ইন্দো-তিব্বতীয় সীমান্ত পুলিশ (ITBP) কততম প্রতিষ্ঠা দিবস পালন করেছে?","ob":["৬৬তম","৬২তম","৬৪তম","৬৫তম"],"eb":"২০২৬ সালের ২৪শে অক্টোবর আইটিবিপি (ITBP) তাদের ৬৫তম প্রতিষ্ঠা দিবস উদযাপন করেছে।"},{"id":118,"ts":"1:11:18","cat":"Sports","d":1,"a":1,"q":"Which Indian shuttler finished as runner-up in Men's Singles at the All England Open Badminton Championships?","o":["Kidambi Srikanth","Lakshya Sen","H. S. Prannoy","Satwiksairaj Rankireddy"],"e":"Lakshya Sen finished runner-up at the All England Open (Prakash Padukone was the first Indian to win it). Lakshya Sen was also the first Indian male shuttler to reach an Olympic semifinal (2024).","qb":"অল ইংল্যান্ড ওপেন ব্যাডমিন্টন চ্যাম্পিয়নশিপে পুরুষদের এককে রানার্স-আপ হয়েছেন কোন ভারতীয় খেলোয়াড়?","ob":["কিদাম্বি শ্রীকান্ত","লক্ষ্য সেন","এইচ. এস. প্রণয়","সাত্বিকসাইরাজ রঙ্কিরেড্ডি"],"eb":"লক্ষ্য সেন অল ইংল্যান্ড ওপেন ব্যাডমিন্টন চ্যাম্পিয়নশিপে রানার্স-আপ হয়েছেন (প্রথম ভারতীয় হিসেবে এটি জিতেছিলেন প্রকাশ পাড়ুকোন)।"},{"id":119,"ts":"1:11:56","cat":"Awards & Honours","d":1,"a":0,"q":"Who won the 2025 Sahitya Akademi Award in Bengali for the poetry collection 'Shrestha Kabita'?","o":["Prasun Bandyopadhyay","Joy Goswami","Swapnamoy Chakraborty","Subodh Sarkar"],"e":"Prasun Bandyopadhyay received the Sahitya Akademi Award in Bengali for 'Shrestha Kabita'.","qb":"২০২৫ সালে বাংলা ভাষায় 'শ্রেষ্ঠ কবিতা' কাব্যগ্রন্থের জন্য সাহিত্য অকাদেমি পুরস্কার কে পেয়েছেন?","ob":["প্রসূন বন্দ্যোপাধ্যায়","জয় গোস্বামী","স্বপ্নময় চক্রবর্তী","সুবোধ সরকার"],"eb":"প্রসূন বন্দ্যোপাধ্যায় তাঁর 'শ্রেষ্ঠ কবিতা' কাব্যগ্রন্থের জন্য বাংলা ভাষায় সাহিত্য অকাদেমি পুরস্কার লাভ করেছেন।"},{"id":120,"ts":"1:12:08","cat":"Appointments & Polity","d":1,"a":2,"q":"R. N. Ravi was recently appointed as the Governor of which Indian state in 2026?","o":["Odisha","Bihar","West Bengal","Tamil Nadu"],"e":"Former Tamil Nadu Governor R. N. Ravi was appointed as the Governor of West Bengal in 2026.","qb":"২০২৬ সালে সম্প্রতি আর. এন. রবি ভারতের কোন রাজ্যের রাজ্যপাল হিসেবে নিযুক্ত হয়েছেন?","ob":["ওড়িশা","বিহার","পশ্চিমবঙ্গ","তামিলনাড়ু"],"eb":"তামিলনাড়ুর প্রাক্তন রাজ্যপাল আর. এন. রবি ২০২৬ সালে পশ্চিমবঙ্গের নতুন রাজ্যপাল হিসেবে নিযুক্ত হয়েছেন।"},{"id":121,"ts":"1:12:35","cat":"International & Summits","d":1,"a":3,"q":"Which country hosted the 2026 G7 Summit?","o":["Italy (Apulia)","Japan (Hiroshima)","Canada (Kananaskis)","France (Évian)"],"e":"France hosted the 2026 G7 Summit in Évian. Other major 2026 summits: WEF (Davos), NATO (Ankara), SCO (Bishkek), ASEAN (Manila), BRICS (New Delhi), and COP31 (Antalya, Turkey).","qb":"২০২৬ সালের জি-৭ (G7) শীর্ষ সম্মেলন কোন দেশে আয়োজিত হয়েছে?","ob":["ইতালি (আপুলিয়া)","জাপান (হিরোশিমা)","কানাডা (কানানাস্কিস)","ফ্রান্স (এভিয়ান)"],"eb":"ফ্রান্সের এভিয়ান শহরে ২০২৬ সালের জি-৭ সম্মেলন অনুষ্ঠিত হয়েছে। এছাড়া ব্রিক্স নতুন দিল্লিতে, ন্যাটো আঙ্কারায় এবং কপ-৩১ তুরস্কের আন্টালিয়ায় অনুষ্ঠিত হয়।"},{"id":122,"ts":"1:13:26","cat":"Indexes, Days & Books","d":2,"a":1,"q":"What is India's rank among 145 countries in the Global Gender Gap Index 2026?","o":["135th","131st","129th","127th"],"e":"India ranked 131st out of 145 countries in the Global Gender Gap Index 2026.","qb":"গ্লোবাল জেন্ডার গ্যাপ ইনডেক্স ২০২৬-এ ১৪৫টি দেশের মধ্যে ভারতের স্থান কত?","ob":["১৩৫তম","১৩১তম","১২৯তম","১২৭তম"],"eb":"গ্লোবাল জেন্ডার গ্যাপ ইনডেক্স ২০২৬-এ ১৪৫টি দেশের মধ্যে ভারত ১৩১তম স্থানে রয়েছে।"},{"id":123,"ts":"1:13:48","cat":"National & States","d":1,"a":0,"q":"Who were the Chief Guests at India's 77th Republic Day celebrations in 2026?","o":["António Costa and Ursula von der Leyen","Emmanuel Macron","Prabowo Subianto","Keir Starmer"],"e":"European Council President António Costa and European Commission President Ursula von der Leyen graced India's 77th Republic Day in 2026.","qb":"২০২৬ সালে ভারতের ৭৭তম প্রজাতন্ত্র দিবসের মুখ্য অতিথি কে ছিলেন?","ob":["আন্তোনিও কোস্তা ও উরসুলা ফন ডার লেয়েন","ইমানুয়েল ম্যাক্রোঁ","প্রাবোও সুবিয়ান্তো","কিয়ার স্টার্মার"],"eb":"ইউরোপীয় কাউন্সিলের চেয়ারম্যান আন্তোনিও কোস্তা এবং ইউরোপীয় কমিশনের চেয়ারম্যান উরসুলা ফন ডার লেয়েন ৭৭তম প্রজাতন্ত্র দিবসের মুখ্য অতিথি ছিলেন।"},{"id":124,"ts":"1:14:15","cat":"Awards & Honours","d":1,"a":2,"q":"Which world leader was honoured with the prestigious 'Agricola Medal' by the UN Food and Agriculture Organization (FAO) in 2026?","o":["Fumio Kishida","Lula da Silva","Narendra Modi","Giorgia Meloni"],"e":"FAO honoured PM Narendra Modi with the Agricola Medal. In 2026 he also received honours from Israel, Sweden, Norway, Slovakia, Seychelles (Guardian of the Blue Horizon), Indonesia (Bintang Adipurna), and Uzbekistan.","qb":"২০২৬ সালে রাষ্ট্রসংঘের খাদ্য ও কৃষি সংস্থা (FAO) কোন বিশ্বনেতাকে তাদের মর্যাদাপূর্ণ 'অ্যাগ্রিকোলা মেডেল' দিয়ে সম্মানিত করেছে?","ob":["ফুমিও কিশিদা","লুলা দা সিলভা","নরেন্দ্র মোদি","জর্জিয়া মেলোনি"],"eb":"FAO প্রধানমন্ত্রী নরেন্দ্র মোদিকে অ্যাগ্রিকোলা মেডেল প্রদান করেছে। এছাড়া তিনি ইন্দোনেশিয়া, সেশেলস, সুইডেন, নরওয়ে, স্লোভাকিয়া, ইসরায়েল ও উজবেকিস্তান থেকেও শীর্ষ সম্মাননা পেয়েছেন।"},{"id":125,"ts":"1:15:24","cat":"Sports","d":1,"a":3,"q":"Which countries will co-host the 2027 ICC Men's Cricket World Cup?","o":["Australia and New Zealand","England, Ireland, and Scotland","India and Bangladesh","South Africa, Zimbabwe, and Namibia"],"e":"South Africa, Zimbabwe, and Namibia will host the 2027 ODI World Cup. Upcoming ICC events: 2028 T20 WC (Australia/NZ), 2029 Champions Trophy (India), 2030 T20 WC (England/Ireland/Scotland), 2031 ODI WC (India/Bangladesh).","qb":"২০২৭ সালের আইসিসি পুরুষ ক্রিকেট বিশ্বকাপ কোন দেশগুলো যৌথভাবে আয়োজন করবে?","ob":["অস্ট্রেলিয়া ও নিউজিল্যান্ড","ইংল্যান্ড, আয়ারল্যান্ড ও স্কটল্যান্ড","ভারত ও বাংলাদেশ","দক্ষিণ আফ্রিকা, জিম্বাবুয়ে ও নামিবিয়া"],"eb":"২০২৭ আইসিসি ক্রিকেট বিশ্বকাপ দক্ষিণ আফ্রিকা, জিম্বাবুয়ে ও নামিবিয়ায় অনুষ্ঠিত হবে। ২০২৯ চ্যাম্পিয়ন্স ট্রফি ভারতে এবং ২০৩১ বিশ্বকাপ ভারত ও বাংলাদেশে হবে।"},{"id":126,"ts":"1:16:50","cat":"Sports","d":1,"a":2,"q":"Which country will host the 2034 FIFA Football World Cup?","o":["United States","Morocco, Portugal, and Spain","Saudi Arabia","Qatar"],"e":"Saudi Arabia (Riyadh) will host the 2034 FIFA World Cup, while Morocco, Portugal, and Spain (plus centenary matches in Uruguay) will host the 2030 FIFA World Cup.","qb":"২০৩৪ সালের ফিফা ফুটবল বিশ্বকাপ কোন দেশে অনুষ্ঠিত হবে?","ob":["যুক্তরাষ্ট্র","মরক্কো, পর্তুগাল ও স্পেন","সৌদি আরব","কাতার"],"eb":"২০৩৪ সালের ফিফা বিশ্বকাপ সৌদি আরবে (রিয়াদ) অনুষ্ঠিত হবে, আর ২০৩০ সালের শতবর্ষীয় বিশ্বকাপ মরক্কো, পর্তুগাল, স্পেন ও উরুগুয়েতে অনুষ্ঠিত হবে।"},{"id":127,"ts":"1:18:00","cat":"Awards & Honours","d":1,"a":3,"q":"Which Indian actress was honoured with the 'Women Empowerment Award for Art and Culture' at the UK House of Commons?","o":["Vidya Balan","Shabana Azmi","Konkona Sen Sharma","Rituparna Sengupta"],"e":"Bengali actress Rituparna Sengupta received the Women Empowerment Award for Art and Culture at Britain's House of Commons.","qb":"সম্প্রতি ব্রিটেনের হাউস অফ কমন্সে 'উইমেন এমপাওয়ারমেন্ট অ্যাওয়ার্ড ফর আর্ট অ্যান্ড কালচার' সম্মানে কোন ভারতীয় অভিনেত্রী ভূষিত হয়েছেন?","ob":["বিদ্যা বালান","শাবানা আজমি","কঙ্কনা সেনশর্মা","ঋতুপর্ণা সেনগুপ্ত"],"eb":"অভিনেত্রী ঋতুপর্ণা সেনগুপ্ত ব্রিটেনের হাউস অফ কমন্সে এই মর্যাদাপূর্ণ সম্মানে ভূষিত হয়েছেন।"},{"id":128,"ts":"1:18:35","cat":"Awards & Honours","d":1,"a":0,"q":"Which country conferred its highest civilian honour 'Guardian of the Blue Horizon' on PM Narendra Modi?","o":["Seychelles","Maldives","Fiji","Mauritius"],"e":"Seychelles conferred its first-ever 'Guardian of the Blue Horizon' environmental civilian honour on PM Narendra Modi.","qb":"কোন দেশ প্রধানমন্ত্রী নরেন্দ্র মোদিকে তাদের সর্বোচ্চ বেসামরিক সম্মান 'গার্ডিয়ান অফ দ্য ব্লু হরাইজন' প্রদান করেছে?","ob":["সেশেলস","মালদ্বীপ","ফিজি","মরিশাস"],"eb":"পরিবেশ সুরক্ষায় অবদানের জন্য সেশেলস প্রথমবারের মতো প্রধানমন্ত্রী নরেন্দ্র মোদিকে 'গার্ডিয়ান অফ দ্য ব্লু হরাইজন' সম্মান প্রদান করেছে।"},{"id":129,"ts":"1:18:54","cat":"International & Summits","d":2,"a":1,"q":"Ras Laffan, the world's largest LNG export facility recently targeted in attacks, is located in which country?","o":["UAE","Qatar","Oman","Saudi Arabia"],"e":"Ras Laffan—the world's largest LNG plant supplying around 60% of India's LNG—is located on the Persian Gulf coast of Qatar.","qb":"বিশ্বের বৃহত্তম এলএনজি (LNG) রপ্তানি কেন্দ্র 'রাস লাফান', যা সম্প্রতি হামলার শিকার হয়েছে, সেটি কোন দেশে অবস্থিত?","ob":["সংযুক্ত আরব আমিরাত","কাতার","ওমান","সৌদি আরব"],"eb":"পারস্য উপসাগরের তীরে কাতারে অবস্থিত রাস লাফান হলো বিশ্বের বৃহত্তম এলএনজি প্ল্যান্ট।"},{"id":130,"ts":"1:19:30","cat":"Appointments & Polity","d":1,"a":0,"q":"Who was recently appointed as India's new High Commissioner to Bangladesh?","o":["Dinesh Trivedi","Harsh Vardhan Shringla","Pranay Verma","Vikram Doraiswami"],"e":"Dinesh Trivedi was appointed as India's High Commissioner to Bangladesh.","qb":"সম্প্রতি কাকে বাংলাদেশে ভারতের নতুন হাই কমিশনার হিসেবে নিযুক্ত করা হয়েছে?","ob":["দীনেশ ত্রিবেদী","হর্ষবর্ধন শ্রিংলা","প্রণয় ভার্মা","বিক্রম দোরাইস্বামী"],"eb":"দীনেশ ত্রিবেদী বাংলাদেশে ভারতের নতুন হাই কমিশনার হিসেবে নিযুক্ত হয়েছেন।"},{"id":131,"ts":"1:20:20","cat":"Appointments & Polity","d":2,"a":1,"q":"Which eminent Indian has been elected as a judge of the International Tribunal for the Law of the Sea (ITLOS) for the 2026–2035 term?","o":["Neeru Chadha","Bimal Patel","Dalveer Bhandari","Harish Salve"],"e":"Dr. Bimal Patel was elected as a judge of the International Tribunal for the Law of the Sea for 2026–2035.","qb":"কোন বিশিষ্ট ভারতীয় ২০২৬ থেকে ২০৩৫ মেয়াদের জন্য আন্তর্জাতিক সমুদ্র আইন ট্রাইব্যুনাল (ITLOS)-এর বিচারক নির্বাচিত হয়েছেন?","ob":["নীরু চাড্ডা","বিমল প্যাটেল","দলবীর ভান্ডারী","হরিশ সালভে"],"eb":"ড. বিমল প্যাটেল ২০২৬–২০৩৫ মেয়াদের জন্য আন্তর্জাতিক সমুদ্র আইন ট্রাইব্যুনালের বিচারপতি নির্বাচিত হয়েছেন।"},{"id":132,"ts":"1:20:42","cat":"Indexes, Days & Books","d":2,"a":3,"q":"Under what title has Australian cricketer Usman Khawaja published his autobiography?","o":["Unbroken","Out of My Comfort Zone","The Test","Sabr"],"e":"Australian cricketer Usman Khawaja published his autobiography titled 'Sabr'.","qb":"অস্ট্রেলীয় ক্রিকেটার উসমান খাজা কোন শিরোনামে তাঁর আত্মজীবনী প্রকাশ করেছেন?","ob":["আনব্রোকেন","আউট অফ মাই কমফোর্ট জোন","দ্য টেস্ট","সাবার (Sabr)"],"eb":"অস্ট্রেলীয় ক্রিকেটার উসমান খাজা 'সাবার' নামে তাঁর আত্মজীবনী প্রকাশ করেছেন।"},{"id":133,"ts":"1:21:24","cat":"Awards & Honours","d":2,"a":2,"q":"Who won the 2026 Nobel Prize in Physics for contributions to the IceCube Neutrino Observatory?","o":["Pierre Agostini","Geoffrey Hinton","Francis Halzen","John Hopfield"],"e":"Francis Halzen won the 2026 Nobel Prize in Physics for his work on the IceCube Neutrino Observatory.","qb":"আইসকিউব নিউট্রিনো অবজারভেটরিতে অবদানের জন্য ২০২৬ সালে পদার্থবিজ্ঞানে নোবেল পুরস্কার কে পেয়েছেন?","ob":["পিয়েরে অ্যাগোস্টিনি","জেফ্রি হিন্টন","ফ্রান্সিস হালজেন","জন হপফিল্ড"],"eb":"আইসকিউব নিউট্রিনো অবজারভেটরিতে অবদানের জন্য ফ্রান্সিস হালজেন ২০২৬ সালে পদার্থবিজ্ঞানে নোবেল পুরস্কার লাভ করেছেন।"},{"id":134,"ts":"1:22:50","cat":"Awards & Honours","d":1,"a":3,"q":"Who was honoured with a special award at the UK-India Awards in England in 2026?","o":["Ashwini Vaishnaw","Nirmala Sitharaman","S. Jaishankar","Piyush Goyal"],"e":"Union Commerce Minister Piyush Goyal received a special honour at the 2026 UK-India Awards in England.","qb":"২০২৬ সালে ইংল্যান্ডে কাকে 'ইউকে-ইন্ডিয়া অ্যাওয়ার্ড'-এ বিশেষ সম্মানে ভূষিত করা হয়েছে?","ob":["অশ্বিনী বৈষ্ণব","নির্মলা সীতারামন","এস. জয়শঙ্কর","পীযূষ গোয়েল"],"eb":"ভারতের বাণিজ্যমন্ত্রী পীযূষ গোয়েলকে ইংল্যান্ডে ২০২৬ ইউকে-ইন্ডিয়া অ্যাওয়ার্ডে বিশেষ সম্মানে ভূষিত করা হয়েছে।"},{"id":135,"ts":"1:23:10","cat":"Indexes, Days & Books","d":1,"a":2,"q":"Which word was named the Oxford Word of the Year 2026?","o":["Goblin Mode","Rage Bait","Slopaganda","Brain Rot"],"e":"Oxford Dictionary selected 'Slopaganda' as the Word of the Year 2026 (while Collins Dictionary chose 'Mogging').","qb":"অক্সফোর্ড অভিধান কর্তৃক ঘোষিত ২০২৬ সালের বর্ষসেরা শব্দ (Word of the Year) কোনটি?","ob":["গবলিন মোড","রেজ বেট","স্লোপাগান্ডা (Slopaganda)","ব্রেইন রট"],"eb":"অক্সফোর্ড অভিধান 'স্লোপাগান্ডা'-কে ২০২৬ সালের বর্ষসেরা শব্দ নির্বাচিত করেছে (আর কলিন্স ডিকশনারি বেছে নিয়েছে 'মগিং')।"},{"id":136,"ts":"1:23:32","cat":"Sports","d":1,"a":1,"q":"In which city were the 2026 Summer Youth Olympic Games held?","o":["Lausanne (Switzerland)","Dakar (Senegal)","Buenos Aires (Argentina)","Nairobi (Kenya)"],"e":"The 2026 Youth Olympic Games were hosted in Dakar, the capital of Senegal.","qb":"২০২৬ সালের যুব অলিম্পিক গেমস (Youth Olympic Games) কোন শহরে অনুষ্ঠিত হয়েছে?","ob":["লুসান (সুইজারল্যান্ড)","ডাকার (সেনেগাল)","বুয়েনস আইরেস (আর্জেন্টিনা)","নাইরোবি (কেনিয়া)"],"eb":"সেনেগালের রাজধানী ডাকারে ২০২৬ সালের যুব অলিম্পিক গেমস অনুষ্ঠিত হয়েছে।"},{"id":137,"ts":"1:23:50","cat":"Indexes, Days & Books","d":1,"a":0,"q":"Who is the author of the autobiography 'Four Stars of Destiny'?","o":["General M. M. Naravane","General V. K. Singh","General Manoj Pande","General Bipin Rawat"],"e":"'Four Stars of Destiny' is the autobiography of former Indian Army Chief General M. M. Naravane.","qb":"'ফোর স্টারস অফ ডেস্টিনি' (Four Stars of Destiny) নামক আত্মজীবনীটি কার লেখা?","ob":["জেনারেল এম. এম. নারাভানে","জেনারেল ভি. কে. সিং","জেনারেল মনোজ পান্ডে","জেনারেল বিপিন রাওয়াত"],"eb":"ভারতের প্রাক্তন সেনাপ্রধান জেনারেল এম. এম. নারাভানের আত্মজীবনী হলো 'ফোর স্টারস অফ ডেস্টিনি'।"},{"id":138,"ts":"1:24:04","cat":"Appointments & Polity","d":1,"a":1,"q":"Who is the current Chief Justice of the Calcutta High Court?","o":["Justice T. S. Sivagnanam","Justice Ravindra V. Ghuge","Justice Prakash Shrivastava","Justice Sujoy Paul"],"e":"Justice Ravindra Vitthalrao Ghuge took charge as the Chief Justice of the Calcutta High Court.","qb":"কলকাতা হাইকোর্টের বর্তমান প্রধান বিচারপতি কে?","ob":["বিচারপতি টি. এস. শিবজ্ঞানম","বিচারপতি রবীন্দ্র বিঠলরাও ঘুগে","বিচারপতি প্রকাশ শ্রীবাস্তব","বিচারপতি সুজয় পাল"],"eb":"বিচারপতি রবীন্দ্র বিঠলরাও ঘুগে কলকাতা হাইকোর্টের প্রধান বিচারপতি হিসেবে নিযুক্ত হয়েছেন।"},{"id":139,"ts":"1:24:40","cat":"Appointments & Polity","d":1,"a":3,"q":"Who recently assumed charge as the new Lieutenant Governor (LG) of Delhi?","o":["Manoj Sinha","Anil Baijal","Vinai Kumar Saxena","Taranjit Singh Sandhu"],"e":"Taranjit Singh Sandhu became Delhi's new LG, while former Delhi LG Vinai Kumar Saxena was appointed LG of Ladakh.","qb":"সম্প্রতি দিল্লির নতুন লেফটেন্যান্ট গভর্নর (LG) হিসেবে কে দায়িত্ব গ্রহণ করেছেন?","ob":["মনোজ সিনহা","অনিল বাইজাল","বিনয় কুমার সাক্সেনা","তরণজিৎ সিং সান্ধু"],"eb":"তরণজিৎ সিং সান্ধু দিল্লির নতুন লেফটেন্যান্ট গভর্নর হয়েছেন এবং দিল্লির প্রাক্তন এলজি বিনয় কুমার সাক্সেনা লাদাখের এলজি নিযুক্ত হয়েছেন।"},{"id":140,"ts":"1:25:35","cat":"National & States","d":1,"a":0,"q":"In October 2026, the Uttar Pradesh Cabinet decided to rename the Noida International Airport after whom?","o":["Narendra Modi","Gautam Buddha","Yogi Adityanath","Atal Bihari Vajpayee"],"e":"The Uttar Pradesh Cabinet decided to rename Noida International Airport (Gautam Buddha Nagar) as Narendra Modi International Airport.","qb":"২০২৬ সালের অক্টোবরে উত্তরপ্রদেশ মন্ত্রিসভা নয়ডা আন্তর্জাতিক বিমানবন্দরের নাম পরিবর্তন করে কার নামে রাখার সিদ্ধান্ত নিয়েছে?","ob":["নরেন্দ্র মোদি","গৌতম বুদ্ধ","যোগী আদিত্যনাথ","অটল বিহারী বাজপেয়ী"],"eb":"উত্তরপ্রদেশ মন্ত্রিসভা নয়ডা বিমানবন্দরের নাম বদলে 'নরেন্দ্র মোদি আন্তর্জাতিক বিমানবন্দর' রাখার সিদ্ধান্ত নিয়েছে।"},{"id":141,"ts":"1:26:10","cat":"International & Summits","d":1,"a":2,"q":"Who is the current US Secretary of State who visited India twice recently?","o":["JD Vance","Antony Blinken","Marco Rubio","Mike Pompeo"],"e":"US Secretary of State Marco Rubio recently visited India twice (including Jamnagar). India's Foreign Secretary is Vikram Misri and External Affairs Minister is S. Jaishankar.","qb":"মার্কিন যুক্তরাষ্ট্রের বর্তমান বিদেশ সচিব (Secretary of State) কে, যিনি সম্প্রতি দুবার ভারত সফর করেছেন?","ob":["জেডি ভ্যান্স","অ্যান্টনি ব্লিঙ্কেন","মার্কো রুবিও","মাইক পম্পেও"],"eb":"মার্কিন বিদেশ সচিব মার্কো রুবিও সম্প্রতি দুবার ভারত সফর করেছেন। ভারতের বিদেশ সচিব বিক্রম মিশ্রি এবং বিদেশমন্ত্রী এস. জয়শঙ্কর।"},{"id":142,"ts":"1:26:50","cat":"Awards & Honours","d":2,"a":3,"q":"Who won the prestigious Whitley Award 2026 in the field of environmental conservation?","o":["Tulsi Gowda","Purnima Devi Barman","Jadav Payeng","Parveen Shaikh"],"e":"Parveen Shaikh received the 2026 Whitley Award (Green Oscar) for environmental conservation.","qb":"পরিবেশ সংরক্ষণের ক্ষেত্রে মর্যাদাপূর্ণ 'হুইটলি অ্যাওয়ার্ড ২০২৬' কে লাভ করেছেন?","ob":["তুলসী গৌড়া","পূর্ণিমা দেবী বর্মন","যাদব পায়েং","পারভীন শেখ"],"eb":"পরিবেশ ক্ষেত্রে অবদানের জন্য পারভীন শেখ ২০২৬ সালের হুইটলি অ্যাওয়ার্ড লাভ করেছেন।"},{"id":143,"ts":"1:27:06","cat":"National & States","d":1,"a":2,"q":"PM Narendra Modi launched the HPV (Human Papillomavirus) vaccination drive from Ajmer, Rajasthan for girls aged how many years and above?","o":["12 years","18 years","14 years","9 years"],"e":"Launched from Ajmer, Rajasthan, the HPV vaccination campaign targets girls aged 14 years and above to prevent cervical cancer.","qb":"প্রধানমন্ত্রী নরেন্দ্র মোদি রাজস্থানের আজমের থেকে কত বছর বা তার বেশি বয়সী কিশোরীদের জন্য এইচপিভি (HPV) টিকা অভিযান উদ্বোধন করেছেন?","ob":["১২ বছর","১৮ বছর","১৪ বছর","৯ বছর"],"eb":"জরায়ু মুখের ক্যান্সার প্রতিরোধে ১৪ বছর ও তদূর্ধ্ব কিশোরীদের জন্য আজমের থেকে এইচপিভি ভ্যাকসিন অভিযান চালু করা হয়েছে।"},{"id":144,"ts":"1:28:18","cat":"Awards & Honours","d":2,"a":1,"q":"Who authored 'Taiwan Travelogue', which won the 2026 International Booker Prize?","o":["Han Kang","Yang Shuang-zi","Jenny Erpenbeck","Lin King"],"e":"Written in Mandarin by Yang Shuang-zi and translated by Lin King, 'Taiwan Travelogue' won the 2026 International Booker Prize. From 2027, the prize is renamed the 'Bookman International Prize'.","qb":"২০২৬ সালের আন্তর্জাতিক বুকার পুরস্কার জয়ী 'তাইওয়ান ট্রাভেলগ' বইটির লেখক কে?","ob":["হান কাং","ইয়াং শুয়াং-জি","জেনি এরপেনবেক","লিন কিং"],"eb":"চীনা ম্যান্ডারিন ভাষায় ইয়াং শুয়াং-জি রচিত (অনুবাদক: লিন কিং) 'তাইওয়ান ট্রাভেলগ' ২০২৬ আন্তর্জাতিক বুকার পুরস্কার জিতেছে। ২০২৭ থেকে এই পুরস্কারের নতুন নাম হচ্ছে 'বুকম্যান ইন্টারন্যাশনাল প্রাইজ'।"},{"id":145,"ts":"1:28:35","cat":"Sports","d":1,"a":0,"q":"Who was honoured as Best Male Athlete of the Year at the Indian Athletics Awards?","o":["Neeraj Chopra","Gulveer Singh","Avinash Sable","Murali Sreeshankar"],"e":"Olympic medallist javelin thrower Neeraj Chopra won Best Male Athlete of the Year.","qb":"ইন্ডিয়ান অ্যাথলেটিক্স অ্যাওয়ার্ড অনুষ্ঠানে কাকে সেরা পুরুষ অ্যাথলিট হিসেবে সম্মানিত করা হয়েছে?","ob":["নীরজ চোপড়া","গুলবীর সিং","অবিনাশ সাবলে","মুরলী শ্রীশঙ্কর"],"eb":"জ্যাভলিন থ্রোয়ার নীরজ চোপড়া সেরা পুরুষ অ্যাথলিট অফ দ্য ইয়ার সম্মান পেয়েছেন।"},{"id":146,"ts":"1:28:55","cat":"National & States","d":1,"a":2,"q":"Where is the headquarters of India's newly formed 19th railway zone, the South Coast Railway?","o":["Bhubaneswar","Secunderabad","Visakhapatnam","Vijayawada"],"e":"The South Coast Railway zone (India's newest railway zone) is headquartered in Visakhapatnam, Andhra Pradesh.","qb":"ভারতের নবগঠিত সাউথ কোস্ট রেলওয়ে জোনের সদর দপ্তর কোথায় অবস্থিত?","ob":["ভুবনেশ্বর","সেকেন্দ্রাবাদ","বিশাখাপত্তনম","বিজয়ওয়াড়া"],"eb":"ভারতের ১৯টি রেলওয়ে জোনের মধ্যে নবগঠিত সাউথ কোস্ট রেলওয়ের সদর দপ্তর বিশাখাপত্তনমে অবস্থিত।"},{"id":147,"ts":"1:29:15","cat":"International & Summits","d":2,"a":1,"q":"Where was the 2026 UN Biodiversity Conference (COP17) held?","o":["Cali (Colombia)","Yerevan (Armenia)","Montreal (Canada)","Antalya (Turkey)"],"e":"UN Biodiversity Conference COP17 was held in Yerevan, the capital of Armenia (while COP31 Climate Conference was in Antalya, Turkey).","qb":"২০২৬ সালে জাতিসংঘের জীববৈচিত্র্য সম্মেলন (COP17) কোথায় অনুষ্ঠিত হয়েছে?","ob":["কালি (কলম্বিয়া)","ইয়েরেভান (আর্মেনিয়া)","মন্ট্রিয়াল (কানাডা)","আন্টালিয়া (তুরস্ক)"],"eb":"আর্মেনিয়ার রাজধানী ইয়েরেভানে জাতিসংঘের জীববৈচিত্র্য সম্মেলন (COP17) অনুষ্ঠিত হয়েছে।"},{"id":148,"ts":"1:29:45","cat":"Indexes, Days & Books","d":1,"a":0,"q":"The recently published autobiography 'Second Orbit' is written by which Indian personality?","o":["Shubhanshu Shukla","Rakesh Sharma","S. Somanath","V. Narayanan"],"e":"Shubhanshu Shukla wrote 'Second Orbit', chronicling his journey to the International Space Station.","qb":"সম্প্রতি প্রকাশিত 'সেকেন্ড অরবিট' (Second Orbit) নামক আত্মজীবনীমূলক বইটি কোন ভারতীয় ব্যক্তিত্বের লেখা?","ob":["শুভাংশু শুক্লা","রাকেশ শর্মা","এস. সোমনাথ","ভি. নারায়ণন"],"eb":"অশোক চক্র প্রাপক মহাকাশচারী শুভাংশু শুক্লা তাঁর আইএসএস (ISS) যাত্রার ওপর ভিত্তি করে 'সেকেন্ড অরবিট' বইটি লিখেছেন।"},{"id":149,"ts":"1:30:27","cat":"International & Summits","d":1,"a":3,"q":"Where was the recent assembly of the International Solar Alliance (ISA) held?","o":["Gurugram","Paris","Abu Dhabi","New Delhi"],"e":"Headquartered in Gurugram, the International Solar Alliance (ISA) held its recent session in New Delhi.","qb":"আন্তর্জাতিক সৌর জোট (International Solar Alliance)-এর সাম্প্রতিক অধিবেশন কোথায় অনুষ্ঠিত হয়েছে?","ob":["গুরুগ্রাম","প্যারিস","আবু ধাবি","নতুন দিল্লি"],"eb":"গুরুগ্রামে সদর দপ্তর বিশিষ্ট আন্তর্জাতিক সৌর জোটের সাম্প্রতিক অধিবেশন নতুন দিল্লিতে অনুষ্ঠিত হয়েছে।"},{"id":150,"ts":"1:30:48","cat":"Awards & Honours","d":1,"a":0,"q":"Who was awarded France's highest civilian honour, the Knight of the National Order of the Legion of Honour?","o":["Sunil Bharti Mittal","N. Chandrasekaran","Ratan Tata","Mukesh Ambani"],"e":"Bharti Enterprises founder Sunil Bharti Mittal received France's Legion of Honour. He and Mukesh Ambani also joined the global safe & responsible AI policy body.","qb":"ফ্রান্সের সর্বোচ্চ বেসামরিক সম্মান 'নাইট অফ দ্য ন্যাশনাল অর্ডার অফ দ্য লিজিয়ন অফ অনার' কাকে প্রদান করা হয়েছে?","ob":["সুনীল ভারতী মিত্তাল","এন. চন্দ্রশেখরন","গৌতম আদানি","মুকেশ আম্বানি"],"eb":"ভারতী এন্টারপ্রাইজেসের সুনীল ভারতী মিত্তালকে ফ্রান্সের সর্বোচ্চ বেসামরিক সম্মান লিজিয়ন অফ অনার প্রদান করা হয়েছে।"},{"id":151,"ts":"1:31:12","cat":"Awards & Honours","d":1,"a":1,"q":"Which two former Indian cricket captains received the Padma Shri award in 2026?","o":["Ravichandran Ashwin and Smriti Mandhana","Rohit Sharma and Harmanpreet Kaur","MS Dhoni and Jhulan Goswami","Virat Kohli and Mithali Raj"],"e":"Former men's captain Rohit Sharma and former women's captain Harmanpreet Kaur both received the Padma Shri in 2026. Smriti Mandhana is now India's women's cricket captain.","qb":"২০২৬ সালে কোন দুই প্রাক্তন ভারতীয় ক্রিকেট অধিনায়ক মর্যাদাপূর্ণ পদ্মশ্রী সম্মান গ্রহণ করেছেন?","ob":["রবিচন্দ্রন অশ্বিন ও স্মৃতি মান্ধানা","রোহিত শর্মা ও হরমনপ্রীত কৌর","মহেন্দ্র সিং ধোনি ও ঝুলন গোস্বামী","বিরাট কোহলি ও মিতালী রাজ"],"eb":"২০২৬ সালে প্রাক্তন অধিনায়ক রোহিত শর্মা এবং হরমনপ্রীত কৌর পদ্মশ্রী সম্মান লাভ করেছেন।"},{"id":152,"ts":"1:31:52","cat":"Appointments & Polity","d":2,"a":2,"q":"Which former Chief Justice of India was nominated by Russia as its judge in the international tribunal case against Ukraine (Oschadbank case)?","o":["Justice N. V. Ramana","Justice U. U. Lalit","Justice D. Y. Chandrachud","Justice Sanjiv Khanna"],"e":"Russia appointed India's 50th Chief Justice D. Y. Chandrachud as its judge in the international tribunal.","qb":"ইউক্রেনের বিরুদ্ধে আন্তর্জাতিক ট্রাইব্যুনাল মামলায় রাশিয়া ভারতের কোন প্রাক্তন প্রধান বিচারপতিকে তাদের বিচারক মনোনীত করেছে?","ob":["বিচারপতি এন. ভি. রামানা","বিচারপতি ইউ. ইউ. ললিত","বিচারপতি ডি. ওয়াই. চন্দ্রচূড়","বিচারপতি সঞ্জীব খান্না"],"eb":"ভারতের ৫০তম প্রধান বিচারপতি ডি. ওয়াই. চন্দ্রচূড়কে রাশিয়া এই আন্তর্জাতিক ট্রাইব্যুনালে বিচারক হিসেবে মনোনীত করেছে।"},{"id":153,"ts":"1:32:35","cat":"National & States","d":1,"a":3,"q":"What is the imprisonment term prescribed for insulting India's national song 'Vande Mataram'?","o":["5 years","2 years","1 year","3 years"],"e":"Disrespecting the national song 'Vande Mataram' carries a provision of 3 years' imprisonment and a fine.","qb":"ভারতের জাতীয় স্তোত্র 'বন্দে মাতরম' অবমাননা করলে কত বছরের কারাদণ্ডের বিধান রাখা হয়েছে?","ob":["৫ বছর","২ বছর","১ বছর","৩ বছর"],"eb":"বন্দে মাতরম অবমাননার জন্য ৩ বছরের কারাদণ্ড এবং জরিমানার বিধান রয়েছে।"},{"id":154,"ts":"1:33:04","cat":"Science, Space & Tech","d":1,"a":0,"q":"Where is India's first Quantum Valley being developed?","o":["Amaravati (Andhra Pradesh)","Hyderabad (Telangana)","Bengaluru (Karnataka)","Pune (Maharashtra)"],"e":"India's first Quantum Valley is being built in Amaravati, Andhra Pradesh (while the AI university campus is in Bengaluru).","qb":"ভারতের প্রথম 'কোয়ান্টাম ভ্যালি' কোথায় গড়ে উঠছে?","ob":["অমরাবতী (অন্ধ্রপ্রদেশ)","হায়দ্রাবাদ (তেলেঙ্গানা)","বেঙ্গালুরু (কর্ণাটক)","পুনে (মহারাষ্ট্র)"],"eb":"অন্ধ্রপ্রদেশের অমরাবতীতে ভারতের প্রথম কোয়ান্টাম ভ্যালি গড়ে উঠছে।"},{"id":155,"ts":"1:34:05","cat":"National & States","d":1,"a":1,"q":"What are the names of the male and female mascots unveiled for India's 16th Census (2026–27)?","o":["Shubh and Labh","Vikas and Pragati","Bharat and Shakti","Aarav and Ananya"],"e":"Conducted by the Ministry of Home Affairs with Caste Census included, the 16th Census (completing in 2027) has mascots 'Vikas' and 'Pragati', with sand artist Sudarsan Pattnaik as Brand Ambassador.","qb":"ভারতের ১৬তম জনশুমারির (২০২৬–২৭) জন্য উন্মোচিত পুরুষ ও নারী ম্যাসকট দুটির নাম কী?","ob":["শুভ ও লাভ","বিকাশ ও প্রগতি","ভারত ও শক্তি","আরভ ও অনন্যা"],"eb":"স্বরাষ্ট্র মন্ত্রকের অধীনে ১৬তম জনশুমারির (যাতে কাস্ট সেন্সাস যুক্ত) ম্যাসকট হলো 'বিকাশ ও প্রগতি' এবং ব্র্যান্ড অ্যাম্বাসেডর হলেন বালুশিল্পী সুদর্শন পট্টনায়ক।"},{"id":156,"ts":"1:35:36","cat":"National & States","d":1,"a":2,"q":"What is the name of India's first cooperative-based ride-hailing platform?","o":["Sahakar Cab","Desh Ride","Bharat Taxi","Namma Bharat"],"e":"'Bharat Taxi' is India's first cooperative-based ride-hailing taxi service.","qb":"ভারতের প্রথম সমবায়-ভিত্তিক (Cooperative-based) রাইড-হেলিং প্ল্যাটফর্ম কোনটি?","ob":["সহকার ক্যাব","দেশ রাইড","ভারত ট্যাক্সি","নাম্মা ভারত"],"eb":"'ভারত ট্যাক্সি' হলো ভারতের প্রথম সমবায়-ভিত্তিক ট্যাক্সি পরিষেবা।"},{"id":157,"ts":"1:35:48","cat":"Appointments & Polity","d":2,"a":3,"q":"Who was recently elected to the UN Advisory Committee on Administrative and Budgetary Questions?","o":["Meera Shankar","Preeti Sudan","Ruchira Kamboj","Shivani Gupta"],"e":"Shivani Gupta was elected to the UN Administrative and Budgetary Advisory Committee.","qb":"সম্প্রতি কে জাতিসংঘের প্রশাসনিক ও বাজেট সংক্রান্ত উপদেষ্টা কমিটিতে নির্বাচিত হয়েছেন?","ob":["মীরা শঙ্কর","প্রীতি সুদান","রুচিরা কম্বোজ","শিবানী গুপ্তা"],"eb":"শিবানী গুপ্তা জাতিসংঘের প্রশাসনিক ও বাজেট সংক্রান্ত উপদেষ্টা কমিটিতে নির্বাচিত হয়েছেন।"},{"id":158,"ts":"1:36:02","cat":"Appointments & Polity","d":1,"a":2,"q":"Who took oath as the new Chief Minister of Manipur in 2026 after the end of President's Rule?","o":["N. Biren Singh","Thongam Biswajit Singh","Yumnam Khemchand Singh","Okram Ibobi Singh"],"e":"After President's Rule (Article 356) ended in Manipur, Yumnam Khemchand Singh was sworn in as the new Chief Minister.","qb":"২০২৬ সালে রাষ্ট্রপতি শাসন সমাপ্ত হওয়ার পর মণিপুরের নতুন মুখ্যমন্ত্রী হিসেবে কে শপথ নিয়েছেন?","ob":["এন. বীরেন সিং","থঙ্গম বিশ্বজিৎ সিং","ইউমনাম খেমচাঁদ সিং","ওকরাম ইবোবি সিং"],"eb":"মণিপুরে রাষ্ট্রপতি শাসন শেষ হওয়ার পর ইউমনাম খেমচাঁদ সিং নতুন মুখ্যমন্ত্রী হিসেবে শপথ গ্রহণ করেছেন।"},{"id":159,"ts":"1:36:35","cat":"National & States","d":1,"a":1,"q":"Which state became the second Indian state (after Uttarakhand) to pass the Uniform Civil Code (UCC) Bill?","o":["Madhya Pradesh","Gujarat","Assam","Rajasthan"],"e":"UCC passage order: 1st Uttarakhand (Feb 2024), 2nd Gujarat (24 Mar 2026), 3rd Assam (1st in Northeast), 4th Madhya Pradesh, and 5th Rajasthan.","qb":"উত্তরাখণ্ডের পর ভারতের দ্বিতীয় রাজ্য হিসেবে কোন রাজ্য সম্প্রতি অভিন্ন দেওয়ানি বিধি (UCC) বিল পাস করেছে?","ob":["মধ্যপ্রদেশ","গুজরাট","অসম","রাজস্থান"],"eb":"উত্তরাখণ্ড প্রথম (২০২৪), গুজরাট দ্বিতীয় (মার্চ ২০২৬), অসম তৃতীয় (উত্তর-পূর্ব ভারতে প্রথম), মধ্যপ্রদেশ চতুর্থ এবং রাজস্থান পঞ্চম রাজ্য হিসেবে ইউসিসি বিল পাস করেছে।"},{"id":160,"ts":"1:37:52","cat":"International & Summits","d":1,"a":3,"q":"Which country officially executed its withdrawal from the World Health Organization (WHO)?","o":["China","Russia","Argentina","United States"],"e":"The United States formally completed its exit from the World Health Organization (WHO).","qb":"সম্প্রতি কোন দেশ আনুষ্ঠানিকভাবে বিশ্ব স্বাস্থ্য সংস্থা (WHO) থেকে বেরিয়ে যাওয়ার সিদ্ধান্ত কার্যকর করেছে?","ob":["চীন","রাশিয়া","আর্জেন্টিনা","মার্কিন যুক্তরাষ্ট্র"],"eb":"মার্কিন যুক্তরাষ্ট্র আনুষ্ঠানিকভাবে বিশ্ব স্বাস্থ্য সংস্থা (WHO) থেকে বেরিয়ে গেছে।"},{"id":161,"ts":"1:38:33","cat":"National & States","d":2,"a":0,"q":"Where is the world's largest grain storage plan being implemented in Madhya Pradesh?","o":["Balaghat","Indore","Gwalior","Bhopal"],"e":"The world's largest grain store is being built in Balaghat, Madhya Pradesh (while India's largest telecom manufacturing zone is being built in Gwalior, MP).","qb":"বিশ্বের বৃহত্তম শস্য সঞ্চয় পরিকল্পনা মধ্যপ্রদেশের কোন স্থানে বাস্তবায়িত হচ্ছে?","ob":["বালাঘাট","ইন্দোর","গ্বালিয়র","ভোপাল"],"eb":"মধ্যপ্রদেশের বালাঘাটে বিশ্বের বৃহত্তম শস্য সঞ্চয় কেন্দ্র এবং গ্বালিয়রে ভারতের বৃহত্তম টেলিকম ম্যানুফ্যাকচারিং জোন গড়ে উঠছে।"},{"id":162,"ts":"1:39:08","cat":"Awards & Honours","d":1,"a":2,"q":"N. Rajam, who received the Padma Vibhushan in 2026, is renowned for playing which musical instrument?","o":["Flute","Sitar","Violin","Sarod"],"e":"In 2026, 131 Padma Awards were announced: 5 Padma Vibhushan (including violinist N. Rajam and actor Dharmendra), 13 Padma Bhushan, and 113 Padma Shri.","qb":"২০২৬ সালে পদ্মবিভূষণ সম্মানে ভূষিত এন. রাজম কোন বাদ্যযন্ত্র বাজানোর জন্য বিখ্যাত?","ob":["বাঁশি","সেতার","বেহালা (ভায়োলিন)","সরোদ"],"eb":"২০২৬ সালে মোট ১৩১ জন পদ্ম পুরস্কার পেয়েছেন (৫ পদ্মবিভূষণ, ১৩ পদ্মভূষণ, ১১৩ পদ্মশ্রী)। পদ্মবিভূষণ প্রাপক এন. রাজম একজন বিখ্যাত বেহালাবাদক (অভিনেতা ধর্মেন্দ্রও পদ্মবিভূষণ পেয়েছেন)।"},{"id":163,"ts":"1:40:38","cat":"National & States","d":1,"a":3,"q":"What was the main theme of the 2026 Republic Day Parade at Kartavya Path?","o":["Swarnim Bharat","Nari Shakti","Viksit Bharat","150 Years of Vande Mataram"],"e":"Marking the 150th anniversary of the national song, 'Vande Mataram' was the central theme of the 2026 Republic Day parade at Kartavya Path.","qb":"২০২৬ সালে কর্তব্য পথে প্রজাতন্ত্র দিবসের কুচকাওয়াজের মূল বিষয়বস্তু কী ছিল?","ob":["স্বর্ণিম ভারত","নারী শক্তি","বিকশিত ভারত","বন্দে মাতরম (১৫০ বছর পূর্তি)"],"eb":"বন্দে মাতরম গানের ১৫০ বছর পূর্তি উপলক্ষে ২০২৬ সালের প্রজাতন্ত্র দিবসের কুচকাওয়াজের মূল থিম ছিল বন্দে মাতরম।"},{"id":164,"ts":"1:41:14","cat":"National & States","d":1,"a":1,"q":"In which Indian state is India's largest Green Ammonia project being established?","o":["Tamil Nadu","Andhra Pradesh","Gujarat","Rajasthan"],"e":"India's largest Green Ammonia project is being developed in Andhra Pradesh.","qb":"ভারতের বৃহত্তম গ্রিন অ্যামোনিয়া প্রকল্পটি কোন রাজ্যে গড়ে উঠছে?","ob":["তামিলনাড়ু","অন্ধ্রপ্রদেশ","গুজরাট","রাজস্থান"],"eb":"অন্ধ্রপ্রদেশে ভারতের বৃহত্তম গ্রিন অ্যামোনিয়া প্রকল্পটি গড়ে উঠছে।"},{"id":165,"ts":"1:41:39","cat":"International & Summits","d":1,"a":0,"q":"Who assumed office as the new Prime Minister of Bangladesh in February 2026?","o":["Tarique Rahman","Muhammad Yunus","Mirza Fakhrul Islam Alamgir","Khaleda Zia"],"e":"BNP leader Tarique Rahman became Bangladesh's Prime Minister in February 2026, while Mirza Fakhrul Islam Alamgir became President.","qb":"২০২৬ সালের ফেব্রুয়ারি মাসে বাংলাদেশের নতুন প্রধানমন্ত্রী হিসেবে কে দায়িত্ব নিয়েছেন?","ob":["তারেক রহমান","মুহাম্মদ ইউনূস","মির্জা ফখরুল ইসলাম আলমগীর","খালেদা জিয়া"],"eb":"বিএনপির তারেক রহমান বাংলাদেশের প্রধানমন্ত্রী এবং মির্জা ফখরুল ইসলাম আলমগীর রাষ্ট্রপতি হিসেবে দায়িত্ব গ্রহণ করেছেন।"},{"id":166,"ts":"1:42:12","cat":"Sports","d":1,"a":3,"q":"Explosive batter Glenn Maxwell, who announced retirement from international cricket in 2026, played for which country?","o":["England","South Africa","New Zealand","Australia"],"e":"Glenn Maxwell represented Australia in international cricket.","qb":"২০২৬ সালে আন্তর্জাতিক ক্রিকেট থেকে অবসর ঘোষণা করা গ্লেন ম্যাক্সওয়েল কোন দেশের খেলোয়াড় ছিলেন?","ob":["ইংল্যান্ড","দক্ষিণ আফ্রিকা","নিউজিল্যান্ড","অস্ট্রেলিয়া"],"eb":"বিধ্বংসী ব্যাটসম্যান গ্লেন ম্যাক্সওয়েল অস্ট্রেলিয়ার হয়ে খেলতেন।"},{"id":167,"ts":"1:42:43","cat":"Awards & Honours","d":2,"a":0,"q":"Who became the first Indian to win Sweden's prestigious Oskar Klein Medal in Physics in 2026?","o":["Ashoke Sen","C. N. R. Rao","Abhay Ashtekar","Thanu Padmanabhan"],"e":"Theoretical physicist Ashoke Sen became the first Indian to win the Oskar Klein Medal.","qb":"২০২৬ সালে প্রথম ভারতীয় হিসেবে সুইডেনের মর্যাদাপূর্ণ 'অস্কার ক্লেইন পদক' (পদার্থবিজ্ঞান) কে জিতেছেন?","ob":["অশোক সেন","সি. এন. আর. রাও","অভয় অষ্টেকর","থানু পদ্মনাভন"],"eb":"পদার্থবিজ্ঞানী অশোক সেন প্রথম ভারতীয় হিসেবে অস্কার ক্লেইন পদক জিতেছেন।"},{"id":168,"ts":"1:43:05","cat":"Sports","d":1,"a":2,"q":"Which team won the 2025–26 Ranji Trophy cricket championship?","o":["Vidarbha","Mumbai","Jammu & Kashmir","Bengal"],"e":"Jammu & Kashmir won the 2025–26 Ranji Trophy; East Zone won the Duleep Trophy; and East Bengal won both the 2026 ISL and Durand Cup in football.","qb":"২০২৫–২৬ মরসুমে রঞ্জি ট্রফি চ্যাম্পিয়ন হয়েছে কোন দল?","ob":["বিদর্ভ","মুম্বাই","জম্মু ও কাশ্মীর","বাংলা"],"eb":"রঞ্জি ট্রফি জিতেছে জম্মু ও কাশ্মীর, দলীপ ট্রফি জিতেছে ইস্ট জোন, এবং ফুটবলে আইএসএল ও ডুরান্ড কাপ উভয়ই জিতেছে ইস্ট বেঙ্গল।"},{"id":169,"ts":"1:43:54","cat":"Awards & Honours","d":2,"a":1,"q":"Who won the 2026 Abel Prize in Mathematics?","o":["Michel Talagrand","Gerd Faltings","Luis Caffarelli","Masaki Kashiwara"],"e":"German mathematician Gerd Faltings was awarded the 2026 Abel Prize in Mathematics.","qb":"২০২৬ সালে গণিতে প্রদত্ত মর্যাদাপূর্ণ 'অ্যাবেল পুরস্কার' (Abel Prize) কে লাভ করেছেন?","ob":["মিশেল তালাগ্রাঁ","গার্ড ফল্টিংস","লুইস ক্যাফারেলি","মাসাকি কাশিওয়ারা"],"eb":"জার্মান গণিতবিদ গার্ড ফল্টিংস ২০২৬ সালের অ্যাবেল পুরস্কার লাভ করেছেন।"},{"id":170,"ts":"1:44:15","cat":"National & States","d":1,"a":0,"q":"An outbreak of the bacterial infection 'Shigellosis' was recently reported in which Indian state?","o":["Keralam (Kerala)","Karnataka","Tamil Nadu","Maharashtra"],"e":"A recent outbreak of Shigellosis was reported in Keralam.","qb":"সম্প্রতি ভারতের কোন রাজ্যে 'শিগেলোসিস' (Shigellosis) সংক্রমণের প্রাদুর্ভাবের খবর পাওয়া গেছে?","ob":["কেরালাম","কর্ণাটক","তামিলনাড়ু","মহারাষ্ট্র"],"eb":"সম্প্রতি কেরালাম রাজ্যে শিগেলোসিস সংক্রমণের প্রাদুর্ভাব দেখা গেছে।"},{"id":171,"ts":"1:44:35","cat":"Sports","d":1,"a":3,"q":"Who became the first fast bowler in IPL history to take 200 wickets?","o":["Jasprit Bumrah","Mohammed Shami","Dwayne Bravo","Bhuvneshwar Kumar"],"e":"Bhuvneshwar Kumar became the first pacer to reach 200 IPL wickets.","qb":"আইপিএলের ইতিহাসে প্রথম ফাস্ট বোলার হিসেবে ২০০টি উইকেট নেওয়ার নজির কে গড়েছেন?","ob":["জসপ্রিত বুমরাহ","মহম্মদ শামি","ডোয়েন ব্রাভো","ভুবনেশ্বর কুমার"],"eb":"ভুবনেশ্বর কুমার আইপিএলে প্রথম ফাস্ট বোলার হিসেবে ২০০ উইকেট নেওয়ার রেকর্ড গড়েছেন।"},{"id":172,"ts":"1:44:45","cat":"International & Summits","d":2,"a":1,"q":"Fatima-Zahra El Mansouri assumed office as the first female Prime Minister of which country?","o":["Jordan","Morocco","Tunisia","Egypt"],"e":"Fatima-Zahra El Mansouri became the first woman Prime Minister of Morocco.","qb":"ফাতিমা-জোহরা এল মনসুরি কোন দেশের প্রথম মহিলা প্রধানমন্ত্রী হিসেবে দায়িত্ব গ্রহণ করেছেন?","ob":["জর্ডান","মরক্কো","তিউনিসিয়া","মিশর"],"eb":"ফাতিমা-জোহরা এল মনসুরি মরক্কোর প্রথম মহিলা প্রধানমন্ত্রী হিসেবে দায়িত্ব নিয়েছেন।"},{"id":173,"ts":"1:45:02","cat":"Defence & Exercises","d":1,"a":2,"q":"Where was the 'Sagar Suraksha 2026' seminar held?","o":["Kochi","Mumbai","Kolkata","Visakhapatnam"],"e":"The Sagar Suraksha 2026 maritime security seminar was held in Kolkata.","qb":"সম্প্রতি 'সাগর সুরক্ষা ২০২৬' সেমিনারটি কোথায় অনুষ্ঠিত হয়েছে?","ob":["কোচি","মুম্বাই","কলকাতা","বিশাখাপত্তনম"],"eb":"'সাগর সুরক্ষা ২০২৬' সেমিনারটি কলকাতায় অনুষ্ঠিত হয়েছে।"},{"id":174,"ts":"1:45:16","cat":"International & Summits","d":2,"a":3,"q":"Under the SAARC Currency Swap Framework, India approved ₹30 billion support for which country?","o":["Nepal","Bhutan","Sri Lanka","Maldives"],"e":"India approved a ₹30 billion SAARC currency swap with Maldives (and launched a cross-border remittance mechanism with Nepal).","qb":"সম্প্রতি ভারত কোন দেশকে সার্ক কারেন্সি সোয়াপ ফ্রেমওয়ার্কের অধীনে ৩০ বিলিয়ন রুপি সহায়তা অনুমোদন করেছে?","ob":["নেপাল","ভুটান","শ্রীলঙ্কা","মালদ্বীপ"],"eb":"ভারত ও মালদ্বীপের মধ্যে সার্ক কারেন্সি সোয়াপের অধীনে এই সহায়তা অনুমোদিত হয়েছে (আর নেপালের সাথে ক্রস-বর্ডার রেমিট্যান্স মেকানিজম চালু হয়েছে)।"},{"id":175,"ts":"1:45:55","cat":"Indexes, Days & Books","d":1,"a":2,"q":"The speech compilation book 'Wings to Our Hopes (Vol. 2)' features the speeches of which leader?","o":["Dr. A. P. J. Abdul Kalam","PM Narendra Modi","President Droupadi Murmu","Vice President Jagdeep Dhankhar"],"e":"'Wings to Our Hopes (Vol. 2)' is a compilation of speeches by President Droupadi Murmu.","qb":"'উইংস টু আওয়ার হোপস (ভলিউম ২)' সংকলন গ্রন্থে কার গুরুত্বপূর্ণ ভাষণ স্থান পেয়েছে?","ob":["ড. এ. পি. জে. আব্দুল কালাম","প্রধানমন্ত্রী নরেন্দ্র মোদি","রাষ্ট্রপতি দ্রৌপদী মুর্মু","উপরাষ্ট্রপতি জগদীপ ধনখড়"],"eb":"'উইংস টু আওয়ার হোপস (ভলিউম ২)' গ্রন্থটিতে রাষ্ট্রপতি দ্রৌপদী মুর্মুর ভাষণ সংকলিত হয়েছে।"},{"id":176,"ts":"1:46:18","cat":"Awards & Honours","d":2,"a":0,"q":"Who won the Femina Miss India World 2026 title held in Jaipur, Rajasthan?","o":["Sadhvi Solanki","Nandini Gupta","Nikita Porwal","Sini Shetty"],"e":"Sadhvi Solanki won the Femina Miss India World 2026 crown in Jaipur.","qb":"রাজস্থানের জয়পুরে অনুষ্ঠিত ২০২৬ সালের ফেমিনা মিস ইন্ডিয়া ওয়ার্ল্ড খেতাব কে জিতেছেন?","ob":["সাধ্বী সোলাঙ্কি","নন্দিনী গুপ্তা","নিকিতা পোরওয়াল","সিনি শেঠি"],"eb":"২০২৬ সালের ফেমিনা মিস ইন্ডিয়া ওয়ার্ল্ড খেতাব জিতেছেন সাধ্বী সোলাঙ্কি।"},{"id":177,"ts":"1:46:38","cat":"Sports","d":1,"a":1,"q":"Which medal did Indian boxer Lovlina Borgohain win for the first time at the 2026 Asian Games?","o":["Silver Medal","Gold Medal","Bronze Medal","None"],"e":"Lovlina Borgohain won her first-ever Asian Games Gold Medal in 2026 (she also won Silver at the 2026 CWG).","qb":"ভারতীয় বক্সার লাভলিনা বরগোহাঁই ২০২৬ এশিয়ান গেমসে প্রথমবারের মতো কোন পদক জিতেছেন?","ob":["রৌপ্যপদক","স্বর্ণপদক","ব্রোঞ্জপদক","কোনোটিই নয়"],"eb":"লাভলিনা বরগোহাঁই ২০২৬ এশিয়ান গেমসে প্রথমবারের মতো স্বর্ণপদক জিতেছেন।"},{"id":178,"ts":"1:47:00","cat":"National & States","d":2,"a":0,"q":"Under the ULLAS programme (95%+ literacy), which state became India's 6th fully literate state in 2026?","o":["Uttarakhand","Goa","Mizoram","Sikkim"],"e":"Under ULLAS, India has 6 fully literate states: Mizoram (1st), Goa, Tripura, Himachal Pradesh, Sikkim (5th, 2026), and Uttarakhand (6th, 2026), plus 4 UTs.","qb":"উল্লাস (ULLAS) প্রোগ্রামের অধীনে কোন রাজ্য সম্প্রতি ভারতের ষষ্ঠ সম্পূর্ণ সাক্ষর রাজ্য হওয়ার গৌরব অর্জন করেছে?","ob":["উত্তরাখণ্ড","গোয়া","মিজোরাম","সিকিম"],"eb":"উল্লাস প্রোগ্রামের অধীনে ২০২৬ সালে সিকিম পঞ্চম এবং উত্তরাখণ্ড ষষ্ঠ সম্পূর্ণ সাক্ষর রাজ্যে পরিণত হয়েছে (প্রথম ছিল মিজোরাম)।"},{"id":179,"ts":"1:48:00","cat":"Science, Space & Tech","d":2,"a":1,"q":"Which medicine did WHO recently approve for treating malaria in newborns?","o":["Quinine","Artemether-Lumefantrine","Chloroquine","nOPV2"],"e":"WHO approved Artemether-Lumefantrine for newborn malaria treatment (and nOPV2 as an oral polio vaccine for children).","qb":"সম্প্রতি বিশ্ব স্বাস্থ্য সংস্থা (WHO) নবজাতকদের ম্যালেরিয়া চিকিৎসার জন্য কোন ঔষধটি অনুমোদন করেছে?","ob":["কুইনাইন","আর্টেমেথার-লুমেফ্যান্ট্রিন","ক্লোরোকুইন","এনওপিভি২ (nOPV2)"],"eb":"নবজাতকদের ম্যালেরিয়া চিকিৎসার জন্য WHO 'আর্টেমেথার-লুমেফ্যান্ট্রিন' এবং পোলিওর জন্য 'nOPV2' ভ্যাকসিন অনুমোদন করেছে।"},{"id":180,"ts":"1:48:50","cat":"Sports","d":1,"a":2,"q":"Which football club won the 2026 UEFA Champions League (UCL) for the second consecutive time?","o":["Barcelona","Real Madrid","Paris Saint-Germain (PSG)","Arsenal"],"e":"PSG won consecutive UEFA Champions League titles in 2026. Barcelona won La Liga, and Arsenal won the English Premier League after 22 years.","qb":"২০২৬ সালের উয়েফা চ্যাম্পিয়ন্স লিগ (UCL) কোন ফুটবল ক্লাব টানা দ্বিতীয়বার জিতেছে?","ob":["বার্সেলোনা","রিয়াল মাদ্রিদ","প্যারিস সাঁ-জার্মাঁ (PSG)","আর্সেনাল"],"eb":"প্যারিস সাঁ-জার্মাঁ (PSG) টানা দ্বিতীয়বার উয়েফা চ্যাম্পিয়ন্স লিগ জিতেছে। স্পেনের লা লিগা জিতেছে বার্সেলোনা এবং ২২ বছর পর প্রিমিয়ার লিগ জিতেছে আর্সেনাল।"},{"id":181,"ts":"1:50:10","cat":"Sports","d":2,"a":3,"q":"Who became the first athlete in history to run a competitive marathon in under two hours (at the London Marathon)?","o":["Eliud Kipchoge","Kelvin Kiptum","Kenenisa Bekele","Sabastian Sawe"],"e":"Kenya's Sabastian Sawe broke the two-hour barrier in a competitive race at the London Marathon.","qb":"বিশ্বের প্রথম অ্যাথলিট হিসেবে কে প্রতিযোগিতামূলক ম্যারাথনে (লন্ডন ম্যারাথন) দুই ঘণ্টার কম সময়ে দৌড়ে ইতিহাস গড়েছেন?","ob":["এলিউড কিপচোগে","কেলভিন কিপটাম","কেনেনিসা বেকেলে","সেবাস্টিয়ান সাওয়ে"],"eb":"কেনিয়ার সেবাস্টিয়ান সাওয়ে লন্ডন ম্যারাথনে দুই ঘণ্টার কম সময়ে দৌড়ে বিশ্বরেকর্ড গড়েছেন।"},{"id":182,"ts":"1:50:30","cat":"Awards & Honours","d":2,"a":0,"q":"Which two Indian journalists won the 2026 Pulitzer Prize for their reporting on digital arrest and cyber frauds?","o":["R. K. Anand and Suparna Sharma","Ravish Kumar and Barkha Dutt","Danish Siddiqui and Adnan Abidi","P. Sainath and Faye D'Souza"],"e":"R. K. Anand and Suparna Sharma won the 2026 Pulitzer Prize in journalism (first Indian recipient was Gobind Behari Lal in 1937).","qb":"২০২৬ সালে ডিজিটাল অ্যারেস্ট ও সাইবার জালিয়াতি নিয়ে প্রতিবেদনের জন্য কোন দুই ভারতীয় সাংবাদিক পুলিৎজার পুরস্কার পেয়েছেন?","ob":["আর. কে. আনন্দ ও সুপর্ণা শর্মা","রবীশ কুমার ও বরখা দত্ত","দানিশ সিদ্দিকী ও আদনান আবিদি","পি. সাইনাথ ও ফে ডিসুজা"],"eb":"আর. কে. আনন্দ ও সুপর্ণা শর্মা ২০২৬ সালে সাংবাদিকতায় পুলিৎজার পুরস্কার পেয়েছেন (ভারত থেকে প্রথম পেয়েছিলেন গোবিন্দ বিহারী লাল)।"},{"id":183,"ts":"1:51:15","cat":"Science, Space & Tech","d":1,"a":3,"q":"Which became India's first space-tech startup to achieve 'Unicorn' ($1 billion valuation) status?","o":["Pixxel","Agnikul Cosmos","Dhruva Space","Skyroot Aerospace"],"e":"Skyroot Aerospace—maker of the Vikram-I orbital rocket—became India's first space-tech unicorn.","qb":"ইউনিকর্ন (Unicorn) মর্যাদা লাভ করা ভারতের প্রথম স্পেস-টেক স্টার্টআপ কোনটি?","ob":["পিক্সেল","অগ্নিকুল কসমস","ধ্রুব স্পেস","স্কাইরুট অ্যারোস্পেস"],"eb":"বিক্রম-১ অরবিটাল রকেটের নির্মাতা স্কাইরুট অ্যারোস্পেস ভারতের প্রথম স্পেস-টেক ইউনিকর্ন হয়েছে।"},{"id":184,"ts":"1:52:48","cat":"National & States","d":1,"a":2,"q":"Which state became the first in India to create a dedicated Artificial Intelligence (AI) Ministry?","o":["Tamil Nadu","Karnataka","Keralam (Kerala)","Telangana"],"e":"After the UDF government took office under V. D. Satheesan, Keralam became the first Indian state to establish a dedicated AI Ministry.","qb":"ভারতের প্রথম রাজ্য হিসেবে কোন রাজ্য পৃথক কৃত্রিম বুদ্ধিমত্তা (AI) মন্ত্রক চালু করেছে?","ob":["তামিলনাড়ু","কর্ণাটক","কেরালাম","তেলেঙ্গানা"],"eb":"কেরালাম ভারতের প্রথম রাজ্য হিসেবে পৃথক এআই (AI) মন্ত্রক চালু করেছে।"},{"id":185,"ts":"1:53:06","cat":"International & Summits","d":2,"a":1,"q":"Where was the 2026 UN Climate Change Conference session 'SB64' held?","o":["Vienna (Austria)","Bonn (Germany)","Paris (France)","Geneva (Switzerland)"],"e":"The SB64 climate conference was held in Bonn, Germany.","qb":"২০২৬ সালের বিশ্ব জলবায়ু সম্মেলন 'SB64' কোথায় অনুষ্ঠিত হয়েছে?","ob":["ভিয়েনা (অস্ট্রিয়া)","বন (জার্মানি)","প্যারিস (ফ্রান্স)","জেনেভা (সুইজারল্যান্ড)"],"eb":"জার্মানির বন শহরে SB64 বিশ্ব জলবায়ু সম্মেলন অনুষ্ঠিত হয়েছে।"},{"id":186,"ts":"1:54:22","cat":"Indexes, Days & Books","d":1,"a":3,"q":"Which country topped the 2026 UN Sustainable Development Goals (SDG) Index (where India ranked 94th)?","o":["Denmark","Norway","Sweden","Finland"],"e":"Finland ranked 1st in the 2026 UN SDG Index, while India ranked 94th out of 176 countries.","qb":"২০২৬ সালে জাতিসংঘের বিশ্ব টেকসই উন্নয়ন সূচকে (SDG Index) কোন দেশ প্রথম স্থান অধিকার করেছে?","ob":["ডেনমার্ক","নরওয়ে","সুইডেন","ফিনল্যান্ড"],"eb":"২০২৬ বিশ্ব টেকসই উন্নয়ন সূচকে ফিনল্যান্ড শীর্ষে এবং ১৭৬টি দেশের মধ্যে ভারত ৯৪তম স্থানে রয়েছে।"},{"id":187,"ts":"1:54:46","cat":"Indexes, Days & Books","d":1,"a":1,"q":"Which Indian city topped the Happy City Index 2026 among Indian cities?","o":["Mysuru","Jaipur","Chandigarh","Indore"],"e":"Jaipur ranked as India's top city in the 2026 Happy City Index.","qb":"২০২৬ সালের বিশ্বের সুখী শহরের তালিকায় (Happy City Index) ভারতের কোন শহর শীর্ষস্থান অধিকার করেছে?","ob":["মাইসুরু","জয়পুর","চণ্ডীগড়","ইন্দোর"],"eb":"হ্যাপি সিটি ইনডেক্স ২০২৬-এ জয়পুর ভারতের মধ্যে শীর্ষ সুখী শহরের মর্যাদা পেয়েছে।"},{"id":188,"ts":"1:54:59","cat":"Sports","d":1,"a":0,"q":"In which state were the 8th Khelo India Youth Games 2026 held?","o":["Telangana","Maharashtra","Tamil Nadu","Bihar"],"e":"The 8th Khelo India Youth Games 2026 were hosted by Telangana in December 2026.","qb":"২০২৬ সালের অষ্টম খেলো ইন্ডিয়া যুব গেমস ভারতের কোন রাজ্যে অনুষ্ঠিত হয়েছে?","ob":["তেলেঙ্গানা","মহারাষ্ট্র","তামিলনাড়ু","বিহার"],"eb":"২০২৬ সালের অষ্টম খেলো ইন্ডিয়া যুব গেমস তেলেঙ্গানা রাজ্যে অনুষ্ঠিত হয়েছে।"},{"id":189,"ts":"1:55:16","cat":"International & Summits","d":2,"a":2,"q":"India jointly launched the 'Manas and Mahabharata Research Centre' with which Central Asian country?","o":["Uzbekistan","Kazakhstan","Kyrgyzstan","Turkmenistan"],"e":"India and Kyrgyzstan jointly established the Manas (Kyrgyz epic) and Mahabharata Research Centre in Kyrgyzstan.","qb":"ভারত ও কোন দেশের যৌথ উদ্যোগে সম্প্রতি 'মানাস ও মহাভারত গবেষণা কেন্দ্র' চালু করা হয়েছে?","ob":["উজবেকিস্তান","কাজাখস্তান","কিরগিজস্তান","তুর্কমেনিস্তান"],"eb":"ভারত ও কিরগিজস্তানের যৌথ উদ্যোগে কিরগিজস্তানে 'মানাস ও মহাভারত গবেষণা কেন্দ্র' চালু হয়েছে।"},{"id":190,"ts":"1:55:55","cat":"International & Summits","d":1,"a":3,"q":"Who became the new Prime Minister of the United Kingdom after Keir Starmer's resignation?","o":["Rachel Reeves","Angela Rayner","Rishi Sunak","Andy Burnham"],"e":"Following Keir Starmer's resignation, Andy Burnham became the Prime Minister of the United Kingdom.","qb":"কিয়ার স্টার্মারের পদত্যাগের পর যুক্তরাজ্যের (UK) নতুন প্রধানমন্ত্রী কে হয়েছেন?","ob":["র‍্যাচেল রিভস","অ্যাঞ্জেলা রেনার","ঋষি সুনাক","অ্যান্ডি বার্নহ্যাম"],"eb":"কিয়ার স্টার্মারের পদত্যাগের পর অ্যান্ডি বার্নহ্যাম যুক্তরাজ্যের নতুন প্রধানমন্ত্রী হয়েছেন।"},{"id":191,"ts":"1:56:27","cat":"National & States","d":2,"a":1,"q":"Bhagaiya Silk and Kuchai Silk, which recently received the GI Tag, belong to which Indian state?","o":["Bihar","Jharkhand","Assam","West Bengal"],"e":"Jharkhand's famous Bhagaiya Silk and Kuchai Silk were recently granted Geographical Indication (GI) tags.","qb":"সম্প্রতি জিআই (GI) ট্যাগ প্রাপ্ত বিখ্যাত ভাগাইয়া সিল্ক এবং কুচাই সিল্ক কোন রাজ্যের?","ob":["বিহার","ঝাড়খণ্ড","অসম","পশ্চিমবঙ্গ"],"eb":"ঝাড়খণ্ডের বিখ্যাত ভাগাইয়া সিল্ক ও কুচাই সিল্ক মর্যাদাপূর্ণ জিআই ট্যাগ পেয়েছে।"},{"id":192,"ts":"1:56:51","cat":"National & States","d":1,"a":0,"q":"Which became the last Indian state to adopt the National Education Policy (NEP) in July 2026 (as well as Ayushman Bharat)?","o":["West Bengal","Punjab","Kerala","Tamil Nadu"],"e":"West Bengal became the final state to adopt both the National Education Policy (NEP) and the Ayushman Bharat scheme in 2026.","qb":"২০২৬ সালের জুলাই মাসে ভারতের সর্বশেষ রাজ্য হিসেবে কোন রাজ্য জাতীয় শিক্ষানীতি (NEP) চালু করার ঘোষণা করেছে?","ob":["পশ্চিমবঙ্গ","পাঞ্জাব","কেরালা","তামিলনাড়ু"],"eb":"ভারতের সর্বশেষ রাজ্য হিসেবে পশ্চিমবঙ্গ জাতীয় শিক্ষানীতি (NEP) এবং আয়ুষ্মান ভারত প্রকল্প গ্রহণ করেছে।"},{"id":193,"ts":"1:57:37","cat":"Indexes, Days & Books","d":2,"a":2,"q":"To what level did the RBI's Financial Inclusion Index (FI-Index) rise in 2026?","o":["60.1","75.5","70.0","64.2"],"e":"RBI's Financial Inclusion Index rose to 70 in 2026. Also, RBI's Repo Rate increased from 5.5% to 6.0% in December 2026.","qb":"২০২৬ সালে আরবিআই (RBI)-এর আর্থিক অন্তর্ভুক্তি সূচক (Financial Inclusion Index) কত পয়েন্টে উন্নীত হয়েছে?","ob":["৬০.১","৭৫.৫","৭০","৬৪.২"],"eb":"২০২৬ সালে আরবিআই-এর আর্থিক অন্তর্ভুক্তি সূচক ৭০ পয়েন্টে পৌঁছেছে এবং ডিসেম্বরে রেপো রেট ৫.৫% থেকে বেড়ে ৬% হয়েছে।"},{"id":194,"ts":"1:58:44","cat":"Indexes, Days & Books","d":1,"a":1,"q":"Which state topped NITI Aayog's first-ever Investment Friendliness Index 2026?","o":["Andhra Pradesh","Gujarat","Maharashtra","Tamil Nadu"],"e":"Gujarat secured the top position in NITI Aayog's Investment Friendliness Index 2026.","qb":"নীতি আয়োগ কর্তৃক প্রকাশিত ভারতের প্রথম 'ইনভেস্টমেন্ট ফ্রেন্ডলিনেস ইনডেক্স ২০২৬'-এ কোন রাজ্য শীর্ষস্থান অধিকার করেছে?","ob":["অন্ধ্রপ্রদেশ","গুজরাট","মহারাষ্ট্র","তামিলনাড়ু"],"eb":"বিনিয়োগ-বান্ধব সূচক বা ইনভেস্টমেন্ট ফ্রেন্ডলিনেস ইনডেক্স ২০২৬-এ গুজরাট শীর্ষে রয়েছে।"},{"id":195,"ts":"1:59:03","cat":"National & States","d":2,"a":2,"q":"Which state recently launched the 'Go East Policy' to accelerate industrial growth and investment?","o":["Bihar","West Bengal","Odisha","Assam"],"e":"Odisha launched the 'Go East Policy' to boost industrial ties with eastern and northeastern states.","qb":"শিল্প বৃদ্ধি ত্বরান্বিত করতে ও বিনিয়োগ আকর্ষণ করতে সম্প্রতি কোন রাজ্য 'গো ইস্ট নীতি' (Go East Policy) চালু করেছে?","ob":["বিহার","পশ্চিমবঙ্গ","ওড়িশা","অসম"],"eb":"ওড়িশা সরকার পূর্ব ও উত্তর-পূর্ব ভারতের রাজ্যগুলোর সাথে অর্থনৈতিক সম্পর্ক জোরদার করতে 'গো ইস্ট নীতি' চালু করেছে।"},{"id":196,"ts":"2:00:00","cat":"Appointments & Polity","d":1,"a":0,"q":"Who was appointed as India's new Union Education Minister in July 2026 following Dharmendra Pradhan's resignation?","o":["Pralhad Joshi","Ashwini Vaishnaw","Kiren Rijiju","Bhupender Yadav"],"e":"Pralhad Joshi took over as Union Education Minister in July 2026 alongside his Renewable Energy portfolio.","qb":"ধর্মেন্দ্র প্রধানের পদত্যাগের পর ২০২৬ সালের জুলাই মাসে ভারতের নতুন কেন্দ্রীয় শিক্ষামন্ত্রী হিসেবে কাকে নিযুক্ত করা হয়েছে?","ob":["প্রহ্লাদ যোশী","অশ্বিনী বৈষ্ণব","কিরণ রিজিজু","ভূপেন্দ্র যাদব"],"eb":"প্রহ্লাদ যোশী ভারতের নতুন কেন্দ্রীয় শিক্ষামন্ত্রী নিযুক্ত হয়েছেন (পাশাপাশি তিনি নবীকরণযোগ্য শক্তি মন্ত্রকের দায়িত্বেও রয়েছেন)।"},{"id":197,"ts":"2:00:25","cat":"National & States","d":1,"a":3,"q":"Which birth anniversary of renowned Bengali novelist Sarat Chandra Chattopadhyay was recently celebrated?","o":["140th","175th","125th","150th"],"e":"The 150th birth anniversary of Sarat Chandra Chattopadhyay was celebrated in 2026.","qb":"সম্প্রতি প্রখ্যাত সাহিত্যিক শরৎচন্দ্র চট্টোপাধ্যায়ের কততম জন্মবার্ষিকী পালন করা হলো?","ob":["১৪০তম","১৭৫তম","১২৫তম","১৫০তম"],"eb":"২০২৬ সালে কথাশিল্পী শরৎচন্দ্র চট্টোপাধ্যায়ের ১৫০তম জন্মবার্ষিকী পালিত হয়েছে।"},{"id":198,"ts":"2:00:38","cat":"National & States","d":1,"a":1,"q":"Where in West Bengal has the National Investigation Agency (NIA) set up its first dedicated police station?","o":["Siliguri","Rajarhat New Town","Salt Lake","Asansol"],"e":"NIA established its first dedicated police station in West Bengal at Rajarhat New Town.","qb":"সম্প্রতি পশ্চিমবঙ্গের কোথায় জাতীয় তদন্তকারী সংস্থা (NIA)-এর প্রথম নিজস্ব থানা গড়ে তোলা হয়েছে?","ob":["শিলিগুড়ি","রাজারহাট নিউটাউন","সল্টলেক","আসানসোল"],"eb":"রাজারহাট নিউটাউনে পশ্চিমবঙ্গে এনআইএ (NIA)-এর প্রথম নিজস্ব থানা গড়ে উঠেছে।"},{"id":199,"ts":"2:00:58","cat":"Sports","d":1,"a":3,"q":"Who won the Men's Singles Gold Medal at the Commonwealth Table Tennis Championship?","o":["Sathiyan Gnanasekaran","Manav Thakkar","Sharath Kamal","Ankur Bhattacharjee"],"e":"Ankur Bhattacharjee won the Men's Singles gold medal at the Commonwealth Table Tennis Championship.","qb":"কমনওয়েলথ টেবিল টেনিস চ্যাম্পিয়নশিপে পুরুষদের সিঙ্গেলসে স্বর্ণপদক কে জিতেছেন?","ob":["সথিয়ান জ্ঞানশেখরন","মানব ঠক্কর","শরৎ কমল","অঙ্কুর ভট্টাচার্য"],"eb":"অঙ্কুর ভট্টাচার্য কমনওয়েলথ টেবিল টেনিস চ্যাম্পিয়নশিপে পুরুষদের সিঙ্গেলসে সোনা জিতেছেন।"},{"id":200,"ts":"2:01:22","cat":"Defence & Exercises","d":1,"a":0,"q":"Who became the first Indian woman to complete the Elite Fighter Combat Leader course and earn the 'Top Gun' title?","o":["Bhawana Kanth","Avani Chaturvedi","Shivangi Singh","Mohana Singh"],"e":"IAF fighter pilot Bhawana Kanth became the first Indian woman to earn the 'Top Gun' title.","qb":"প্রথম ভারতীয় মহিলা হিসেবে এলিট ফাইটার কমব্যাট লিডার কোর্স সম্পন্ন করে 'টপ গান' খেতাব কে অর্জন করেছেন?","ob":["ভাবনা কান্ত","অবনী চতুর্বেদী","শিবাঙ্গী সিং","মোহনা সিং"],"eb":"ভারতীয় বিমানবাহিনীর পাইলট ভাবনা কান্ত প্রথম ভারতীয় মহিলা হিসেবে 'টপ গান' খেতাব অর্জন করেছেন।"},{"id":201,"ts":"2:01:48","cat":"Sports","d":1,"a":2,"q":"Nirmal Purja, who recently passed away in an avalanche in Pakistan, was famously associated with which field?","o":["Swimming","Formula One Racing","Mountaineering","Archery"],"e":"Renowned mountaineer Nirmal Purja, famous for climbing the highest peaks, passed away in a snowstorm/avalanche in Pakistan.","qb":"সম্প্রতি পাকিস্তানে তুষারঝড়ে প্রয়াত নির্মল পুর্জা কোন ক্ষেত্রের সাথে সম্পর্কিত ছিলেন?","ob":["সাঁতার","ফর্মুলা ওয়ান রেসিং","পর্বতারোহণ","তীরন্দাজি"],"eb":"নির্মল পুর্জা ছিলেন একজন বিশ্ববিখ্যাত পর্বতারোহী।"},{"id":202,"ts":"2:02:16","cat":"International & Summits","d":1,"a":3,"q":"Which became the first Arab nation to officially abolish the death penalty?","o":["Jordan","Tunisia","Oman","Lebanon"],"e":"Lebanon became the first Arab country to abolish capital punishment (Venezuela was the first country globally to do so).","qb":"প্রথম আরব দেশ হিসেবে কোন দেশ সম্প্রতি আনুষ্ঠানিকভাবে মৃত্যুদণ্ড বাতিল করেছে?","ob":["জর্ডান","তিউনিসিয়া","ওমান","লেবানন"],"eb":"লেবানন প্রথম আরব দেশ হিসেবে মৃত্যুদণ্ড বাতিল করেছে (বিশ্বে প্রথম করেছিল ভেনেজুয়েলা)।"},{"id":203,"ts":"2:02:58","cat":"Defence & Exercises","d":2,"a":1,"q":"What is the name of the first defence equipment and technology transfer project between India and Japan?","o":["Project Samudra","Project Unicorn","Project Dharma","Project Shakti"],"e":"India and Japan launched 'Project Unicorn' for defence equipment and technology transfer.","qb":"ভারত ও জাপানের মধ্যে সামরিক সরঞ্জাম ও প্রযুক্তি হস্তান্তরের প্রথম প্রতিরক্ষা প্রকল্পের নাম কী?","ob":["প্রজেক্ট সমুদ্র","প্রজেক্ট ইউনিকর্ন","প্রজেক্ট ধর্ম","প্রজেক্ট শক্তি"],"eb":"ভারত ও জাপানের মধ্যে প্রতিরক্ষা প্রযুক্তি বিনিময়ের প্রথম প্রকল্পের নাম 'প্রজেক্ট ইউনিকর্ন'।"},{"id":204,"ts":"2:03:17","cat":"International & Summits","d":2,"a":2,"q":"The catastrophic August 2026 glacial outburst flash flood in Nepal primarily occurred in which river?","o":["Bagmati River","Koshi River","Bhotekoshi River","Karnali River"],"e":"A glacial lake outburst caused massive flash floods primarily in Nepal's Bhotekoshi River (affecting tributaries Lhende Khola and Trishuli).","qb":"২০২৬ সালের আগস্ট মাসে নেপালে হিমবাহ ধসে আকস্মিক বন্যা মূলত কোন নদীতে ঘটেছে?","ob":["বাগমতী নদী","কোশি নদী","ভোটেকোশি নদী","কর্ণালী নদী"],"eb":"নেপালে হিমবাহ বিস্ফোরণের ফলে মূলত ভোটেকোশি নদীতে (এবং এর উপনদী লেন্ডেখোলা ও ত্রিশূলীতে) ভয়াবহ বন্যা ঘটে।"},{"id":205,"ts":"2:04:48","cat":"Appointments & Polity","d":1,"a":0,"q":"According to the Supreme Court's ruling, children's right to access the internet is classified as what kind of right?","o":["Fundamental Right","Statutory Privilege","Legal Right only","Directive Principle"],"e":"The Supreme Court affirmed internet access as a Fundamental Right. Meanwhile, Australia (1st globally), Indonesia (1st in Asia), and France (1st in Europe) banned social media for under-16s.","qb":"সুপ্রিম কোর্টের রায় অনুযায়ী শিশুদের ইন্টারনেট ব্যবহারের অধিকারটি কোন ধরনের অধিকার হিসেবে বিবেচিত?","ob":["মৌলিক অধিকার","সংবিধিবদ্ধ সুবিধা","শুধু আইনি অধিকার","নির্দেশমূলক নীতি"],"eb":"সুপ্রিম কোর্ট ইন্টারনেট ব্যবহারের অধিকারকে মৌলিক অধিকার হিসেবে স্বীকৃতি দিয়েছে। অন্যদিকে অস্ট্রেলিয়া (বিশ্বে প্রথম), ইন্দোনেশিয়া (এশিয়ায় প্রথম) ও ফ্রান্স (ইউরোপে প্রথম) শিশুদের জন্য সোশ্যাল মিডিয়া নিষিদ্ধ করেছে।"},{"id":206,"ts":"2:06:17","cat":"Awards & Honours","d":2,"a":1,"q":"Which initiative recently won the SKOCH Gold Award 2026?","o":["Lakshmir Bhandar","Sukalpa","Kanyashree","Sabooj Sathi"],"e":"The 'Sukalpa' initiative won the SKOCH Gold Award 2026.","qb":"সম্প্রতি কোন উদ্যোগটি 'স্কচ গোল্ড অ্যাওয়ার্ড ২০২৬' (SKOCH Gold Award) পেয়েছে?","ob":["লক্ষ্মীর ভাণ্ডার","সুকল্প","কন্যাশ্রী","সবুজ সাথী"],"eb":"'সুকল্প' উদ্যোগটি ২০২৬ সালের স্কচ গোল্ড অ্যাওয়ার্ড লাভ করেছে।"},{"id":207,"ts":"2:06:26","cat":"Science, Space & Tech","d":2,"a":2,"q":"In which European country was the first human infection of the 'Shamonda virus' recently reported?","o":["Spain","Italy","France","Germany"],"e":"The first human case of Shamonda virus—previously found mainly in livestock in Africa—was detected in France.","qb":"সম্প্রতি ইউরোপের কোন দেশে প্রথম মানবদেহে 'শামোন্ডা ভাইরাস' (Shamonda virus) সংক্রমণের খবর পাওয়া গেছে?","ob":["স্পেন","ইতালি","ফ্রান্স","জার্মানি"],"eb":"ইউরোপের ফ্রান্সে প্রথম মানবদেহে শামোন্ডা ভাইরাসের সংক্রমণ শনাক্ত হয়েছে।"},{"id":208,"ts":"2:06:50","cat":"Sports","d":1,"a":3,"q":"Who became the youngest female International Master and youngest Chess Grandmaster in history?","o":["R. Vaishali","Koneru Humpy","Divya Deshmukh","Bodhana Sivanandan"],"e":"Indian-origin British chess prodigy Bodhana Sivanandan set the record as the youngest female IM and GM.","qb":"দাবার ইতিহাসে সর্বকনিষ্ঠ নারী ইন্টারন্যাশনাল মাস্টার ও সবচেয়ে কম বয়সী গ্র্যান্ডমাস্টার হওয়ার গৌরব কে অর্জন করেছেন?","ob":["বৈশালী রমেশবাবু","কোনেরু হাম্পি","দিব্যা দেশমুখ","বোধনা শিবানন্দন"],"eb":"ভারতীয় বংশোদ্ভূত ইংল্যান্ডের দাবাড়ু বোধনা শিবানন্দন সর্বকনিষ্ঠ নারী ইন্টারন্যাশনাল মাস্টার ও গ্র্যান্ডমাস্টার হওয়ার বিশ্বরেকর্ড গড়েছেন।"},{"id":209,"ts":"2:07:23","cat":"International & Summits","d":1,"a":0,"q":"Luiz Inácio Lula da Silva was recently re-elected as the President of which country?","o":["Brazil","Argentina","Chile","Mexico"],"e":"Lula da Silva was re-elected as the President of Brazil.","qb":"সম্প্রতি লুলা দা সিলভা কোন দেশের রাষ্ট্রপতি হিসেবে পুনর্নির্বাচিত হয়েছেন?","ob":["ব্রাজিল","আর্জেন্টিনা","চিলি","মেক্সিকো"],"eb":"লুলা দা সিলভা পুনরায় ব্রাজিলের রাষ্ট্রপতি নির্বাচিত হয়েছেন।"},{"id":210,"ts":"2:07:34","cat":"Sports","d":1,"a":2,"q":"Which Indian shuttler won medals at both the French Open 2026 (Silver) and Japan Open Women's Badminton tournaments?","o":["Saina Nehwal","Malvika Bansod","P. V. Sindhu","Treesa Jolly"],"e":"P. V. Sindhu won silver at the French Open 2026 and also medalled at the Japan Open.","qb":"২০২৬ সালের ফ্রেঞ্চ ওপেন (রৌপ্যপদক) এবং জাপান ওপেন মহিলা ব্যাডমিন্টন টুর্নামেন্টে কোন ভারতীয় খেলোয়াড় পদক জিতেছেন?","ob":["সাইনা নেহওয়াল","মালবিকা বনসোদ","পি. ভি. সিন্ধু","ট্রিসা জলি"],"eb":"পি. ভি. সিন্ধু ২০২৬ ফ্রেঞ্চ ওপেনে রৌপ্যপদক এবং জাপান ওপেনেও পদক জিতেছেন।"},{"id":211,"ts":"2:07:53","cat":"Awards & Honours","d":2,"a":3,"q":"Indian pilot Captain Sumit Machar (Flydubai) was conferred the highest civilian honour by which country for saving passengers during an in-flight attack?","o":["Qatar","Saudi Arabia","Israel","United Arab Emirates (UAE)"],"e":"The United Arab Emirates (UAE) conferred its highest honour on Flydubai pilot Captain Sumit Machar for safely landing the aircraft after an in-flight attack.","qb":"বিমানে হামলার মাঝে যাত্রীদের প্রাণ বাঁচানোর জন্য ভারতীয় পাইলট ক্যাপ্টেন সুমিত মাচারকে কোন দেশের সর্বোচ্চ বেসামরিক সম্মাননা প্রদান করা হয়েছে?","ob":["কাতার","সৌদি আরব","ইসরায়েল","সংযুক্ত আরব আমিরাত (UAE)"],"eb":"ফ্লাইদুবাইয়ের ভারতীয় পাইলট সুমিত মাচারকে সাহসিকতার জন্য সংযুক্ত আরব আমিরাত সর্বোচ্চ সম্মাননা প্রদান করেছে।"},{"id":212,"ts":"2:09:03","cat":"Sports","d":1,"a":1,"q":"Who became the first Indian bowler to take 150 wickets in Men's T20 Internationals?","o":["Hardik Pandya","Arshdeep Singh","Yuzvendra Chahal","Jasprit Bumrah"],"e":"Arshdeep Singh became India's all-time leading T20I wicket-taker and the first Indian to reach 150 T20I wickets.","qb":"আন্তর্জাতিক টি-টোয়েন্টি ক্রিকেটে প্রথম ভারতীয় বোলার হিসেবে ১৫০টি উইকেট কে নিয়েছেন?","ob":["হার্দিক পান্ডিয়া","অর্শদীপ সিং","যুজবেন্দ্র চাহাল","জসপ্রিত বুমরাহ"],"eb":"অর্শদীপ সিং প্রথম ভারতীয় বোলার হিসেবে আন্তর্জাতিক টি-টোয়েন্টি ক্রিকেটে ১৫০টি উইকেট নেওয়ার রেকর্ড গড়েছেন।"},{"id":213,"ts":"2:09:16","cat":"International & Summits","d":1,"a":0,"q":"The UN General Assembly recently adopted a resolution calling to lift the US embargo on which country?","o":["Cuba","North Korea","Venezuela","Iran"],"e":"The UN General Assembly passed a resolution urging the lifting of the longstanding US blockade on Cuba.","qb":"জাতিসংঘের সাধারণ পরিষদ সম্প্রতি কোন দেশের ওপর থেকে মার্কিন যুক্তরাষ্ট্রের নিষেধাজ্ঞা তুলে নেওয়ার প্রস্তাব গ্রহণ করেছে?","ob":["কিউবা","উত্তর কোরিয়া","ভেনেজুয়েলা","ইরান"],"eb":"জাতিসংঘের সাধারণ পরিষদ কিউবার ওপর থেকে মার্কিন যুক্তরাষ্ট্রের দীর্ঘদিনের অর্থনৈতিক নিষেধাজ্ঞা তুলে নেওয়ার প্রস্তাব পাস করেছে।"},{"id":214,"ts":"2:10:25","cat":"International & Summits","d":2,"a":2,"q":"What was the name of the 35-year-old UN peacekeeping mission in Western Sahara that recently concluded?","o":["UNIFIL","UNMISS","MINURSO","MONUSCO"],"e":"MINURSO (UN Mission for the Referendum in Western Sahara) concluded after 35 years.","qb":"পশ্চিম সাহারায় দীর্ঘ ৩৫ বছর ধরে চলা জাতিসংঘের যে শান্তিরক্ষা মিশনটি সম্প্রতি সমাপ্ত হয়েছে, তার নাম কী ছিল?","ob":["ইউনিফিল (UNIFIL)","আনমিস (UNMISS)","মিনুরসো (MINURSO)","মনুস্কো (MONUSCO)"],"eb":"পশ্চিম সাহারায় দীর্ঘ ৩৫ বছর ধরে চলা জাতিসংঘের শান্তিরক্ষা মিশনটির নাম ছিল মিনুরসো (MINURSO)।"},{"id":215,"ts":"2:10:48","cat":"Science, Space & Tech","d":1,"a":1,"q":"Which navigation satellite did ISRO recently launch successfully to upgrade India's navigation system?","o":["RISAT-2","NVS-03","GSAT-24","EOS-05"],"e":"ISRO launched the navigation satellite NVS-03 (alongside Earth Observation Satellite EOS-05).","qb":"সম্প্রতি ভারতীয় মহাকাশ গবেষণা সংস্থা ইসরো (ISRO) নেভিগেশন ব্যবস্থার উন্নতির জন্য কোন উপগ্রহ সফলভাবে উৎক্ষেপণ করেছে?","ob":["রিস্যাট-২","এনভিএস-০৩ (NVS-03)","জিস্যাট-২৪","ইওএস-০৫ (EOS-05)"],"eb":"ইসরো নেভিগেশন ব্যবস্থার উন্নতির জন্য NVS-03 উপগ্রহ (এবং আর্থ অবজারভেশনের জন্য EOS-05) সফলভাবে উৎক্ষেপণ করেছে।"},{"id":216,"ts":"2:11:25","cat":"International & Summits","d":2,"a":3,"q":"Bhutan recently dedicated Sacred Stupa No. 76 (out of 108 stupas) in honour of whom?","o":["Droupadi Murmu","Kiren Rijiju","Dalai Lama","Narendra Modi"],"e":"Bhutan dedicated Stupa No. 76 out of 108 sacred stupas to Indian PM Narendra Modi (Union Minister Kiren Rijiju attended the ceremony).","qb":"সম্প্রতি ভুটান কাকে সম্মান জানিয়ে ১০৮টি পবিত্র স্তূপের মধ্যে বিশেষ ৭৬ নম্বর স্তূপটি উৎসর্গ করেছে?","ob":["দ্রৌপদী মুর্মু","কিরণ রিজিজু","দালাই লামা","নরেন্দ্র মোদি"],"eb":"ভুটান ১০৮টি পবিত্র স্তূপের মধ্যে ৭৬ নম্বর স্তূপটি ভারতের প্রধানমন্ত্রী নরেন্দ্র মোদিকে উৎসর্গ করেছে (অনুষ্ঠানে কিরণ রিজিজু উপস্থিত ছিলেন)।"},{"id":217,"ts":"2:12:02","cat":"Indexes, Days & Books","d":1,"a":0,"q":"Which word was chosen as the Collins Dictionary Word of the Year 2026?","o":["Mogging","Slopaganda","AI","Brat"],"e":"Collins Dictionary named 'Mogging' (belittling others to make oneself appear superior) as its 2026 Word of the Year.","qb":"কোন শব্দটিকে কলিন্স ডিকশনারি ২০২৬ সালের বর্ষসেরা শব্দ (Word of the Year) হিসেবে বেছে নিয়েছে?","ob":["মগিং (Mogging)","স্লোপাগান্ডা","এআই","ব্র্যাট"],"eb":"কলিন্স ডিকশনারি 'মগিং' (অন্যকে ছোট দেখিয়ে নিজেকে বড় প্রমাণ করা) শব্দটিকে ২০২৬ সালের বর্ষসেরা শব্দ নির্বাচিত করেছে।"},{"id":218,"ts":"2:12:42","cat":"Defence & Exercises","d":1,"a":3,"q":"What is the name of the joint naval exercise conducted by the QUAD nations (India, USA, Japan, Australia)?","o":["Indra","Konkan","Varuna","Malabar"],"e":"Malabar is the QUAD naval exercise. Other key exercises: Varuna (India–France), Konkan (India–UK), SLINEX (India–Sri Lanka), Indra (India–Russia), Veer Guardian (India–Japan air), and Udara Shakti (India–Malaysia).","qb":"কোয়াড (QUAD) দেশগুলির (ভারত, আমেরিকা, জাপান, অস্ট্রেলিয়া) যৌথ নৌ-মহড়ার নাম কী?","ob":["ইন্দ্র","কোঙ্কণ","বরুণ","মালাবার"],"eb":"কোয়াড দেশগুলির যৌথ নৌ-মহড়ার নাম মালাবার। এছাড়া বরুণ (ফ্রান্স), কোঙ্কণ (যুক্তরাজ্য), ইন্দ্র (রাশিয়া), বীর গার্ডিয়ান (জাপান) ও উদার শক্তি (মালয়েশিয়া) উল্লেখযোগ্য।"},{"id":219,"ts":"2:13:26","cat":"National & States","d":1,"a":1,"q":"Which city recently launched river cruise tourism on the Yamuna River?","o":["Agra","New Delhi","Prayagraj","Mathura"],"e":"New Delhi recently initiated river cruise services on the Yamuna River.","qb":"সম্প্রতি কোন শহর যমুনা নদীতে ক্রুজ পরিষেবার মাধ্যমে নদী পর্যটনের সূচনা করেছে?","ob":["আগ্রা","নতুন দিল্লি","প্রয়াগরাজ","মথুরা"],"eb":"নতুন দিল্লি সম্প্রতি যমুনা নদীতে ক্রুজ পরিষেবা চালু করেছে।"},{"id":220,"ts":"2:13:41","cat":"Indexes, Days & Books","d":1,"a":2,"q":"What is the title of Sonia Gandhi's newly published memoir?","o":["The Red Sari","India Remembered","Belonging: A Journey of Love","My Life in Politics"],"e":"Sonia Gandhi's recently published memoir is titled 'Belonging: A Journey of Love'.","qb":"সম্প্রতি প্রকাশিত সোনিয়া গান্ধীর নতুন স্মৃতিকথার নাম কী?","ob":["দ্য রেড শাড়ি","ইন্ডিয়া রিমেম্বার্ড","বিলঙ্গিং: আ জার্নি অফ লাভ","মাই লাইফ ইন পলিটিক্স"],"eb":"সোনিয়া গান্ধীর নতুন স্মৃতিকথাটির নাম 'বিলঙ্গিং: আ জার্নি অফ লাভ'।"},{"id":221,"ts":"2:13:58","cat":"Indexes, Days & Books","d":2,"a":0,"q":"What is India's rank in the Climate Change Performance Index (CCPI) 2027?","o":["28th","7th","10th","38th"],"e":"India ranked 28th in CCPI 2027. Other 2026 rankings: Asian Manufacturing Index (6th), Global Innovation Index (38th), Global Hunger Index (100th), World Press Freedom Index (157th), and UNDP Human Development Index (127th out of 193).","qb":"জলবায়ু পরিবর্তন কর্মক্ষমতা সূচক (CCPI) ২০২৭-এ ভারতের অবস্থান কত?","ob":["২৮তম","৭ম","১০ম","৩৮তম"],"eb":"CCPI ২০২৭-এ ভারত ২৮তম স্থানে রয়েছে। অন্যান্য সূচকে ভারত: গ্লোবাল ইনোভেশন ইনডেক্স ৩৮তম, হাঙ্গার ইনডেক্স ১০০তম, প্রেস ফ্রিডম ১৫৭তম এবং ইউএনডিপি মানব উন্নয়ন সূচকে ১২৭তম (১৯৩টি দেশের মধ্যে)।"},{"id":222,"ts":"2:14:52","cat":"Defence & Exercises","d":1,"a":3,"q":"What is the name of the bilateral naval exercise conducted between India and Japan?","o":["Varuna 2026","Mitra Shakti 2026","SIMBEX 2026","JIMEX 2026"],"e":"JIMEX (Japan-India Maritime Exercise) is the bilateral naval exercise between India and Japan.","qb":"ভারত ও জাপানের মধ্যে অনুষ্ঠিত দ্বিপাক্ষিক নৌ-মহড়ার নাম কী?","ob":["বরুণ ২০২৬","মিত্রশক্তি ২০২৬","সিমবেক্স ২০২৬","জিমেক্স ২০২৬ (JIMEX 2026)"],"eb":"ভারত ও জাপানের দ্বিপাক্ষিক নৌ-মহড়ার নাম জিমেক্স (JIMEX)।"},{"id":223,"ts":"2:15:06","cat":"Science, Space & Tech","d":1,"a":2,"q":"Which massively anticipated video game did Rockstar Games launch in November 2026?","o":["Red Dead Redemption 3","Cyberpunk 2088","GTA VI (Grand Theft Auto 6)","Bully 2"],"e":"Rockstar Games launched Grand Theft Auto VI (GTA 6) in November 2026.","qb":"রকস্টার গেমস ২০২৬ সালের নভেম্বরে কোন জনপ্রিয় ভিডিও গেমটি লঞ্চ করেছে?","ob":["রেড ডেড রিডেম্পশন ৩","সাইবারপাঙ্ক ২০৮৮","জিটিএ ৬ (GTA VI)","বুলি ২"],"eb":"রকস্টার গেমস ২০২৬ সালের নভেম্বরে বহুপ্রতীক্ষিত ভিডিও গেম 'জিটিএ ৬' (GTA VI) লঞ্চ করেছে।"},{"id":224,"ts":"2:15:30","cat":"Awards & Honours","d":1,"a":0,"q":"Who won the Miss Universe 2026 title?","o":["Jennifer Barreto","Sheynnis Palacios","Victoria Kjær Theilvig","Kalia Liz Mejo"],"e":"Jennifer Barreto was crowned Miss Universe 2026.","qb":"২০২৬ সালের মিস ইউনিভার্স খেতাব কে জিতেছেন?","ob":["জেনিফার ব্যারেটো","শেইনিস পালাসিওস","ভিক্টোরিয়া কেয়ার থেইলভিগ","কালিয়া লিজ মেজো"],"eb":"জেনিফার ব্যারেটো মিস ইউনিভার্স ২০২৬ খেতাব জিতেছেন।"},{"id":225,"ts":"2:15:42","cat":"Science, Space & Tech","d":1,"a":1,"q":"Where was India's first open fetal surgery (operating on a fetus's spine inside the womb) successfully performed?","o":["CMC Vellore","AIIMS Delhi","Apollo Hospitals Chennai","PGIMER Chandigarh"],"e":"AIIMS Delhi successfully performed India's first open fetal surgery to repair a spinal defect in the womb.","qb":"সম্প্রতি ভারতের প্রথম ওপেন ফিটাল সার্জারি (মায়ের গর্ভে থাকা ভ্রূণের মেরুদণ্ডের অস্ত্রোপচার) কোথায় সফলভাবে সম্পন্ন হয়েছে?","ob":["সিএমসি ভেলোর","এইমস (AIIMS) দিল্লি","অ্যাপোলো হাসপাতাল চেন্নাই","পিজিআইএমইআর চণ্ডীগড়"],"eb":"এইমস (AIIMS) দিল্লিতে ভারতের প্রথম ওপেন ফিটাল সার্জারি সফলভাবে সম্পন্ন হয়েছে।"}];
+  const STORAGE_KEY = "tws_ca2026_bw_quiz_v1";
+  const BLOCK_SIZE = 25;
+  const BATCH_SIZE = 25;
+  const LETTERS = ["A", "B", "C", "D"];
+
+  const CAT_BN = {
+    "All": "সব",
+    "Awards & Honours": "পুরস্কার ও সম্মাননা",
+    "Sports": "খেলাধুলা",
+    "Appointments & Polity": "নিয়োগ ও রাজনীতি",
+    "National & States": "জাতীয় ও রাজ্য",
+    "International & Summits": "আন্তর্জাতিক ও সম্মেলন",
+    "Science, Space & Tech": "বিজ্ঞান ও প্রযুক্তি",
+    "Defence & Exercises": "প্রতিরক্ষা ও মহড়া",
+    "Indexes, Days & Books": "সূচক, দিবস ও বই"
+  };
+
+  const state = {
+    lang: "en",
+    cat: "All",
+    chapter: "all",
+    status: "all",
+    search: "",
+    answers: {},
+    bookmarks: {},
+    qLang: {},
+    timerSec: 0,
+    timerRunning: false
+  };
+
+  let filteredQuestions = [];
+  let renderedCount = 0;
+  let timerInterval = null;
+  let pendingConfirmAction = null;
+  let observer = null;
+
+  const els = {
+    fab: document.getElementById("settingsFab"),
+    feed: document.getElementById("quizFeed"),
+    sentinel: document.getElementById("scrollSentinel"),
+    backdrop: document.getElementById("drawerBackdrop"),
+    drawer: document.getElementById("settingsDrawer"),
+    drawerClose: document.getElementById("drawerClose"),
+    drawerTitle: document.getElementById("drawerTitle"),
+    statAttempted: document.getElementById("statAttempted"),
+    statCorrect: document.getElementById("statCorrect"),
+    statWrong: document.getElementById("statWrong"),
+    statAccuracy: document.getElementById("statAccuracy"),
+    progressFill: document.getElementById("progressFill"),
+    langEnBtn: document.getElementById("langEnBtn"),
+    langBnBtn: document.getElementById("langBnBtn"),
+    searchInput: document.getElementById("searchInput"),
+    chapterSelect: document.getElementById("chapterSelect"),
+    categoryPills: document.getElementById("categoryPills"),
+    statusPills: document.getElementById("statusPills"),
+    timerDisplay: document.getElementById("timerDisplay"),
+    timerToggleBtn: document.getElementById("timerToggleBtn"),
+    timerResetBtn: document.getElementById("timerResetBtn"),
+    clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+    resetViewBtn: document.getElementById("resetViewBtn"),
+    resetAllBtn: document.getElementById("resetAllBtn"),
+    confirmModal: document.getElementById("confirmModal"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalMsg: document.getElementById("modalMsg"),
+    modalCancelBtn: document.getElementById("modalCancelBtn"),
+    modalConfirmBtn: document.getElementById("modalConfirmBtn")
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        if (saved.lang === "en" || saved.lang === "bn") state.lang = saved.lang;
+        if (typeof saved.cat === "string") state.cat = saved.cat;
+        if (typeof saved.chapter === "string") state.chapter = saved.chapter;
+        if (typeof saved.status === "string") state.status = saved.status;
+        if (saved.answers && typeof saved.answers === "object") state.answers = saved.answers;
+        if (saved.bookmarks && typeof saved.bookmarks === "object") state.bookmarks = saved.bookmarks;
+        if (saved.qLang && typeof saved.qLang === "object") state.qLang = saved.qLang;
+        if (typeof saved.timerSec === "number" && saved.timerSec >= 0) state.timerSec = saved.timerSec;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        lang: state.lang,
+        cat: state.cat,
+        chapter: state.chapter,
+        status: state.status,
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        qLang: state.qLang,
+        timerSec: state.timerSec
+      }));
+    } catch (_) {}
+  }
+
+  function getCardLang(qId) {
+    return state.qLang[qId] || state.lang;
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+  }
+
+  function updateStats() {
+    let attempted = 0;
+    let correct = 0;
+    let wrong = 0;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const q = QUESTIONS[i];
+      if (Object.prototype.hasOwnProperty.call(state.answers, q.id)) {
+        attempted++;
+        if (state.answers[q.id] === q.a) correct++;
+        else wrong++;
+      }
+    }
+    const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+    const pct = QUESTIONS.length > 0 ? (attempted / QUESTIONS.length) * 100 : 0;
+    els.statAttempted.textContent = attempted + "/" + QUESTIONS.length;
+    els.statCorrect.textContent = String(correct);
+    els.statWrong.textContent = String(wrong);
+    els.statAccuracy.textContent = acc + "%";
+    els.progressFill.style.width = pct.toFixed(1) + "%";
+  }
+
+  function buildChapterOptions() {
+    const total = QUESTIONS.length;
+    const numBlocks = Math.ceil(total / BLOCK_SIZE);
+    const isBn = state.lang === "bn";
+    let html = '<option value="all">' + (isBn ? "সব প্রশ্ন (১ – " + total + ")" : "All Questions (1 – " + total + ")") + "</option>";
+    for (let b = 0; b < numBlocks; b++) {
+      const start = b * BLOCK_SIZE + 1;
+      const end = Math.min((b + 1) * BLOCK_SIZE, total);
+      const label = isBn
+        ? "অধ্যায় " + (b + 1) + " (" + start + " – " + end + ")"
+        : "Chapter " + (b + 1) + " (Q" + start + " – Q" + end + ")";
+      html += '<option value="' + b + '">' + label + "</option>";
+    }
+    els.chapterSelect.innerHTML = html;
+    els.chapterSelect.value = state.chapter;
+  }
+
+  function buildCategoryPills() {
+    const counts = { All: QUESTIONS.length };
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const c = QUESTIONS[i].cat;
+      counts[c] = (counts[c] || 0) + 1;
+    }
+    const order = [
+      "All",
+      "Awards & Honours",
+      "Sports",
+      "Appointments & Polity",
+      "National & States",
+      "International & Summits",
+      "Science, Space & Tech",
+      "Defence & Exercises",
+      "Indexes, Days & Books"
+    ];
+    const isBn = state.lang === "bn";
+    els.categoryPills.innerHTML = order
+      .filter(c => counts[c])
+      .map(c => {
+        const label = isBn ? (CAT_BN[c] || c) : c;
+        const active = state.cat === c ? " active" : "";
+        return '<button type="button" class="pill-btn' + active + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(label) + " (" + counts[c] + ")</button>";
+      })
+      .join("");
+  }
+
+  function updateDrawerLabels() {
+    const isBn = state.lang === "bn";
+    els.drawerTitle.textContent = isBn ? "সেটিংস ও ফিল্টার" : "Settings";
+    document.getElementById("lblProgress").textContent = isBn ? "অগ্রগতি" : "Progress";
+    document.getElementById("lblAttempted").textContent = isBn ? "সম্পন্ন" : "Done";
+    document.getElementById("lblCorrect").textContent = isBn ? "সঠিক" : "Right";
+    document.getElementById("lblWrong").textContent = isBn ? "ভুল" : "Wrong";
+    document.getElementById("lblAccuracy").textContent = isBn ? "সঠিকতা" : "Acc";
+    document.getElementById("lblLanguage").textContent = isBn ? "ভাষা" : "Language";
+    document.getElementById("lblSearch").textContent = isBn ? "খুঁজুন" : "Search";
+    els.searchInput.placeholder = isBn ? "প্রশ্ন খুঁজুন (বাংলা / EN)..." : "Search questions (EN / বাংলা)...";
+    document.getElementById("lblChapter").textContent = isBn ? "অধ্যায় / ব্লক" : "Chapter / Block";
+    document.getElementById("lblCategory").textContent = isBn ? "বিষয়" : "Topic";
+    document.getElementById("lblStatus").textContent = isBn ? "অবস্থা" : "Status";
+    document.getElementById("stAll").textContent = isBn ? "সব" : "All";
+    document.getElementById("stUnanswered").textContent = isBn ? "উত্তর দেওয়া হয়নি" : "Unanswered";
+    document.getElementById("stWrong").textContent = isBn ? "শুধু ভুল" : "Wrong Only";
+    document.getElementById("stBookmarked").textContent = isBn ? "বুকমার্ক" : "Bookmarked";
+    document.getElementById("lblTimer").textContent = isBn ? "স্টপওয়াচ" : "Stopwatch";
+    els.timerToggleBtn.textContent = state.timerRunning ? (isBn ? "বিরতি" : "Pause") : (isBn ? "শুরু" : "Start");
+    els.timerResetBtn.textContent = isBn ? "রিসেট" : "Reset";
+    document.getElementById("lblActions").textContent = isBn ? "রিসেট ও নিয়ন্ত্রণ" : "Reset & Controls";
+    els.clearFiltersBtn.textContent = isBn ? "সব ফিল্টার মুছুন" : "Clear All Filters";
+    els.resetViewBtn.textContent = isBn ? "বর্তমান তালিকা রিসেট করুন" : "Reset Current View";
+    els.resetAllBtn.textContent = isBn ? "সম্পূর্ণ কুইজ রিসেট করুন" : "Reset Entire Quiz";
+
+    els.langEnBtn.classList.toggle("active", state.lang === "en");
+    els.langBnBtn.classList.toggle("active", state.lang === "bn");
+
+    const stBtns = els.statusPills.querySelectorAll(".pill-btn");
+    stBtns.forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-status") === state.status);
+    });
+
+    buildChapterOptions();
+    buildCategoryPills();
+  }
+
+  function computeFilteredQuestions() {
+    const query = state.search.trim().toLowerCase();
+    let startId = 1;
+    let endId = QUESTIONS.length;
+    if (state.chapter !== "all") {
+      const b = parseInt(state.chapter, 10);
+      if (!isNaN(b)) {
+        startId = b * BLOCK_SIZE + 1;
+        endId = (b + 1) * BLOCK_SIZE;
+      }
+    }
+
+    filteredQuestions = QUESTIONS.filter(q => {
+      if (q.id < startId || q.id > endId) return false;
+      if (state.cat !== "All" && q.cat !== state.cat) return false;
+
+      const answered = Object.prototype.hasOwnProperty.call(state.answers, q.id);
+      if (state.status === "unanswered" && answered) return false;
+      if (state.status === "wrong" && (!answered || state.answers[q.id] === q.a)) return false;
+      if (state.status === "bookmarked" && !state.bookmarks[q.id]) return false;
+
+      if (query) {
+        const hay = (
+          q.q + " " + q.qb + " " +
+          q.o.join(" ") + " " + q.ob.join(" ") + " " +
+          q.e + " " + q.eb + " #" + q.id
+        ).toLowerCase();
+        if (hay.indexOf(query) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCardHtml(q) {
+    const lang = getCardLang(q.id);
+    const isBn = lang === "bn";
+    const qText = isBn ? q.qb : q.q;
+    const opts = isBn ? q.ob : q.o;
+    const expText = isBn ? q.eb : q.e;
+    const catLabel = isBn ? (CAT_BN[q.cat] || q.cat) : q.cat;
+
+    const hasAns = Object.prototype.hasOwnProperty.call(state.answers, q.id);
+    const picked = hasAns ? state.answers[q.id] : -1;
+    const isBookmarked = !!state.bookmarks[q.id];
+
+    const optsHtml = opts.map((text, idx) => {
+      let cls = "opt-btn";
+      let mark = "";
+      if (hasAns) {
+        if (idx === q.a) {
+          cls += " is-correct";
+          mark = '<span class="opt-mark" aria-hidden="true">&#10003;</span>';
+        } else if (idx === picked) {
+          cls += " is-wrong";
+          mark = '<span class="opt-mark" aria-hidden="true">&#10005;</span>';
+        } else {
+          cls += " is-dimmed";
+        }
+      }
+      const disabledAttr = hasAns ? " disabled" : "";
+      return (
+        '<button type="button" class="' + cls + '" data-qid="' + q.id + '" data-opt="' + idx + '"' + disabledAttr + ">" +
+          '<span class="opt-key">' + LETTERS[idx] + "</span>" +
+          '<span class="opt-label">' + escapeHtml(text) + "</span>" +
+          mark +
+        "</button>"
+      );
+    }).join("");
+
+    const expHtml = hasAns
+      ? '<div class="q-exp"><span class="q-exp-label">' + (isBn ? "ব্যাখ্যা:" : "Note:") + "</span>" + escapeHtml(expText) + "</div>"
+      : "";
+
+    const bmSvg = isBookmarked
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
+
+    return (
+      '<article class="q-card" data-card-id="' + q.id + '">' +
+        '<div class="q-meta">' +
+          '<div class="q-meta-left">' +
+            '<span class="q-num">#' + q.id + "</span>" +
+            '<span class="q-cat">' + escapeHtml(catLabel) + "</span>" +
+          "</div>" +
+          '<div class="q-meta-right">' +
+            '<button type="button" class="card-mini-btn' + (isBn ? " active" : "") + '" data-action="lang" data-qid="' + q.id + '" title="Toggle language">' + (isBn ? "EN" : "বাংলা") + "</button>" +
+            '<button type="button" class="card-mini-btn' + (isBookmarked ? " active" : "") + '" data-action="bookmark" data-qid="' + q.id + '" aria-label="Bookmark question" title="Bookmark">' + bmSvg + "</button>" +
+          "</div>" +
+        "</div>" +
+        '<p class="q-text">' + escapeHtml(qText) + "</p>" +
+        '<div class="options-grid">' + optsHtml + "</div>" +
+        expHtml +
+      "</article>"
+    );
+  }
+
+  function appendNextBatch() {
+    if (renderedCount >= filteredQuestions.length) {
+      els.sentinel.textContent = "";
+      return;
+    }
+    const end = Math.min(renderedCount + BATCH_SIZE, filteredQuestions.length);
+    const frag = document.createDocumentFragment();
+    const wrapper = document.createElement("div");
+    let html = "";
+    for (let i = renderedCount; i < end; i++) {
+      html += renderCardHtml(filteredQuestions[i]);
+    }
+    wrapper.innerHTML = html;
+    while (wrapper.firstElementChild) {
+      frag.appendChild(wrapper.firstElementChild);
+    }
+    els.feed.appendChild(frag);
+    renderedCount = end;
+
+    if (renderedCount < filteredQuestions.length) {
+      els.sentinel.textContent = state.lang === "bn" ? "আরও লোড হচ্ছে..." : "Loading more...";
+    } else {
+      els.sentinel.textContent = "";
+    }
+  }
+
+  function resetFeedAndRender() {
+    computeFilteredQuestions();
+    updateStats();
+    renderedCount = 0;
+    els.feed.innerHTML = "";
+
+    if (filteredQuestions.length === 0) {
+      const isBn = state.lang === "bn";
+      els.feed.innerHTML =
+        '<div class="empty-state">' +
+          "<p>" + (isBn ? "এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি।" : "No questions match the current filter.") + "</p>" +
+          '<button type="button" class="btn-sm primary" id="emptyResetBtn">' + (isBn ? "সব ফিল্টার মুছুন" : "Clear Filters") + "</button>" +
+        "</div>";
+      els.sentinel.textContent = "";
+      return;
+    }
+
+    appendNextBatch();
+  }
+
+  function openDrawer() {
+    els.backdrop.classList.add("open");
+    els.drawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    els.backdrop.classList.remove("open");
+    els.drawer.classList.remove("open");
+  }
+
+  function openConfirmModal(title, msg, onConfirm) {
+    els.modalTitle.textContent = title;
+    els.modalMsg.textContent = msg;
+    pendingConfirmAction = onConfirm;
+    els.confirmModal.classList.add("open");
+  }
+
+  function closeConfirmModal() {
+    els.confirmModal.classList.remove("open");
+    pendingConfirmAction = null;
+  }
+
+  function toggleTimer() {
+    if (state.timerRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      state.timerRunning = false;
+    } else {
+      state.timerRunning = true;
+      timerInterval = setInterval(function () {
+        state.timerSec++;
+        els.timerDisplay.textContent = formatTime(state.timerSec);
+        if (state.timerSec % 10 === 0) saveState();
+      }, 1000);
+    }
+    updateDrawerLabels();
+  }
+
+  function resetTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    state.timerRunning = false;
+    state.timerSec = 0;
+    els.timerDisplay.textContent = formatTime(0);
+    saveState();
+    updateDrawerLabels();
+  }
+
+  function setupInfiniteScroll() {
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          appendNextBatch();
+        }
+      }, { rootMargin: "500px 0px" });
+      observer.observe(els.sentinel);
+    }
+
+    window.addEventListener("scroll", function () {
+      if (renderedCount >= filteredQuestions.length) return;
+      const scrollBottom = window.innerHeight + window.scrollY;
+      if (scrollBottom >= document.documentElement.scrollHeight - 600) {
+        appendNextBatch();
+      }
+    }, { passive: true });
+  }
+
+  function bindEvents() {
+    els.fab.addEventListener("click", openDrawer);
+    els.drawerClose.addEventListener("click", closeDrawer);
+    els.backdrop.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (els.confirmModal.classList.contains("open")) {
+          closeConfirmModal();
+        } else if (els.drawer.classList.contains("open")) {
+          closeDrawer();
+        }
+      }
+    });
+
+    els.langEnBtn.addEventListener("click", function () {
+      if (state.lang === "en") return;
+      state.lang = "en";
+      state.qLang = {};
+      saveState();
+      updateDrawerLabels();
+      resetFeedAndRender();
+    });
+
+    els.langBnBtn.addEventListener("click", function () {
+      if (state.lang === "bn") return;
+      state.lang = "bn";
+      state.qLang = {};
+      saveState();
+      updateDrawerLabels();
+      resetFeedAndRender();
+    });
+
+    let searchDebounce = null;
+    els.searchInput.addEventListener("input", function () {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(function () {
+        state.search = els.searchInput.value;
+        resetFeedAndRender();
+      }, 160);
+    });
+
+    els.chapterSelect.addEventListener("change", function () {
+      state.chapter = els.chapterSelect.value;
+      saveState();
+      resetFeedAndRender();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.categoryPills.addEventListener("click", function (e) {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      state.cat = btn.getAttribute("data-cat") || "All";
+      saveState();
+      buildCategoryPills();
+      resetFeedAndRender();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.statusPills.addEventListener("click", function (e) {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      state.status = btn.getAttribute("data-status") || "all";
+      saveState();
+      updateDrawerLabels();
+      resetFeedAndRender();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.timerToggleBtn.addEventListener("click", toggleTimer);
+    els.timerResetBtn.addEventListener("click", resetTimer);
+
+    els.clearFiltersBtn.addEventListener("click", function () {
+      state.cat = "All";
+      state.chapter = "all";
+      state.status = "all";
+      state.search = "";
+      els.searchInput.value = "";
+      saveState();
+      updateDrawerLabels();
+      resetFeedAndRender();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.resetViewBtn.addEventListener("click", function () {
+      const isBn = state.lang === "bn";
+      const count = filteredQuestions.length;
+      openConfirmModal(
+        isBn ? "বর্তমান তালিকা রিসেট" : "Reset Current View",
+        isBn
+          ? "বর্তমান ফিল্টারে থাকা " + count + "টি প্রশ্নের উত্তর মুছে ফেলা হবে।"
+          : "Clear saved answers for the " + count + " questions currently in view?",
+        function () {
+          for (let i = 0; i < filteredQuestions.length; i++) {
+            delete state.answers[filteredQuestions[i].id];
+          }
+          saveState();
+          resetFeedAndRender();
+        }
+      );
+    });
+
+    els.resetAllBtn.addEventListener("click", function () {
+      const isBn = state.lang === "bn";
+      openConfirmModal(
+        isBn ? "সম্পূর্ণ কুইজ রিসেট" : "Reset Entire Quiz",
+        isBn
+          ? "সব " + QUESTIONS.length + "টি প্রশ্নের উত্তর এবং বুকমার্ক মুছে ফেলা হবে।"
+          : "Clear all saved answers and bookmarks across all " + QUESTIONS.length + " questions?",
+        function () {
+          state.answers = {};
+          state.bookmarks = {};
+          state.qLang = {};
+          saveState();
+          resetFeedAndRender();
+        }
+      );
+    });
+
+    els.modalCancelBtn.addEventListener("click", closeConfirmModal);
+    els.modalConfirmBtn.addEventListener("click", function () {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+    els.confirmModal.addEventListener("click", function (e) {
+      if (e.target === els.confirmModal) closeConfirmModal();
+    });
+
+    els.feed.addEventListener("click", function (e) {
+      const emptyBtn = e.target.closest("#emptyResetBtn");
+      if (emptyBtn) {
+        els.clearFiltersBtn.click();
+        return;
+      }
+
+      const optBtn = e.target.closest(".opt-btn");
+      if (optBtn && !optBtn.disabled) {
+        const qId = parseInt(optBtn.getAttribute("data-qid"), 10);
+        const optIdx = parseInt(optBtn.getAttribute("data-opt"), 10);
+        const qObj = QUESTIONS[qId - 1];
+        if (!qObj) return;
+        state.answers[qId] = optIdx;
+        saveState();
+        updateStats();
+
+        const card = optBtn.closest(".q-card");
+        if (card) {
+          const temp = document.createElement("div");
+          temp.innerHTML = renderCardHtml(qObj);
+          card.replaceWith(temp.firstElementChild);
+        }
+        return;
+      }
+
+      const miniBtn = e.target.closest(".card-mini-btn");
+      if (miniBtn) {
+        const qId = parseInt(miniBtn.getAttribute("data-qid"), 10);
+        const action = miniBtn.getAttribute("data-action");
+        const qObj = QUESTIONS[qId - 1];
+        if (!qObj) return;
+
+        if (action === "lang") {
+          const cur = getCardLang(qId);
+          state.qLang[qId] = cur === "en" ? "bn" : "en";
+        } else if (action === "bookmark") {
+          if (state.bookmarks[qId]) delete state.bookmarks[qId];
+          else state.bookmarks[qId] = true;
+        }
+        saveState();
+
+        if (action === "bookmark" && state.status === "bookmarked") {
+          resetFeedAndRender();
+        } else {
+          const card = miniBtn.closest(".q-card");
+          if (card) {
+            const temp = document.createElement("div");
+            temp.innerHTML = renderCardHtml(qObj);
+            card.replaceWith(temp.firstElementChild);
+          }
+        }
+      }
+    });
+  }
+
+  loadState();
+  els.timerDisplay.textContent = formatTime(state.timerSec);
+  updateDrawerLabels();
+  bindEvents();
+  setupInfiniteScroll();
+  resetFeedAndRender();
+})();
+</script>
+</body>
+</html>
