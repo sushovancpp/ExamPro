@@ -46,13 +46,18 @@
               "type": "html"
             },
             {
-              "title": "CA Quiz",
+              "title": "CA Marathon 1",
               "url": "exams/wb-clerkship/CaQuiz.html",
               "type": "html"
             },
             {
-              "title": "GK Quiz",
+              "title": "GK Marathon 1",
               "url": "exams/wb-clerkship/Quiz.html",
+              "type": "html"
+            },
+            {
+              "title": "GK Marathon 2",
+              "url": "exams/wb-clerkship/gk2.html",
               "type": "html"
             },
             {
