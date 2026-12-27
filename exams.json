@@ -25,11 +25,6 @@
               "type": "html"
             },
             {
-              "title": "GK / GS (BOOK)",
-              "url": "exams/wb-clerkship/GK%20%26%20GS.html",
-              "type": "html"
-            },
-            {
               "title": "Current Affairs",
               "url": "exams/wb-clerkship/Current%20Affairs.html",
               "type": "html"
@@ -100,7 +95,7 @@
             },
             {
               "title": "Gk-Gs Book",
-              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
+              "url": "exams/wb-panchayet/SubjectWiseRevision.html",
               "type": "html"
             },
             {
@@ -263,8 +258,13 @@
               "type": "html"
             },
             {
+              "title": "IT Test",
+              "url": "exams/ibps-so-it/IBPS_SO_IT.HTML",
+              "type": "html"
+            },
+            {
               "title": "Subject Wise Test",
-              "url": "exams/icar-it/dmock.html",
+              "url": "",
               "type": "html"
             }
           ]
