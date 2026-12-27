@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-6</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search genetics, breeding, seed, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_6_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"6.1 Fundamentals of Genetics","q":"During which stage of the eukaryotic cell cycle does DNA replication occur?","o":["G1 phase","G2 phase","S phase","M phase"],"a":2,"e":"DNA synthesis (replication) takes place during the S (synthesis) phase of interphase, doubling the DNA content from 2C to 4C while chromosome number remains 2n."},{"id":2,"c":"6.1 Fundamentals of Genetics","q":"Mitosis is termed equational division primarily because it:","o":["Produces four genetically diverse haploid cells","Involves crossing over between homologous chromosomes","Maintains the same chromosome number in daughter cells as the parent cell","Reduces the chromosome number to half in gametes"],"a":2,"e":"Mitosis produces two genetically identical daughter cells with the same ploidy and chromosome number as the mother cell, making it an equational division."},{"id":3,"c":"6.1 Fundamentals of Genetics","q":"At which stage of mitosis are chromosomes most condensed and aligned along the equatorial plate, making it ideal for karyotyping?","o":["Telophase","Metaphase","Anaphase","Prophase"],"a":1,"e":"During metaphase, chromosomes reach maximum condensation and line up on the metaphase plate, allowing clear observation of chromosome number and morphology."},{"id":4,"c":"6.1 Fundamentals of Genetics","q":"Splitting of centromeres and movement of sister chromatids toward opposite poles occur during:","o":["Telophase","Prophase","Metaphase","Anaphase"],"a":3,"e":"In anaphase of mitosis (and anaphase II of meiosis), centromeres divide and sister chromatids separate and migrate toward opposite spindle poles."},{"id":5,"c":"6.1 Fundamentals of Genetics","q":"In plant cells, cytokinesis typically takes place by the formation of a:","o":["Cell plate from the center outward","Cleavage furrow from the periphery inward","Contractile actin ring","Nuclear envelope constriction"],"a":0,"e":"Because plant cells have a rigid cell wall, cytokinesis proceeds centrifugally via phragmoplast-guided Golgi vesicles forming a cell plate from the center outward."},{"id":6,"c":"6.1 Fundamentals of Genetics","q":"Synapsis, the pairing of homologous chromosomes to form bivalents, occurs during which substage of prophase I?","o":["Zygotene","Pachytene","Leptotene","Diplotene"],"a":0,"e":"Homologous chromosomes pair longitudinally via the synaptonemal complex during zygotene, forming bivalents (tetrads)."},{"id":7,"c":"6.1 Fundamentals of Genetics","q":"Crossing over and exchange of genetic segments between non-sister chromatids of homologous chromosomes occur in:","o":["Zygotene","Leptotene","Diakinesis","Pachytene"],"a":3,"e":"Crossing over mediated by recombination nodules occurs during the pachytene substage of prophase I in meiosis."},{"id":8,"c":"6.1 Fundamentals of Genetics","q":"Chiasmata, the X-shaped sites of crossing over, first become clearly visible during:","o":["Leptotene","Diplotene","Zygotene","Anaphase I"],"a":1,"e":"In diplotene, the synaptonemal complex dissolves and homologous chromosomes begin to repel each other except at the chiasmata, making them distinctly visible."},{"id":9,"c":"6.1 Fundamentals of Genetics","q":"Terminalization of chiasmata and disappearance of the nucleolus and nuclear envelope mark which substage of prophase I?","o":["Pachytene","Zygotene","Diakinesis","Leptotene"],"a":2,"e":"Diakinesis is the final substage of prophase I, characterized by terminalization of chiasmata, maximum bivalent condensation, and nuclear envelope breakdown."},{"id":10,"c":"6.1 Fundamentals of Genetics","q":"Reduction of chromosome number from diploid (2n) to haploid (n) actually takes place during:","o":["Anaphase II","Telophase II","Anaphase I","Metaphase II"],"a":2,"e":"During anaphase I, homologous chromosomes separate and move to opposite poles without centromere division, halving the chromosome number."},{"id":11,"c":"6.1 Fundamentals of Genetics","q":"Who is recognized as the Father of Modern Genetics for his hybridization experiments on garden pea?","o":["Thomas Hunt Morgan","Gregor Johann Mendel","William Bateson","Hugo de Vries"],"a":1,"e":"Gregor Johann Mendel formulated the foundational laws of inheritance through systematic crosses in Pisum sativum (1856–1863), published in 1866."},{"id":12,"c":"6.1 Fundamentals of Genetics","q":"Who coined the term 'Genetics' in 1905?","o":["Walter Sutton","Gregor Mendel","William Bateson","Wilhelm Johannsen"],"a":2,"e":"William Bateson introduced the term 'genetics' in 1905 (and publicly in 1906) to describe the study of heredity and variation."},{"id":13,"c":"6.1 Fundamentals of Genetics","q":"The terms 'gene', 'genotype', and 'phenotype' were coined in 1909 by:","o":["Wilhelm Johannsen","William Bateson","Hugo de Vries","Carl Correns"],"a":0,"e":"Danish botanist Wilhelm Johannsen coined 'gene', 'genotype', and 'phenotype' in 1909 while working on pure lines of French bean."},{"id":14,"c":"6.1 Fundamentals of Genetics","q":"How many pairs of contrasting characters in garden pea (Pisum sativum) did Mendel study?","o":["Twelve","Seven","Five","Nine"],"a":1,"e":"Mendel studied seven contrasting traits in garden pea: stem height, flower color, flower position, pod shape, pod color, seed shape, and seed color."},{"id":15,"c":"6.1 Fundamentals of Genetics","q":"Which three scientists independently rediscovered Mendel's laws of inheritance in 1900?","o":["Sutton, Boveri, and Bridges","Bateson, Punnett, and Morgan","Hugo de Vries, Carl Correns, and Erich von Tschermak","Watson, Crick, and Wilkins"],"a":2,"e":"In 1900, Hugo de Vries (Holland), Carl Correns (Germany), and Erich von Tschermak (Austria) independently rediscovered Mendel's 1866 work."},{"id":16,"c":"6.1 Fundamentals of Genetics","q":"Which Mendelian law is known as the Law of Purity of Gametes and has no known universal exception?","o":["Law of Epistasis","Law of Dominance","Law of Independent Assortment","Law of Segregation"],"a":3,"e":"The Law of Segregation states that paired alleles separate cleanly during gamete formation so each gamete carries only one allele; it holds universally during normal meiosis."},{"id":17,"c":"6.1 Fundamentals of Genetics","q":"In a classical Mendelian monohybrid cross between two true-breeding parents, the F2 genotypic ratio is:","o":["1 : 2 : 1","1 : 1","9 : 3 : 3 : 1","3 : 1"],"a":0,"e":"Selfing a monohybrid F1 (Tt × Tt) yields 1 TT : 2 Tt : 1 tt genotypically and 3 tall : 1 dwarf phenotypically."},{"id":18,"c":"6.1 Fundamentals of Genetics","q":"Crossing an F1 hybrid (Tt) with its homozygous recessive parent (tt) is specifically called a:","o":["Polycross","Reciprocal cross","Top cross","Test cross"],"a":3,"e":"A test cross mates an individual of dominant phenotype (or F1) with a homozygous recessive tester to determine its genotype; a monohybrid test cross yields a 1:1 ratio."},{"id":19,"c":"6.1 Fundamentals of Genetics","q":"What is the phenotypic ratio obtained from a standard Mendelian dihybrid test cross (RrYy × rryy)?","o":["3 : 1","9 : 3 : 3 : 1","1 : 1 : 1 : 1","1 : 2 : 1"],"a":2,"e":"A double heterozygote (RrYy) produces four gamete types (RY, Ry, rY, ry) in equal proportions, yielding a 1:1:1:1 phenotypic and genotypic ratio when crossed with rryy."},{"id":20,"c":"6.1 Fundamentals of Genetics","q":"How many distinct genotypes are produced in the F2 generation of a Mendelian dihybrid cross (RrYy × RrYy)?","o":["9","4","16","8"],"a":0,"e":"For n independently assorting heterozygous gene pairs, the number of F2 genotypes is 3^n; for n = 2, 3^2 = 9 genotypes across 16 Punnett combinations."},{"id":21,"c":"6.1 Fundamentals of Genetics","q":"In Mirabilis jalapa (four o'clock plant), crossing red-flowered and white-flowered plants gives pink F1 plants, illustrating:","o":["Recessive epistasis","Co-dominance","Incomplete dominance","Overdominance"],"a":2,"e":"In incomplete dominance, the heterozygote shows an intermediate phenotype (pink), making both F2 phenotypic and genotypic ratios 1 : 2 : 1."},{"id":22,"c":"6.1 Fundamentals of Genetics","q":"Human AB blood group (genotype IAIB) and roan coat color in Shorthorn cattle are classic examples of:","o":["Co-dominance","Pleiotropy","Complementary gene action","Incomplete dominance"],"a":0,"e":"In co-dominance, both alleles express themselves fully and simultaneously in the heterozygote without blending."},{"id":23,"c":"6.1 Fundamentals of Genetics","q":"Masking of the phenotypic expression of a gene at one locus by a gene at a different non-allelic locus is called:","o":["Pleiotropy","Penetrance","Epistasis","Dominance"],"a":2,"e":"Epistasis is an inter-locus (non-allelic) interaction where an epistatic gene suppresses or modifies the expression of a hypostatic gene at another locus."},{"id":24,"c":"6.1 Fundamentals of Genetics","q":"Which modified F2 dihybrid ratio represents dominant epistasis, as observed in summer squash fruit color?","o":["9 : 7","12 : 3 : 1","9 : 3 : 4","15 : 1"],"a":1,"e":"In dominant epistasis (12:3:1), a dominant allele at one locus masks the expression of both dominant and recessive alleles at the second locus."},{"id":25,"c":"6.1 Fundamentals of Genetics","q":"A modified F2 dihybrid ratio of 9 : 3 : 4 (e.g., coat color in mice or grain color in some cereals) indicates:","o":["Recessive epistasis","Dominant epistasis","Inhibitory gene action","Duplicate dominant epistasis"],"a":0,"e":"In recessive epistasis (supplementary gene action), homozygosity for the recessive allele at one locus (aa) masks expression at the other locus, giving 9:3:4."},{"id":26,"c":"6.1 Fundamentals of Genetics","q":"Flower color in sweet pea (Lathyrus odoratus), studied by Bateson and Punnett, gives a 9 : 7 F2 ratio due to:","o":["Dominant epistasis","Polymeric gene action","Duplicate dominant genes","Complementary gene interaction"],"a":3,"e":"In complementary gene interaction (9:7), dominant alleles at both loci (C_P_) are required together to produce purple pigment; absence of either gives white."},{"id":27,"c":"6.1 Fundamentals of Genetics","q":"Triangular versus top-shaped seed capsule in shepherd's purse (Capsella bursa-pastoris) shows a 15 : 1 F2 ratio, which is an example of:","o":["Inhibitory genes","Duplicate dominant genes","Recessive epistasis","Complementary genes"],"a":1,"e":"In duplicate dominant epistasis (15:1), a dominant allele at either locus (A_ or B_) produces the same dominant phenotype; only double recessive (aabb) shows the alternate trait."},{"id":28,"c":"6.1 Fundamentals of Genetics","q":"Which F2 dihybrid ratio is produced by inhibitory gene action (dominant suppression), as in white plumage of Leghorn chickens or rice leaf color?","o":["13 : 3","12 : 3 : 1","9 : 7","9 : 6 : 1"],"a":0,"e":"In inhibitory gene action (13:3), a dominant inhibitor allele suppresses the expression of a color-producing dominant gene at another locus."},{"id":29,"c":"6.1 Fundamentals of Genetics","q":"When a single gene influences two or more seemingly unrelated phenotypic traits (e.g., sickle-cell anemia or seed coat and flower color in pea), the phenomenon is called:","o":["Epistasis","Polygenic inheritance","Multiple allelism","Pleiotropy"],"a":3,"e":"Pleiotropy occurs when one gene controls multiple distinct phenotypic effects in an organism."},{"id":30,"c":"6.1 Fundamentals of Genetics","q":"In yellow coat color of mice (Cuenot's experiment), crossing two yellow heterozygotes (Yy × Yy) produces a 2 yellow : 1 agouti ratio because of:","o":["Incomplete dominance","Linkage","Recessive lethal gene action","Cytoplasmic inheritance"],"a":2,"e":"Homozygous YY embryos die in utero, modifying the expected 1:2:1 ratio into a 2:1 ratio of viable progeny."},{"id":31,"c":"6.1 Fundamentals of Genetics","q":"Quantitative traits such as grain yield, plant height, and wheat kernel color (studied by Nilsson-Ehle) are governed by:","o":["A single major gene with complete dominance","Sex-linked recessive alleles","Only cytoplasmic DNA","Polygenes with cumulative additive effects"],"a":3,"e":"Polygenic (quantitative) inheritance involves multiple minor genes whose small additive effects, combined with environment, produce continuous variation."},{"id":32,"c":"6.1 Fundamentals of Genetics","q":"The Chromosomal Theory of Inheritance, linking Mendelian factors to chromosome behavior during meiosis, was proposed in 1902 by:","o":["James Watson and Francis Crick","Gregor Mendel and Carl Correns","Walter Sutton and Theodor Boveri","Jacob and Monod"],"a":2,"e":"Sutton and Boveri independently observed that chromosomes segregate and assort independently during meiosis just like Mendel's hereditary factors."},{"id":33,"c":"6.1 Fundamentals of Genetics","q":"Who provided experimental proof that DNA is the genetic material using bacteriophage T2 labeled with 32P and 35S?","o":["Watson and Crick","Meselson and Stahl","Frederick Griffith","Alfred Hershey and Martha Chase"],"a":3,"e":"In 1952, Hershey and Chase showed that 32P-labeled phage DNA entered bacterial cells to direct viral replication, whereas 35S-labeled protein coats remained outside."},{"id":34,"c":"6.1 Fundamentals of Genetics","q":"According to Chargaff's rule for double-stranded DNA, which of the following relationships is always true?","o":["A = G and T = C","A + T = G + C","A + C = U + G","A + G = T + C"],"a":3,"e":"Chargaff's rule states that in double-stranded DNA, purines equal pyrimidines (A = T and G = C), so (A + G) = (T + C)."},{"id":35,"c":"6.1 Fundamentals of Genetics","q":"In standard right-handed B-DNA proposed by Watson and Crick (1953), one complete helical turn spans:","o":["3.4 nm and contains 10 base pairs","34 nm and contains 100 base pairs","2.0 nm and contains 12 base pairs","1.0 nm and contains 8 base pairs"],"a":0,"e":"B-DNA has a helical pitch of 3.4 nm (34 Angstroms) with 10 base pairs per turn, giving a rise of 0.34 nm per base pair and a diameter of 2.0 nm."},{"id":36,"c":"6.1 Fundamentals of Genetics","q":"How many hydrogen bonds join adenine (A) with thymine (T), and guanine (G) with cytosine (C) in DNA?","o":["One between A and T; two between G and C","Two between A and T; three between G and C","Three between A and T; two between G and C","Two between both pairs"],"a":1,"e":"Complementary base pairing involves 2 hydrogen bonds between A=T and 3 hydrogen bonds between G≡C, making GC-rich DNA thermally more stable."},{"id":37,"c":"6.1 Fundamentals of Genetics","q":"Which nitrogenous base is present in RNA in place of thymine found in DNA?","o":["Cytosine","Guanine","Adenine","Uracil"],"a":3,"e":"RNA contains uracil (a pyrimidine lacking the methyl group of thymine) paired with adenine during transcription and RNA folding."},{"id":38,"c":"6.1 Fundamentals of Genetics","q":"Adjacent nucleotides along a single DNA or RNA strand are linked together by:","o":["Disulfide bridges","Hydrogen bonds","3'–5' phosphodiester bonds","Peptide bonds"],"a":2,"e":"The sugar-phosphate backbone of nucleic acids is formed by covalent 3'–5' phosphodiester linkages connecting the 3'-OH of one pentose to the 5'-phosphate of the next."},{"id":39,"c":"6.1 Fundamentals of Genetics","q":"Semi-conservative replication of DNA was experimentally proved in E. coli using heavy nitrogen (15N) by:","o":["Matthew Meselson and Franklin Stahl","Khorana and Nirenberg","Avery, MacLeod, and McCarty","Beadle and Tatum"],"a":0,"e":"In 1958, Meselson and Stahl used CsCl density-gradient centrifugation of 15N/14N DNA to demonstrate semi-conservative replication."},{"id":40,"c":"6.1 Fundamentals of Genetics","q":"During DNA replication, short discontinuous DNA fragments synthesized on the lagging strand are called:","o":["Introns","Exons","Okazaki fragments","Cistrons"],"a":2,"e":"Because DNA polymerase synthesizes only in the 5' to 3' direction, the lagging strand is made discontinuously as Okazaki fragments, later joined by DNA ligase."},{"id":41,"c":"6.1 Fundamentals of Genetics","q":"Which enzyme joins Okazaki fragments by catalyzing phosphodiester bond formation during DNA replication?","o":["DNA helicase","DNA ligase","Topoisomerase","RNA primase"],"a":1,"e":"DNA ligase seals nicks in the sugar-phosphate backbone by forming phosphodiester bonds between adjacent Okazaki fragments after RNA primers are replaced."},{"id":42,"c":"6.1 Fundamentals of Genetics","q":"The synthesis of an RNA molecule complementary to a DNA template strand is known as:","o":["Transduction","Transformation","Transcription","Translation"],"a":2,"e":"Transcription is catalyzed by RNA polymerase, copying genetic information from DNA into RNA."},{"id":43,"c":"6.1 Fundamentals of Genetics","q":"In eukaryotes, non-coding intervening sequences removed from pre-mRNA during splicing are called:","o":["Exons","Introns","Anticodons","Codons"],"a":1,"e":"During eukaryotic RNA processing, introns are excised by the spliceosome and coding exons are ligated together to form mature mRNA."},{"id":44,"c":"6.1 Fundamentals of Genetics","q":"Which type of RNA acts as the adapter molecule carrying specific amino acids to the ribosome during translation?","o":["rRNA","tRNA","snRNA","mRNA"],"a":1,"e":"Transfer RNA (tRNA) has an anticodon loop that base-pairs with mRNA codons and a 3'-CCA acceptor stem that carries the corresponding amino acid."},{"id":45,"c":"6.1 Fundamentals of Genetics","q":"How many total codons exist in the genetic code, and how many of them code for amino acids?","o":["60 total codons; 57 sense codons","64 total codons; 60 sense codons","20 total codons; 18 sense codons","64 total codons; 61 sense codons"],"a":3,"e":"With 4 bases read in triplets (4^3 = 64), 61 codons specify the 20 standard amino acids and 3 codons (UAA, UAG, UGA) act as stop signals."},{"id":46,"c":"6.1 Fundamentals of Genetics","q":"Which triplet serves as the universal initiation (start) codon coding for methionine in eukaryotes?","o":["UGA","AUG","UAG","UAA"],"a":1,"e":"AUG is the primary start codon specifying methionine in eukaryotes (and N-formylmethionine in prokaryotes)."},{"id":47,"c":"6.1 Fundamentals of Genetics","q":"Which three codons function as nonsense (termination/stop) codons in the standard genetic code?","o":["UAA, UAG, and UGA","UAA, AUG, and UGG","UUU, CCC, and GGG","AUG, GUG, and UUG"],"a":0,"e":"UAA (ochre), UAG (amber), and UGA (opal) signal termination of polypeptide synthesis and do not code for standard amino acids."},{"id":48,"c":"6.1 Fundamentals of Genetics","q":"The property of the genetic code whereby a single amino acid is specified by more than one codon is called:","o":["Degeneracy","Polarity","Overlapping","Ambiguity"],"a":0,"e":"The genetic code is degenerate (redundant) because 61 sense codons encode 20 amino acids, though it is unambiguous since each codon specifies only one amino acid."},{"id":49,"c":"6.1 Fundamentals of Genetics","q":"The Wobble Hypothesis, explaining flexible base pairing at the third base of a codon, was proposed by:","o":["Marshall Nirenberg","Har Gobind Khorana","Severo Ochoa","Francis Crick"],"a":3,"e":"Francis Crick proposed the Wobble Hypothesis in 1966 to explain how a single tRNA can recognize multiple synonymous codons differing at the 3' position."},{"id":50,"c":"6.1 Fundamentals of Genetics","q":"The 'One Gene–One Enzyme' hypothesis was proposed by Beadle and Tatum based on experiments with:","o":["Neurospora crassa","Drosophila melanogaster","Escherichia coli","Pisum sativum"],"a":0,"e":"George Beadle and Edward Tatum induced nutritional mutants (auxotrophs) in pink bread mold (Neurospora crassa) using X-rays to formulate the one gene–one enzyme concept."},{"id":51,"c":"6.1 Fundamentals of Genetics","q":"Who proposed the Operon Model of gene regulation in prokaryotes (lac operon in E. coli)?","o":["Beadle and Tatum","Hershey and Chase","Francois Jacob and Jacques Monod","Watson and Crick"],"a":2,"e":"Jacob and Monod (1961) described the lac operon, showing how a regulator, promoter, operator, and structural genes coordinate inducible enzyme synthesis."},{"id":52,"c":"6.1 Fundamentals of Genetics","q":"Genetic linkage was first reported in sweet pea by Bateson and Punnett, and later explained on a chromosomal basis in Drosophila by:","o":["Thomas Hunt Morgan","Hugo de Vries","Gregor Mendel","Barbara McClintock"],"a":0,"e":"T. H. Morgan demonstrated that linked genes reside on the same chromosome and that recombination frequency reflects physical distance between them."},{"id":53,"c":"6.1 Fundamentals of Genetics","q":"In a linkage map, one map unit (1 centiMorgan, cM) corresponds to a recombination frequency of:","o":["0.1%","50%","10%","1%"],"a":3,"e":"One centiMorgan (cM) equals 1% recombination between two linked loci; the maximum observable recombination frequency between any two loci is 50%."},{"id":54,"c":"6.1 Fundamentals of Genetics","q":"When two dominant alleles are on one homologous chromosome and their recessive alleles are on the other (AB/ab), the linkage phase is:","o":["Repulsion (trans) phase","Epistatic phase","Coupling (cis) phase","Complete linkage"],"a":2,"e":"In coupling (cis) configuration, dominant alleles reside together on one homolog (AB/ab); in repulsion (trans), one dominant and one recessive allele occur on each homolog (Ab/aB)."},{"id":55,"c":"6.1 Fundamentals of Genetics","q":"The ratio of observed double crossovers to expected double crossovers in a three-point test cross is termed:","o":["Recombination index","Interference","Coefficient of coincidence","Chiasma frequency"],"a":2,"e":"Coefficient of coincidence (CoC) = Observed DCO / Expected DCO, and chromosomal interference = 1 − CoC."},{"id":56,"c":"6.1 Fundamentals of Genetics","q":"A point mutation in which one purine is replaced by another purine (A↔G) or one pyrimidine by another pyrimidine (C↔T) is called a:","o":["Transversion","Frameshift mutation","Transition","Deletion"],"a":2,"e":"Transitions substitute purine for purine or pyrimidine for pyrimidine, whereas transversions substitute a purine for a pyrimidine or vice versa."},{"id":57,"c":"6.1 Fundamentals of Genetics","q":"Insertion or deletion of one or two base pairs in a coding sequence alters the downstream reading frame and is called a:","o":["Transition mutation","Transversion mutation","Frameshift mutation","Silent mutation"],"a":2,"e":"Indels not in multiples of three shift the triplet reading frame downstream, producing altered amino acids or premature stop codons."},{"id":58,"c":"6.1 Fundamentals of Genetics","q":"Who first demonstrated artificial induction of mutations using X-rays in Drosophila melanogaster in 1927?","o":["H. J. Muller","Charlotte Auerbach","L. J. Stadler","Hugo de Vries"],"a":0,"e":"H. J. Muller induced sex-linked lethal mutations in Drosophila with X-rays (1927), while L. J. Stadler independently did so in barley and maize (1928)."},{"id":59,"c":"6.1 Fundamentals of Genetics","q":"Ethyl methane sulfonate (EMS) is a widely used chemical mutagen in crop improvement that acts as an:","o":["Ionizing radiation","Base analogue","Alkylating agent","Intercalating dye"],"a":2,"e":"EMS alkylates guanine bases (forming O6-ethylguanine), causing mispairing with thymine and predominantly inducing G:C to A:T transition mutations."},{"id":60,"c":"6.1 Fundamentals of Genetics","q":"Which structural chromosomal aberration involves a 180-degree rotation of a chromosome segment without loss or gain of genetic material?","o":["Inversion","Reciprocal translocation","Duplication","Deletion"],"a":0,"e":"Inversions reverse the gene order within a segment; paracentric inversions exclude the centromere whereas pericentric inversions include it."},{"id":61,"c":"6.1 Fundamentals of Genetics","q":"An aneuploid individual missing one chromosome from a single homologous pair (2n − 1) is known as a:","o":["Nullisomic","Tetrasomic","Monosomic","Trisomic"],"a":2,"e":"Monosomics have 2n − 1 chromosomes, nullisomics have 2n − 2, trisomics have 2n + 1, and tetrasomics have 2n + 2."},{"id":62,"c":"6.1 Fundamentals of Genetics","q":"Bread wheat (Triticum aestivum, 2n = 6x = 42, genome AABBDD) is a classic example of a natural:","o":["Allohexaploid","Autohexaploid","Allotetraploid","Autotetraploid"],"a":0,"e":"Common bread wheat arose through natural hybridization and chromosome doubling of three distinct diploid ancestral genomes (A, B, and D), making it an allohexaploid."},{"id":63,"c":"6.1 Fundamentals of Genetics","q":"Triticale (× Triticosecale), the first man-made cereal crop, is an allopolyploid developed by crossing:","o":["Rice (Oryza sativa) and Sorghum","Wheat (Triticum) and Rye (Secale cereale)","Oat (Avena) and Rye (Secale cereale)","Wheat (Triticum) and Barley (Hordeum vulgare)"],"a":1,"e":"Triticale combines the yield and grain quality of wheat with the hardiness and stress tolerance of rye; first produced by Wilson (1876) and made fertile by Rimpau (1890)."},{"id":64,"c":"6.1 Fundamentals of Genetics","q":"Which alkaloid extracted from autumn crocus (Colchicum autumnale) is used to induce polyploidy by inhibiting spindle fiber formation?","o":["Colchicine","Atropine","Vinblastine","Nicotine"],"a":0,"e":"Colchicine binds tubulin and prevents mitotic spindle formation, halting sister chromatids at metaphase (C-mitosis) and doubling the chromosome number."},{"id":65,"c":"6.1 Fundamentals of Genetics","q":"According to the Triangle of U, Indian mustard (Brassica juncea, 2n = 36, AABB) is an amphidiploid derived from:","o":["Brassica napus (AACC) × Brassica carinata (BBCC)","Brassica nigra (BB) × Brassica oleracea (CC)","Brassica rapa (AA) × Brassica oleracea (CC)","Brassica rapa (AA) × Brassica nigra (BB)"],"a":3,"e":"In U's triangle (1935), B. juncea (AABB, 2n=36) arose from B. rapa (AA, 2n=20) × B. nigra (BB, 2n=16); B. napus (AACC) from rapa × oleracea; B. carinata (BBCC) from nigra × oleracea."},{"id":66,"c":"6.2 Plant Breeding & Biotechnology","q":"Which of the following groups consists exclusively of predominantly self-pollinated field crops?","o":["Sorghum, cotton, pigeonpea, and okra","Onion, cabbage, carrot, and radish","Maize, pearl millet, sunflower, and castor","Wheat, rice, barley, and groundnut"],"a":3,"e":"Wheat, rice, barley, oat, groundnut, chickpea, and pea are predominantly self-pollinated (<5% natural outcrossing)."},{"id":67,"c":"6.2 Plant Breeding & Biotechnology","q":"Which floral mechanism ensures strict self-pollination because flowers never open even at maturity?","o":["Herkogamy","Protandry","Protogyny","Cleistogamy"],"a":3,"e":"In cleistogamy (e.g., certain varieties of wheat, barley, oats, and groundnut), pollination and fertilization occur inside closed flower buds."},{"id":68,"c":"6.2 Plant Breeding & Biotechnology","q":"Sorghum, cotton, pigeonpea, and okra are classified under which pollination group?","o":["Often cross-pollinated crops","Strictly self-pollinated crops","Obligately cross-pollinated crops","Apomictic crops"],"a":0,"e":"Often cross-pollinated crops exhibit 5% to 30% (sometimes up to 50%) natural cross-pollination alongside self-pollination."},{"id":69,"c":"6.2 Plant Breeding & Biotechnology","q":"Maturation of stigma before anthers shed pollen, as seen in pearl millet (bajra), is known as:","o":["Homogamy","Protandry","Protogyny","Chasmogamy"],"a":2,"e":"Protogyny (stigma receptive before pollen dehiscence) promotes cross-pollination in bajra, whereas protandry (anthers mature first) occurs in maize and sunflower."},{"id":70,"c":"6.2 Plant Breeding & Biotechnology","q":"In maize, male flowers are borne in the terminal tassel and female flowers in the axillary cob on the same plant, a condition termed:","o":["Dioecy","Andromonoecy","Gynodioecy","Monoecy"],"a":3,"e":"Monoecy refers to separate staminate and pistillate flowers on the same plant (e.g., maize, castor, cucurbits), whereas dioecy places them on separate plants (e.g., papaya, date palm)."},{"id":71,"c":"6.2 Plant Breeding & Biotechnology","q":"Presence of a physical barrier between anthers and stigma within a bisexual flower (as in alfalfa/lucerne) that prevents self-pollination is called:","o":["Cleistogamy","Heterostyly","Herkogamy","Dichogamy"],"a":2,"e":"Herkogamy is a spatial/physical barrier (such as a hyaline membrane over the stigma in alfalfa) requiring insect tripping for pollination."},{"id":72,"c":"6.2 Plant Breeding & Biotechnology","q":"In gametophytic self-incompatibility (GSI), the incompatibility reaction of the pollen is determined by:","o":["The cytoplasm of the egg cell","Environmental temperature alone","The diploid genotype of the pollen-producing plant","The haploid genotype of the pollen grain itself"],"a":3,"e":"In GSI (e.g., Solanaceae, Poaceae, Trifolium), pollen tube growth is arrested based on the pollen's own haploid S-allele, whereas in sporophytic SI (Brassicaceae, Asteraceae) it depends on the sporophyte's diploid genotype."},{"id":73,"c":"6.2 Plant Breeding & Biotechnology","q":"Which national institute in New Delhi serves as the nodal agency for plant introduction, germplasm exchange, and quarantine in India?","o":["NSC","ICAR-IARI","PPV&FR Authority","ICAR-NBPGR"],"a":3,"e":"The ICAR-National Bureau of Plant Genetic Resources (NBPGR), New Delhi (established 1976), manages plant germplasm introduction, conservation, and quarantine in India."},{"id":74,"c":"6.2 Plant Breeding & Biotechnology","q":"Direct release of an introduced crop variety for commercial cultivation without selection or hybridization (e.g., Sonora 64 wheat, IR-8 rice) is called:","o":["Acclimatization","Secondary introduction","Primary introduction","Domestication"],"a":2,"e":"In primary introduction, an exotic variety is well suited and released directly; in secondary introduction, it undergoes selection or is used as a parent in hybridization (e.g., Kalyan Sona, Sonalika)."},{"id":75,"c":"6.2 Plant Breeding & Biotechnology","q":"Who proposed the Pure-Line Theory in 1903 based on seed-weight selection in Princess variety of French bean (Phaseolus vulgaris)?","o":["G. H. Shull","N. I. Vavilov","Nilsson-Ehle","Wilhelm Johannsen"],"a":3,"e":"Johannsen demonstrated that a pure line is the progeny of a single homozygous self-pollinated plant, and selection within a pure line is ineffective because variation within it is purely environmental."},{"id":76,"c":"6.2 Plant Breeding & Biotechnology","q":"Why is selection within an established pure line genetically ineffective?","o":["Pure lines are strictly cross-pollinated","Pure lines display high heterosis","All plants in a pure line are genetically identical and homozygous","Pure lines have very high mutation rates"],"a":2,"e":"Any phenotypic variation observed within a pure line is non-heritable (environmental), so further selection produces no genetic gain unless mutation or outcrossing occurs."},{"id":77,"c":"6.2 Plant Breeding & Biotechnology","q":"Which breeding method involves selecting a large number of phenotypically similar superior plants and bulking their seeds to raise the next generation?","o":["Backcross method","Mass selection","Pedigree method","Pure-line selection"],"a":1,"e":"Mass selection pools seeds from selected superior plants; it is used to improve landraces/varieties and maintain purity, retaining wider genetic adaptability than pure lines."},{"id":78,"c":"6.2 Plant Breeding & Biotechnology","q":"In the pedigree method of breeding self-pollinated crops, individual plant selection typically begins in which segregating generation?","o":["F2 generation","F5 generation","F8 generation","F1 generation"],"a":0,"e":"In the pedigree method, individual superior plants are selected starting from F2 (maximum genetic segregation) and detailed parent-progeny records are kept through F5–F6."},{"id":79,"c":"6.2 Plant Breeding & Biotechnology","q":"Who first proposed the Bulk Method of plant breeding in 1908?","o":["C. H. Goulden","N. F. Jensen","H. V. Harlan","H. Nilsson-Ehle"],"a":3,"e":"Nilsson-Ehle proposed the bulk population method, where F2 to F5 generations are grown in bulk with natural selection acting before individual plant selection begins in F6."},{"id":80,"c":"6.2 Plant Breeding & Biotechnology","q":"Single Seed Descent (SSD), a modification of the bulk method designed to rapidly advance generations in greenhouses, was suggested by:","o":["G. H. Shull","W. Johannsen","E. M. East","C. H. Goulden"],"a":3,"e":"C. H. Goulden (1939) proposed advancing one random seed from each F2 plant through F5/F6 to maintain genetic variability rapidly with minimal space."},{"id":81,"c":"6.2 Plant Breeding & Biotechnology","q":"The backcross method of breeding, developed by Harlan and Pope (1922), is most ideally suited for transferring:","o":["Cytoplasmic traits only in vegetatively propagated crops","Self-incompatibility alleles into maize","Complex polygenic traits like grain yield","One or two oligogenic traits such as disease resistance into an adapted variety"],"a":3,"e":"Backcrossing repeatedly crosses hybrid progeny back to the recurrent parent to recover its elite genotype while retaining a specific target gene from the donor parent."},{"id":82,"c":"6.2 Plant Breeding & Biotechnology","q":"After n backcrosses to the recurrent parent (without selection), the average proportion of recurrent parent nuclear genome recovered is:","o":["1 − (1/2)^(n+1)","1 − (1/4)^n","(1/2)^n","1 − (1/2)^n"],"a":0,"e":"The F1 has 50% recurrent parent genome, BC1 has 75% (1 − 1/4), BC2 has 87.5% (1 − 1/8), and BCn has 1 − (1/2)^(n+1) — reaching ~99.2% by BC6."},{"id":83,"c":"6.2 Plant Breeding & Biotechnology","q":"When transferring a recessive disease-resistance gene via the backcross method, what extra step is required after each backcross (or alternate backcrosses)?","o":["Selfing the backcross progeny to identify homozygous recessive resistant plants","Doubling chromosomes with colchicine","Irradiating the pollen with gamma rays","Performing a top cross with an open-pollinated variety"],"a":0,"e":"Because a recessive gene is masked in heterozygotes (Rr), selfing is needed to recover homozygous recessive (rr) resistant plants before further backcrossing."},{"id":84,"c":"6.2 Plant Breeding & Biotechnology","q":"A mixture of several phenotypically similar isogenic lines that differ only in their genes for resistance to different races of a pathogen is called a:","o":["Composite variety","Multiline variety","Double-cross hybrid","Synthetic variety"],"a":1,"e":"Proposed by Jensen (1952) and applied in wheat by Borlaug, multiline varieties (e.g., KSML-3, MLKS-11 in wheat) buffer crops against rust epidemics."},{"id":85,"c":"6.2 Plant Breeding & Biotechnology","q":"Clonal selection is the primary method of selection and variety development in crops like:","o":["Mustard, sesame, and groundnut","Sugarcane, potato, banana, and mango","Maize, pearl millet, and sorghum","Wheat, barley, oat, and chickpea"],"a":1,"e":"Clones are genetically identical, highly heterozygous progenies of a single vegetatively propagated plant; clonal selection fixes hybrid vigor immediately."},{"id":86,"c":"6.2 Plant Breeding & Biotechnology","q":"A variety produced by crossing in all possible combinations a number of lines that combine well with each other (tested for GCA) and maintained by open pollination is a:","o":["Synthetic variety","Pure-line variety","Composite variety","Multiline variety"],"a":0,"e":"Synthetic varieties are constituted from GCA-tested inbreds/clones and can be reconstituted anytime from parental lines, unlike composite varieties where GCA testing is not mandatory."},{"id":87,"c":"6.2 Plant Breeding & Biotechnology","q":"In cross-pollinated crops, Reciprocal Recurrent Selection (RRS), which simultaneously improves both GCA and SCA of two populations, was proposed by:","o":["Hull and Sprague","Jenkins and Brunson","Comstock, Robinson, and Harvey","Shull and East"],"a":2,"e":"Comstock, Robinson, and Harvey (1949) introduced RRS using two genetically diverse source populations that serve as mutual testers for each other."},{"id":88,"c":"6.2 Plant Breeding & Biotechnology","q":"Removal of stamens or anthers from bisexual flowers of the female parent before pollen dehiscence to prevent self-pollination is called:","o":["Roguing","Detasseling","Emasculation","Bagging"],"a":2,"e":"Emasculation (by hand, hot water, suction, or chemical gametocides) prevents selfing in the female parent during controlled hybridization."},{"id":89,"c":"6.2 Plant Breeding & Biotechnology","q":"Who coined the term 'heterosis' in 1914 to describe the superiority of F1 hybrids over their parents?","o":["D. F. Jones","E. M. East","C. Darwin","G. H. Shull"],"a":3,"e":"George Harrison Shull coined 'heterosis' in 1914 (short for heterozygosis) after his pioneering inbreeding and hybridization studies in maize."},{"id":90,"c":"6.2 Plant Breeding & Biotechnology","q":"Superiority of an F1 hybrid specifically over the better parent is termed:","o":["Heterobeltiosis","Luxuriance","Standard heterosis","Mid-parent heterosis"],"a":0,"e":"Fonseca and Patterson (1968) coined 'heterobeltiosis' for better-parent heterosis, while superiority over the best commercial check variety is economic/standard heterosis."},{"id":91,"c":"6.2 Plant Breeding & Biotechnology","q":"Which genetic hypothesis explains heterosis by the masking of deleterious recessive alleles by favorable dominant alleles from each parent?","o":["Dominance hypothesis","Epistasis hypothesis","Overdominance hypothesis","Cytoplasmic hypothesis"],"a":0,"e":"Proposed by Davenport (1908) and refined by Bruce, Keeble & Pellew, and Jones, the dominance hypothesis attributes hybrid vigor to complementary dominant alleles masking recessives."},{"id":92,"c":"6.2 Plant Breeding & Biotechnology","q":"The Overdominance hypothesis of heterosis (proposed by Shull and East) states that heterozygotes (Aa) are superior to:","o":["Polyploid parents only","Only the dominant homozygote (AA)","Only the recessive homozygote (aa)","Both homozygotes (AA and aa) at the same locus"],"a":3,"e":"Overdominance posits that allelic interaction in the heterozygote (Aa) produces greater vigor than either AA or aa."},{"id":93,"c":"6.2 Plant Breeding & Biotechnology","q":"Loss of vigor and fertility resulting from continuous self-pollination or mating of closely related individuals in cross-pollinated species is called:","o":["Heterobeltiosis","Genetic drift","Inbreeding depression","Apomixis"],"a":2,"e":"Inbreeding increases homozygosity, exposing deleterious recessive alleles; depression is very high in alfalfa and carrot, moderate in maize and bajra, and low in cucurbits."},{"id":94,"c":"6.2 Plant Breeding & Biotechnology","q":"In a three-line CGMS (Cytoplasmic-Genetic Male Sterility) hybrid seed production system, what is the role of the B-line?","o":["Restorer line that restores fertility in the F1 hybrid","Male-sterile female parent","Commercial F1 hybrid itself","Maintainer line used to multiply the male-sterile A-line"],"a":3,"e":"In CGMS, A-line (S rfrf) is male sterile, B-line (N rfrf) is its isogenic fertile maintainer (A × B produces more A-line seed), and R-line (N/S RfRf) restores fertility in the F1 (A × R)."},{"id":95,"c":"6.2 Plant Breeding & Biotechnology","q":"Which source of cytoplasmic male sterility (CMS) has been most widely used for commercial hybrid rice development globally and in India?","o":["Tift 23A cytoplasm","Kafir 60 cytoplasm","Wild Abortive (WA) cytoplasm","Texas (T) cytoplasm"],"a":2,"e":"Wild Abortive (WA) cytoplasm from Oryza sativa f. spontanea accounts for over 90% of three-line hybrid rice; Tift 23A is used in bajra, Kafir 60 in sorghum, and Texas in maize."},{"id":96,"c":"6.2 Plant Breeding & Biotechnology","q":"Which was the world's first commercial intra-hirsutum cotton hybrid, developed by Dr. C. T. Patel in India in 1970?","o":["Suvin","H-4 (Hybrid-4)","Varalaxmi","DCH-32"],"a":1,"e":"Dr. C. T. Patel developed H-4 (Gujarat 67 × American Nectariless) at Surat in 1970, making India the first country to commercialize hybrid cotton."},{"id":97,"c":"6.2 Plant Breeding & Biotechnology","q":"The first commercial pearl millet (bajra) hybrid released in India in 1965 using Tift 23A male-sterile line was:","o":["CSH-1","Ganga-1","ICPH-8","HB-1"],"a":3,"e":"HB-1 (Tift 23A × BIL-3B) was developed by Dr. D. S. Athwal at PAU Ludhiana in 1965; Ganga-1 (1961) was first in maize, CSH-1 (1964) in sorghum, and ICPH-8 (1991) in pigeonpea."},{"id":98,"c":"6.2 Plant Breeding & Biotechnology","q":"In two-line hybrid rice breeding, male sterility is controlled by environment-sensitive nuclear genes known as:","o":["CMS and CGMS","RFLP and SSR","Barnase and Barstar","TGMS and PGMS"],"a":3,"e":"Thermo-sensitive (TGMS) and Photoperiod-sensitive (PGMS) genetic male sterility eliminate the need for a separate maintainer line, simplifying hybrid seed production."},{"id":99,"c":"6.2 Plant Breeding & Biotechnology","q":"The concept of cellular totipotency in plants—that a single plant cell can regenerate a whole plant—was first proposed in 1902 by:","o":["Skoog and Miller","F. C. Steward","Gottlieb Haberlandt","Toshio Murashige"],"a":2,"e":"German botanist Gottlieb Haberlandt (Father of Plant Tissue Culture) proposed totipotency in 1902; F. C. Steward later demonstrated it experimentally in carrot phloem cells (1958)."},{"id":100,"c":"6.2 Plant Breeding & Biotechnology","q":"In plant tissue culture, which hormone balance in Murashige and Skoog (MS) medium promotes shoot regeneration (caulogenesis) from callus?","o":["Ethylene alone without cytokinin","High auxin to cytokinin ratio","High abscisic acid to gibberellin ratio","High cytokinin to auxin ratio"],"a":3,"e":"Skoog and Miller (1957) showed that high cytokinin:auxin induces shoot formation, high auxin:cytokinin induces root formation (rhizogenesis), and intermediate ratios maintain callus."},{"id":101,"c":"6.2 Plant Breeding & Biotechnology","q":"Which tissue culture technique is specifically used to obtain virus-free planting material from infected horticultural and tuber crops?","o":["Suspension culture","Apical meristem culture","Anther culture","Endosperm culture"],"a":1,"e":"The shoot apical meristem (0.1–0.5 mm) lacks vascular connections and divides rapidly, keeping it generally free of systemic viruses; culturing it yields virus-free plants."},{"id":102,"c":"6.2 Plant Breeding & Biotechnology","q":"Production of haploid plants directly from anther culture was first discovered in Datura innoxia in 1964 by:","o":["Larkin and Scowcroft","Sipra Guha and S. C. Maheshwari","Cocking and Carlson","Murashige and Skoog"],"a":1,"e":"Indian scientists Guha and Maheshwari (1964) discovered androgenesis (haploid embryo formation from cultured anthers) in Datura innoxia at Delhi University."},{"id":103,"c":"6.2 Plant Breeding & Biotechnology","q":"Heritable genetic variation observed among plants regenerated from somatic cells via tissue culture is called:","o":["Epigenetic silencing","Clonal fidelity","Cybridization","Somaclonal variation"],"a":3,"e":"Coined by Larkin and Scowcroft (1981), somaclonal variation arises during callus culture and has been used to develop variants such as Bio-902 (Pusa Jai Kisan) in Indian mustard."},{"id":104,"c":"6.2 Plant Breeding & Biotechnology","q":"Which technique rescues hybrid embryos from wide interspecific crosses that would otherwise abort due to endosperm failure?","o":["Meristem tip culture","Embryo rescue (embryo culture)","Protoplast isolation","Pollen storage"],"a":1,"e":"Excising immature hybrid embryos before abortion and culturing them on nutrient medium enables recovery of otherwise inviable interspecific and intergeneric hybrids."},{"id":105,"c":"6.2 Plant Breeding & Biotechnology","q":"Plant cells from which the cell wall has been enzymatically removed using cellulase and pectinase are called:","o":["Microspores","Spheroplasts","Callus cells","Protoplasts"],"a":3,"e":"Naked plant cells (protoplasts) can be fused using PEG or electrofusion to create somatic hybrids or cybrids between sexually incompatible species."},{"id":106,"c":"6.2 Plant Breeding & Biotechnology","q":"A somatic hybrid cell that combines the nuclear genome of one parent with the cytoplasmic genome (chloroplast/mitochondria) of another is called a:","o":["Cybrid","Chimera","Autopolyploid","Amphidiploid"],"a":0,"e":"Cybrids (cytoplasmic hybrids) are valuable for transferring cytoplasmic traits like CMS and herbicide tolerance without unwanted nuclear genes."},{"id":107,"c":"6.2 Plant Breeding & Biotechnology","q":"Which chemical agent is most commonly used to induce protoplast fusion in somatic hybridization?","o":["Ethyl methane sulfonate","Polyethylene glycol (PEG)","Sodium hypochlorite","Colchicine"],"a":1,"e":"PEG (often combined with Ca2+ ions at high pH) causes protoplasts to agglutinate and fuse membranes, forming heterokaryons."},{"id":108,"c":"6.2 Plant Breeding & Biotechnology","q":"Encapsulation of somatic embryos or shoot tips in a sodium alginate hydrogel matrix produces:","o":["Orthodox seeds","Synthetic (artificial) seeds","Breeder seeds","Recalcitrant seeds"],"a":1,"e":"Synthetic seeds encapsulate somatic embryos in calcium-alginate beads containing nutrients, allowing clonal propagation to be handled like conventional seeds."},{"id":109,"c":"6.2 Plant Breeding & Biotechnology","q":"Which soil bacterium is called 'Nature's Genetic Engineer' because its Ti plasmid transfers T-DNA into dicot plant genomes?","o":["Rhizobium leguminosarum","Agrobacterium tumefaciens","Azospirillum brasilense","Bacillus thuringiensis"],"a":1,"e":"Agrobacterium tumefaciens naturally causes crown gall disease by integrating T-DNA from its Ti (tumor-inducing) plasmid; disarmed Ti plasmids are the primary vector for plant transformation."},{"id":110,"c":"6.2 Plant Breeding & Biotechnology","q":"Which direct gene-transfer method shoots DNA-coated gold or tungsten microparticles into plant cells at high velocity?","o":["Agrobacterium-mediated transformation","Electroporation","Biolistics (Gene gun)","Microinjection"],"a":2,"e":"Biolistics (particle bombardment), invented by Sanford and colleagues, is especially useful for transforming monocots (like wheat and maize) and chloroplasts."},{"id":111,"c":"6.2 Plant Breeding & Biotechnology","q":"Enzymes that recognize specific palindromic DNA sequences and cleave DNA at or near those sites are known as:","o":["Reverse transcriptases","Restriction endonucleases","RNA polymerases","DNA ligases"],"a":1,"e":"Type II restriction endonucleases (molecular scissors) cut double-stranded DNA at specific 4–8 bp recognition sites, producing sticky or blunt ends for recombinant DNA cloning."},{"id":112,"c":"6.2 Plant Breeding & Biotechnology","q":"Who invented the Polymerase Chain Reaction (PCR) technique for exponential in vitro amplification of specific DNA segments?","o":["Kary Mullis","Alec Jeffreys","Frederick Sanger","Paul Berg"],"a":0,"e":"Kary Mullis invented PCR in 1983 (Nobel Prize 1993), using cycles of denaturation, primer annealing, and extension by thermostable Taq DNA polymerase."},{"id":113,"c":"6.2 Plant Breeding & Biotechnology","q":"Which thermostable DNA polymerase extracted from Thermus aquaticus is standardly used in PCR?","o":["DNA polymerase I","Taq DNA polymerase","Reverse transcriptase","Pfu RNA polymerase"],"a":1,"e":"Taq polymerase withstands the 94–95 °C denaturation step of PCR without losing enzymatic activity."},{"id":114,"c":"6.2 Plant Breeding & Biotechnology","q":"Which DNA molecular marker is PCR-based, co-dominant, multi-allelic, and widely preferred in Marker-Assisted Selection (MAS)?","o":["ISSR","Morphological markers","SSR (Simple Sequence Repeats / Microsatellites)","RAPD"],"a":2,"e":"SSRs (microsatellites) are co-dominant (distinguishing heterozygotes from homozygotes), highly polymorphic, reproducible, and PCR-based, making them ideal for MAS."},{"id":115,"c":"6.2 Plant Breeding & Biotechnology","q":"Which molecular marker was the first DNA-based marker developed, relies on Southern hybridization rather than PCR, and is co-dominant?","o":["RFLP","RAPD","SNP","AFLP"],"a":0,"e":"Restriction Fragment Length Polymorphism (RFLP) uses restriction digestion and labeled probes via Southern blotting; it is co-dominant and reliable but labor-intensive."},{"id":116,"c":"6.2 Plant Breeding & Biotechnology","q":"RAPD (Random Amplified Polymorphic DNA) markers have a major limitation in breeding studies because they are:","o":["Dominant and have lower reproducibility across labs","Unable to work with PCR","Restricted only to bacterial genomes","Always linked exclusively to lethal genes"],"a":0,"e":"RAPD uses short (~10 bp) arbitrary primers; it cannot distinguish homozygous dominant from heterozygous individuals and is sensitive to reaction conditions."},{"id":117,"c":"6.2 Plant Breeding & Biotechnology","q":"Single Nucleotide Polymorphisms (SNPs) represent variation at a single base pair and are characterized as:","o":["Co-dominant, highly abundant, and amenable to high-throughput genotyping","Restricted only to mitochondrial DNA","Detectable only by cytological staining","Dominant and rare in plant genomes"],"a":0,"e":"SNPs are the most abundant sequence variations in genomes, enabling automated array-based and genotyping-by-sequencing (GBS) platforms for genomic selection."},{"id":118,"c":"6.2 Plant Breeding & Biotechnology","q":"Using DNA markers tightly linked to a gene of interest to select desirable plants at the seedling stage without waiting for field expression is called:","o":["Phenotypic recurrent selection","Marker-Assisted Selection (MAS)","Pure-line selection","Mass selection"],"a":1,"e":"MAS accelerates breeding by enabling early-stage, environment-independent selection and gene pyramiding (e.g., Improved Pusa Basmati-1 and Improved Samba Mahsuri for BLB resistance)."},{"id":119,"c":"6.2 Plant Breeding & Biotechnology","q":"Which famous Indian rice variety was developed through Marker-Assisted Backcrossing (MABC) by pyramiding xa13 and Xa21 genes for bacterial blight resistance?","o":["Jaya","Improved Pusa Basmati-1","IR-8","TN-1"],"a":1,"e":"Improved Pusa Basmati-1 (Pusa 1460), developed at IARI, was India's first MAS-derived crop variety, pyramiding xa13 and Xa21 genes for bacterial leaf blight resistance."},{"id":120,"c":"6.2 Plant Breeding & Biotechnology","q":"In the CRISPR-Cas9 genome editing system, what directs the Cas9 endonuclease to make a precise double-strand break at the target DNA sequence?","o":["Ribosomal RNA (rRNA)","Poly-A tail","Guide RNA (gRNA)","Transfer RNA (tRNA)"],"a":2,"e":"CRISPR-Cas9 (developed by Emmanuelle Charpentier and Jennifer Doudna, Nobel Prize 2020) uses a single guide RNA (sgRNA) complementary to the target DNA adjacent to a PAM sequence."},{"id":121,"c":"6.2 Plant Breeding & Biotechnology","q":"Under India's 2022 biosafety guidelines, which categories of genome-edited plants (using CRISPR) are exempted from full GM biosafety evaluation because they contain no foreign DNA?","o":["SDN-1 and SDN-2","Transgenic Bt lines","SDN-3 only","Cisgenic viral vectors"],"a":0,"e":"Site-Directed Nuclease-1 (SDN-1, small indels via NHEJ) and SDN-2 (small template-guided edits) without exogenous DNA are exempted from Rules 7–11 of EPA 1986 in India."},{"id":122,"c":"6.2 Plant Breeding & Biotechnology","q":"RNA interference (RNAi) silences specific target genes post-transcriptionally by degrading complementary:","o":["mRNA","rRNA subunits","Histone proteins","Genomic DNA"],"a":0,"e":"In RNAi, double-stranded RNA is processed by Dicer into siRNAs that guide the RISC complex to cleave target mRNA, preventing protein translation."},{"id":123,"c":"6.2 Plant Breeding & Biotechnology","q":"Bt cotton contains insecticidal crystal protein genes isolated from which soil bacterium?","o":["Pseudomonas fluorescens","Bacillus thuringiensis","Agrobacterium rhizogenes","Bacillus subtilis"],"a":1,"e":"Bacillus thuringiensis produces Cry protoxins that become active in the alkaline midgut of lepidopteran larvae (like bollworms), creating pores in midgut epithelial cells."},{"id":124,"c":"6.2 Plant Breeding & Biotechnology","q":"In which year was Bt cotton approved for commercial cultivation in India, making it the first (and so far only) commercially grown GM crop in the country?","o":["1996","2006","2002","2010"],"a":2,"e":"The Genetic Engineering Appraisal Committee (GEAC) approved commercial release of Bollgard-I Bt cotton (carrying cry1Ac) in March 2002."},{"id":125,"c":"6.2 Plant Breeding & Biotechnology","q":"Bollgard-II Bt cotton incorporates which pair of stacked Bacillus thuringiensis genes for broader bollworm protection and resistance management?","o":["cry1Ab and cry3A","cry1Ac and cry2Ab","barnase and barstar","psy and crtI"],"a":1,"e":"Bollgard-II stacks two Bt genes (cry1Ac + cry2Ab) to control American, spotted, and pink bollworms while delaying insect resistance."},{"id":126,"c":"6.2 Plant Breeding & Biotechnology","q":"Which statutory apex body under India's Ministry of Environment, Forest and Climate Change (MoEFCC) evaluates and approves commercial release of GM crops?","o":["Indian Council of Agricultural Research (ICAR)","Food Safety and Standards Authority of India (FSSAI)","Genetic Engineering Appraisal Committee (GEAC)","National Biodiversity Authority (NBA)"],"a":2,"e":"GEAC functions under the Environment (Protection) Act, 1986 (1989 Rules) to appraise large-scale use and environmental release of genetically engineered organisms."},{"id":127,"c":"6.2 Plant Breeding & Biotechnology","q":"Golden Rice was genetically engineered by Ingo Potrykus and Peter Beyer to biosynthesize which micronutrient precursor in the rice endosperm?","o":["Beta-carotene (Pro-vitamin A)","Folic acid (Vitamin B9)","Ascorbic acid (Vitamin C)","Alpha-tocopherol (Vitamin E)"],"a":0,"e":"Golden Rice expresses phytoene synthase (psy, from daffodil in GR1 and maize in GR2) and carotene desaturase (crtI, from Pantoea ananatis) to produce beta-carotene."},{"id":128,"c":"6.2 Plant Breeding & Biotechnology","q":"DMH-11 (Dhara Mustard Hybrid-11), developed at the University of Delhi under Prof. Deepak Pental, uses which transgenic male-sterility system?","o":["cry1Ac–cry2Ab system","Antisense polygalacturonase system","WA–CMS system","Barnase–Barstar–Bar system"],"a":3,"e":"DMH-11 crosses Varuna (carrying barnase for male sterility and bar for glufosinate tolerance) with Early Heera-2 (carrying barstar to restore fertility in F1)."},{"id":129,"c":"6.2 Plant Breeding & Biotechnology","q":"In DMH-11 transgenic mustard, the 'bar' gene confers tolerance to which broad-spectrum herbicide used during hybrid seed production?","o":["Glufosinate (Basta)","2,4-D","Atrazine","Glyphosate"],"a":0,"e":"The bar gene encodes phosphinothricin acetyltransferase (PAT), which detoxifies glufosinate ammonium, enabling selection of male-sterile female lines."},{"id":130,"c":"6.2 Plant Breeding & Biotechnology","q":"Bt brinjal (carrying the cry1Ac gene) was developed primarily to provide resistance against which major insect pest?","o":["Brinjal Fruit and Shoot Borer (Leucinodes orbonalis)","Jassids (Amrasca biguttula)","Root-knot nematode (Meloidogyne incognita)","Whitefly (Bemisia tabaci)"],"a":0,"e":"Bt brinjal targets Leucinodes orbonalis; while placed under moratorium in India in 2010, it was adopted commercially in Bangladesh in 2013."},{"id":131,"c":"6.2 Plant Breeding & Biotechnology","q":"Which was the world's first genetically modified food crop approved for human consumption (1994, USA), engineered for delayed fruit ripening?","o":["Flavr Savr tomato","Bt maize","Roundup Ready soybean","Golden Rice"],"a":0,"e":"Flavr Savr tomato (Calgene, 1994) used antisense RNA to suppress polygalacturonase, slowing cell-wall softening and extending shelf life."},{"id":132,"c":"6.2 Plant Breeding & Biotechnology","q":"The world's first high-yielding semi-dwarf rice variety IR-8 ('Miracle Rice'), developed at IRRI Philippines, carried the dwarfing gene from:","o":["Tift 23A","Dee-Geo-Woo-Gen (sd1 gene)","Kafir 60","Norin-10 (Rht1/Rht2 genes)"],"a":1,"e":"IR-8 was bred from Peta × Dee-Geo-Woo-Gen (DGWG), which contributed the recessive semi-dwarfing gene sd1."},{"id":133,"c":"6.2 Plant Breeding & Biotechnology","q":"The semi-dwarfing genes Rht1 and Rht2 that catalyzed the Green Revolution in wheat originated from which Japanese variety?","o":["Norin-10","Dee-Geo-Woo-Gen","Lerma Rojo 64A","Sharbati Sonora"],"a":0,"e":"Norman Borlaug transferred Rht1 and Rht2 from Norin-10 (via Norin-10 × Brevor) into Mexican spring wheats, creating lodging-resistant high-yielding varieties."},{"id":134,"c":"6.2 Plant Breeding & Biotechnology","q":"Sharbati Sonora, an amber-grained mutant wheat variety developed at IARI by Dr. M. S. Swaminathan's team, was induced by irradiating Sonora 64 with:","o":["Colchicine","PEG","Gamma rays (and UV rays)","Gibberellic acid"],"a":2,"e":"Mutation breeding of red-grained Sonora 64 produced amber-grained Sharbati Sonora with improved chapati quality and higher lysine content."},{"id":135,"c":"6.2 Plant Breeding & Biotechnology","q":"N. I. Vavilov proposed the concept of 'Centers of Origin' of cultivated plants and identified how many primary centers?","o":["15 primary centers","8 primary centers (plus 3 sub-centers)","12 primary centers","4 primary centers"],"a":1,"e":"Russian geneticist Nikolai Vavilov (1926) identified 8 primary centers of origin (China, India/Hindustan, Central Asia, Near East, Mediterranean, Ethiopia, South Mexico/Central America, South America)."},{"id":136,"c":"6.2 Plant Breeding & Biotechnology","q":"According to Harlan and de Wet (1971), wild species that can cross with a cultivated crop with difficulty and produce partially sterile hybrids belong to the:","o":["Secondary gene pool (GP2)","Quaternary gene pool","Tertiary gene pool (GP3)","Primary gene pool (GP1)"],"a":0,"e":"GP1 crosses freely with fertile progeny; GP2 crosses with some difficulty (partially fertile); GP3 requires special techniques like embryo rescue or bridging crosses."},{"id":137,"c":"6.2 Plant Breeding & Biotechnology","q":"Long-term conservation of orthodox crop seeds in gene banks at −18 °C to −20 °C is classified as:","o":["On-farm conservation","Ex situ conservation (Base collection)","Biosphere reserve","In situ conservation"],"a":1,"e":"Base collections store orthodox seeds at −18 °C to −20 °C (with 3–7% moisture) for long-term ex situ preservation, while active collections are kept around 4 °C for distribution."},{"id":138,"c":"6.2 Plant Breeding & Biotechnology","q":"Cryopreservation of recalcitrant seeds, shoot tips, and pollen for indefinite storage is carried out in liquid nitrogen at:","o":["−196 °C","0 °C","−80 °C","−20 °C"],"a":0,"e":"At −196 °C in liquid nitrogen, all metabolic and cell-division processes cease, preserving recalcitrant germplasm and vegetatively propagated crops long term."},{"id":139,"c":"6.2 Plant Breeding & Biotechnology","q":"Development of an embryo and seed directly without fertilization (as in citrus nucellar embryony or some grasses) is known as:","o":["Cleistogamy","Parthenocarpy","Polyembryony","Apomixis"],"a":3,"e":"Apomixis produces asexual seeds genetically identical to the mother plant, offering potential to fix hybrid vigor permanently across generations."},{"id":140,"c":"6.2 Plant Breeding & Biotechnology","q":"Transfer of a gene from a sexually compatible species of the same genus into a crop (without foreign bacterial sequences) is specifically termed:","o":["Transgenesis","Polyploidization","Cisgenesis","Mutagenesis"],"a":2,"e":"Cisgenesis transfers a natural gene along with its native promoter and terminator from a crossable species, whereas transgenesis uses genes from unrelated organisms."},{"id":141,"c":"6.3 Seed Technology","q":"Botanically, a true seed is best defined as a:","o":["Mature ripened ovary without fertilization","Fertilized mature ovule containing an embryo, stored food, and protective coat","Unfertilized megaspore mother cell","Vegetative propagule derived from a stem tuber"],"a":1,"e":"A true botanical seed develops from a fertilized ovule and consists of an embryo, endosperm/cotyledons (food reserve), and testa/tegmen (seed coat)."},{"id":142,"c":"6.3 Seed Technology","q":"Seeds that can be dried to low moisture content (5–8%) and stored at sub-zero temperatures without losing viability (e.g., wheat, rice, chickpea) are called:","o":["Orthodox seeds","Recalcitrant seeds","Apomictic seeds","Viviparous seeds"],"a":0,"e":"Orthodox seeds tolerate desiccation and freezing, whereas recalcitrant seeds (mango, rubber, cocoa, jackfruit, litchi) die if dried below 20–30% moisture or chilled."},{"id":143,"c":"6.3 Seed Technology","q":"Which of the following crops produces recalcitrant seeds that cannot be stored in conventional dry cold gene banks?","o":["Wheat and barley","Chickpea and lentil","Mustard and sesame","Mango and rubber"],"a":3,"e":"Mango, rubber, cocoa, tea, coconut, and jackfruit have desiccation-sensitive recalcitrant seeds requiring field gene banks or cryopreservation of embryonic axes."},{"id":144,"c":"6.3 Seed Technology","q":"According to Harrington's Thumb Rule for orthodox seed storage, seed storage life is approximately doubled for every:","o":["1% increase in seed moisture content","5% increase in relative humidity","1% decrease in seed moisture content (between 5% and 14%)","10 °C increase in storage temperature"],"a":2,"e":"Harrington's rules state that storage life doubles for each 1% drop in moisture (5–14% range) and for each 5 °C (10 °F) drop in temperature (0–50 °C range)."},{"id":145,"c":"6.3 Seed Technology","q":"In Harrington's rule of thumb, safe long-term seed storage requires that the sum of storage temperature (in °F) and relative humidity (%) should not exceed:","o":["60","100","200","150"],"a":1,"e":"Keeping Temperature (°F) + RH (%) ≤ 100 minimizes fungal growth, insect activity, and seed respiration during storage."},{"id":146,"c":"6.3 Seed Technology","q":"The inherent capacity of a seed to germinate and produce a normal seedling under favorable conditions is called:","o":["Seed dormancy","Seed purity","Seed hardening","Seed viability"],"a":3,"e":"Viability measures whether the seed embryo is alive and capable of germination, whereas seed vigor reflects rapid, uniform emergence under a wide range of field stresses."},{"id":147,"c":"6.3 Seed Technology","q":"Which seed vigor test evaluates cell membrane integrity by measuring leachate ions from seeds soaked in deionized water?","o":["Brick gravel test","Cold test","Electrical conductivity (EC) test","Paper piercing test"],"a":2,"e":"Aged or damaged seeds have leaky membranes that release electrolytes into soak water, giving a higher electrical conductivity reading (lower vigor)."},{"id":148,"c":"6.3 Seed Technology","q":"The Cold Test, widely used to assess seed vigor in maize and soybean, measures emergence under:","o":["Dry heat at 45 °C and 100% RH","Sub-zero freezing at −20 °C for 30 days","Complete submergence in saline water","Low temperature (10 °C) and moist unsterilized soil followed by warm conditions"],"a":3,"e":"The cold test simulates cool, wet spring field soils with soil-borne pathogens to identify high-vigor maize/soybean seed lots."},{"id":149,"c":"6.3 Seed Technology","q":"In the Accelerated Ageing (AA) vigor test, seeds are stressed prior to germination by exposing them to:","o":["Low temperature (4 °C) and 10% relative humidity","Continuous ultraviolet radiation","High temperature (40–45 °C) and near-100% relative humidity","Concentrated sulfuric acid for 10 minutes"],"a":2,"e":"Accelerated ageing rapidly ages seeds under high heat and ~100% RH for 48–72 hours; high-vigor lots maintain high germination afterward, while low-vigor lots drop sharply."},{"id":150,"c":"6.3 Seed Technology","q":"Failure of a viable seed to germinate even when provided with favorable moisture, temperature, and oxygen is defined as:","o":["Seed quiescence","Seed dormancy","Vivipary","Seed deterioration"],"a":1,"e":"Dormancy is an internal block to germination under favorable conditions, whereas quiescence is merely non-germination due to unfavorable external conditions."},{"id":151,"c":"6.3 Seed Technology","q":"Hard seed coat impermeability to water and gases (common in legumes like subabul, clover, and cotton) is broken by:","o":["Ethylene scrubbing","Vernalization","Scarification (mechanical abrasion or acid treatment)","Photoperiodic shading"],"a":2,"e":"Mechanical scarification (nicking/rubbing) or chemical scarification (concentrated H2SO4) softens or ruptures hard seed coats to permit water imbibition."},{"id":152,"c":"6.3 Seed Technology","q":"Exposing moistened dormant seeds of temperate fruit trees (apple, peach, pear) to low temperatures (0–5 °C) to break embryo dormancy is called:","o":["Priming","Scarification","Pelleting","Stratification (pre-chilling)"],"a":3,"e":"Cold stratification mimics winter chilling, shifting internal ABA/GA hormone balance to overcome physiological embryo dormancy."},{"id":153,"c":"6.3 Seed Technology","q":"Which plant growth regulator is most widely used to break physiological seed dormancy and stimulate alpha-amylase synthesis?","o":["Gibberellic acid (GA3)","Abscisic acid (ABA)","Maleic hydrazide","Indole-3-butyric acid (IBA)"],"a":0,"e":"GA3 counteracts ABA-imposed dormancy and induces hydrolytic enzymes (such as alpha-amylase in cereal aleurone layers) to mobilize endosperm reserves."},{"id":154,"c":"6.3 Seed Technology","q":"Potassium nitrate (KNO3, 0.2%) solution is routinely used in seed testing laboratories to break dormancy in:","o":["Virus-infected tuber seeds","Hard-coated tropical tree seeds","Light-sensitive grass and cereal seeds","Recalcitrant fruit seeds"],"a":2,"e":"Dilute KNO3 (0.2%) is an ISTA-recommended dormancy-breaking moistening agent for many grasses, rice, and vegetable seeds."},{"id":155,"c":"6.3 Seed Technology","q":"Which chemical is commonly used to break dormancy in freshly harvested potato seed tubers?","o":["Copper sulfate","Paraquat","Abscisic acid (ABA)","Thiourea (1%) or GA3"],"a":3,"e":"Soaking freshly harvested potato tubers in 1% thiourea (often combined with 1 ppm GA3) effectively breaks tuber dormancy."},{"id":156,"c":"6.3 Seed Technology","q":"Which seed class is the initial handful of 100% genetically pure seed produced directly under the supervision of the originating plant breeder?","o":["Foundation seed","Certified seed","Nucleus seed","Breeder seed"],"a":2,"e":"Nucleus seed is the original genetically pure seed maintained by the originating breeder/institute; it carries no certification tag."},{"id":157,"c":"6.3 Seed Technology","q":"What is the official tag color for Breeder Seed in India?","o":["White","Azure Blue","Opal Green","Golden Yellow"],"a":3,"e":"Breeder seed (progeny of nucleus seed) is labelled with a Golden Yellow tag (size 12 × 6 cm) signed by the producing breeder."},{"id":158,"c":"6.3 Seed Technology","q":"What is the official certification tag color for Foundation Seed in India?","o":["Azure Blue","Golden Yellow","White","Purple"],"a":2,"e":"Foundation seed (progeny of breeder seed, also called Mother Seed) carries a White certification tag (15 × 7.5 cm)."},{"id":159,"c":"6.3 Seed Technology","q":"What is the official certification tag color for Certified Seed sold to farmers in India?","o":["Golden Yellow","Azure Blue","White","Opal Green"],"a":1,"e":"Certified seed (progeny of foundation seed, certified by State Seed Certification Agencies) carries an Azure Blue tag (15 × 7.5 cm)."},{"id":160,"c":"6.3 Seed Technology","q":"What is the official tag color for Registered Seed (recognized in OECD/AOSCA standards, though generally omitted in India's 3-generation system)?","o":["Golden Yellow","Azure Blue","Opal Green","Purple"],"a":3,"e":"Registered seed (progeny of foundation seed) carries a Purple tag; India generally follows a 3-generation chain (Breeder → Foundation → Certified) omitting Registered seed."},{"id":161,"c":"6.3 Seed Technology","q":"Truthfully Labelled (TL) seed, which is not formally certified by an SSCA but must meet minimum germination and purity standards on the label, carries which tag color?","o":["Golden Yellow","Azure Blue","Opal Green","White"],"a":2,"e":"Truthfully Labelled (TL) seed bears an Opal Green label (15 × 10 cm) where the producer assumes legal responsibility for declared purity and germination."},{"id":162,"c":"6.3 Seed Technology","q":"Which seed class is popularly referred to as 'Mother Seed' because it serves as the direct source for producing Certified Seed?","o":["Commercial grain","Truthfully labelled seed","Foundation seed","Certified seed"],"a":2,"e":"Foundation seed is called Mother Seed since it is multiplied from breeder seed under strict supervision to produce certified seed."},{"id":163,"c":"6.3 Seed Technology","q":"Which agency is primarily responsible for inspecting seed crops in the field and issuing certification tags in Indian states?","o":["Food Corporation of India (FCI)","NABARD","Commission for Agricultural Costs and Prices (CACP)","State Seed Certification Agency (SSCA)"],"a":3,"e":"State Seed Certification Agencies (established under Section 8 of the Seeds Act 1966) conduct field inspections, seed testing, and certification tagging."},{"id":164,"c":"6.3 Seed Technology","q":"What does Seed Replacement Rate (SRR) measure in agriculture?","o":["Percentage of seeds that germinate in a lab test","Percentage of total cropped area sown using certified/quality seeds rather than farm-saved seeds","Rate of moisture loss during drying","Number of seeds harvested per single seed sown"],"a":1,"e":"SRR indicates how much of the sown area uses fresh quality/certified seed; ideal SRR is 33% for self-pollinated crops, 50% for cross-pollinated crops, and 100% for hybrids."},{"id":165,"c":"6.3 Seed Technology","q":"The ratio of quantity of seed harvested to the quantity of seed sown per unit area is known as:","o":["Real Value of Seed","Seed Multiplication Ratio (SMR)","Harvest Index","Seed Replacement Rate (SRR)"],"a":1,"e":"SMR is low in potato (1:4) and groundnut (1:8), moderate in wheat (1:20), high in rice (1:80) and maize (1:100), and very high in pearl millet (1:200)."},{"id":166,"c":"6.3 Seed Technology","q":"Among the following crops, which one has the lowest Seed Multiplication Ratio (SMR)?","o":["Wheat (1 : 20)","Paddy/Rice (1 : 80)","Pearl millet (1 : 200)","Potato (1 : 4)"],"a":3,"e":"Potato (1:4) and groundnut (1:8) have very low SMRs, requiring larger seed-production area and higher seed rates compared to cereals."},{"id":167,"c":"6.3 Seed Technology","q":"The headquarters of the International Seed Testing Association (ISTA) is located in:","o":["Zurich (Wallisellen), Switzerland","New Delhi, India","Rome, Italy","Washington, D.C., USA"],"a":0,"e":"ISTA (founded 1924) is headquartered near Zurich, Switzerland, and establishes internationally uniform rules for seed sampling and testing."},{"id":168,"c":"6.3 Seed Technology","q":"Where is the Central Seed Testing Laboratory (CSTL) of India located?","o":["Ludhiana, Punjab","Bengaluru, Karnataka","Hyderabad, Telangana","Varanasi, Uttar Pradesh (NSRTC)"],"a":3,"e":"India's Central Seed Testing Laboratory functions at the National Seed Research and Training Centre (NSRTC), Varanasi, serving as the national referral seed testing lab."},{"id":169,"c":"6.3 Seed Technology","q":"In seed sampling, the small representative portion drawn in the laboratory from the submitted sample for conducting actual purity and germination tests is called the:","o":["Primary sample","Lot sample","Composite sample","Working sample"],"a":3,"e":"Primary samples are mixed into a composite sample, reduced to a submitted sample sent to the lab, and further divided into a working sample for analysis."},{"id":170,"c":"6.3 Seed Technology","q":"In a standard ISTA germination test, how many pure seeds are normally tested in four replicates?","o":["400 seeds (4 replicates of 100 seeds)","1000 seeds (10 replicates of 100 seeds)","100 seeds (4 replicates of 25 seeds)","200 seeds (2 replicates of 100 seeds)"],"a":0,"e":"Standard ISTA germination tests evaluate 400 pure seeds (four replicates of 100 seeds each) to ensure statistical reliability."},{"id":171,"c":"6.3 Seed Technology","q":"What is the minimum germination percentage required for Certified Seed of wheat in India?","o":["95%","85%","65%","70%"],"a":1,"e":"Indian Minimum Seed Certification Standards (IMSCS) prescribe 85% minimum germination for wheat, barley, oat, gram, and mustard (80% for rice, 90% for maize hybrids, 70% for groundnut/soybean)."},{"id":172,"c":"6.3 Seed Technology","q":"What is the minimum germination percentage prescribed for Certified Seed of paddy (rice) under Indian Minimum Seed Certification Standards?","o":["95%","80%","65%","70%"],"a":1,"e":"Certified rice seed requires a minimum of 80% germination and 98% physical purity."},{"id":173,"c":"6.3 Seed Technology","q":"Under IMSCS, the minimum germination standard for Certified Seed of groundnut and soybean is:","o":["85%","55%","90%","70%"],"a":3,"e":"Groundnut and soybean have relatively delicate oil/protein-rich embryos, so their minimum germination standard is 70% (cotton is 65%)."},{"id":174,"c":"6.3 Seed Technology","q":"In physical purity analysis, broken seed pieces larger than half their original size are classified under:","o":["Weed seed","Inert matter","Pure seed","Other crop seed"],"a":2,"e":"Under ISTA rules, seed fragments larger than half the original seed size (with embryo/testa intact as specified) count as pure seed, while fragments half-size or smaller count as inert matter."},{"id":175,"c":"6.3 Seed Technology","q":"What is the formula for calculating the Real Value (Utility Percentage) of a seed lot?","o":["(Germination % / Physical Purity %) × 100","(Physical Purity % × Germination %) / 100","(Physical Purity % + Germination %) / 2","(100 − Moisture %) × Germination % / 100"],"a":1,"e":"Real Value = (Purity % × Germination %) / 100; a seed lot with Real Value below 75% is generally considered unfit for sowing."},{"id":176,"c":"6.3 Seed Technology","q":"If a wheat seed lot has 95% physical purity and 80% germination, its Real Value is:","o":["76%","87.5%","80%","95%"],"a":0,"e":"Real Value = (95 × 80) / 100 = 76%, which meets the ≥75% utility benchmark."},{"id":177,"c":"6.3 Seed Technology","q":"Which rapid biochemical test uses 2,3,5-triphenyl tetrazolium chloride (TTC) to estimate seed viability within 24 hours?","o":["Tetrazolium (TZ) test","Grow-out test (GOT)","Blotter health test","Cold test"],"a":0,"e":"Developed by Georg Lakon, the TZ test stains living respiring embryo tissues red (water-insoluble formazan) via dehydrogenase enzyme activity, while dead tissues remain unstained."},{"id":178,"c":"6.3 Seed Technology","q":"In the Tetrazolium (TZ) viability test, dehydrogenase enzymes in living embryo cells reduce colorless TTC into which red-colored compound?","o":["Anthocyanin","Triphenyl formazan","Chlorophyllide","Carotene"],"a":1,"e":"Active dehydrogenase enzymes transfer hydrogen ions to colorless 2,3,5-TTC, forming stable red triphenyl formazan inside viable cells."},{"id":179,"c":"6.3 Seed Technology","q":"Which field test is officially conducted to verify the genetic purity of hybrid and certified seed lots (e.g., cotton, castor, brinjal hybrids)?","o":["Grow-Out Test (GOT)","Tetrazolium test","Dockage test","Accelerated ageing test"],"a":0,"e":"In the Grow-Out Test (GOT), representative samples of a seed lot are grown to maturity alongside an authentic check sample to detect off-types and confirm genetic purity."},{"id":180,"c":"6.3 Seed Technology","q":"The standard reference laboratory method for determining exact seed moisture content under ISTA rules is the:","o":["Blotter paper method","Electrical conductivity test","Hot air oven method","Tetrazolium staining method"],"a":2,"e":"The hot air oven method (low constant 103 °C for 17 h for oilseeds; high constant 130–133 °C for 1–4 h for cereals) is the ISTA reference moisture test."},{"id":181,"c":"6.3 Seed Technology","q":"For safe storage of cereal seeds (wheat, rice, maize) in moisture-pervious bags, maximum permissible seed moisture content is typically:","o":["22%","12%","4%","18%"],"a":1,"e":"Under IMSCS, safe storage moisture is 12% for cereals (13% for paddy in some norms, 8–9% for oilseeds like mustard and groundnut) in ordinary pervious containers, and lower (6–8%) in vapor-proof containers."},{"id":182,"c":"6.3 Seed Technology","q":"Removal of off-type plants, volunteer plants, weeds, and diseased plants from a seed production plot is called:","o":["Roguing","Thinning","Earthing up","Topping"],"a":0,"e":"Timely roguing (before flowering in cross-pollinated crops and at vegetative/flowering/maturity stages) is essential to maintain genetic and physical purity."},{"id":183,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance required for Foundation and Certified seed production of self-pollinated crops like wheat, rice (varieties), and groundnut?","o":["200 m for Foundation and 100 m for Certified","400 m for Foundation and 200 m for Certified","50 m for Foundation and 30 m for Certified","3 m for Foundation and 3 m for Certified"],"a":3,"e":"Self-pollinated crops like wheat, rice varieties, barley, oats, groundnut, and soybean require only 3 m isolation for both Foundation and Certified seed (150 m in wheat if loose smut is present)."},{"id":184,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance required for Foundation and Certified seed production of open-pollinated maize varieties?","o":["1000 m for Foundation and 500 m for Certified","400 m for Foundation and 200 m for Certified","3 m for Foundation and 3 m for Certified","50 m for Foundation and 30 m for Certified"],"a":1,"e":"Because maize is wind-pollinated and highly cross-pollinated, open-pollinated varieties need 400 m (Foundation) and 200 m (Certified) isolation."},{"id":185,"c":"6.3 Seed Technology","q":"What is the prescribed isolation distance for Foundation and Certified seed production of hybrid pearl millet (bajra)?","o":["1000 m for Foundation and 200 m for Certified","3 m for Foundation and 3 m for Certified","200 m for Foundation and 100 m for Certified","50 m for Foundation and 30 m for Certified"],"a":0,"e":"Hybrid pearl millet requires 1000 m isolation for Foundation seed (A/B/R line multiplication) and 200 m for Certified hybrid seed due to heavy wind pollination."},{"id":186,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance for Foundation and Certified seed production of cotton varieties?","o":["3 m for Foundation and 3 m for Certified","50 m for Foundation and 30 m for Certified","1000 m for Foundation and 500 m for Certified","400 m for Foundation and 200 m for Certified"],"a":1,"e":"Cotton is often cross-pollinated by insects, requiring 50 m (Foundation) and 30 m (Certified) isolation for varieties (and 50 m / 30 m for hybrids)."},{"id":187,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance for Foundation and Certified seed production of hybrid rice?","o":["3 m for Foundation and 3 m for Certified","25 m for Foundation and 10 m for Certified","200 m for Foundation and 100 m for Certified","1000 m for Foundation and 500 m for Certified"],"a":2,"e":"Unlike inbred rice varieties (3 m / 3 m), hybrid rice uses male-sterile A-lines susceptible to foreign pollen and requires 200 m (Foundation) and 100 m (Certified) isolation."},{"id":188,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance for Foundation and Certified seed production of pigeonpea (arhar) varieties?","o":["3 m for Foundation and 3 m for Certified","200 m for Foundation and 100 m for Certified","50 m for Foundation and 30 m for Certified","1000 m for Foundation and 400 m for Certified"],"a":1,"e":"Pigeonpea experiences significant insect-mediated cross-pollination (often cross-pollinated), requiring 200 m for Foundation and 100 m for Certified seed."},{"id":189,"c":"6.3 Seed Technology","q":"What is the minimum isolation distance for Foundation and Certified seed production of okra (bhindi) and mustard/rapeseed?","o":["50 m for Foundation and 30 m for Certified","400 m for Foundation and 200 m for Certified","3 m for Foundation and 3 m for Certified","100 m for Foundation and 50 m for Certified"],"a":1,"e":"Insect-pollinated okra, mustard, radish, and sunflower require 400 m isolation for Foundation seed and 200 m for Certified seed (50 m/25 m for self-compatible mustard types in some norms, 400/200 standard)."},{"id":190,"c":"6.3 Seed Technology","q":"In India, the Seeds Act was passed by Parliament in 1966 and came into force across the country on:","o":["December 29, 1971","August 15, 1966","January 26, 1968","October 2, 1969"],"a":3,"e":"The Seeds Act was enacted on 29 December 1966, Seeds Rules were framed in 1968, and the Act came into force nationwide on 2 October 1969."},{"id":191,"c":"6.3 Seed Technology","q":"Under the Indian Seeds Act, 1966, which of the following statements regarding seed certification and labelling is legally correct?","o":["Neither certification nor labelling is regulated under the Act","Both certification and labelling are compulsory for all seeds","Certification is compulsory, while labelling is voluntary","Labelling of notified varieties is compulsory, while seed certification is voluntary"],"a":3,"e":"Under Section 7 of the Seeds Act 1966, truthful labelling of notified kinds/varieties is mandatory, whereas formal certification (Section 9) is voluntary."},{"id":192,"c":"6.3 Seed Technology","q":"The Seed (Control) Order, 1983, which declared seeds an essential commodity and required licensing of seed dealers, was issued under the:","o":["PPV&FR Act, 2001","Essential Commodities Act, 1955","Biological Diversity Act, 2002","Environment (Protection) Act, 1986"],"a":1,"e":"The Seed (Control) Order, 1983 was promulgated under Section 3 of the Essential Commodities Act, 1955 to regulate seed trade and dealer licensing."},{"id":193,"c":"6.3 Seed Technology","q":"In which year was the National Seeds Corporation (NSC) established by the Government of India to promote quality seed production?","o":["1958","1963","1976","1969"],"a":1,"e":"NSC was established in 1963 (headquartered in New Delhi) as the premier public-sector undertaking for foundation and certified seed production; SFCI (1969) was merged with NSC in 2014."},{"id":194,"c":"6.3 Seed Technology","q":"The Protection of Plant Varieties and Farmers' Rights (PPV&FR) Act was enacted in India in which year?","o":["2001","2005","1995","1988"],"a":0,"e":"India enacted the sui generis PPV&FR Act in 2001 (to comply with WTO TRIPS Article 27.3(b)) to protect both plant breeders' rights and traditional farmers' rights."},{"id":195,"c":"6.3 Seed Technology","q":"Under the PPV&FR Act, 2001, a new plant variety must satisfy which set of criteria (besides Novelty) to be eligible for registration?","o":["Purity, Germination, and Moisture Content","Hybrid Vigor, High Protein, and Short Stature","Distinctness, Uniformity, and Stability (DUS)","Yield, Disease Resistance, and Early Maturity"],"a":2,"e":"DUS (Distinctness, Uniformity, and Stability) testing, plus Novelty for new varieties, is mandatory for plant variety protection under the PPV&FR Act."},{"id":196,"c":"6.3 Seed Technology","q":"Under the PPV&FR Act, 2001, what is the maximum total duration of protection granted to field crops (and trees/vines respectively)?","o":["7 years for field crops; 12 years for trees and vines","10 years for field crops; 15 years for trees and vines","20 years for field crops; 25 years for trees and vines","15 years for field crops; 18 years for trees and vines"],"a":3,"e":"Under the PPV&FR Act 2001, protection lasts 15 years for field crops (initial 6 + 9 renewal), 18 years for trees and vines (initial 9 + 9), and 15 years from notification for extant varieties."},{"id":197,"c":"6.3 Seed Technology","q":"Under Section 39 of the PPV&FR Act, 2001, what unique right is guaranteed to Indian farmers regarding a registered protected variety?","o":["Right to export protected breeder seed commercially","Right to save, use, sow, resow, exchange, share, or sell farm-saved seed (unbranded)","Right to sell branded packaged seed of a protected variety without permission","Right to patent wild relatives exclusively"],"a":1,"e":"Indian farmers can save, sow, resow, exchange, share, and even sell farm-saved seed of a protected variety, provided it is not sold as branded seed."},{"id":198,"c":"6.3 Seed Technology","q":"Where is the headquarters of the Protection of Plant Varieties and Farmers' Rights Authority (PPV&FRA) located?","o":["Hyderabad","Varanasi","Pune","New Delhi"],"a":3,"e":"The PPV&FR Authority (established in November 2005) is headquartered at NASC Complex, Pusa, New Delhi."},{"id":199,"c":"6.3 Seed Technology","q":"What is the primary purpose of 'Seed Priming' (hydropriming or osmopriming with PEG/salts) before sowing?","o":["Initiate pre-germinative metabolism without radicle emergence for faster, uniform field emergence","Increase seed weight for higher market price","Completely sterilize the embryo to prevent sprouting","Induce polyploidy in germinating seedlings"],"a":0,"e":"Controlled hydration (priming) activates early germination enzymes and repair mechanisms before re-drying, giving quicker, synchronized emergence under stress."},{"id":200,"c":"6.3 Seed Technology","q":"What is the name of the centralized digital portal launched by the Ministry of Agriculture & Farmers Welfare for seed traceability, authentication, and inventory?","o":["PM-KISAN","SATHI (Seed Traceability, Authentication and Holistic Inventory)","e-NAM","AGMARKNET"],"a":1,"e":"The SATHI portal tracks seed production from breeder to certified stages with QR-coded tags to curb spurious seeds and ensure quality assurance."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 6?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

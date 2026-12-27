@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-4</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search fruit, grafting, PGR, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_4_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"4.1 Branches & Classification","q":"The branch of horticulture dealing with the scientific cultivation, harvesting, and marketing of FRUIT crops is called:","o":["Pomology","Olericulture","Floriculture","Silviculture"],"a":0,"e":"Pomology (from Latin pomum = fruit) covers fruit science; Olericulture covers vegetables; Floriculture covers ornamental flowers."},{"id":2,"c":"4.1 Branches & Classification","q":"Olericulture is the specialized branch of horticulture concerned with the production and management of:","o":["Medicinal fungi","Forest timber trees","Fruit orchards","Vegetable crops"],"a":3,"e":"Derived from Latin oleris (pot herb), olericulture encompasses all vegetable crops."},{"id":3,"c":"4.1 Branches & Classification","q":"Who is widely honored as the 'Father of Indian Horticulture'?","o":["Dr. Verghese Kurien","Dr. B. P. Pal","Dr. M. S. Swaminathan","Dr. M. H. Marigowda"],"a":3,"e":"Dr. M. H. Marigowda transformed Karnataka and Indian horticulture through nursery networks and Horticultural Producers' Co-operative Marketing Society (HOPCOMS)."},{"id":4,"c":"4.1 Branches & Classification","q":"The ICAR-Indian Institute of Horticultural Research (IIHR) is headquartered at:","o":["Lucknow (Uttar Pradesh)","Hessaraghatta, Bengaluru (Karnataka)","Pune (Maharashtra)","Varanasi (Uttar Pradesh)"],"a":1,"e":"IIHR Bengaluru is India's premier horticulture institute; CISH is at Lucknow (subtropical fruits), IIVR at Varanasi (vegetables), and IISR at Kozhikode (spices)."},{"id":5,"c":"4.1 Branches & Classification","q":"Which spice is popularly known as the 'King of Spices', and which is called the 'Queen of Spices'?","o":["Turmeric (King) and Ginger (Queen)","Saffron (King) and Cumin (Queen)","Clove (King) and Cinnamon (Queen)","Black Pepper (King) and Small Cardamom (Queen)"],"a":3,"e":"Black pepper (Piper nigrum, 'Black Gold') is the King of Spices, and small cardamom (Elettaria cardamomum) is the Queen of Spices."},{"id":6,"c":"4.1 Branches & Classification","q":"Which of the following is classified as a 'Plantation Crop' in Indian horticulture?","o":["Tea, Coffee, Rubber, Coconut, Arecanut, Cashew, Cocoa, and Oil Palm","Apple, Pear, and Peach","Tomato, Brinjal, and Okra","Wheat, Rice, and Maize"],"a":0,"e":"Plantation crops are perennial, high-value tropical commercial crops grown on large contiguous estates and processed before consumption."},{"id":7,"c":"4.1 Branches & Classification","q":"Which group of fruits belongs strictly to the 'Temperate' climatic group (requiring winter chilling hours to break bud dormancy)?","o":["Coconut, Arecanut, and Cashew","Apple, Pear, Peach, Plum, Apricot, Cherry, and Walnut","Citrus, Guava, Sapota, and Jackfruit","Mango, Banana, Papaya, and Pineapple"],"a":1,"e":"Temperate fruits are deciduous and need 500–1,500 chilling hours (<7.2°C) during winter to flower normally in spring."},{"id":8,"c":"4.1 Branches & Classification","q":"Which group of fruits belongs to the 'Tropical' climatic group (evergreen, frost-sensitive, warm humid climate)?","o":["Mango, Banana, Papaya, Pineapple, Sapota, and Jackfruit","Almond, Walnut, and Apricot","Apple, Pear, and Cherry","Pomegranate, Ber, and Date palm"],"a":0,"e":"Tropical fruits thrive in warm frost-free climates; sub-tropical fruits (citrus, grape, litchi, pomegranate, ber, aonla) tolerate mild winter chill."},{"id":9,"c":"4.1 Branches & Classification","q":"How are 'Climacteric Fruits' physiologically distinguished from 'Non-Climacteric Fruits'?","o":["Climacteric fruits never produce ethylene","Climacteric fruits exhibit a sharp surge in respiration rate and ethylene production during ripening and CAN ripen after being harvested mature-green","Non-climacteric fruits ripen rapidly after green harvest","Climacteric fruits grow only in temperate climates"],"a":1,"e":"Examples of climacteric fruits: Mango, Banana, Apple, Pear, Papaya, Guava, Sapota, Tomato, Avocado, Peach."},{"id":10,"c":"4.1 Branches & Classification","q":"Which of the following sets consists ENTIRELY of 'Non-Climacteric' fruits (which must be harvested ripe on the plant because they do not sweeten further after harvest)?","o":["Guava, Sapota, Pear, and Tomato","Peach, Plum, Avocado, and Fig","Mango, Banana, Apple, and Papaya","Citrus, Grape, Pineapple, Pomegranate, Litchi, and Strawberry"],"a":3,"e":"Non-climacteric fruits show steady declining respiration after harvest and do not respond to ethylene with autocatalytic ripening."},{"id":11,"c":"4.1 Branches & Classification","q":"Botanically, Mango, Peach, Plum, Cherry, Coconut, and Ber all belong to which fruit type?","o":["Pepo","Drupe (stone fruit)","Berry","Pome"],"a":1,"e":"A drupe has a thin exocarp, fleshy/fibrous mesocarp, and a hard stony endocarp enclosing the seed."},{"id":12,"c":"4.1 Branches & Classification","q":"What is the edible botanical part of a Mango fruit?","o":["Mesocarp","Endosperm","Aril","Thalamus"],"a":0,"e":"In mango (a fleshy drupe), the juicy yellow-orange mesocarp is eaten; in coconut (a fibrous drupe), the liquid and solid endosperm is eaten."},{"id":13,"c":"4.1 Branches & Classification","q":"Apple and Pear are classified botanically as 'Pome' (false/accessory) fruits. What is their edible part?","o":["Endocarp","Mesocarp","Fleshy Thalamus (Receptacle)","Seed coat (Aril)"],"a":2,"e":"In pomes (family Rosaceae), the swollen receptacle/thalamus surrounds the papery core (true ovary) and forms the edible flesh."},{"id":14,"c":"4.1 Branches & Classification","q":"Citrus fruits (Mandarin, Sweet Orange, Acid Lime, Grapefruit) belong to which specialized botanical fruit type, and what is their edible part?","o":["Pepo; placenta","Pome; thalamus","Drupe; mesocarp","Hesperidium; edible juicy placental hairs (endocarpic juice vesicles)"],"a":3,"e":"Hesperidium is a modified berry with a leathery oil-gland rind (flavedo + albedo) and segmented juice vesicles."},{"id":15,"c":"4.1 Branches & Classification","q":"Pomegranate (Punica granatum) belongs to which unique botanical fruit type, and what is its edible part?","o":["Sorosis; bracts","Berry; mesocarp","Drupe; endocarp","Balausta; edible juicy outer seed coat (aril / sarcotesta)"],"a":3,"e":"Balausta is an inferior, many-chambered leathery fruit with a persistent calyx crown and juicy translucent arils surrounding each seed."},{"id":16,"c":"4.1 Branches & Classification","q":"Pineapple (Ananas comosus), Jackfruit (Artocarpus heterophyllus), and Mulberry are composite (multiple) fruits belonging to which type?","o":["Sorosis","Syconus","Hesperidium","Balausta"],"a":0,"e":"Sorosis develops from an entire spike/spadix inflorescence where bracts, perianth, and peduncle fuse into a single fleshy fruit."},{"id":17,"c":"4.1 Branches & Classification","q":"Fig (Ficus carica) is a multiple fruit developing from a hollow pear-shaped hypanthodium inflorescence known botanically as:","o":["Pome","Sorosis","Syconus","Amphisarca"],"a":2,"e":"In syconus, the fleshy hollow receptacle encloses numerous tiny true fruitlets (achenes) inside."},{"id":18,"c":"4.1 Branches & Classification","q":"Watermelon, Muskmelon, Cucumber, Bottle gourd, and Pumpkin (Family Cucurbitaceae) all belong to which botanical fruit type?","o":["Pome","Capsule","Drupe","Pepo"],"a":3,"e":"A pepo is a modified berry with a tough/hard rind formed from an inferior tricarpellary ovary."},{"id":19,"c":"4.1 Branches & Classification","q":"What is the edible botanical part of Litchi (Litchi chinensis)?","o":["Mesocarp","Pericarp","Thalamus","Fleshy Aril (outgrowth of the funicle/seed stalk)"],"a":3,"e":"Litchi is a one-seeded nut whose translucent white, juicy edible flesh is a fleshy aril."},{"id":20,"c":"4.1 Branches & Classification","q":"Banana, Grape, Guava, Papaya, Tomato, and Brinjal are all classified botanically as:","o":["Pome","Nut","Drupe","Berry"],"a":3,"e":"True berries develop from a single ovary with fleshy pericarp and embedded seeds (parthenocarpic seedless in commercial banana)."},{"id":21,"c":"4.1 Branches & Classification","q":"Bael (Aegle marmelos) and Wood Apple (Feronia limonia) belong to which hard-shelled botanical fruit type?","o":["Amphisarca","Hesperidium","Syconus","Balausta"],"a":0,"e":"Amphisarca has a woody outer rind enclosing aromatic mucilaginous pulp and seeds."},{"id":22,"c":"4.1 Branches & Classification","q":"Strawberry (Fragaria × ananassa) is botanically an aggregate fruit ('Etaerio of Achenes') whose juicy red edible part is the:","o":["Cotyledon","Aril","Fleshy Thalamus (Receptacle)","Mesocarp"],"a":2,"e":"The tiny 'seeds' dotting the outside of a strawberry are actually individual true fruits (achenes) embedded on a swollen red thalamus."},{"id":23,"c":"4.1 Branches & Classification","q":"In Cashew (Anacardium occidentale), the true botanical fruit is the kidney-shaped 'Cashew Nut' (achene/drupe), while the swollen juicy 'Cashew Apple' is actually a:","o":["Modified leaf","Root tuber","True berry","Swollen fleshy peduncle (fruit stalk / receptacle)"],"a":3,"e":"The cashew apple is rich in vitamin C and used to make Feni in Goa, while the true nut hangs beneath it."},{"id":24,"c":"4.1 Branches & Classification","q":"Which fruit is the RICHEST natural source of Vitamin C (ascorbic acid) among commonly grown Indian fruits (after Barbados cherry)?","o":["Mango (~30 mg/100 g)","Aonla / Indian Gooseberry (~600 mg/100 g), followed by Guava (~250–300 mg/100 g)","Apple (~5 mg/100 g)","Banana (~10 mg/100 g)"],"a":1,"e":"Barbados cherry (~1,000–4,000 mg/100 g) tops globally, while Aonla (Emblica officinalis) is India's richest commercial fruit source of Vitamin C."},{"id":25,"c":"4.1 Branches & Classification","q":"Which fruit is the richest source of Vitamin A (beta-carotene) among major Indian commercial fruits?","o":["Mango (~4,800 IU/100 g), followed by Papaya (~2,020 IU/100 g)","Guava","Litchi","Apple"],"a":0,"e":"Ripe mango is exceptionally rich in beta-carotene; walnut and almond lead in fat/energy; cashew and almond lead in protein."},{"id":26,"c":"4.1 Branches & Classification","q":"Which famous dwarf, regular-bearing Indian Mango hybrid was developed at IARI, New Delhi from the cross Dashehari × Neelum?","o":["Ratna","Sindhu","Mallika","Amrapali"],"a":3,"e":"Amrapali (Dashehari × Neelum) is ideal for high-density planting (2.5 × 2.5 m = 1,600 trees/ha); Mallika is the reciprocal cross (Neelum × Dashehari)."},{"id":27,"c":"4.1 Branches & Classification","q":"'Sindhu', the world's first seedless (very thin papery stone) Mango hybrid, was developed at Konkan Krishi Vidyapeeth (Dapoli) from the backcross:","o":["Langra × Chausa","Neelum × Alphonso","Ratna × Alphonso","Dashehari × Neelum"],"a":2,"e":"Ratna (Neelum × Alphonso) backcrossed with Alphonso yielded Sindhu, which is spongy-tissue-free with a paper-thin 6–7 g stone."},{"id":28,"c":"4.1 Branches & Classification","q":"Which devastating internal physiological disorder of Alphonso mango (causing unripe sour corky flesh inside ripe fruit) is triggered by soil convective heat?","o":["Internal Necrosis","Bitter Pit","Spongy Tissue","Black Tip"],"a":2,"e":"Spongy tissue severely affects Alphonso export quality; sod culture/mulching, harvesting at 3/4 maturity, and resistant hybrids (Ratna, Arka Puneet) prevent it."},{"id":29,"c":"4.1 Branches & Classification","q":"'Black Tip' disorder of Mango (necrosis at the distal tip of fruits) is caused by:","o":["Viral infection","Toxic fumes (SO2, CO, ethylene) emitted by nearby brick kilns","Calcium deficiency","Cold storage below 5°C"],"a":1,"e":"Brick-kiln gases within 1–1.5 km damage developing mango tips; spraying 0.6–1% Borax or washing soda (0.5% Na2CO3) mitigates Black Tip."},{"id":30,"c":"4.1 Branches & Classification","q":"Commercial edible Bananas (like Grand Naine, Robusta, Dwarf Cavendish) are seedless because they are:","o":["Diploid sexual hybrids","Haploid clones","Vegetatively parthenocarpic Triploids (AAA genome, 2n = 3x = 33)","Tetraploid fertile mutants"],"a":2,"e":"Dessert bananas are mostly AAA (Cavendish) or AAB (Poovan, Rasthali), while cooking plantains are often ABB (Monthan)."},{"id":31,"c":"4.1 Branches & Classification","q":"Papaya enzyme 'Papain' (a proteolytic enzyme used in meat tenderizing, brewing, and pharmaceuticals) is extracted from the milky latex of:","o":["Papaya roots","Unripe green papaya fruits (70–90 days old)","Dry papaya seeds","Fully ripe orange fruits"],"a":1,"e":"CO-2, CO-5, and Pusa Majesty are high-papain-yielding papaya varieties in India."},{"id":32,"c":"4.1 Branches & Classification","q":"In Papaya, which varieties are 'Gynodioecious' (bearing only female and hermaphrodite plants, so EVERY plant bears fruit without needing separate male pollinators)?","o":["Pusa Dwarf and Pusa Nanha","CO-1 and CO-2","Pusa Delicious, Pusa Majesty, Coorg Honey Dew, Surya, and Red Lady","Pusa Giant and Washington"],"a":2,"e":"Dioecious varieties (Pusa Dwarf, Pusa Nanha, Pusa Giant) require ~10% male plants for pollination, whereas gynodioecious varieties eliminate unproductive males."},{"id":33,"c":"4.1 Branches & Classification","q":"Which is the world's and India's most widely grown commercial Grape variety (accounting for >55% of Indian grape area, used for table and raisin)?","o":["Anab-e-Shahi","Thompson Seedless (and its clones Tas-A-Ganesh, Sonaka)","Perlette","Bangalore Blue"],"a":1,"e":"Maharashtra (Nashik, Sangli, Solapur) produces >75% of India's grapes, led by Thompson Seedless."},{"id":34,"c":"4.1 Branches & Classification","q":"Which famous Guava variety is a seedling selection from Allahabad Safeda developed by Dr. G. S. Cheema at Pune in 1927?","o":["Arka Mridula","L-49 (Lucknow-49 / Sardar Guava)","Chittidar","Lalit"],"a":1,"e":"Sardar (L-49) is semi-dwarf, heavy-yielding, and highly prized across India; Lalit and Arka Kiran are pink-fleshed processing varieties."},{"id":35,"c":"4.1 Branches & Classification","q":"Which botanical family do Cabbage, Cauliflower, Broccoli, Knol-khol, Radish, and Turnip ('Cole crops' and root crucifers) belong to?","o":["Solanaceae","Cucurbitaceae","Brassicaceae (Cruciferae)","Apiaceae"],"a":2,"e":"Cabbage, cauliflower, broccoli, Brussels sprouts, kale, and knol-khol are all botanical varieties of a single species: Brassica oleracea."},{"id":36,"c":"4.1 Branches & Classification","q":"The red color of ripe Tomato and Watermelon is due to which carotenoid pigment?","o":["Lycopene","Chlorophyll","Betanin","Anthocyanin"],"a":0,"e":"Optimum temperature for lycopene synthesis in tomato is 21–24°C; above 30°C lycopene formation stops, leaving fruits yellowish."},{"id":37,"c":"4.1 Branches & Classification","q":"Pungency in Chilli (Capsicum annuum) is caused by Capsaicin, while the bright red color of ripe chilli is due to:","o":["Capsanthin","Lycopene","Curcumin","Piperine"],"a":0,"e":"Capsaicin is concentrated in the placenta/septa of chilli pods; capsanthin gives the deep red color valued in paprika and oleoresin."},{"id":38,"c":"4.1 Branches & Classification","q":"The characteristic pungency and tear-inducing (lachrymatory) effect of Onion (Allium cepa) is due to:","o":["Sinigrin (Cabbage/Mustard)","Allyl propyl disulphide (and syn-propanethial-S-oxide)","Allicin (diallyl disulphide — Garlic)","Solanine (Potato)"],"a":1,"e":"Allyl propyl disulphide gives onion its pungency, whereas diallyl disulphide (allicin) gives garlic its distinct aroma."},{"id":39,"c":"4.1 Branches & Classification","q":"Bitterness in cucumber, bottle gourd, and other cucurbits (especially under heat/moisture stress) is caused by triterpenoid compounds called:","o":["Oxalates","Capsaicin","Cucurbitacins","Tannins"],"a":2,"e":"High temperature and water stress elevate cucurbitacin levels in cucurbit fruits."},{"id":40,"c":"4.1 Branches & Classification","q":"The green color that develops on Potato tubers exposed to sunlight (making them toxic if eaten in quantity) is due to accumulation of which glycoalkaloid?","o":["Lycopene","Solanine","Betanin","Carotene"],"a":1,"e":"Proper earthing-up of potato ridges keeps tubers covered in soil and prevents solanine greening (>20 mg/100 g is unsafe)."},{"id":41,"c":"4.1 Branches & Classification","q":"Yellow color of Turmeric (Curcuma longa) rhizomes is due to:","o":["Crocin","Curcumin","Capsanthin","Bixin"],"a":1,"e":"Curcumin (2–6% in dried rhizomes) is turmeric's yellow pigment and active medicinal compound; crocin gives saffron its golden color."},{"id":42,"c":"4.1 Branches & Classification","q":"Which part of the Clove (Syzygium aromaticum) plant is harvested and dried as the commercial spice?","o":["Inner stem bark (Cinnamon)","Dried berry (Black pepper)","Unopened dried flower buds","Dried stigmas (Saffron)"],"a":2,"e":"Clove = unopened flower bud; Saffron = dried crimson stigmas of Crocus sativus; Cinnamon = inner bark; Nutmeg = seed kernel & Mace = scarlet aril around nutmeg."},{"id":43,"c":"4.1 Branches & Classification","q":"In Carrot (Daucus carota), the common physiological disorder 'Forking' (split, branched roots) is primarily caused by:","o":["High sunlight","Low humidity","Excess boron","Hard compacted subsoil or application of undecomposed fresh Farm Yard Manure (FYM)"],"a":3,"e":"Deep loose sandy-loam soil and well-rotted FYM prevent carrot forking and cracking."},{"id":44,"c":"4.1 Branches & Classification","q":"'Bolting' (premature emergence of a flowering seed stalk) in Onion, Cabbage, and Beetroot is triggered primarily by:","o":["High summer heat alone","Short days","Exposure of young plants to prolonged low temperatures (vernalization) followed by long days","Excess potash"],"a":2,"e":"Bolted onions have hard fibrous cores and poor storage life."},{"id":45,"c":"4.1 Branches & Classification","q":"'Buttoning' in Cauliflower (formation of tiny, exposed, button-sized curds) is caused mainly by:","o":["Too much spacing","Excess boron spray","Planting over-aged seedlings, nitrogen deficiency, or transplanting early varieties late into cold weather","High shade"],"a":2,"e":"In cauliflower, 'Blanching' (tying outer leaves over the developing curd) protects curds from yellowing in direct sunlight."},{"id":46,"c":"4.1 Branches & Classification","q":"What is the predominant sex form of most Cucurbitaceous vegetables (cucumber, bottle gourd, ridge gourd, pumpkin, watermelon)?","o":["Monoecious (separate male and female flowers on the same plant)","Dioecious (male and female on separate plants — Pointed gourd/Parwal & Ivy gourd/Kundru)","Strictly hermaphrodite","Asexual only"],"a":0,"e":"Pointed gourd (Trichosanthes dioica) and ivy gourd (Coccinia grandis) are notable exceptions that are dioecious and propagated vegetatively."},{"id":47,"c":"4.1 Branches & Classification","q":"Which flower crop is India's leading loose-flower crop by area and production (followed by Jasmine and Rose)?","o":["Carnation","Orchid","Tulip","Marigold (Tagetes erecta & T. patula)"],"a":3,"e":"Marigold dominates Indian loose-flower cultivation due to year-round adaptability, festive demand, and low input costs."},{"id":48,"c":"4.1 Branches & Classification","q":"Which flower crop is the top commercial 'Cut Flower' grown under protected polyhouses in India for both domestic and export markets?","o":["Hibiscus","Marigold","Crossandra","Rose (Hybrid Tea roses — followed by Gerbera, Carnation, Gladiolus, and Chrysanthemum)"],"a":3,"e":"Bengaluru, Pune, and Hosur are India's premier protected cut-rose export hubs."},{"id":49,"c":"4.1 Branches & Classification","q":"Which Indian horticultural crop is known as 'Kalpavriksha' (Tree of Heaven) because every part of the palm is economically useful?","o":["Banana","Coconut (Cocos nucifera)","Aonla","Mango"],"a":1,"e":"ICAR-Central Plantation Crops Research Institute (CPCRI) at Kasaragod, Kerala leads research on coconut, arecanut, and cocoa."},{"id":50,"c":"4.1 Branches & Classification","q":"What is the botanical family of Tea (Camellia sinensis) and Coffee (Coffea arabica / C. canephora)?","o":["Tea: Theaceae; Coffee: Rubiaceae","Both belong to Rutaceae","Tea: Rubiaceae; Coffee: Theaceae","Both belong to Fabaceae"],"a":0,"e":"Assam leads India in Tea production; Karnataka (Kodagu, Chikmagalur, Hassan) leads India in Coffee production (~70%)."},{"id":51,"c":"4.1 Branches & Classification","q":"Natural Rubber (Hevea brasiliensis, Family Euphorbiaceae) is grown predominantly (>75% of Indian output) in which state?","o":["Haryana","Punjab","Kerala (with Rubber Research Institute of India at Kottayam)","Gujarat"],"a":2,"e":"Rubber requires warm humid equatorial conditions (2,000–3,000 mm rainfall) and well-drained acidic laterite soils."},{"id":52,"c":"4.1 Branches & Classification","q":"Which Indian state is the largest producer of Fruits overall, and which state leads in total Vegetable production (recent Indian horticulture statistics)?","o":["Punjab (Fruits) and Rajasthan (Vegetables)","Haryana (Fruits) and Kerala (Vegetables)","Goa (Fruits) and Sikkim (Vegetables)","Andhra Pradesh (Fruits) and Uttar Pradesh / West Bengal (Vegetables)"],"a":3,"e":"India is the world's 2nd largest producer of both fruits and vegetables (after China) and ranks 1st globally in mango, banana, papaya, pomegranate, okra, and ginger."},{"id":53,"c":"4.1 Branches & Classification","q":"In India, the term 'Golden Revolution' (1991–2003, associated with Nirpakh Tutej) refers to rapid growth in:","o":["Milk (White)","Jute production (Golden Fiber)","Oilseeds (Yellow)","Horticulture (fruits, vegetables, flowers) and Honey production"],"a":3,"e":"Golden Revolution transformed Indian horticulture output, which now surpasses total foodgrain production by tonnage (>350 million tonnes)."},{"id":54,"c":"4.1 Branches & Classification","q":"Which vegetable is known as the 'King of Vegetables' in India (also called Eggplant / Aubergine)?","o":["Brinjal (Solanum melongena)","Tomato","Okra","Potato (King of food/poor man's friend)"],"a":0,"e":"Brinjal is native to India (Indo-Burma center of origin) and exhibits immense diversity in fruit shape and color."},{"id":55,"c":"4.1 Branches & Classification","q":"The edible part of Cauliflower and Broccoli is an immature hypertrophied inflorescence called:","o":["Corm","Bulb","Stem tuber","Curd (Cauliflower) / Head (Broccoli)"],"a":3,"e":"In Cabbage, the edible part is a compact terminal vegetative bud ('Head'); in Knol-khol, it is an enlarged fleshy above-ground stem ('Knob')."},{"id":56,"c":"4.1 Branches & Classification","q":"Which fruit is a 'Short-Day' crop for flowering and belongs to the family Bromeliaceae (CAM photosynthesis)?","o":["Pineapple (Ananas comosus)","Mango","Grape","Apple"],"a":0,"e":"Pineapple uses Crassulacean Acid Metabolism (CAM), opening stomata at night to conserve water, making it remarkably drought-hardy."},{"id":57,"c":"4.1 Branches & Classification","q":"The National Research Centre for Banana (NRCB) is at Tiruchirappalli (Tamil Nadu), and the National Research Centre for Grapes (NRCG) is at:","o":["Nagpur, Maharashtra","Solapur, Maharashtra","Pune, Maharashtra","Muzaffarpur, Bihar"],"a":2,"e":"Key horticulture NRCs: Grapes (Pune), Pomegranate (Solapur), Litchi (Muzaffarpur, Bihar), Citrus (CCRI Nagpur), Banana (Trichy)."},{"id":58,"c":"4.1 Branches & Classification","q":"Which citrus species is the commercial 'Nagpur Santra' and 'Coorg Mandarin'?","o":["Citrus sinensis (Sweet orange / Mosambi)","Citrus reticulata","Citrus aurantifolia (Acid lime / Kagzi lime)","Citrus limon (Lemon)"],"a":1,"e":"Citrus reticulata (loose-skinned mandarin) dominates Indian citrus production, followed by sweet orange (C. sinensis) and acid lime (C. aurantifolia)."},{"id":59,"c":"4.1 Branches & Classification","q":"In Date Palm (Phoenix dactylifera), the fruit maturity stages are named in Arabic; which stage is crisp, sweet, full-colored, and widely consumed fresh in India (Kutch/Rajasthan) before monsoon rains?","o":["Pind (Tamar — dry cured)","Gandora (Kimri — green hard)","Doka (Khalal) stage","Dang (Rutab — soft)"],"a":2,"e":"Because monsoon rain spoils date fruits during ripening in India, harvesting at the Doka (Khalal) stage avoids rain damage and yields good chhuhara (dry dates)."},{"id":60,"c":"4.1 Branches & Classification","q":"Which nutrient-rich fruit is popularly called the 'Poor Man's Apple' in India due to its hardiness in arid/semi-arid soils and high vitamin C?","o":["Litchi","Ber (Ziziphus mauritiana) — and sometimes Guava ('Apple of the Tropics')","Strawberry","Apple"],"a":1,"e":"Ber thrives in harsh arid/saline soils with deep taproots; Guava is famously called 'Apple of the Tropics'."},{"id":61,"c":"4.2 Plant Propagation & Orchard Management","q":"What is the primary advantage of Vegetative (Asexual) propagation over Sexual (seed) propagation in perennial fruit orchards?","o":["Always produces deeper taproots than seedlings","Generates wide genetic variation in every seedling","Produces genetically uniform 'true-to-type' plants identical to the mother tree with a much shorter juvenile (pre-bearing) period","Eliminates all viral diseases automatically"],"a":2,"e":"Fruit trees are highly heterozygous, so seedlings rarely match the elite mother tree and take 8–10 years to fruit; grafted/layered trees fruit in 3–5 years."},{"id":62,"c":"4.2 Plant Propagation & Orchard Management","q":"Which fruit crops are commercially propagated almost exclusively by SEED because they are largely homozygous or lack practical vegetative methods?","o":["Mango and Apple","Papaya, Phalsa, Mangosteen, and Coconut","Banana and Pineapple","Grape and Litchi"],"a":1,"e":"Papaya and coconut are propagated by seed (though tissue culture exists for papaya); mango, apple, grape, litchi, and banana are propagated vegetatively."},{"id":63,"c":"4.2 Plant Propagation & Orchard Management","q":"Polyembryony (production of multiple embryos in a single seed — one zygotic and several true-to-type nucellar clonal seedlings) is naturally common in:","o":["Tomato and Chilli","Papaya and Guava","Citrus (most species), Jamun, and certain South Indian Mango varieties (Olour, Bappakai, Vellaikolamban)","Apple and Pear"],"a":2,"e":"Nucellar seedlings from polyembryonic citrus seeds are genetically identical to the mother tree and are naturally free of most viruses."},{"id":64,"c":"4.2 Plant Propagation & Orchard Management","q":"Which is the MOST widely used commercial vegetative propagation method for Mango in northern India?","o":["Veneer grafting (and Softwood/Epicotyl stone grafting in western/Konkan India)","Hardwood cutting","Runners","Air layering"],"a":0,"e":"Veneer grafting is detached-scion grafting with high success (>85%), replacing cumbersome traditional inarching (approach grafting)."},{"id":65,"c":"4.2 Plant Propagation & Orchard Management","q":"Air Layering (locally called 'Gootee' or Marcottage — girdling a shoot, wrapping moist sphagnum moss/cocopeat in polythene) is the standard commercial propagation method for:","o":["Litchi (and widely used in Guava, Kagzi Lime, and Pomegranate)","Potato","Apple","Banana"],"a":0,"e":"Air layering is the primary commercial propagation method for Litchi in Bihar and West Bengal."},{"id":66,"c":"4.2 Plant Propagation & Orchard Management","q":"Stooling (Mound Layering — heading back a mother stool bed and mounding soil around emerging shoots to induce rooting) is the standard method for multiplying:","o":["Mango","Coconut","Pineapple","Guava and clonal Apple rootstocks (e.g., M9, M26, MM106)"],"a":3,"e":"Stooling yields 15–25 uniform rooted clonal shoots per mother stool every year."},{"id":67,"c":"4.2 Plant Propagation & Orchard Management","q":"Hardwood stem cuttings (dormant mature shoots 15–25 cm long with 3–4 nodes) are the primary commercial propagation method for:","o":["Papaya","Mango and Litchi","Coconut and Arecanut","Grape, Pomegranate, Fig, and Mulberry"],"a":3,"e":"Treating basal ends of hardwood cuttings with IBA (1,000–3,000 ppm) dramatically boosts adventitious rooting."},{"id":68,"c":"4.2 Plant Propagation & Orchard Management","q":"Which budding method is the commercial standard for Rose, Citrus, Peach, and Apple?","o":["Patch budding","Ring budding","Forkert budding","T-budding (Shield budding)"],"a":3,"e":"T-budding works best on thin-barked plants when the bark slips easily during active sap flow."},{"id":69,"c":"4.2 Plant Propagation & Orchard Management","q":"Patch Budding (removing a rectangular bark patch from stock and replacing it with an identical bud patch) is the commercial propagation standard for thick-barked trees like:","o":["Aonla, Bael, Walnut, and Guava","Strawberry","Rose","Grape"],"a":0,"e":"Thick bark of aonla, walnut, and bael tears during T-budding, making rectangular patch budding far more successful."},{"id":70,"c":"4.2 Plant Propagation & Orchard Management","q":"In Ber (Ziziphus mauritiana), which propagation method is commercially recommended (either in nursery or in-situ on wild Z. rotundifolia rootstock)?","o":["Ring budding or T-budding","Air layering","Hardwood cutting","Runners"],"a":0,"e":"In-situ budding on wild Z. rotundifolia (Jharber) seedlings establishes a deep drought-hardy taproot system in arid regions."},{"id":71,"c":"4.2 Plant Propagation & Orchard Management","q":"In Banana propagation, which type of sucker is preferred for planting over 'Water suckers'?","o":["Dry leaf petioles","Floral bracts","Water suckers (broad leaves, weak thin stem)","Sword suckers (narrow sword-like leaves, broad conical rhizome — vigorous and early bearing)"],"a":3,"e":"Today, tissue-cultured (micropropagated) banana plantlets are increasingly preferred over sword suckers for uniform flowering and Panama wilt/BBTV-free planting material."},{"id":72,"c":"4.2 Plant Propagation & Orchard Management","q":"Pineapple is commercially propagated using which vegetative planting materials (ordered fastest to slowest to fruit)?","o":["Seeds only","T-budding","Tubers","Suckers (15–18 months) > Slips (18–20 months) > Crowns (22–24 months)"],"a":3,"e":"Slips (borne on the peduncle just below the fruit) and suckers (from leaf axils) are preferred commercially over fruit crowns."},{"id":73,"c":"4.2 Plant Propagation & Orchard Management","q":"Strawberry (Fragaria × ananassa) is commercially propagated by:","o":["Runners (above-ground horizontal stolons rooting at nodes)","Corms","Hardwood cuttings","Veneer grafting"],"a":0,"e":"Each strawberry mother plant produces numerous daughter plantlets along runners."},{"id":74,"c":"4.2 Plant Propagation & Orchard Management","q":"Gladiolus and Elephant Foot Yam (Amorphophallus) are commercially propagated by:","o":["Bulbs","Corms (and cormels)","Runners","Rhizomes"],"a":1,"e":"Corms are solid swollen vertical stem bases (Gladiolus, Saffron, Colocasia); Bulbs have fleshy scale leaves (Onion, Garlic, Tulip); Rhizomes are horizontal underground stems (Ginger, Turmeric)."},{"id":75,"c":"4.2 Plant Propagation & Orchard Management","q":"In Grafting, the lower rooted portion that provides the root system is called the 'Rootstock', while the upper shoot/bud providing the desired fruit cultivar is called the:","o":["Callus","Cambium","Scion","Stolon"],"a":2,"e":"Successful graft union strictly requires direct contact and alignment of the vascular CAMBIUM layers of stock and scion."},{"id":76,"c":"4.2 Plant Propagation & Orchard Management","q":"Which dwarfing clonal rootstock of Apple (East Malling series) is world-famous for enabling Ultra-High-Density Planting (UHDP) in apple orchards?","o":["M-9 (and M-27 ultra-dwarf; MM-106 semi-dwarf)","Dogridge","Rangpur lime","Rough lemon"],"a":0,"e":"M-9 dwarfs apple trees to 2–2.5 m height, inducing early fruiting (year 2–3) and high fruit quality."},{"id":77,"c":"4.2 Plant Propagation & Orchard Management","q":"Which salt- and drought-tolerant Grape rootstock is most widely used in Maharashtra to overcome soil salinity and nematodes?","o":["Kurukkan","Trifoliate orange","M-9","Dogridge (Vitis champinii)"],"a":3,"e":"Dogridge imparts vigor, salinity tolerance, and nematode resistance to Thompson Seedless scions."},{"id":78,"c":"4.2 Plant Propagation & Orchard Management","q":"Which Citrus rootstock is widely recommended in India for Sweet Orange and Mandarin due to its tolerance to Citrus Tristeza Virus (CTV), Phytophthora root rot, and salinity?","o":["Rough lemon (susceptible to Phytophthora)","Sweet lime","Rangpur Lime (Citrus limonia)","Citron"],"a":2,"e":"Rangpur lime is India's top commercial rootstock for mandarins and sweet oranges."},{"id":79,"c":"4.2 Plant Propagation & Orchard Management","q":"Rejuvenating an old, unproductive, or inferior seedling fruit tree (like mango or apple) by heading back main scaffold limbs and grafting superior scion varieties onto new shoots is called:","o":["Top working","Ringing","Stooling","Bridge grafting"],"a":0,"e":"Top working converts inferior trees into elite commercial varieties within 3–4 years; bridge grafting repairs rodent/mechanical bark girdling on trunks."},{"id":80,"c":"4.2 Plant Propagation & Orchard Management","q":"Which Orchard Planting Layout is the SIMPLEST and most widely used, allowing easy two-way cross-cultivation and irrigation?","o":["Hexagonal system","Square system (row-to-row = plant-to-plant distance)","Contour system","Quincunx system"],"a":1,"e":"In a 1-hectare (10,000 m²) square orchard at 10 m × 10 m spacing, exactly 100 trees are accommodated."},{"id":81,"c":"4.2 Plant Propagation & Orchard Management","q":"Which Orchard Planting System accommodates approximately 15% MORE trees per hectare than the Square system while maintaining equal distance between every adjacent tree?","o":["Rectangular system","Contour system","Hexagonal (Equilateral Triangle) system","Triangular system"],"a":2,"e":"In the hexagonal system, six trees form a regular hexagon with a seventh tree at the center, ideal for high-value fertile land."},{"id":82,"c":"4.2 Plant Propagation & Orchard Management","q":"The 'Quincunx' (Diagonal) orchard planting system adds a fifth short-duration 'Filler' tree (such as Papaya, Phalsa, or Banana) in the center of each square, accommodating:","o":["Exactly half the plants","Only 10% more plants","15% fewer plants than Square","Nearly double (approx. 80–100% more) the number of plants compared to the Square system"],"a":3,"e":"Filler trees generate early income while slow-growing main trees (like mango) mature, and are removed once canopies begin crowding."},{"id":83,"c":"4.2 Plant Propagation & Orchard Management","q":"Which planting system is MANDATORY for establishing fruit orchards on steep hilly terrain to prevent soil erosion?","o":["Square system","Contour system (planting along contour lines of equal elevation)","Quincunx system","Hexagonal system"],"a":1,"e":"Contour planting slows runoff down slopes and pairs with contour trenches or bench terraces."},{"id":84,"c":"4.2 Plant Propagation & Orchard Management","q":"How many trees of Amrapali Mango (planted at High-Density spacing of 2.5 m × 2.5 m) fit in 1 hectare (10,000 m²)?","o":["100 trees/ha","400 trees/ha","1,600 trees/ha","6,400 trees/ha"],"a":2,"e":"Trees/ha = 10,000 / (2.5 × 2.5) = 10,000 / 6.25 = 1,600 trees (compared to 100 trees/ha at conventional 10 × 10 m spacing)."},{"id":85,"c":"4.2 Plant Propagation & Orchard Management","q":"What is the key conceptual difference between 'Training' and 'Pruning' in orchard management?","o":["Pruning is done only once at planting","Training shapes the tree's structural framework/architecture in early years, whereas Pruning removes selected shoots/branches annually to balance vegetative growth and fruiting","Both are identical terms for harvesting","Training is done only on roots"],"a":1,"e":"Good training builds strong wide-angle crotches that carry heavy fruit loads without limb breakage."},{"id":86,"c":"4.2 Plant Propagation & Orchard Management","q":"Which tree training system combines the strengths of both Central Leader and Open Center systems (heading back the central leader after 4–5 well-spaced scaffold branches form) and is BEST for Apple, Pear, and Mango?","o":["Central Leader System","Bower System","Open Center (Vase) System","Modified Leader System"],"a":3,"e":"Modified leader provides strong crotches, good sunlight penetration into the center, and manageable tree height for spraying and harvesting."},{"id":87,"c":"4.2 Plant Propagation & Orchard Management","q":"Which training system is commercially the MOST productive and widely adopted for vigorous seedless Grapes (Thompson Seedless) in India?","o":["Head system only","Central Leader system","Open Center vase","Bower (Pandal / Overhead Pergola) system (and Y-trellis / Telephone system)"],"a":3,"e":"Overhead bower protects grape bunches from sunburn while maximizing leaf area and yield per hectare."},{"id":88,"c":"4.2 Plant Propagation & Orchard Management","q":"In Pruning terminology, cutting off ONLY the terminal portion of a shoot (stimulating lateral branching below the cut) is called:","o":["Ringing","Thinning out","Heading back","Notching"],"a":2,"e":"Heading back removes apical dominance to encourage bushy lateral shoots; Thinning out removes an entire branch from its point of origin to open up the canopy."},{"id":89,"c":"4.2 Plant Propagation & Orchard Management","q":"In Guava, Pomegranate, and Citrus across Maharashtra and central India, regulating flowering into a single high-quality crop by withholding irrigation/root exposure is called 'Bahar Treatment'. Which bahar produces the BEST quality, pest-free fruits?","o":["Hasta Bahar (flowering Oct–Nov)","Summer Bahar","Ambe Bahar (flowering Feb–March, harvest in monsoon)","Mrig Bahar (flowering June–July, harvest Nov–Jan)"],"a":3,"e":"Mrig bahar avoids monsoon fruit-fly infestation and yields sweet, firm winter fruits (especially in guava and pomegranate)."},{"id":90,"c":"4.2 Plant Propagation & Orchard Management","q":"Removing a narrow ring of bark (phloem only, without injuring xylem) around a branch to accumulate carbohydrates above the ring and induce flowering/larger berries in Grape or Litchi is called:","o":["Girdling (Ringing)","Smudging","Notching","Pinching"],"a":0,"e":"Girdling blocks downward phloem transport of photosynthates, raising the C:N ratio above the cut to promote flowering and berry size."},{"id":91,"c":"4.2 Plant Propagation & Orchard Management","q":"Which synthetic Auxin is universally recognized as the BEST rooting hormone for initiating adventitious roots in stem cuttings and air layers?","o":["Ethylene","GA3 (Gibberellic Acid)","IBA (Indole-3-Butyric Acid)","ABA (Abscisic Acid)"],"a":2,"e":"IBA is stable, non-toxic across a wide concentration range, and induces strong fibrous roots more reliably than IAA or NAA."},{"id":92,"c":"4.2 Plant Propagation & Orchard Management","q":"Which Plant Growth Regulator is sprayed commercially on Thompson Seedless Grapes at flowering and berry-set stages to thin clusters and dramatically ELONGATE berries?","o":["Maleic Hydrazide","Gibberellic Acid (GA3)","Paclobutrazol","Abscisic Acid (ABA)"],"a":1,"e":"GA3 dipping/spraying doubles berry size and elongates rachis length in seedless grapes, making them export-grade."},{"id":93,"c":"4.2 Plant Propagation & Orchard Management","q":"Soil drenching of which triazole anti-gibberellin growth retardant (commercial name 'Cultar') is widely used in Alphonso and Dashehari Mango to induce regular, early, and profuse flowering?","o":["Kinetin","Paclobutrazol (PP333)","GA3","IBA"],"a":1,"e":"Paclobutrazol inhibits gibberellin biosynthesis, checking excess vegetative flushes and promoting reproductive bud differentiation in alternate-bearing mango."},{"id":94,"c":"4.2 Plant Propagation & Orchard Management","q":"Pre-harvest fruit drop in Mango, Apple, and Citrus is effectively controlled by spraying low concentrations (10–20 ppm) of:","o":["ABA","Ethephon","NAA (Naphthalene Acetic Acid) or 2,4-D","Maleic Hydrazide"],"a":2,"e":"Auxins delay formation of the abscission layer at the fruit pedicel; 2,4-D at 10–20 ppm prevents citrus fruit drop (and also induces seedless parthenocarpy in tomato)."},{"id":95,"c":"4.2 Plant Propagation & Orchard Management","q":"Which gaseous Plant Growth Regulator (applied commercially as Ethephon / Ethrel) is used for uniform fruit ripening, citrus degreening, inducing flowering in Pineapple, and stimulating latex flow in Rubber?","o":["Auxin","Gibberellin","Cytokinin","Ethylene"],"a":3,"e":"Ethylene is the only gaseous plant hormone; Ethephon (2-chloroethylphosphonic acid) releases ethylene inside plant tissues."},{"id":96,"c":"4.2 Plant Propagation & Orchard Management","q":"Spraying Ethephon (Ethrel) at the 2–4 true-leaf stage in Cucurbits (cucumber, bottle gourd, pumpkin) increases yield by:","o":["Killing all pollen","Preventing vine growth completely","Increasing male flowers only","Increasing the ratio of FEMALE (pistillate) flowers"],"a":3,"e":"Ethylene and auxins promote femaleness in monoecious cucurbits, whereas Gibberellins (GA3) and Silver Nitrate (AgNO3) promote maleness."},{"id":97,"c":"4.2 Plant Propagation & Orchard Management","q":"Pre-harvest foliar spraying of Maleic Hydrazide (MH — 2,000–2,500 ppm) 15 days before harvest in Onion and Potato is practiced specifically to:","o":["Prevent sprouting of bulbs and tubers during storage","Increase bulb weight by 100%","Accelerate ripening","Induce flowering"],"a":0,"e":"MH inhibits cell division in dormant meristems, keeping stored onions and potatoes sprout-free for months."},{"id":98,"c":"4.2 Plant Propagation & Orchard Management","q":"Cytokinins (e.g., Kinetin, BAP, Zeatin) are known for the 'Richmond-Lang Effect', which refers to:","o":["Inducing leaf fall","Breaking rock phosphate","Closing stomata during drought","Delaying leaf senescence and chlorophyll degradation (keeping harvested leafy vegetables and cut flowers green and fresh)"],"a":3,"e":"Cytokinins also drive shoot multiplication in plant tissue culture (high Cytokinin:Auxin ratio → shoots; high Auxin:Cytokinin ratio → roots)."},{"id":99,"c":"4.2 Plant Propagation & Orchard Management","q":"Abscisic Acid (ABA) is popularly termed the 'Stress Hormone' of plants because during drought it rapidly:","o":["Opens all stomata wide","Accelerates cell elongation","Triggers rapid sprouting","Triggers stomatal closure to conserve water and induces seed/bud dormancy"],"a":3,"e":"ABA also antagonizes Gibberellin during seed germination, maintaining dormancy until favorable moisture returns."},{"id":100,"c":"4.2 Plant Propagation & Orchard Management","q":"In Plant Tissue Culture (Micropropagation), which technique is specifically used to produce 100% VIRUS-FREE planting material from virus-infected mother plants (e.g., Potato, Banana, Citrus)?","o":["Apical Meristem Tip Culture (0.1–0.5 mm dome)","Mature leaf callus culture","Root-hair culture","Pollen dusting"],"a":0,"e":"Actively dividing shoot apical meristems lack vascular connections and divide faster than viral particles can move, allowing regeneration of virus-free clones."},{"id":101,"c":"4.2 Plant Propagation & Orchard Management","q":"Who is known as the 'Father of Plant Tissue Culture' for proposing the concept of cellular 'Totipotency' in 1902?","o":["F. C. Steward","Skoog and Miller","Gregor Mendel","Gottlieb Haberlandt"],"a":3,"e":"Haberlandt conceptualized totipotency (ability of a single plant cell to regenerate a whole plant); Skoog and Miller later showed auxin-cytokinin hormonal control of morphogenesis."},{"id":102,"c":"4.2 Plant Propagation & Orchard Management","q":"Which standard basal nutrient medium (formulated in 1962) is the most universally used medium in horticultural plant tissue culture?","o":["Knop's soil mix","MS Medium (Murashige and Skoog medium)","Bordeaux medium","Olsen medium"],"a":1,"e":"MS medium contains high nitrate, potassium, and ammonium salts ideal for rapid callus and shoot proliferation."},{"id":103,"c":"4.2 Plant Propagation & Orchard Management","q":"In Micropropagation, the gradual transfer of delicate in-vitro plantlets from high-humidity culture jars to shaded mist-house/polyhouse conditions before field planting is called:","o":["Scarification","Stratification","Hardening (Acclimatization)","Vernalization"],"a":2,"e":"Hardening allows plantlets to develop functional cuticles, working stomata, and autotrophic photosynthesis."},{"id":104,"c":"4.2 Plant Propagation & Orchard Management","q":"Breaking physiological seed dormancy in temperate fruit seeds (Apple, Peach, Plum, Cherry) by exposing moist seeds to low temperatures (0–5°C) for several weeks is called:","o":["Blanching","Stratification (chilling treatment)","Scarification","Girdling"],"a":1,"e":"Stratification overcomes embryo dormancy via cold-induced ABA breakdown and GA buildup; Scarification mechanically or chemically abrades hard impermeable seed coats (e.g., Ber, Guava)."},{"id":105,"c":"4.2 Plant Propagation & Orchard Management","q":"What is 'Alternate (Biennial) Bearing' in North Indian Mango varieties like Dashehari, Langra, and Chausa?","o":["Producing a heavy crop in one year ('On-year') followed by little or no crop in the next year ('Off-year')","Bearing two crops every single month","Bearing seedless fruits every year","Flowering only on roots"],"a":0,"e":"South Indian varieties (Neelum, Totapuri, Bangalora) and hybrids (Amrapali, Mallika, Ratna) are regular bearers."},{"id":106,"c":"4.2 Plant Propagation & Orchard Management","q":"In Apple orchards, why must at least 10–33% 'Pollinizer' varieties (such as Golden Delicious, Red Gold, or Crab apple) be planted alongside commercial Red Delicious?","o":["Most commercial apple cultivars are self-incompatible (self-unfruitful) and require cross-pollination by honeybees for fruit set","Red Delicious has no roots","Pollinizers provide shade only","Apple trees have no flowers"],"a":0,"e":"Placing 2–3 honeybee hives per hectare during bloom alongside compatible pollinizers ensures high fruit set and well-shaped apples."},{"id":107,"c":"4.2 Plant Propagation & Orchard Management","q":"What is 'Meadow Orcharding' (Ultra-High-Density Planting at 2 m × 1 m = 5,000 trees/ha with severe annual pruning/topping) successfully popularized in India by CISH, Lucknow for which fruit crop?","o":["Jackfruit","Guava","Walnut","Coconut"],"a":1,"e":"Meadow orcharding in guava starts yielding from the very first/second year and reaches 40–50 tonnes/ha with compact bush canopies."},{"id":108,"c":"4.2 Plant Propagation & Orchard Management","q":"In Guava cultivation, bending drooping branches downward and tying them to pegs ('Branch Bending') is practiced in West Bengal and Bihar to:","o":["Prevent water uptake","Kill the tree","Break apical dominance and force dormant lateral buds to produce profuse flowering shoots for off-season (winter) fruiting","Increase trunk height"],"a":2,"e":"Bending slows downward auxin flow and accumulates carbohydrates along the arched branch, triggering heavy flowering."},{"id":109,"c":"4.2 Plant Propagation & Orchard Management","q":"In Banana cultivation, removing excess side suckers periodically while retaining only the mother plant and one selected follower sucker is called:","o":["Desuckering","Propping","Mattocking","Denavelling"],"a":0,"e":"Key banana cultural operations: Desuckering (removing unwanted suckers), Propping (supporting heavy fruiting stems with bamboo poles), Denavelling (removing male bud after fruit set), and Mattocking (cutting pseudostem gradually after harvest)."},{"id":110,"c":"4.2 Plant Propagation & Orchard Management","q":"In Banana, removing the persistent terminal male flower bud ('navel') once the last hand of fruits has set is called 'Denavelling' and is done to:","o":["Divert photosynthates into finger filling (increasing bunch weight by 5–10%) and reduce cigar-end rot/thrips","Induce seed formation","Stop fruit ripening","Dry out the leaves"],"a":0,"e":"Denavelling redirects energy wasted on sterile male flowers directly into marketable banana fingers."},{"id":111,"c":"4.2 Plant Propagation & Orchard Management","q":"In Rose cut-flower production under polyhouses, 'Bending' weak non-flowering blind shoots downward into the canopy is done to:","o":["Remove all leaves from the bush","Dry the soil","Induce root rot","Retain photosynthetic leaf area ('lung shoots') that feeds long-stemmed marketable export flowers"],"a":3,"e":"Bent shoots act as carbohydrate factories supporting thick, long-stemmed Grade-A rose stalks."},{"id":112,"c":"4.2 Plant Propagation & Orchard Management","q":"'Pinching' (removing the soft terminal growing tip) in Carnation, Chrysanthemum, and Marigold is performed primarily to:","o":["Kill flower buds permanently","Break apical dominance, promote lateral branching, and produce more flowers per plant","Prevent watering","Make the plant grow into a single tall pole"],"a":1,"e":"Conversely, 'Disbudding' (removing side flower buds to keep only one central terminal bud) is practiced in standard Chrysanthemum, Carnation, and Rose to obtain a single giant exhibition bloom."},{"id":113,"c":"4.2 Plant Propagation & Orchard Management","q":"In Tomato (indeterminate greenhouse cultivars), 'Staking' and 'De-suckering' (removing axillary side shoots) are practiced to:","o":["Reduce fruit size","Keep vines upright off wet soil, improve aeration/sunlight, reduce fruit rot, and yield larger uniform fruits","Stop flowering","Encourage ground-level fungal rot"],"a":1,"e":"Determinate bush tomatoes require little pruning, whereas indeterminate polyhouse tomatoes are trained to a single vertical stem."},{"id":114,"c":"4.2 Plant Propagation & Orchard Management","q":"Which protected cultivation structure uses a galvanized steel frame covered with UV-stabilized 200-micron LDPE film and natural side/top vents, making it the most economical polyhouse for Indian farmers?","o":["Open shade-net without roof","Underground bunker","Naturally Ventilated Polyhouse (NVPH)","Glass-walled heated conservatory"],"a":2,"e":"NVPH lowers investment and electricity costs while enabling high-value off-season capsicum, cucumber, tomato, and gerbera production."},{"id":115,"c":"4.2 Plant Propagation & Orchard Management","q":"What is the primary purpose of 'Windbreaks' (tall hardy trees like Casuarina, Eucalyptus, Jamun, or Silver Oak planted on the windward border of a fruit orchard)?","o":["Reduce wind velocity, prevent mechanical fruit drop/branch breakage, lower transpiration stress, and shield from hot 'Loo' or cold winds","Replace fertilizers","Drain irrigation canals","Shade out the entire orchard permanently"],"a":0,"e":"Windbreaks are planted 1–2 years before orchard establishment on the south-west/north-west prevailing wind sides."},{"id":116,"c":"4.2 Plant Propagation & Orchard Management","q":"In Grape cultivation in Peninsular India (Maharashtra/Karnataka), vines are pruned TWICE a year: 'Back/Foundation Pruning' in April and 'Forward/Fruit Pruning' in:","o":["December","October (to harvest sweet grapes in February–April)","January","July (peak monsoon)"],"a":1,"e":"April back-pruning (to 1–2 buds) builds fruitful canes during summer/monsoon, and October forward-pruning induces fruit clusters maturing in dry sunny spring."},{"id":117,"c":"4.2 Plant Propagation & Orchard Management","q":"In Ber (Ziziphus mauritiana), because fruits are borne exclusively on current season's new vigorous shoots, heavy annual pruning is performed during:","o":["December (during fruiting)","April–May (summer dormancy after harvest)","Never pruned","September (during flowering)"],"a":1,"e":"Heading back 25–50% of previous season's growth in May stimulates strong new fruiting shoots for the autumn bloom."},{"id":118,"c":"4.2 Plant Propagation & Orchard Management","q":"What is 'Smudging' (burning smoky fires under mango trees, historically practiced in the Philippines and parts of India) scientifically based on?","o":["Ethylene gas present in the wood smoke induces out-of-season flowering in mature mango shoots","Heat alone cooks the leaves","Carbon dioxide kills all insects","Ash acts as a fungicide"],"a":0,"e":"Today, KNO3 (potassium nitrate) or Ethephon sprays replicate the flowering stimulus without smoke."},{"id":119,"c":"4.2 Plant Propagation & Orchard Management","q":"What is the optimal pit size generally dug 1–2 months before monsoon planting for large evergreen fruit trees like Mango, Litchi, and Sapota?","o":["No pits needed","10 cm × 10 cm × 10 cm","3 m × 3 m × 3 m","1 m × 1 m × 1 m (filled with topsoil + 20–30 kg well-rotted FYM + 1 kg SSP + bio-pesticide)"],"a":3,"e":"Leaving dug pits open to summer sun for 2–4 weeks solarizes and kills soil-borne pathogens and termite nests before filling."},{"id":120,"c":"4.2 Plant Propagation & Orchard Management","q":"In orchard soil management, 'Sod Culture' (maintaining a permanent mowed grass cover on the orchard floor) is most advantageous in:","o":["Young nursery beds","Hilly, high-rainfall temperate orchards (apple/pear) to prevent soil erosion and build organic matter","Arid Rajasthan deserts with 200 mm rainfall","Saline-sodic wastelands"],"a":1,"e":"In dry areas, permanent grass competes heavily with fruit trees for scarce moisture and nitrogen; clean cultivation or mulching is preferred there."},{"id":121,"c":"4.2 Plant Propagation & Orchard Management","q":"Which intercrops are BEST recommended in the wide inter-spaces of a young non-bearing Mango or Litchi orchard (first 4–5 years)?","o":["Deep-water paddy","Tall exhaustive crops like sugarcane and sorghum","Eucalyptus trees","Short-duration legumes (cowpea, pea, gram, moong) and low-growing vegetables (onion, chilli, cabbage, radish)"],"a":3,"e":"Legume and vegetable intercrops generate early cash income and enrich soil nitrogen without shading or competing heavily with young fruit saplings."},{"id":122,"c":"4.2 Plant Propagation & Orchard Management","q":"In Fruit Trees, 'Graft Incompatibility' (failure of stock and scion to form a lasting functional union) is most commonly indicated by:","o":["Swelling/overgrowth at the union, yellowing foliage, early defoliation, and clean breakage at the graft joint","Rapid vigorous growth","Early heavy fruiting","Deep green leaves"],"a":0,"e":"Delayed incompatibility can sometimes be overcome by using a mutually compatible 'Interstock' (double working) between rootstock and scion."},{"id":123,"c":"4.2 Plant Propagation & Orchard Management","q":"Which propagation technique involves inserting a bridge of an intermediate compatible stem piece between an incompatible rootstock and scion (or to impart dwarfing/disease resistance)?","o":["Patch budding","Stooling","Double working (Interstock grafting)","Air layering"],"a":2,"e":"For example, 'Old Home' interstock is used between quince rootstock and Bartlett pear scion to overcome graft incompatibility."},{"id":124,"c":"4.2 Plant Propagation & Orchard Management","q":"In protected vegetable and flower nurseries, raising seedlings in 'Pro-trays' (plug trays) filled with a soilless media mixture of Cocopeat : Vermiculite : Perlite (3:1:1) ensures:","o":["100% soil-borne disease-free, uniform vigorous seedlings with intact root plugs and near-zero transplanting shock","Tangled broken roots","Heavy clay clods","High damping-off mortality"],"a":0,"e":"Soilless plug nurseries have revolutionized commercial tomato, chilli, capsicum, cabbage, and watermelon production across India."},{"id":125,"c":"4.2 Plant Propagation & Orchard Management","q":"In Horticultural classification of flowering plants, 'Photoperiodic lighting' (blackout curtains or night-break incandescent lights) is commercially used to program year-round flowering in:","o":["Banana","Chrysanthemum (a classic Short-Day plant)","Coconut","Mango"],"a":1,"e":"Night-break lighting keeps Chrysanthemum vegetative to build stem length, and blackcloth short-day treatment forces uniform blooming on target market dates."},{"id":126,"c":"4.2 Plant Propagation & Orchard Management","q":"Which method of grafting is commercially preferred in Cashew (Anacardium occidentale) across Kerala, Karnataka, Goa, and Maharashtra?","o":["Runners","T-budding","Softwood grafting (on 45–60 day old seedlings)","Hardwood cutting"],"a":2,"e":"Softwood grafting gives >80% success year-round in cashew and produces early-bearing uniform clones."},{"id":127,"c":"4.2 Plant Propagation & Orchard Management","q":"In Rubber (Hevea brasiliensis), high-yielding clones (like RRII 105) are commercially propagated by:","o":["Modified Forkert budding (green or brown budding)","Air layering","Hardwood cutting","Suckers"],"a":0,"e":"Budded rubber clones yield 3–4 times more dry latex per hectare than unselected seedling trees."},{"id":128,"c":"4.2 Plant Propagation & Orchard Management","q":"In Tea (Camellia sinensis) plantations, elite high-yielding bushes are commercially propagated using:","o":["Single-node semi-hardwood leaf cuttings (vegetative clonal propagation)","Tubers","Veneer grafting","Air layering"],"a":0,"e":"A single internode with one healthy mother leaf rooted in shaded polythene sleeves yields genetically uniform clonal tea plants."},{"id":129,"c":"4.2 Plant Propagation & Orchard Management","q":"In Black Pepper (Piper nigrum), which type of shoot is selected for rooted cuttings to establish high-yielding vines?","o":["Flower spikes","Dry dead leaves","Old woody roots","Runner shoots (orthotropic/basal runners) — whereas Plagiotropic (lateral fruiting) shoots are used to make 'Bush Pepper'"],"a":3,"e":"Runner shoots climb support standards (Erythrina/silver oak/arecanut) vigorously; lateral fruiting branches rooted in pots produce compact fruiting 'bush pepper'."},{"id":130,"c":"4.2 Plant Propagation & Orchard Management","q":"In Cardamom, Ginger, and Turmeric, the commercial planting material is:","o":["True seeds only","Hardwood stem cuttings","Air layers","Rhizome bits (seed rhizomes with 2–3 healthy eyes/buds)"],"a":3,"e":"Treating seed rhizomes with Carbendazim + Mancozeb (or Trichoderma) prevents rhizome rot (Pythium) in ginger and turmeric."},{"id":131,"c":"4.2 Plant Propagation & Orchard Management","q":"Which hormone ratio in plant tissue culture (discovered by Skoog & Miller, 1957) promotes SHOOT regeneration (caulogenesis) vs ROOT regeneration (rhizogenesis)?","o":["GA3 alone → Roots","Equal ABA and Ethylene → Shoots","High Auxin → Shoots; High Cytokinin → Roots","High Cytokinin : Low Auxin → Shoots; High Auxin : Low Cytokinin → Roots"],"a":3,"e":"Balanced intermediate levels of auxin and cytokinin induce undifferentiated callus proliferation."},{"id":132,"c":"4.2 Plant Propagation & Orchard Management","q":"In Potato, 'True Potato Seed' (TPS — botanical seeds from berries) was pioneered in India by Dr. S. Ramanujan and CPRI mainly to:","o":["Eliminate all fertilizers","Grow potatoes without water","Harvest potatoes in 15 days","Reduce seed transport cost (only ~100–150 g TPS/ha vs 2.5–3 tonnes seed tubers/ha) and cut tuber-borne viral diseases"],"a":3,"e":"TPS is especially advantageous in remote northeastern and eastern states where disease-free seed tubers are scarce and expensive."},{"id":133,"c":"4.2 Plant Propagation & Orchard Management","q":"The 'Seed Plot Technique' for producing virus-free seed potatoes in the North Indian plains (developed by Dr. Pushkarnath at CPRI) relies on growing the seed crop during:","o":["Peak monsoon (July–August)","October–December (low aphid vector period — Myzus persicae below critical 20 aphids/100 leaves) and cutting haulms before aphid buildup","Peak hot summer (May–June)","Late spring when aphids peak"],"a":1,"e":"Haulm killing (dehaulming) 10–15 days before harvest also hardens potato tuber skins to prevent peeling damage."},{"id":134,"c":"4.2 Plant Propagation & Orchard Management","q":"In Orchard Irrigation, why is 'Drip Irrigation with Fertigation' considered superior to flood irrigation for Banana, Grape, and Pomegranate?","o":["Saves 40–60% water, boosts fertilizer efficiency to ~80–90%, increases yield by 20–40%, and reduces weed and collar-rot incidence","Requires zero filtration","Floods the entire inter-row space","Causes severe salt burn on leaves"],"a":0,"e":"Water-soluble NPK grades (19:19:19, 12:61:0, 0:52:34, 13:0:45) matched to phenological stages maximize fruit weight and Brix."},{"id":135,"c":"4.2 Plant Propagation & Orchard Management","q":"What is 'Bordeaux Paste' (1 kg CuSO4 + 1 kg Lime + 10 L water) painted on the lower trunks of Citrus, Mango, and Apple trees used for?","o":["Accelerating trunk growth","Preventing sunscald, Phytophthora gummosis/foot rot, and stem-borer egg laying","Killing honeybees","Replacing irrigation"],"a":1,"e":"White lime reflects intense winter/summer sun off trunks while copper protects against fungal bark infections."},{"id":136,"c":"4.2 Plant Propagation & Orchard Management","q":"In Pomegranate, 'Bahar' regulation, training to 3–4 main stems (multi-stem training), and removing water shoots are practiced mainly to:","o":["Eliminate pollination","Stop fruit setting","Prevent total tree loss if stem borer or wilt attacks one stem and keep the bush open for sunlight and spray coverage","Force the tree to grow 20 meters tall"],"a":2,"e":"Multi-stem (3–4 stems) training acts as insurance against stem-borer or bacterial blight damage in pomegranate."},{"id":137,"c":"4.2 Plant Propagation & Orchard Management","q":"In Fruit Orchards, 'Thinning' of excess young fruits (by hand or with NAA/Carbaryl in Apple, Peach, and Grape) is practiced to:","o":["Delay maturity by 6 months","Improve remaining fruit size, color, sugar content, prevent branch breakage, and reduce biennial bearing","Reduce total marketable value","Kill the mother tree"],"a":1,"e":"Maintaining an optimal leaf-to-fruit ratio (e.g., 30–40 leaves per apple) ensures Grade-A fruit size and next year's flower bud initiation."},{"id":138,"c":"4.2 Plant Propagation & Orchard Management","q":"'Notching' (making a small oblique slanting cut in the bark just ABOVE a dormant bud) is practiced in Fig and Apple to:","o":["Induce root rot","Kill the bud","Force the dormant bud below the cut to sprout into a vegetative shoot by blocking inhibitory auxin coming from above","Harvest fruits"],"a":2,"e":"Conversely, 'Nicking' (a cut just BELOW a bud) blocks upward nutrients/water and slows shoot vigor to encourage fruiting."},{"id":139,"c":"4.2 Plant Propagation & Orchard Management","q":"In Landscaping and Ornamental Horticulture, formal symmetrical gardens with geometric beds, water channels ('Chahar Bagh'), and fountains (e.g., Shalimar Bagh, Taj Mahal, Rashtrapati Bhavan Amrit Udyan) represent which style?","o":["Wild Rockery style","English Cottage style","Japanese Garden style (informal/naturalistic)","Mughal Garden style (Persian formal style)"],"a":3,"e":"Japanese gardens emphasize asymmetrical natural serenity (stones, lanterns, koi ponds, bonsai), whereas Mughal gardens emphasize strict symmetry and running water."},{"id":140,"c":"4.2 Plant Propagation & Orchard Management","q":"The art of growing miniature, artistically dwarfed trees in shallow containers through root and shoot pruning and wiring is called:","o":["Espalier","Bonsai","Ikebana","Topiary"],"a":1,"e":"Bonsai = miniature potted trees; Ikebana = Japanese art of flower arrangement; Topiary = clipping shrubs into geometric/animal shapes."},{"id":141,"c":"4.3 Post-Harvest Technology","q":"What is the primary purpose of 'Pre-cooling' freshly harvested fruits, vegetables, and cut flowers immediately after harvest?","o":["Cook the produce partially","Dry out 90% of moisture","Freeze the produce solid to −20°C","Rapidly remove 'field heat', sharply lowering respiration rate, ethylene production, water loss, and microbial decay before storage or transport"],"a":3,"e":"Lowering produce temperature by 10°C cuts its respiration rate by roughly 2 to 3 times (Q10 law), dramatically extending shelf life."},{"id":142,"c":"4.3 Post-Harvest Technology","q":"Which pre-cooling method is FASTEST and specifically ideal for high-surface-area leafy vegetables like lettuce, spinach, and mushrooms?","o":["Vacuum cooling","Top icing","Room cooling","Sun drying"],"a":0,"e":"Under reduced atmospheric pressure (~4.6 mm Hg), water boils at ~0°C, evaporating ~1% surface moisture to chill leafy vegetables uniformly in 20–30 minutes."},{"id":143,"c":"4.3 Post-Harvest Technology","q":"Which pre-cooling method is the MOST versatile and widely used for berries, grapes, cut flowers, and carton-packed fruits that cannot be wetted?","o":["Liquid nitrogen immersion","Forced-air (pressure) cooling","Hydro-cooling","Boiling"],"a":1,"e":"Forced-air cooling pulls chilled air directly through vented cartons via a pressure gradient, cooling 4–10 times faster than passive room cooling."},{"id":144,"c":"4.3 Post-Harvest Technology","q":"Hydro-cooling (immersing or showering produce with chilled chlorinated water) is rapid and prevents shriveling, making it ideal for:","o":["Strawberries and grapes (prone to decay/cracking)","Cut roses","Sweet corn, carrots, radishes, peaches, and mangoes (water-tolerant produce)","Dry onions and garlic"],"a":2,"e":"Water removes heat ~15 times faster than air, but hydro-cooling is unsuitable for moisture-sensitive berries, onions, and potatoes."},{"id":145,"c":"4.3 Post-Harvest Technology","q":"What is the standard maturity index for harvesting Mango (like Dashehari and Alphonso) for optimal ripening and flavor?","o":["Outgrowth of fruit shoulders above the stem end, 'Tapka' (natural drop of 1–2 ripe fruits), and specific gravity of 1.01–1.02 (sinking in plain water)","Zero starch content","Specific gravity <0.80","Completely dry brown skin"],"a":0,"e":"Mature mangoes sink in plain water (SG >1.0) and float in 2–5% salt solution; immature mangoes float in plain water and fail to develop full flavor."},{"id":146,"c":"4.3 Post-Harvest Technology","q":"How is optimal harvest maturity of Banana bunches determined commercially?","o":["Complete yellowing on the plant","Disappearance of sharp angular ridges on fingers (fingers become plump/rounded — 75–80% full for distant export, 90–100% for local market)","Specific gravity >1.5","Splitting of peel"],"a":1,"e":"Harvesting banana green-mature (3/4 full) prevents peel splitting and allows controlled ethylene ripening at destination markets."},{"id":147,"c":"4.3 Post-Harvest Technology","q":"Which maturity index is used commercially for harvesting Citrus (Mandarin, Sweet Orange) and Grapes?","o":["Fruit bouncing height","TSS (Total Soluble Solids in °Brix) to Titratable Acidity ratio (e.g., 8:1–12:1 for citrus; ≥18°Brix for Thompson Seedless grapes)","Seed blackening only","Stem hollowness"],"a":1,"e":"TSS is measured instantly in the field using a Hand Refractometer (°Brix)."},{"id":148,"c":"4.3 Post-Harvest Technology","q":"In Apple, which quick chemical test measures the conversion of starch into sugars to accurately judge harvest maturity?","o":["Biuret test","Fehling's test","Litmus paper test","Starch-Iodine test (KI + I2 solution stains starch blue-black; clearing pattern indicates maturity)"],"a":3,"e":"Firmness (measured with a Fruit Penetrometer / Magness-Taylor pressure tester) and days from full bloom (DFFB) are also key apple maturity indices."},{"id":149,"c":"4.3 Post-Harvest Technology","q":"In Watermelon, reliable field maturity indices include:","o":["High metallic ringing sound","Dull hollow sound when thumped, drying of the tendril nearest the fruit stalk, and cream-yellow ground spot where fruit touches soil","Bright green tendril","Soft leaking rind"],"a":1,"e":"An immature watermelon produces a sharp metallic ring when tapped; a ripe one gives a dull hollow thud."},{"id":150,"c":"4.3 Post-Harvest Technology","q":"'Curing' of freshly harvested Potato and Sweet Potato (holding at 15–20°C / 28–30°C and 85–90% RH for 7–10 days) is done to:","o":["Induce rapid sprouting","Dry tubers into crisp chips","Promote suberization (wound healing/periderm formation) over harvest bruises, cutting storage rot and weight loss","Freeze tubers"],"a":2,"e":"In Onion and Garlic, curing dries the outer papery scales and seals the neck to prevent neck rot (Botrytis) during storage."},{"id":151,"c":"4.3 Post-Harvest Technology","q":"What is 'Chilling Injury' in post-harvest cold storage?","o":["Physiological damage (pitting, brown discoloration, failure to ripen, off-flavors) occurring in TROPICAL/SUB-TROPICAL produce stored ABOVE freezing but below their critical threshold (10–13°C)","Ice crystal formation at −10°C","Sunburn in the field","Insect chewing in storage"],"a":0,"e":"Banana turns black below 13°C; mango, papaya, and tomato suffer chilling injury below 10–12°C, whereas temperate apple and pear store best at 0–2°C."},{"id":152,"c":"4.3 Post-Harvest Technology","q":"Controlled Atmosphere (CA) storage dramatically extends the shelf life of Apples and Pears (6–12 months) by maintaining:","o":["Low temperature (0–2°C), REDUCED Oxygen (2–5% O2), and ELEVATED Carbon Dioxide (2–5% CO2)","Room temperature (30°C) and 100% O2","Pure ethylene gas (10%)","High O2 (40%) and 0% CO2"],"a":0,"e":"Low O2 and slightly elevated CO2 suppress aerobic respiration and ethylene action without triggering anaerobic fermentation."},{"id":153,"c":"4.3 Post-Harvest Technology","q":"What is the key difference between Controlled Atmosphere (CA) storage and Modified Atmosphere Packaging (MAP)?","o":["There is no difference","CA actively monitors and continuously adjusts O2/CO2 levels in sealed storage rooms, whereas MAP passively relies on produce respiration and selective gas permeability of polymeric film bags","MAP uses liquid nitrogen","CA is used only in paper envelopes"],"a":1,"e":"MAP film bags reach a steady-state low-O2/elevated-CO2 micro-atmosphere around fresh-cut salads, litchis, and pomegranates."},{"id":154,"c":"4.3 Post-Harvest Technology","q":"The 'Zero Energy Cool Chamber' (ZECC — an on-farm double-walled brick structure filled with wet sand working on evaporative cooling) was developed at IARI, New Delhi by:","o":["Dr. G. S. Cheema","Dr. M. S. Swaminathan","Dr. S. K. Roy","Dr. K. L. Chadha"],"a":2,"e":"ZECC requires zero electricity, lowers inside temperature by 10–15°C below ambient, maintains ~90–95% RH, and extends fresh vegetable/fruit life from 1–2 days to 5–7 days."},{"id":155,"c":"4.3 Post-Harvest Technology","q":"Which chemical compound is widely used as an 'Ethylene Scrubber' (oxidizing ethylene gas inside shipping cartons to delay ripening/senescence of bananas, mangoes, and flowers)?","o":["Urea","Sodium Chloride","Calcium Carbide","Potassium Permanganate (KMnO4 — impregnated on alumina/vermiculite sachets)"],"a":3,"e":"KMnO4 oxidizes ethylene to CO2 and H2O, turning from purple to brown; 1-MCP (1-Methylcyclopropene) blocks ethylene receptors directly."},{"id":156,"c":"4.3 Post-Harvest Technology","q":"Why is Calcium Carbide (CaC2 — 'Masala') strictly BANNED by FSSAI for artificial ripening of Mango and Banana in India?","o":["It fails to ripen fruits","Commercial calcium carbide releases acetylene gas and contains toxic traces of Arsenic and Phosphorus hydride (phosphine), posing severe health hazards","It is too expensive","It freezes the fruit"],"a":1,"e":"FSSAI permits safe ripening exclusively with food-grade Ethylene gas (up to 100 ppm) in ripening chambers or approved Ethephon sachets."},{"id":157,"c":"4.3 Post-Harvest Technology","q":"Vapor Heat Treatment (VHT — exposing mangoes to saturated hot air at ~47–48°C core temperature) is mandated for exporting Indian mangoes to Japan, Australia, and Europe specifically to:","o":["Disinfest quarantine pests (eggs and larvae of Fruit Fly, Bactrocera dorsalis) without chemical residues","Dry mangoes into amchur","Cook mango pulp for canning","Turn green skin yellow instantly"],"a":0,"e":"Hot Water Treatment (50–52°C for 5–10 min) is also used on mangoes to control post-harvest Anthracnose (Colletotrichum gloeosporioides)."},{"id":158,"c":"4.3 Post-Harvest Technology","q":"Gamma irradiation (low doses of 0.05–0.15 kGy using Cobalt-60) is commercially approved in India for Onion, Garlic, and Potato specifically to:","o":["Cook the tubers","Turn potatoes sweet","Inhibit sprouting during long-term storage without leaving any radioactivity in the food","Increase moisture by 50%"],"a":2,"e":"Higher quarantine irradiation doses (0.4 kGy) are also used for exporting Indian mangoes to the USA (sterilizing fruit fly/stone weevil)."},{"id":159,"c":"4.3 Post-Harvest Technology","q":"Who is universally acclaimed as the 'Father of Canning' (Appertization) for inventing airtight thermal preservation in 1809–1810?","o":["Charles Darwin","Justus von Liebig","Louis Pasteur","Nicolas Appert (France)"],"a":3,"e":"Nicolas Appert won Napoleon's prize for preserving foods in sealed glass bottles heated in boiling water; Peter Durand later patented tin-coated steel cans."},{"id":160,"c":"4.3 Post-Harvest Technology","q":"Why must Low-Acid vegetables (pH > 4.5, such as peas, beans, corn, okra, mushrooms) be sterilized under steam pressure at 115–121°C (retort/autoclave) during canning, whereas Acid fruits (pH < 4.5) need only boiling water (100°C)?","o":["Fruits cannot survive 100°C","Heat-resistant spores of Clostridium botulinum (producing deadly botulinum neurotoxin) can germinate and grow at pH > 4.5 and are killed only at 115–121°C","Vegetables are harder to chew","Acid fruits have zero bacteria"],"a":1,"e":"pH 4.5 is the critical food-safety dividing line in thermal processing: below pH 4.5, C. botulinum spores cannot germinate."},{"id":161,"c":"4.3 Post-Harvest Technology","q":"In Canning, the step of heating filled open cans in steam/hot water before hermetic double-seaming to expel dissolved air and create a vacuum upon cooling is called:","o":["Lye peeling","Blanching","Brining","Exhausting"],"a":3,"e":"Exhausting prevents can bulging/swelling, reduces internal tin corrosion, and preserves vitamin C and flavor by removing oxygen."},{"id":162,"c":"4.3 Post-Harvest Technology","q":"What is 'Blanching' (brief 2–5 minute immersion of cut vegetables in boiling water or steam followed by rapid cooling) before freezing or dehydration primarily meant to achieve?","o":["Add salt to vegetables","Inactivate browning and off-flavor enzymes (polyphenol oxidase, peroxidase, catalase), fix bright green color, and reduce surface microbes","Fully cook vegetables into soup","Remove all carbohydrates"],"a":1,"e":"Peroxidase enzyme inactivation is used as the standard indicator test for adequate blanching."},{"id":163,"c":"4.3 Post-Harvest Technology","q":"In Commercial Freezing (e.g., frozen green peas), why is 'Quick Freezing / IQF' (Individually Quick Frozen at −30 to −40°C, stored at −18°C) far superior to slow freezing?","o":["Forms tiny microscopic ice crystals inside cells, preserving firm texture and preventing mushy drip-loss upon thawing","Uses no electricity","Increases water content","Forms giant sharp ice crystals that burst cell walls"],"a":0,"e":"Slow freezing creates large extracellular ice crystals that puncture plant cell walls, ruining texture after thawing."},{"id":164,"c":"4.3 Post-Harvest Technology","q":"Which chemical preservative (Class II preservative) is used for COLORLESS or light-colored fruit juices/squashes (lime, lemon, mango, litchi, pineapple), and why is it NOT used for dark red/purple juices?","o":["Sodium Benzoate; it turns white juices black","Citric acid; it freezes juice","Potassium Metabisulphite (KMS — releases SO2); it bleaches anthocyanin pigments in dark juices like jamun, phalsa, grape, and strawberry","Common salt; it dissolves glass"],"a":2,"e":"KMS acts via sulphur dioxide (SO2), which is great against bacteria/yeasts/molds and prevents enzymatic browning, but bleaches anthocyanins and corrodes plain tin cans."},{"id":165,"c":"4.3 Post-Harvest Technology","q":"Which Class II chemical preservative is specifically preferred for DARK-COLORED (anthocyanin-rich) fruit products such as Grape juice, Jamun squash, Strawberry crush, and Tomato ketchup?","o":["Baking Soda","Calcium Chloride","Sodium Benzoate (active form: undissociated benzoic acid, effective at pH < 4.0)","Potassium Metabisulphite (KMS)"],"a":2,"e":"Sodium benzoate does not bleach anthocyanin pigments; it is most effective against yeasts and molds in acidic products (pH 2.5–4.0)."},{"id":166,"c":"4.3 Post-Harvest Technology","q":"Under Indian FPO (Fruit Products Order, 1955) / FSSAI standards, what are the minimum Fruit Pulp % and Total Soluble Solids (TSS %) required in a commercial Fruit JAM?","o":["Minimum 45% fruit pulp (25% for raspberry/strawberry) and minimum 68% TSS","Minimum 25% pulp and 40% TSS","Minimum 80% pulp and 90% TSS","Minimum 10% pulp and 10% TSS"],"a":0,"e":"High sugar (≥68% TSS) lowers water activity (aw), preserving jam; endpoint cooking temperature is ~105.5°C (222°F)."},{"id":167,"c":"4.3 Post-Harvest Technology","q":"Under FPO / FSSAI standards, what are the minimum Fruit Juice/Extract % and TSS % required for a clear Fruit JELLY?","o":["Minimum 45% clear fruit extract and minimum 65% TSS","Minimum 50% pulp and 85% TSS","Minimum 10% juice and 15% TSS","Minimum 25% juice and 40% TSS"],"a":0,"e":"Unlike Jam (made from whole crushed pulp), Jelly is a sparkling transparent gel made from strained clear pectin-rich fruit extract (guava, apple, sour plum, wood apple)."},{"id":168,"c":"4.3 Post-Harvest Technology","q":"Which four components must be in proper balance for a firm, crystal-clear Fruit Jelly to set?","o":["Starch, Oil, Salt, and Vinegar","Cellulose, Wax, Sulphur, and Ethanol","Pectin (0.5–1.0%), Acid (pH 3.1–3.4 / 0.5–0.75%), Sugar (65% TSS), and Water","Protein, Yeast, Lime, and Salt"],"a":2,"e":"Too little pectin or acid causes a runny syrupy jelly; too much acid causes 'Weeping Jelly' (syneresis — liquid oozing out)."},{"id":169,"c":"4.3 Post-Harvest Technology","q":"Which simple glass instrument measures the PECTIN content of a fruit extract (by viscosity/flow rate) to calculate the exact amount of sugar needed for Jelly making?","o":["Hydrometer","Barometer","Jelmeter","Lactometer"],"a":2,"e":"Alcohol test (mixing extract with 95% ethanol: single firm clot = high pectin) is also used alongside the Jelmeter."},{"id":170,"c":"4.3 Post-Harvest Technology","q":"How is the finishing endpoint of Jelly cooking tested traditionally without a refractometer?","o":["Floating in water","Smelling vinegar","Sheet / Flake Test (dipping a cool spoon: jelly drops off in a cohesive thin sheet/flake rather than thin liquid streams) or boiling point 105.5°C","Starch-iodine blue test"],"a":2,"e":"Refractometer reading of 65°Brix or a temperature of 105.5°C at sea level confirms jelly endpoint."},{"id":171,"c":"4.3 Post-Harvest Technology","q":"'Weeping Jelly' (Syneresis — spontaneous exudation of liquid from a set jelly during storage) is caused primarily by:","o":["Excess acidity, low pectin, or premature gelation","Adding sodium benzoate","Excessive sugar >75%","Too little water"],"a":0,"e":"Adding too much sugar causes crystallization; overcooking causes tough rubbery jelly; excess acid causes syneresis (weeping)."},{"id":172,"c":"4.3 Post-Harvest Technology","q":"How does 'Marmalade' differ from a regular Fruit Jelly?","o":["Marmalade is a clear citrus fruit jelly (65% TSS) containing evenly suspended fine shreds of citrus peel (e.g., Seville orange/kinnow peel)","Marmalade is fermented into alcohol","Marmalade is made from salted vegetables","Marmalade contains zero sugar"],"a":0,"e":"Citrus peels are boiled in water to remove bitter limonin before suspending them in clear pectin jelly."},{"id":173,"c":"4.3 Post-Harvest Technology","q":"Under FPO / FSSAI standards, what are the minimum Fruit Juice % and TSS % required in Fruit SQUASH?","o":["Minimum 10% fruit juice and 10% TSS","Minimum 20% juice and 15% TSS","Minimum 45% pulp and 68% TSS","Minimum 25% fruit juice and minimum 40% TSS"],"a":3,"e":"Squash is diluted 1:3 with water before serving; Lime, Mango, Orange, and Pineapple squashes are most popular in India."},{"id":174,"c":"4.3 Post-Harvest Technology","q":"Under FPO / FSSAI standards, a 'Ready-To-Serve' (RTS) fruit beverage must contain at least:","o":["50% juice and 65% TSS","10% fruit juice (5% for lime) and 10% TSS (with max 0.3% acidity)","45% pulp and 68% TSS","25% fruit juice and 40% TSS"],"a":1,"e":"Nectar requires ≥20% juice and ≥15% TSS; RTS requires ≥10% juice and ≥10% TSS (served directly without dilution)."},{"id":175,"c":"4.3 Post-Harvest Technology","q":"Which fruit beverage is a sparkling, crystal-clear sweetened juice completely FREE of all pulp/suspended solids (≥25% juice, ≥30% TSS), classically made from Lime?","o":["Crush","Jam","Nectar","Cordial (Lime Juice Cordial)"],"a":3,"e":"Lime juice is clarified by sedimentation/fining (with gelatin/tannin or pectolytic enzymes) for 1–2 months before sweetening into sparkling Cordial."},{"id":176,"c":"4.3 Post-Harvest Technology","q":"Under FPO / FSSAI standards, Tomato Ketchup must have a minimum Total Soluble Solids (TSS) of:","o":["25% TSS (and minimum 1.2% acidity as acetic acid)","10% TSS","65% TSS","5% TSS"],"a":0,"e":"Tomato puree has ≥9% TSS, tomato paste has ≥25% TSS (unsweetened/unspiced), and tomato ketchup has ≥25% TSS with sugar, vinegar, salt, and spices."},{"id":177,"c":"4.3 Post-Harvest Technology","q":"What is the minimum common Salt (NaCl) concentration required to preserve vegetable pickles strictly by salt curing (without oil or vinegar)?","o":["5% salt","1 to 2% salt","15 to 20% salt","50% salt"],"a":2,"e":"At 15–20% salt, high osmotic pressure plasmolyzes spoilage bacteria and prevents microbial growth; in oil pickles, a layer of mustard/sesame oil excludes oxygen to stop surface molds."},{"id":178,"c":"4.3 Post-Harvest Technology","q":"Sauerkraut (fermented shredded white cabbage) is produced by natural lactic acid fermentation driven sequentially by:","o":["Saccharomyces cerevisiae","Clostridium botulinum","Leuconostoc mesenteroides followed by Lactobacillus plantarum (using ~2.25–2.5% salt)","Acetobacter aceti"],"a":2,"e":"Lactic acid lowers pH below 4.0, preserving the cabbage cleanly with tangy probiotic flavor."},{"id":179,"c":"4.3 Post-Harvest Technology","q":"In Vinegar production (e.g., Apple Cider Vinegar or Jamun Vinegar), alcoholic fermentation by Yeast (Saccharomyces cerevisiae) is followed by aerobic acetic fermentation by:","o":["Acetobacter aceti (converting ethanol to acetic acid, ≥4% acidity)","Rhizobium","Aspergillus niger","Lactobacillus acidophilus"],"a":0,"e":"Vinegar is a two-step microbial process: Anaerobic Sugar → Ethanol (yeast), then Aerobic Ethanol + O2 → Acetic acid (Acetobacter)."},{"id":180,"c":"4.3 Post-Harvest Technology","q":"Enzymatic Browning (rapid darkening of cut apples, bananas, potatoes, and brinjals exposed to air) is catalyzed by which enzyme, and how is it prevented during processing?","o":["Lipase; prevented by oil","Polyphenol Oxidase (PPO); prevented by blanching, dipping in 0.1–0.2% KMS / citric acid / ascorbic acid, or holding under brine","Amylase; prevented by adding sugar","Urease; prevented by lime"],"a":1,"e":"PPO oxidizes phenolic compounds into brown melanins in the presence of oxygen; acidifying below pH 3.5 or adding antioxidants/SO2 blocks it."},{"id":181,"c":"4.3 Post-Harvest Technology","q":"Non-Enzymatic Browning (darkening during high-heat drying or prolonged warm storage of fruit powders and juices) is caused primarily by:","o":["Chlorophyll synthesis","Polyphenol oxidase only","Maillard reaction (reducing sugars reacting with amino acids) and Caramelization","Fungal spores"],"a":2,"e":"Low-temperature storage and SO2 (sulphuring/sulphiting) retard Maillard browning in dried apricots, raisins, and mango pulp."},{"id":182,"c":"4.3 Post-Harvest Technology","q":"'Sulphuring' (exposing cut fruits like apples, apricots, and grapes to burning sulphur fumes before sun/cabinet drying) is done to:","o":["Increase sugar content by 50%","Ferment the fruit into wine","Soften fruit into puree","Prevent browning, retain bright natural color, preserve Vitamin C, and repel insects during drying"],"a":3,"e":"Sulphuring is used for fruits (gaseous SO2), while 'Sulphiting' (dipping in KMS solution) is used for vegetables and light fruit pieces."},{"id":183,"c":"4.3 Post-Harvest Technology","q":"Freeze-Drying (Lyophilization) produces premium instant dried fruits and coffee with intact shape, color, and flavor by removing water directly from frozen ice to vapor via:","o":["Sun exposure on concrete","Sublimation under high vacuum","Boiling at 120°C","Centrifugal spinning"],"a":1,"e":"Because food stays frozen during sublimation, heat-sensitive aromas, vitamins, and porous rehydration structure remain virtually undamaged."},{"id":184,"c":"4.3 Post-Harvest Technology","q":"What is 'Lye Peeling' used commercially in processing Peaches, Apricots, Potatoes, and Sweet Potatoes?","o":["Soaking in concentrated H2SO4","Scraping with sand","Brief immersion in hot 1–2% Sodium Hydroxide (NaOH) solution followed by high-pressure water washing and dilute citric acid neutralization to slip off skins effortlessly","Peeling with liquid nitrogen"],"a":2,"e":"Lye peeling reduces peeling losses and labor drastically in large canning factories."},{"id":185,"c":"4.3 Post-Harvest Technology","q":"The 'Central Food Technological Research Institute' (CSIR-CFTRI) is located at:","o":["Mysuru, Karnataka","Ludhiana, Punjab","New Delhi","Bengaluru, Karnataka"],"a":0,"e":"CSIR-CFTRI (Mysuru) is India's premier food processing institute, while ICAR-CIPHET (Central Institute of Post-Harvest Engineering and Technology) is at Ludhiana, Punjab."},{"id":186,"c":"4.3 Post-Harvest Technology","q":"Which ICAR institute at Ludhiana (Punjab) serves as India's nodal center for Post-Harvest Engineering, storage structures, and agro-processing machinery?","o":["ICAR-CIPHET (Central Institute of Post-Harvest Engineering and Technology)","ICAR-CPRI","ICAR-IARI","ICAR-IIHR"],"a":0,"e":"CIPHET Ludhiana also conducts India's landmark national surveys quantifying harvest and post-harvest losses across crops."},{"id":187,"c":"4.3 Post-Harvest Technology","q":"In Fruit Canning, why are inner surfaces of tin cans coated with 'Acid-Resistant (AR) Enamel / Lacquer' for red-colored fruits like cherries, plums, and strawberries?","o":["To add extra sugar","To prevent natural anthocyanin pigments from reacting with exposed tin/iron and turning ugly bluish-purple or bleaching","To keep the fruit frozen","To make the can heavier"],"a":1,"e":"Similarly, 'Sulphur-Resistant (SR / C-enamel)' lacquer with zinc oxide is used for sulphur-rich vegetables (peas, corn, cabbage) to prevent black FeS/SnS staining."},{"id":188,"c":"4.3 Post-Harvest Technology","q":"A canned food container whose ends bulge outward tightly and CANNOT be pressed back in due to internal gas produced by microbial spoilage (or acid-metal hydrogen gas) is called a:","o":["Springer","Flipper","Hard Swell (unsafe — must be discarded)","Vacuum seal"],"a":2,"e":"Can defects in increasing severity: Flipper (bulges when tapped) → Springer (one end bulges, pressing it pops the other) → Soft Swell → Hard Swell (gas pressure rigid)."},{"id":189,"c":"4.3 Post-Harvest Technology","q":"Edible Wax Coating (e.g., carnauba wax, shellac, or beeswax emulsions) applied to citrus, apples, and cucumbers after washing primarily:","o":["Doubles fruit acidity","Causes immediate chilling injury","Reduces moisture/transpiration weight loss by 30–50%, slows respiration, and imparts attractive glossy shine","Kills all internal seeds"],"a":2,"e":"Waxing replaces natural epicuticular wax stripped away during commercial washing and brushing."},{"id":190,"c":"4.3 Post-Harvest Technology","q":"What is 'Degreening' in Citrus (Mandarins and Oranges harvested internally ripe with good TSS/acid ratio but still green-skinned in warm tropical regions)?","o":["Soaking in vinegar","Dipping oranges in yellow paint","Controlled exposure to 5–10 ppm Ethylene gas at 25–28°C and 85–90% RH for 24–72 hours to break down peel chlorophyll and unmask yellow-orange carotenoids","Freezing oranges to −5°C"],"a":2,"e":"Degreening improves external peel color without altering internal sweetness or acidity (since citrus is non-climacteric)."},{"id":191,"c":"4.3 Post-Harvest Technology","q":"In Cut Flower Post-Harvest Management (e.g., Rose, Gladiolus, Carnation), 'Pulsing' refers to:","o":["Short-term (few hours to overnight) immersion of freshly cut flower stems in a high-sucrose (2–20%) + biocide/silver thiosulphate (STS) solution before dry packing/shipping to load energy and extend vase life","Freezing petals","Spraying cold water on petals","Crushing stems with a hammer"],"a":0,"e":"Silver Thiosulphate (STS) is an ethylene-action inhibitor that dramatically extends vase life of ethylene-sensitive cut flowers like Carnation and Gladiolus."},{"id":192,"c":"4.3 Post-Harvest Technology","q":"Which fruit product is prepared by impregnating whole or large pieces of fruit (like Aonla, Carrot, Apple, Petha/Ash gourd) with heavy sugar syrup until tender and translucent (~68–70% TSS)?","o":["Ketchup","Squash","Preserve (Murabba)","Cordial"],"a":2,"e":"Draining syrup from a preserve and drying the sugar-impregnated fruit pieces yields 'Candied Fruit' (e.g., Tutti-frutti from raw papaya)."},{"id":193,"c":"4.3 Post-Harvest Technology","q":"In Raisin (Kishmish) making from Thompson Seedless grapes, dipping bunches briefly in an alkaline emulsion of Potassium Carbonate (2.5%) + Ethyl Oleate (1.5%) before shade drying is done to:","o":["Prevent drying","Dissolve the waxy bloom on grape skins, accelerating moisture evaporation 3–4 times and preserving a bright golden-green color","Add bitter flavor","Ferment grapes into wine"],"a":1,"e":"Without ethyl oleate dipping, grapes dry very slowly and turn dark brown."},{"id":194,"c":"4.3 Post-Harvest Technology","q":"What is 'Osmotic Dehydration' of fruits (like mango, pineapple, banana slices)?","o":["Pressing juice out with a hydraulic press","Partial removal of water (30–50%) by immersing fruit pieces in a hypertonic concentrated sugar syrup before final air-drying, improving flavor, color, and energy efficiency","Boiling fruits in plain water","Freezing in liquid air"],"a":1,"e":"Osmotic dehydration removes water without phase change (heat), preserving volatile fruit aromas and vitamin C."},{"id":195,"c":"4.3 Post-Harvest Technology","q":"Which parameter in Food Preservation (denoted 'aw', ranging from 0 to 1.0) measures unbound 'free' water available for microbial growth?","o":["Refractive Index","Specific Gravity","Water Activity (aw)","Titratable Acidity"],"a":2,"e":"Most pathogenic bacteria stop growing below aw 0.85, yeasts below 0.80, and molds below 0.65; drying, salting, and sugaring preserve foods by lowering aw."},{"id":196,"c":"4.3 Post-Harvest Technology","q":"Pasteurization of fruit juices (e.g., Flash Pasteurization / HTST at ~88–90°C for 30–60 seconds) is designed to:","o":["Evaporate 90% of water","Remove all natural sugars","Destroy vegetative spoilage yeasts, molds, bacteria, and inactivate pectic enzymes while preserving fresh flavor and nutrients","Sterilize all bacterial spores at 135°C"],"a":2,"e":"Flash pasteurization heats juice rapidly in a plate heat exchanger and cools immediately, avoiding cooked off-flavors."},{"id":197,"c":"4.3 Post-Harvest Technology","q":"Which grading and quality-certification mark (administered by the Directorate of Marketing and Inspection, Ministry of Agriculture) certifies agricultural and horticultural produce in India?","o":["Hallmark","ISI only","Eco-mark","AGMARK (Agricultural Produce Grading and Marking Act, 1937)"],"a":3,"e":"AGMARK sets national grade standards for fruits, vegetables, spices, honey, and edible oils, while FSSAI regulates food safety and processed food standards."},{"id":198,"c":"4.3 Post-Harvest Technology","q":"In Onion storage, which physiological factor causes the highest post-harvest losses in India during the humid monsoon months?","o":["Ice formation","Chilling injury at 25°C","Vitamin A loss only","Sprouting, rotting (Aspergillus niger black mold / Erwinia soft rot), and physiological weight loss"],"a":3,"e":"Well-ventilated bottom-and-side-slatted onion storage structures (chawls), proper curing, and rabi varieties with high dry matter (e.g., Bhima Kiran, Bhima Shakti, N-53/Agrifound Light Red) cut losses sharply."},{"id":199,"c":"4.3 Post-Harvest Technology","q":"Why is '1-MCP' (1-Methylcyclopropene — SmartFresh) widely used commercially on apples, pears, tomatoes, and bananas in modern post-harvest chains?","o":["It is a red food dye","It binds irreversibly to plant ethylene receptors, blocking ethylene signaling and keeping fruits crisp and firm far longer","It accelerates over-ripening","It acts as a chemical pesticide against rats"],"a":1,"e":"1-MCP gas treatment at tiny ppb concentrations keeps apples crisp even after leaving cold storage."},{"id":200,"c":"4.3 Post-Harvest Technology","q":"Which cold-chain packaging container is globally preferred over wooden crates and gunny sacks for transporting fresh fruits and vegetables because it cushions bruising, stacks cleanly, and supports forced-air cooling?","o":["Corrugated Fibreboard Boxes (CFB cartons) and ventilated reusable Plastic Crates","Open metal drums","Unvented sealed steel cans","Tightly tied jute gunny bags"],"a":0,"e":"Ventilated plastic crates (for domestic farm-to-mandi) and CFB boxes (for long-distance/export) slash mechanical bruising losses by >50%."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 4?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

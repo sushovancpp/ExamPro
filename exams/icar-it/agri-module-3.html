@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-3</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search irrigation, monsoon, climate, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_3_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"3.1 Irrigation Water Management","q":"In the Soil-Plant-Atmosphere Continuum (SPAC), water always moves spontaneously along a gradient of:","o":["Atmosphere to roots during midday transpiration","Higher osmotic concentration to lower osmotic concentration","Higher (less negative) water potential to lower (more negative) water potential","Lower water potential to higher water potential"],"a":2,"e":"Water flows passively down the water potential gradient from moist soil (~−0.3 bar) → roots → xylem → leaves (−10 to −15 bar) → dry atmosphere (−500 to −1000 bar)."},{"id":2,"c":"3.1 Irrigation Water Management","q":"What is the water potential (Ψw) of pure free water at atmospheric pressure and standard temperature?","o":["−0.33 bars","−15 bars","Zero (0 bars / 0 MPa)","+10 bars"],"a":2,"e":"Pure free water is assigned the maximum water potential of 0; adding solutes or matric binding forces lowers water potential to negative values."},{"id":3,"c":"3.1 Irrigation Water Management","q":"Which physical theory best explains the upward ascent of sap through xylem vessels in tall trees and crop canopies?","o":["Capillarity Theory alone","Root Pressure Theory alone","Imbibition Theory","Cohesion-Tension (Transpiration Pull) Theory (Dixon & Joly)"],"a":3,"e":"Evaporation from leaf mesophyll generates negative tension pulled downward through continuous hydrogen-bonded (cohesive) water columns in xylem."},{"id":4,"c":"3.1 Irrigation Water Management","q":"The upper limit of plant-available soil moisture, reached 24–72 hours after thorough saturation once free gravitational drainage ceases, is called:","o":["Field Capacity (FC)","Hygroscopic Coefficient","Saturation Point","Permanent Wilting Point (PWP)"],"a":0,"e":"Field Capacity corresponds to a soil moisture tension of approximately −1/3 bar (−0.33 bar or −33 kPa; pF ≈ 2.54) in medium-textured soils."},{"id":5,"c":"3.1 Irrigation Water Management","q":"Permanent Wilting Point (PWP), the lower limit of available soil water at which plants permanently wilt and cannot recover overnight in a saturated atmosphere, occurs at a tension of:","o":["−0.33 bars (pF ≈ 2.54)","−60 bars (pF ≈ 4.78)","−31 bars (pF ≈ 4.50)","−15 bars (−1.5 MPa; pF ≈ 4.18)"],"a":3,"e":"At −15 bars, remaining water is held too tightly in micropores for roots to extract fast enough to maintain turgor."},{"id":6,"c":"3.1 Irrigation Water Management","q":"Which crop plant is used internationally as the standard biological indicator plant to determine Permanent Wilting Point (PWP) in laboratory pot tests?","o":["Dwarf Sunflower (Helianthus annuus)","Cactus (Opuntia)","Sugarcane","Rice (Oryza sativa)"],"a":0,"e":"Briggs and Shantz established dwarf sunflower as the standard indicator plant because its leaves show clear, uniform permanent wilting at −15 bars."},{"id":7,"c":"3.1 Irrigation Water Management","q":"Plant-Available Soil Water (AW) is mathematically defined as the water held between:","o":["Permanent Wilting Point (−15 bar) and Hygroscopic Coefficient (−31 bar)","Saturation (0 bar) and Field Capacity (−0.33 bar)","Saturation (0 bar) and Oven-dry soil","Field Capacity (−0.33 bar) and Permanent Wilting Point (−15 bar)"],"a":3,"e":"Available water = FC − PWP; gravitational water (0 to −0.33 bar) drains too rapidly and hygroscopic water (>31 bar) is unavailable."},{"id":8,"c":"3.1 Irrigation Water Management","q":"Which soil textural class generally holds the MAXIMUM volume of plant-available water (FC − PWP)?","o":["Heavy sodium-dispersed clay","Pure gravel","Silt loam and clay loam soils","Coarse sand"],"a":2,"e":"While heavy clay holds the highest total water at FC, it also has a very high PWP; medium-textured silt loams and clay loams have the widest FC − PWP gap."},{"id":9,"c":"3.1 Irrigation Water Management","q":"Which is the ONLY direct and standard reference method for measuring soil moisture content?","o":["Neutron moisture meter","Gravimetric (thermo-gravimetric oven-drying at 105°C for 24 hours) method","Gypsum electrical resistance block","Tensiometer"],"a":1,"e":"Gravimetric moisture (%) = [(Wet weight − Oven-dry weight) / Oven-dry weight] × 100; all indirect instruments are calibrated against it."},{"id":10,"c":"3.1 Irrigation Water Management","q":"A Tensiometer (irrometer) works accurately in which soil moisture tension range?","o":["1 to 15 bars (dry clay soils)","0 to 0.85 bar (wet range, ideal for sandy and sandy-loam soils)","15 to 31 bars","0 to 60 bars"],"a":1,"e":"Above ~0.85 bar, air enters the porous ceramic cup and breaks the water column; hence tensiometers suit frequently irrigated sandy/loamy soils and vegetables."},{"id":11,"c":"3.1 Irrigation Water Management","q":"Electrical resistance blocks (Gypsum blocks / Bouyoucos blocks) are best suited for measuring soil moisture in:","o":["Drier tension ranges (1 to 15 bars) in fine-textured non-saline soils","0 to 0.2 bar sandy soils","Highly saline soils (EC > 8 dS/m)","Saturated flooded paddy fields"],"a":0,"e":"Gypsum blocks are insensitive below 1 bar and dissolve or misread in saline soils, making them complementary to tensiometers."},{"id":12,"c":"3.1 Irrigation Water Management","q":"A Neutron Moisture Meter estimates volumetric soil water content by measuring:","o":["Capillary suction in a ceramic cup","Thermalization (slowing down) of fast neutrons by hydrogen atoms in soil water","Infrared radiation from leaves","Electrical resistance of clay"],"a":1,"e":"Fast neutrons emitted by an Am-Be source collide with hydrogen nuclei in water molecules and slow down to thermal neutrons; organic soils require recalibration because humus also contains hydrogen."},{"id":13,"c":"3.1 Irrigation Water Management","q":"Time Domain Reflectometry (TDR) measures volumetric soil moisture rapidly based on the:","o":["High dielectric constant of water (~80) compared to dry soil solids (3–5) and air (1)","Neutron scattering by oxygen","Thermal conductivity of quartz","Magnetic field of iron"],"a":0,"e":"TDR measures the travel time of an electromagnetic pulse along waveguide rods, which slows proportionally with soil water content."},{"id":14,"c":"3.1 Irrigation Water Management","q":"In laboratory soil physics, the Pressure Plate and Pressure Membrane apparatus (Richards) is used to determine:","o":["Soil moisture retention curve (Field Capacity at 1/3 bar and PWP at 15 bar)","Soil bulk density","Irrigation canal discharge","Infiltration rate in the field"],"a":0,"e":"Applying controlled air pressure forces water out of saturated soil samples on a porous ceramic plate to measure equilibrium moisture at −0.33 to −15 bars."},{"id":15,"c":"3.1 Irrigation Water Management","q":"The downward entry of water from the soil surface into the soil profile is called:","o":["Leaching","Seepage","Infiltration","Percolation"],"a":2,"e":"Infiltration is surface entry (measured by a Double-Ring Infiltrometer); percolation is downward movement through deeper saturated/unsaturated layers; seepage is lateral flow."},{"id":16,"c":"3.1 Irrigation Water Management","q":"Which field device is used to measure the infiltration rate of soil while minimizing lateral water spread?","o":["Parshall flume","Tensiometer","Lysimeter","Double-ring infiltrometer"],"a":3,"e":"Water in the outer buffer ring prevents lateral divergence from the inner measuring cylinder, ensuring vertical 1-D infiltration measurement."},{"id":17,"c":"3.1 Irrigation Water Management","q":"One hectare-centimeter (1 ha-cm) of irrigation water is equal to how many litres?","o":["1,000 litres (1 m³)","10,00,000 litres (1,000 m³)","10,000 litres (10 m³)","1,00,000 litres (100 m³)"],"a":3,"e":"1 ha = 10,000 m²; 1 cm = 0.01 m; Volume = 10,000 × 0.01 = 100 m³ = 1,00,000 litres."},{"id":18,"c":"3.1 Irrigation Water Management","q":"One 'cusec' (1 cubic foot per second) of water discharge is equivalent to approximately:","o":["28.32 litres per second","100 litres per second","10.5 litres per second","1,000 litres per second"],"a":0,"e":"1 cusec = 28.317 L/s; 1 cumec (1 m³/s) = 1,000 L/s ≈ 35.31 cusecs."},{"id":19,"c":"3.1 Irrigation Water Management","q":"What is the total water volume (in m³) required to apply a 5 cm depth of irrigation over 2 hectares?","o":["100 m³","5,000 m³","500 m³","1,000 m³ (10,00,000 litres)"],"a":3,"e":"Volume = Area (20,000 m²) × Depth (0.05 m) = 1,000 m³."},{"id":20,"c":"3.1 Irrigation Water Management","q":"In irrigation engineering, the relationship between Delta (Δ, in meters), Base period (B, in days), and Duty (D, in ha/cumec) is:","o":["Δ = 8.64 × B / D","Δ = B × D / 8.64","Δ = 86.4 × B × D","Δ = D / (8.64 × B)"],"a":0,"e":"1 cumec flowing for B days supplies 86,400 × B m³; dividing by D × 10,000 m² gives Δ = 8.64 B / D meters."},{"id":21,"c":"3.1 Irrigation Water Management","q":"If a crop has a Base Period (B) of 120 days and a Duty (D) of 864 hectares/cumec, what is its Delta (Δ)?","o":["0.60 meters (60 cm)","1.20 meters (120 cm)","2.40 meters (240 cm)","0.12 meters (12 cm)"],"a":1,"e":"Δ = (8.64 × 120) / 864 = 1.20 m = 120 cm."},{"id":22,"c":"3.1 Irrigation Water Management","q":"Which water-measuring structure is a specially shaped open-channel Venturi flume that measures irrigation discharge accurately even in flat channels with very little head loss?","o":["Parshall flume","Lysimeter","Tensiometer","90° V-notch weir"],"a":0,"e":"Parshall flumes are self-cleaning (resist silt deposition) and require minimal head loss compared to weirs."},{"id":23,"c":"3.1 Irrigation Water Management","q":"Which weir is most accurate for measuring SMALL irrigation discharges in farm field channels?","o":["Broad-crested rectangular weir","Spillway","90° V-notch (triangular) weir","Cipolletti dam"],"a":2,"e":"A 90° V-notch weir concentrates low flows at the sharp apex, giving high accuracy for small farm-channel streams."},{"id":24,"c":"3.1 Irrigation Water Management","q":"What is the SINGLE most critical stage for irrigation in dwarf Wheat (when only ONE irrigation is available)?","o":["Late jointing (60–65 DAS)","Crown Root Initiation (CRI — 20–25 days after sowing)","Harvest maturity","Dough stage (100–105 DAS)"],"a":1,"e":"Missing irrigation at CRI (21 DAS) severely restricts crown root and tiller development, causing up to 25–30% yield loss in dwarf wheat."},{"id":25,"c":"3.1 Irrigation Water Management","q":"If TWO irrigations are available for dwarf Wheat, at which two stages should they be applied?","o":["Sowing and Dough stage","Tillering and Dough stage","Crown Root Initiation (CRI) and Flowering (or Booting/Heading)","Milking and Harvest"],"a":2,"e":"For 1 irrigation: CRI; for 2: CRI + Flowering (late jointing/booting); for 3: CRI + Late jointing + Milking."},{"id":26,"c":"3.1 Irrigation Water Management","q":"Which growth stages are the MOST critical for water supply in Rice?","o":["Panicle initiation, Booting/Heading, and Flowering","Post-physiological maturity","Nursery uprooting only","Harvest ripening stage only"],"a":0,"e":"Moisture stress during panicle initiation and flowering causes severe spikelet sterility and unfilled grains in rice."},{"id":27,"c":"3.1 Irrigation Water Management","q":"Which is the MOST moisture-sensitive critical stage in Maize (corn), where water stress causes poor pollination and barren cobs?","o":["Tasseling and Silking stage","Post-harvest drying","Early 2-leaf stage","Physiological maturity"],"a":0,"e":"Water deficit at tasseling/silking delays silk emergence relative to pollen shed (anthesis-silking interval), sharply slashing grain set."},{"id":28,"c":"3.1 Irrigation Water Management","q":"In Sugarcane, which growth phase is the MOST critical for irrigation?","o":["Post-harvest ratoon stubbles only","Ripening phase (last 30–45 days before harvest)","Arrow emergence only","Formative phase (tillering & early grand growth, 60–130 days after planting)"],"a":3,"e":"Formative stage drives cane population and stalk elongation; withholding irrigation slightly during ripening actually improves sucrose content."},{"id":29,"c":"3.1 Irrigation Water Management","q":"Which stages are most critical for irrigation in Groundnut?","o":["Flowering, Pegging, and Pod development","Senescence","Seed drying only","Emergence only"],"a":0,"e":"Adequate topsoil moisture during pegging allows gynophores to penetrate soil smoothly and absorb calcium for pod filling."},{"id":30,"c":"3.1 Irrigation Water Management","q":"In Potato, moisture stress causes knobbiness/cracking and steep yield loss if it occurs during:","o":["Stolonization, Tuber initiation, and Tuber bulking","Pre-planting storage","Vine haulm cutting","Post-harvest curing"],"a":0,"e":"Uniform moisture during tuber initiation and bulking prevents secondary growth and hollow heart in potato."},{"id":31,"c":"3.1 Irrigation Water Management","q":"In Cotton, which growth stages are most critical for irrigation?","o":["Flowering (square/bud formation) and Boll development","Post-harvest","Seedling cotyledon stage only","Boll bursting/picking stage"],"a":0,"e":"Water stress during flowering and boll filling triggers heavy square and young boll shedding."},{"id":32,"c":"3.1 Irrigation Water Management","q":"In Chickpea (Gram), if only one supplemental irrigation is available, when should it be applied?","o":["Immediately after sowing in wet soil","At physiological maturity","Full bloom / peak flowering stage","Pre-flowering (branching) or Pod development stage (avoiding peak flowering)"],"a":3,"e":"Irrigating chickpea at pre-flowering (~45 DAS) or pod formation boosts yield, whereas irrigating during peak flowering promotes excessive vegetative growth and flower drop."},{"id":33,"c":"3.1 Irrigation Water Management","q":"Which field crop in India has the HIGHEST total seasonal water requirement (1,500–2,500 mm)?","o":["Mustard","Pearl millet (Bajra)","Chickpea","Sugarcane (followed by Banana and Rice)"],"a":3,"e":"Because sugarcane stays in the field 12–18 months, its total water need (1500–2500 mm) exceeds rice (900–2500 mm, though rice has the highest daily water requirement)."},{"id":34,"c":"3.1 Irrigation Water Management","q":"Which cereal crop has the HIGHEST Water Use Efficiency (WUE — kg grain per ha-mm of water)?","o":["Rice (~3.7 kg/ha-mm)","Jute","Sugarcane","Finger millet (Ragi — ~13.4 kg/ha-mm)"],"a":3,"e":"C4 millets like Ragi (~13.4), Pearl millet (~8), and Sorghum (~9) have the highest WUE, whereas flooded lowland Rice (~3.7 kg/ha-mm) has the lowest WUE due to high percolation losses."},{"id":35,"c":"3.1 Irrigation Water Management","q":"Crop Water Use Efficiency (CWUE) is defined as:","o":["Economic Yield (Y) divided by Evapotranspiration (ET)","Rainfall divided by runoff","Water stored in root zone divided by water delivered","Economic Yield (Y) divided by Total Water Applied (WR)"],"a":0,"e":"CWUE = Y / ET (kg/ha-mm), whereas Field Water Use Efficiency (FWUE) = Y / WR (total water required including percolation and conveyance losses)."},{"id":36,"c":"3.1 Irrigation Water Management","q":"Water Application Efficiency (Ea) is the ratio of:","o":["Transpiration to evaporation","Water stored in the crop root zone to the water actually delivered to the field","Crop yield to rainfall","Water delivered to the field to water diverted from the reservoir/canal"],"a":1,"e":"Ea = (Ws / Wf) × 100. Conveyance efficiency (Ec) = (Wf / Wr) × 100 (field delivery / reservoir diversion)."},{"id":37,"c":"3.1 Irrigation Water Management","q":"Water Conveyance Efficiency (Ec) in unlined earthen canals is low mainly because of seepage and evaporation; lining canals directly improves:","o":["Water Conveyance Efficiency","Soil CEC","Photoperiod","Harvest Index"],"a":0,"e":"Brick/concrete lining or underground pipelines raise conveyance efficiency from ~50–65% to >90%."},{"id":38,"c":"3.1 Irrigation Water Management","q":"The 'IW/CPE ratio' approach for scientific irrigation scheduling (where IW = depth of irrigation water and CPE = cumulative pan evaporation) was popularized in India by:","o":["Hans Jenny","Jethro Tull","M. S. Swaminathan","Parihar et al. (1974)"],"a":3,"e":"Scheduling irrigation at an optimum IW/CPE ratio (e.g., 0.9 for wheat, 1.2 for rice, 0.6 for chickpea) closely matches crop evaporative demand."},{"id":39,"c":"3.1 Irrigation Water Management","q":"If a crop is scheduled to receive 60 mm irrigation depth (IW) at an IW/CPE ratio of 0.75, after how much Cumulative Pan Evaporation (CPE) should the next irrigation be given?","o":["60 mm","80 mm","100 mm","45 mm"],"a":1,"e":"IW / CPE = 0.75 → CPE = 60 / 0.75 = 80 mm."},{"id":40,"c":"3.1 Irrigation Water Management","q":"Which surface irrigation method is the MOST common in India, especially suitable for level fields and close-growing crops like wheat, rice, and groundnut?","o":["Subsurface drip","Check basin method","Surge irrigation","Furrow method"],"a":1,"e":"Check basins divide a leveled field into small diked squares/rectangles for uniform ponding, though bunds occupy some land and hinder mechanization."},{"id":41,"c":"3.1 Irrigation Water Management","q":"Ring Basin irrigation is specially adapted for:","o":["Broadcast wheat","Sugarbeet","Wide-spaced orchard fruit trees (mango, citrus, guava)","Transplanted rice"],"a":2,"e":"Circular basins around individual tree trunks keep water away from the collar (preventing collar rot) while wetting the active root drip-line."},{"id":42,"c":"3.1 Irrigation Water Management","q":"Border Strip irrigation (long parallel strips separated by low levees with a gentle 0.1–0.5% slope) is best suited for:","o":["Flooded deep-water rice","Orchard trees only","Steep 20% mountain terraces","Close-growing crops (wheat, barley, lucerne, berseem) on gently sloping uniform land"],"a":3,"e":"Water advances as a thin sheet down each strip; it allows easy tractor operation and high labor efficiency."},{"id":43,"c":"3.1 Irrigation Water Management","q":"Furrow irrigation is best suited for which group of crops?","o":["Tea on steep slopes","Row crops and ridge-planted crops sensitive to stem/collar ponding (potato, sugarcane, maize, cotton, vegetables)","Broadcast fodder grasses","Flooded lowland rice"],"a":1,"e":"Water flows in small channels (furrows) between crop ridges, wetting only 20–50% of the surface and reducing evaporation and crusting."},{"id":44,"c":"3.1 Irrigation Water Management","q":"Corrugation irrigation (very shallow, narrow, closely spaced mini-furrows) is used primarily for:","o":["Greenhouse pots","Orchard mango trees","Close-growing small grains (wheat) and pastures on moderately sloping or crusting soils","Deep-water rice"],"a":2,"e":"Corrugations guide water down steeper slopes without causing sheet erosion or soil crusting over emerging seedlings."},{"id":45,"c":"3.1 Irrigation Water Management","q":"Surge irrigation improves the uniformity and efficiency of furrow irrigation by:","o":["Freezing the furrow bottom","Pressurizing water to 10 bars","Adding clay slurry continuously","Applying water intermittently in timed ON-OFF pulses down the furrow rather than continuously"],"a":3,"e":"During the OFF cycle, a thin surface seal forms in the upper furrow, allowing the next pulse to advance rapidly to the tail end with less deep percolation."},{"id":46,"c":"3.1 Irrigation Water Management","q":"Alternate-Furrow Irrigation (irrigating only every second furrow) saves 25–35% water in cotton, maize, and sugarcane while maintaining yield by inducing:","o":["Partial Root-Zone Drying (PRD — roots in dry side signal ABA to partially close stomata, cutting transpiration without halting photosynthesis)","Soil acidification","Complete root death","Zero nutrient uptake"],"a":0,"e":"PRD triggers mild abscisic acid (ABA) signaling that improves stomatal water-use efficiency with minimal yield penalty."},{"id":47,"c":"3.1 Irrigation Water Management","q":"Drip (Trickle) irrigation was pioneered commercially in the 1960s in Israel by:","o":["Norman Borlaug","Simcha Blass","L. L. Langstroth","P. M. A. Millardet"],"a":1,"e":"Simcha Blass invented the long-path plastic emitter (Netafim) that revolutionized precision micro-irrigation in arid regions."},{"id":48,"c":"3.1 Irrigation Water Management","q":"What is the typical water application efficiency of a well-designed Drip Irrigation system?","o":["35–45%","90–95%","65–70%","50–60%"],"a":1,"e":"Drip irrigation delivers water drop-by-drop directly to the root zone at low pressure (1–2.5 kg/cm²), virtually eliminating evaporation, runoff, and deep percolation."},{"id":49,"c":"3.1 Irrigation Water Management","q":"What is the typical operating pressure range of a Drip Irrigation system compared to a Sprinkler Irrigation system?","o":["Both work at 0 pressure always","Drip: 10–15 kg/cm²; Sprinkler: 0.2 kg/cm²","Drip: 1.0–2.5 kg/cm²; Sprinkler: 2.5–4.5 kg/cm²","Both require >20 kg/cm²"],"a":2,"e":"Drip systems operate at lower pressure than sprinklers, cutting pumping energy costs in addition to saving 40–70% water."},{"id":50,"c":"3.1 Irrigation Water Management","q":"Which irrigation method is SAFEST when using moderately saline irrigation water on fruit orchards and vegetables?","o":["Wild flooding","Overhead misting","Drip irrigation (keeps root zone continuously moist and pushes salts to the outer periphery of the wetting front without scorching leaves)","Sprinkler irrigation"],"a":2,"e":"Sprinkling saline water directly onto leaves causes severe foliar salt burn, whereas drip keeps salts diluted in the wetted bulb and avoids leaf contact."},{"id":51,"c":"3.1 Irrigation Water Management","q":"What is the most common operational problem in Drip Irrigation systems, and how is calcium carbonate (chemical) clogging cleared?","o":["Emitter clogging; cleared by acid treatment (dilute HCl or H3PO4) and filtration (sand/screen/disc filters)","Soil erosion; cleared by contour bunds","Excess runoff; cleared by check basins","Wind drift; cleared by tall fences"],"a":0,"e":"Sand/hydrocyclone/screen filters remove physical silt, acid flushing dissolves CaCO3/Fe precipitates, and chlorination kills algae/bacterial slimes."},{"id":52,"c":"3.1 Irrigation Water Management","q":"Sprinkler irrigation is especially advantageous over surface irrigation on:","o":["Regions with constant high winds (>15–20 km/h)","Highly saline water zones","Undulating topography (without costly land leveling) and highly permeable sandy soils","Heavy flooded paddy clays"],"a":2,"e":"Sprinklers mimic light rainfall, saving 30–50% water on sandy/sloping lands, though strong winds distort spray uniformity."},{"id":53,"c":"3.1 Irrigation Water Management","q":"Which Indian state currently leads in total area covered under Micro-Irrigation (Drip + Sprinkler)?","o":["Assam","Himachal Pradesh","Rajasthan / Andhra Pradesh / Maharashtra / Gujarat (with Maharashtra & Andhra Pradesh leading in Drip, Rajasthan in Sprinkler)","Arunachal Pradesh"],"a":2,"e":"Maharashtra, Andhra Pradesh, Gujarat, Karnataka, and Rajasthan account for the bulk of India's micro-irrigation coverage under PMKSY–PDMC."},{"id":54,"c":"3.1 Irrigation Water Management","q":"In lowland Rice, Alternate Wetting and Drying (AWD) irrigation (monitored with a perforated field water tube / 'Pani Pipe') saves 20–30% water AND significantly reduces:","o":["Methane (CH4) greenhouse gas emissions from flooded paddies","Solar radiation","Rice grain protein","Soil potassium"],"a":0,"e":"Allowing the water table to drop ~15 cm below the surface between irrigations aerates the topsoil, cutting methanogen activity by 30–50% without reducing yield."},{"id":55,"c":"3.1 Irrigation Water Management","q":"Continuous submergence of 5 ± 2 cm in conventional transplanted rice loses the largest fraction of applied water through:","o":["Transpiration","Guttation","Surface evaporation","Deep percolation (50–70% of total water applied)"],"a":3,"e":"Puddling is performed specifically to form a low-permeability hardpan that reduces these huge percolation losses."},{"id":56,"c":"3.1 Irrigation Water Management","q":"Water Requirement (WR) of a crop is expressed by the standard formula:","o":["WR = Precipitation − Evaporation","WR = IR + ER + S (Irrigation Requirement + Effective Rainfall + Soil profile contribution)","WR = Runoff + Seepage only","WR = ET only"],"a":1,"e":"In terms of demand, WR = ET (consumptive use) + Application losses + Special needs (land preparation, leaching); in terms of supply, WR = IR + ER + S."},{"id":57,"c":"3.1 Irrigation Water Management","q":"Consumptive Use (CU) of water by a crop is equal to:","o":["Total rainfall only","Deep percolation + Runoff","Evapotranspiration (ET) + Water used in plant metabolic/tissue building (~1%)","Canal seepage only"],"a":2,"e":"Since metabolic water is <1% of ET, Consumptive Use (CU) is practically taken as equal to Evapotranspiration (ET)."},{"id":58,"c":"3.1 Irrigation Water Management","q":"Potential Evapotranspiration (PET), the maximum ET from a well-watered, actively growing short green grass cover, is estimated internationally using the FAO-56 standard:","o":["Stokes' equation","Penman-Monteith equation","USLE equation","Darcy's equation"],"a":1,"e":"FAO-56 Penman-Monteith combines radiation energy balance and aerodynamic terms (wind, VPD, temperature) to calculate reference ET0."},{"id":59,"c":"3.1 Irrigation Water Management","q":"Actual Crop Evapotranspiration (ETc) is calculated from Reference Evapotranspiration (ET0) using the Crop Coefficient (Kc) as:","o":["ETc = ET0 − Kc","ETc = ET0 + Kc","ETc = Kc × ET0","ETc = ET0 / Kc"],"a":2,"e":"Kc varies across growth stages (low ~0.3–0.4 at initial stage, peak ~1.05–1.20 at mid-season full canopy, declining at maturity)."},{"id":60,"c":"3.1 Irrigation Water Management","q":"Which device measures actual Evapotranspiration (ET) directly in the field by weighing an isolated block of soil and growing crop?","o":["Barometer","Psychrometer","Weighing Lysimeter","Anemometer"],"a":2,"e":"A weighing lysimeter records minute changes in soil-crop mass caused by rainfall/irrigation gains and ET/drainage losses."},{"id":61,"c":"3.1 Irrigation Water Management","q":"Effective Rainfall (ER) in irrigation planning is defined as the fraction of total rainfall that:","o":["Flows directly into oceans","Evaporates from roofs","Falls as hail only","Is stored in the crop root zone and usefully meets crop evapotranspiration (excluding runoff and deep percolation)"],"a":3,"e":"Light gentle rains have high effective rainfall percentage, whereas intense cloudbursts on saturated soil lose most water as runoff."},{"id":62,"c":"3.1 Irrigation Water Management","q":"According to USSL (US Salinity Laboratory) classification of irrigation water, Class C1 water (low salinity, safe for all crops) has Electrical Conductivity (EC) of:","o":["Greater than 5.0 dS/m","2.25 to 5.0 dS/m","0.75 to 2.25 dS/m","Less than 0.25 dS/m (<250 micromhos/cm)"],"a":3,"e":"USSL salinity classes: C1 <0.25 (low), C2 0.25–0.75 (medium), C3 0.75–2.25 (high), C4 >2.25 dS/m (very high)."},{"id":63,"c":"3.1 Irrigation Water Management","q":"Leaching Requirement (LR) — the extra fraction of irrigation water that must pass below the root zone to prevent salt accumulation — is given by:","o":["LR = SAR × RSC","LR = ECdw / ECiw","LR = ECiw / ECdw (EC of irrigation water divided by EC of drainage water)","LR = FC − PWP"],"a":2,"e":"Maintaining leaching fraction ≥ LR keeps root-zone salinity below the crop's threshold EC."},{"id":64,"c":"3.1 Irrigation Water Management","q":"Boron concentration in irrigation water becomes toxic to sensitive fruit crops (like citrus and grapes) at levels as low as:","o":["50 ppm","0.5 to 1.0 ppm (mg/L)","500 ppm","100 ppm"],"a":1,"e":"Although boron is an essential micronutrient, the window between deficiency and toxicity is very narrow; >2–4 ppm injures even tolerant crops."},{"id":65,"c":"3.1 Irrigation Water Management","q":"Agricultural drainage is essential in irrigated command areas primarily to:","o":["Remove excess gravitational water from the root zone, restore root aeration (O2), and prevent waterlogging and secondary salinization","Remove capillary water completely","Increase soil compaction","Lower soil organic matter"],"a":0,"e":"Waterlogging replaces soil air with water, suffocating roots and allowing capillary rise of dissolved salts to the surface."},{"id":66,"c":"3.1 Irrigation Water Management","q":"Subsurface 'Tile Drainage' (perforated PVC/clay pipes buried 1.0–1.5 m deep) is most effective for:","o":["Draining steep mountain slopes","Replacing fertilizers","Preventing wind erosion","Lowering a permanently high water table and reclaiming waterlogged saline lands without losing cultivable surface area"],"a":3,"e":"Unlike open surface ditches, subsurface drains do not obstruct farm machinery and permanently control water table depth."},{"id":67,"c":"3.1 Irrigation Water Management","q":"'Mole Drainage' (unlined cylindrical channels pulled 40–60 cm deep by a torpedo-shaped mole plough) works ONLY in:","o":["Heavy, cohesive, stone-free clay soils that hold the tunnel shape","Gravelly riverbeds","Shallow rocky hills","Loose desert sand"],"a":0,"e":"In sandy soils, unlined mole channels collapse immediately, whereas stiff clay channels remain functional for 3–7 years."},{"id":68,"c":"3.1 Irrigation Water Management","q":"'Bio-drainage' of waterlogged canal-command lands involves planting high-transpiring deep-rooted tree species, most notably:","o":["Tea","Cactus","Apple","Eucalyptus (and Poplar / Casuarina)"],"a":3,"e":"Fast-growing Eucalyptus plantations act as biological pumps, transpiring large volumes of excess groundwater and lowering the water table."},{"id":69,"c":"3.1 Irrigation Water Management","q":"A 'Watershed' (catchment area) is defined as a:","o":["Geohydrological unit of land from which all surface runoff drains through a single common outlet point","Single irrigated farmer's plot","Artificial concrete tank only","District political boundary"],"a":0,"e":"Watershed management treats land, water, and vegetation holistically from the ridge (upper catchment) down to the valley (lower outlet)."},{"id":70,"c":"3.1 Irrigation Water Management","q":"In watershed classification by area in India, a 'Micro-watershed' typically covers:","o":["10,000 to 50,000 hectares","Over 1,00,000 hectares","1 to 10 hectares","100 to 1,000 hectares (often ~500 ha in implementation projects)"],"a":3,"e":"Standard hierarchy: Mini-watershed (1–100 ha), Micro-watershed (100–1,000 ha), Milli-watershed (1,000–10,000 ha), Sub-watershed (10,000–50,000 ha), Macro-watershed (>50,000 ha)."},{"id":71,"c":"3.1 Irrigation Water Management","q":"The 'Ridge-to-Valley' principle in watershed development requires that conservation works always start:","o":["At the lowest valley outlet first","Randomly wherever road access exists","At the highest elevation (ridge/upper catchment) and progress systematically downward to the valley floor","Only in the middle of the slope"],"a":2,"e":"Treating upper slopes first checks runoff velocity and silt load, protecting lower check dams, farm ponds, and fertile valley croplands."},{"id":72,"c":"3.1 Irrigation Water Management","q":"In dryland watershed management, a 'Farm Pond' is constructed mainly to:","o":["Prevent sunlight from reaching soil","Harvest excess monsoon runoff on-farm for life-saving supplemental irrigation during dry spells","Drain water into rivers quickly","Store chemical fertilizers"],"a":1,"e":"Even a single 5 cm life-saving irrigation from a farm pond during a mid-season dry spell can double dryland crop yields."},{"id":73,"c":"3.1 Irrigation Water Management","q":"Which flagship Government of India umbrella scheme (launched 2015) has the twin mottos 'Har Khet Ko Pani' and 'Per Drop More Crop'?","o":["PMFBY","Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)","PM-KISAN","Paramparagat Krishi Vikas Yojana"],"a":1,"e":"PMKSY integrates AIBP (major/medium irrigation), Har Khet Ko Pani, Per Drop More Crop (micro-irrigation), and Watershed Development."},{"id":74,"c":"3.1 Irrigation Water Management","q":"Under India's irrigation project classification, a 'Minor Irrigation' project has a Culturable Command Area (CCA) of:","o":["More than 10,000 hectares","Up to 2,000 hectares","Over 1,00,000 hectares","2,000 to 10,000 hectares"],"a":1,"e":"Minor irrigation: ≤2,000 ha; Medium irrigation: 2,000–10,000 ha; Major irrigation: >10,000 ha CCA."},{"id":75,"c":"3.1 Irrigation Water Management","q":"Which source accounts for the LARGEST share (~60%+) of net irrigated area in India today?","o":["Canals","Groundwater (Tube wells and dug wells)","Tanks","Springs"],"a":1,"e":"Tube wells and wells irrigate over 60% of India's net irrigated area, followed by canals (~23–25%) and tanks (~3%)."},{"id":76,"c":"3.1 Irrigation Water Management","q":"Which state in India has the HIGHEST percentage (~98–99%) of its net sown area under irrigation?","o":["Assam","Jharkhand","Punjab","Maharashtra"],"a":2,"e":"Punjab has the highest proportion of irrigated cropland (~98–99%), whereas Uttar Pradesh has the largest absolute irrigated area."},{"id":77,"c":"3.1 Irrigation Water Management","q":"What is 'Conjunctive Use' of water in irrigated agriculture?","o":["Coordinated, integrated use of both surface water (canal/rain) and groundwater (tubewell) to optimize supply and control waterlogging/salinity","Mixing herbicides with drinking water","Using only canal water year-round","Using only brackish seawater"],"a":0,"e":"Conjunctive use blends canal and tubewell water, preventing canal-induced waterlogging while recharging depleted aquifers."},{"id":78,"c":"3.1 Irrigation Water Management","q":"The 'Warabandi' system practiced in canal commands of Punjab, Haryana, and Rajasthan is a:","o":["Drip emitter design","Subsurface tile drain","Rainwater harvesting roof","Rotational equitable water distribution schedule allocating canal water to each farmer by fixed time turns proportional to landholding"],"a":3,"e":"Warabandi ensures predictable, equitable weekly water turns among head-, middle-, and tail-end farmers along a watercourse."},{"id":79,"c":"3.1 Irrigation Water Management","q":"Anti-transpirants like Kaolin (5% spray) reduce crop transpiration loss by acting as:","o":["Stomatal closing chemicals (like PMA/ABA)","Reflectant-type anti-transpirants (increasing leaf albedo and lowering leaf temperature)","Film-forming wax coatings (like Mobilief)","Growth retardants (like Cycocel)"],"a":1,"e":"The 4 anti-transpirant classes are: Stomatal closing (PMA, ABA, atrazine), Film-forming (wax, silicone, Mobilief), Reflectant (Kaolin, lime), and Growth retardants (CCC/Cycocel)."},{"id":80,"c":"3.1 Irrigation Water Management","q":"Phenyl Mercuric Acetate (PMA) and Abscisic Acid (ABA) act as which type of anti-transpirant?","o":["Stomatal-closing type","Film-forming type","Reflectant type","Soil mulching type"],"a":0,"e":"Stomatal-closing anti-transpirants induce partial stomatal closure to curtail water vapor loss during acute drought stress."},{"id":81,"c":"3.1 Irrigation Water Management","q":"Which irrigation scheduling indicator uses an Infrared Thermometer to measure canopy-minus-air temperature difference (Tc − Ta)?","o":["Harvest Index","Sodium Adsorption Ratio","Crop Water Stress Index (CWSI)","IW/CPE ratio"],"a":2,"e":"When a crop is water-stressed, stomata close, evaporative cooling drops, and canopy temperature rises above ambient air temperature."},{"id":82,"c":"3.1 Irrigation Water Management","q":"Guttation (exudation of liquid water droplets from leaf margins early in the morning) occurs through specialized leaf pores called:","o":["Lenticels","Hydathodes (driven by positive root pressure when transpiration is low)","Cuticular cracks","Stomata (driven by negative tension)"],"a":1,"e":"Unlike transpiration (pure water vapor through stomata), guttation releases liquid sap containing dissolved minerals/sugars through hydathodes."},{"id":83,"c":"3.1 Irrigation Water Management","q":"Which soil management practice reduces soil surface evaporation by breaking upward capillary continuity in dryland farming?","o":["Deep flooding","Removing all crop residues","Compacting the surface with heavy rollers","Dust mulching (shallow inter-row hoeing) and organic straw mulching"],"a":3,"e":"Organic mulches shield the soil from solar radiation and wind, while shallow dust mulching disrupts surface capillaries."},{"id":84,"c":"3.1 Irrigation Water Management","q":"In a 'Percolation Tank' constructed across a seasonal stream in a watershed, the primary objective is to:","o":["Supply drinking water directly by pipeline","Drain swamps into the sea","Impound surface runoff to recharge the underlying groundwater aquifer and downstream open wells","Generate hydroelectric power"],"a":2,"e":"Percolation tanks sit on permeable strata to maximize vertical recharge of wells in the downstream command."},{"id":85,"c":"3.1 Irrigation Water Management","q":"What is the 'Hydraulic Conductivity' (K) of a saturated soil?","o":["The ease with which water moves through soil pores under a unit hydraulic gradient (highest in sandy soils, lowest in sodic clays)","Salt concentration in dS/m","Total water held at PWP","Percentage of organic carbon"],"a":0,"e":"Saturated hydraulic conductivity (Ksat) is controlled by macropore continuity and is much higher in coarse sand than in clay."},{"id":86,"c":"3.1 Irrigation Water Management","q":"In irrigation water management, 'Moisture Extraction Pattern' of most annual field crops growing in uniform moist soil follows the classic 40–30–20–10 rule, meaning:","o":["Equal 25% is extracted from all four quarters","100% is extracted from 2 m depth","40% of water is extracted from the top quarter (0–25%) of the root zone, 30% from the second, 20% from the third, and 10% from the bottom quarter","40% is extracted from the deepest layer"],"a":2,"e":"Because root density is highest near the soil surface, 70% of total crop water uptake comes from the upper half of the effective root zone."},{"id":87,"c":"3.1 Irrigation Water Management","q":"What is the approximate effective rooting depth of shallow-rooted vegetable crops like Onion and Potato compared to deep-rooted crops like Cotton and Sugarcane?","o":["Onion/Potato: 10 cm; Cotton: 30 cm","Onion/Potato: 30–60 cm; Cotton/Sugarcane: 120–180 cm","Onion/Potato: 200 cm; Cotton: 20 cm","Both are identical at 100 cm"],"a":1,"e":"Shallow-rooted crops need light, frequent irrigations, whereas deep-rooted crops can receive heavier irrigations at wider intervals."},{"id":88,"c":"3.1 Irrigation Water Management","q":"Which term describes the maximum allowable depletion (MAD) of available soil water before irrigation should be triggered for most sensitive crops?","o":["100% depletion down to oven-dry state","0% depletion (continuous flooding)","Readily Available Water (RAW — typically 40–50% depletion of total available water)","95% depletion"],"a":2,"e":"Irrigating at ~50% depletion of available soil moisture (DASM) keeps roots extracting water effortlessly without yield-reducing stress."},{"id":89,"c":"3.1 Irrigation Water Management","q":"In Sprinkler irrigation, 'Christiansen's Uniformity Coefficient' (Cu) is used to evaluate:","o":["Fertilizer purity","Soil pH uniformity","Pump fuel efficiency","Uniformity of water distribution across the irrigated field (acceptable Cu ≥ 85%)"],"a":3,"e":"Catch-can tests measure Cu; overlapping sprinkler patterns (50–60% of wetted diameter) ensure high uniformity."},{"id":90,"c":"3.1 Irrigation Water Management","q":"The 'Pitcher Irrigation' (buried porous earthen clay pot) method is a low-cost indigenous micro-irrigation technique ideally suited for:","o":["Mechanized wheat farms","Large-scale flooded rice","Arid regions with scarce or slightly saline water for cucurbits, vegetables, and newly planted fruit saplings","Sugarcane estates"],"a":2,"e":"Water seeps slowly through micropores of the buried clay pitcher directly to adjacent roots at a rate governed by soil suction."},{"id":91,"c":"3.1 Irrigation Water Management","q":"Which type of irrigation pump is most commonly used by Indian farmers for shallow open wells and canals (suction lift < 6–7 m)?","o":["Centrifugal pump","Submersible multistage turbine pump only","Hydraulic ram","Windmill piston pump only"],"a":0,"e":"Centrifugal pumps are simple, economical, and ideal for shallow lifts (<7 m), whereas deep borewells (>15 m) require submersible or vertical turbine pumps."},{"id":92,"c":"3.1 Irrigation Water Management","q":"What is 'Capillary Fringe' above a shallow groundwater table?","o":["An open drainage ditch","A surface crust of sodium salt","The nearly saturated zone just above the water table where water rises upward by capillary forces","Dry gravel above bedrock"],"a":2,"e":"Capillary rise can supply moisture to deep roots, but if groundwater is saline and within 1.5–2 m of the surface, it causes rapid soil salinization."},{"id":93,"c":"3.1 Irrigation Water Management","q":"The 'Indian Institute of Water Management' (ICAR-IIWM, formerly Directorate of Water Management) is located at:","o":["Karnal, Haryana","Bhubaneswar, Odisha","Jodhpur, Rajasthan","New Delhi"],"a":1,"e":"ICAR-IIWM at Bhubaneswar coordinates national agricultural water management research across India."},{"id":94,"c":"3.1 Irrigation Water Management","q":"Which canal-lining or field-channel improvement eliminates both seepage and evaporation losses completely?","o":["Wide shallow ditches","Underground PVC / HDPE / RCC pipeline conveyance system","Unlined earthen channels","Wild overland flooding"],"a":1,"e":"Buried pipelines save 15–25% water, reclaim 2–4% cropland occupied by open channels, and prevent weed growth."},{"id":95,"c":"3.1 Irrigation Water Management","q":"In Mustard / Rapeseed, which two growth stages are most critical for irrigation?","o":["Seedling 5 DAS only","Post-harvest","Harvest maturity only","Rosette (branching / pre-flowering) and Siliqua (pod) formation"],"a":3,"e":"Two light irrigations at branching (~30–35 DAS) and siliqua formation (~60–65 DAS) maximize seed and oil yield in mustard."},{"id":96,"c":"3.1 Irrigation Water Management","q":"In Sunflower, moisture stress causes the greatest percentage of hollow/chaffy seeds if it occurs during:","o":["Cotyledon emergence","Post-harvest drying","Buttoning (head initiation), Flowering, and Seed filling","Physiological maturity"],"a":2,"e":"Adequate moisture at flowering and seed filling is vital for full kernel development across the sunflower capitulum."},{"id":97,"c":"3.1 Irrigation Water Management","q":"What is 'Deficit Irrigation' (Regulated Deficit Irrigation — RDI)?","o":["Deliberately applying less water than full ETc during drought-tolerant non-critical growth stages while fully irrigating critical stages to maximize WUE","Never irrigating a crop at all","Over-irrigating beyond field capacity","Irrigating only weeds"],"a":0,"e":"RDI stretches limited water supplies over a larger area and can even improve fruit Brix/quality in grapes, citrus, and cotton."},{"id":98,"c":"3.1 Irrigation Water Management","q":"Which parameter in a USWB Class A Open Pan Evaporimeter converts pan evaporation (Epan) to Reference Evapotranspiration (ET0)?","o":["Crop Coefficient (Kc)","Pan Coefficient (Kp, typically ~0.70–0.80)","Base Saturation Percentage","Uniformity Coefficient (Cu)"],"a":1,"e":"ET0 = Kp × Epan; the pan is 120.7 cm in diameter, 25.4 cm deep, and rests on a wooden slatted frame 15 cm above ground."},{"id":99,"c":"3.1 Irrigation Water Management","q":"Why is a 'Broad Bed and Furrow' (BBF) land configuration (developed by ICRISAT) widely recommended on deep Black Vertisols in high-rainfall areas?","o":["It increases soil bulk density","It eliminates the need for seeds","Raised beds drain excess monsoon water into furrows (preventing waterlogging of soybean/groundnut) while furrows conserve moisture during dry spells","It floods the entire field continuously"],"a":2,"e":"BBF provides simultaneous surface drainage during heavy storms and in-situ rainwater conservation during dry breaks."},{"id":100,"c":"3.1 Irrigation Water Management","q":"In furrow irrigation, 'Tied Ridging' (constructing small cross-dams at intervals inside furrows) is practiced in semi-arid areas to:","o":["Speed up runoff out of the field","Promote gully erosion","Trap rainwater in small basins along furrows for in-situ moisture conservation","Prevent drip pipes from moving"],"a":2,"e":"Tied ridges (basin listing) hold intense monsoon rain right where it falls so it infiltrates into the root zone."},{"id":101,"c":"3.1 Irrigation Water Management","q":"Which irrigation efficiency metric measures how evenly water is distributed along the length of a furrow or border from head to tail?","o":["Water Conveyance Efficiency (Ec)","Water Distribution Efficiency (Ed)","Pump Mechanical Efficiency","Crop Water Use Efficiency (CWUE)"],"a":1,"e":"Ed = [1 − (y / d)] × 100, where d is average depth stored and y is average numerical deviation from d."},{"id":102,"c":"3.1 Irrigation Water Management","q":"Why is 'Night-time' or 'Early Morning' spraying/sprinkling recommended for Sprinkler irrigation in hot arid regions?","o":["Plants stop absorbing water during the day","Water pressure doubles automatically at night","Sprinklers melt in sunlight","Lower temperature, higher humidity, and calmer winds drastically cut wind drift and direct droplet evaporation losses"],"a":3,"e":"Daytime hot dry winds can evaporate 15–25% of sprinkler droplets before they even hit the canopy."},{"id":103,"c":"3.1 Irrigation Water Management","q":"In micro-irrigation, 'Venturi Injector', 'Fertilizer Tank', and 'Fertilizer Injection Pump' are accessories used for:","o":["Testing soil pH","Fertigation (injecting water-soluble fertilizers into pressurized drip lines)","Digging subsurface drains","Measuring rainfall"],"a":1,"e":"A Venturi injector uses pressure differential across a constricted throat to draw liquid fertilizer steadily into the main drip line."},{"id":104,"c":"3.1 Irrigation Water Management","q":"What is the approximate total annual replenishable groundwater / surface water challenge in India that makes micro-irrigation urgent: agriculture accounts for roughly what percentage of India's total freshwater withdrawal?","o":["About 30%","About 80–85% (often cited ~80–89%)","Less than 5%","About 15%"],"a":1,"e":"Agriculture is by far the largest consumer of freshwater in India (>80%), making precision irrigation and WUE gains critical."},{"id":105,"c":"3.1 Irrigation Water Management","q":"Which term denotes the depth of water (in mm or cm) required to bring a crop's root zone from its current soil moisture content back up to Field Capacity?","o":["Hygroscopic Coefficient","Gross Irrigation Requirement (GIR)","Net Irrigation Requirement (NIR)","Permanent Wilting Point"],"a":2,"e":"NIR = [(FC − Current Moisture) / 100] × BD × Root Depth; dividing NIR by Application Efficiency gives Gross Irrigation Requirement (GIR)."},{"id":106,"c":"3.2 Agricultural Meteorology","q":"The short-term day-to-day state of the atmosphere (temperature, rainfall, wind, humidity) at a specific place is called 'Weather', whereas 'Climate' is the statistical average of weather over at least:","o":["1 year","30 years (WMO standard)","100 days","5 years"],"a":1,"e":"The World Meteorological Organization (WMO) defines climate normals using at least a 30-year continuous weather record."},{"id":107,"c":"3.2 Agricultural Meteorology","q":"Which lowest layer of the Earth's atmosphere (extending ~8 km at poles and ~16–18 km at the equator) contains ~75–80% of atmospheric mass and virtually ALL weather phenomena (clouds, rain, storms)?","o":["Thermosphere","Stratosphere","Mesosphere","Troposphere"],"a":3,"e":"The troposphere is the densest atmospheric layer where temperature normally decreases with altitude and all agricultural weather occurs."},{"id":108,"c":"3.2 Agricultural Meteorology","q":"What is the average Normal Environmental Lapse Rate (rate of temperature decrease with altitude) in the Troposphere?","o":["15.0°C per km","0°C per km (isothermal)","6.5°C per km (1°C per ~154 m)","1.0°C per km"],"a":2,"e":"Temperature drops by ~6.5°C per 1,000 m ascent in the troposphere until the Tropopause."},{"id":109,"c":"3.2 Agricultural Meteorology","q":"The protective Ozone Layer (ozonosphere), which absorbs harmful solar UV-B and UV-C radiation and causes temperature to INCREASE with height, lies in the:","o":["Exosphere","Troposphere","Stratosphere (mainly 20–35 km altitude)","Mesosphere"],"a":2,"e":"Absorption of ultraviolet radiation by O3 warms the stratosphere, creating a stable temperature inversion above the tropopause."},{"id":110,"c":"3.2 Agricultural Meteorology","q":"Which layer of the atmosphere is the COLDEST layer (temperatures dropping to −90°C at its top) and the zone where most meteors burn up?","o":["Mesosphere","Stratosphere","Thermosphere","Troposphere"],"a":0,"e":"Extending from ~50 to 80 km, the mesosphere lacks ozone heating and reaches the coldest temperatures at the mesopause."},{"id":111,"c":"3.2 Agricultural Meteorology","q":"Radio wave communication over long distances relies on reflection from electrically charged particles in the:","o":["Troposphere","Stratosphere","Ozonosphere","Ionosphere (within the Thermosphere)"],"a":3,"e":"Solar X-rays and extreme UV ionize gas molecules in the thermosphere/ionosphere, reflecting AM/shortwave radio signals back to Earth."},{"id":112,"c":"3.2 Agricultural Meteorology","q":"What is the approximate volumetric composition of dry atmospheric air near Earth's surface?","o":["78.08% N2, 20.95% O2, 0.93% Argon, and ~0.04% CO2","60% N2, 30% O2, 10% H2O","50% N2, 48% O2, 2% CO2","70% O2, 28% N2, 2% Argon"],"a":0,"e":"Nitrogen and oxygen together make up ~99% of dry air; argon is the third most abundant gas (~0.93%), followed by CO2 (~0.042% / ~420+ ppm)."},{"id":113,"c":"3.2 Agricultural Meteorology","q":"What is the value of the 'Solar Constant' (average solar radiation received perpendicular to the sun's rays at the outer edge of Earth's atmosphere)?","o":["100 W/m²","0.50 cal/cm²/min","10.0 cal/cm²/min","1.94 cal/cm²/min (or ~1,367 W/m²)"],"a":3,"e":"Solar constant ≈ 1.94 Langley/min (1 Langley = 1 cal/cm²) ≈ 1,361–1,367 W/m²."},{"id":114,"c":"3.2 Agricultural Meteorology","q":"Photosynthetically Active Radiation (PAR), the spectral waveband of sunlight used by green plants for photosynthesis, spans which wavelength range?","o":["700 to 3000 nm (Infrared)","400 to 700 nm (0.4 to 0.7 µm)","100 to 280 nm (UV)","1 to 10 mm (Microwave)"],"a":1,"e":"PAR corresponds to visible light (violet to red, 400–700 nm) and is measured with a Quantum Sensor (in µmol photons/m²/s)."},{"id":115,"c":"3.2 Agricultural Meteorology","q":"The fraction (percentage) of incoming shortwave solar radiation reflected back by a surface is called its 'Albedo'. Which natural surface has the HIGHEST albedo?","o":["Green crop canopy (18–25%)","Fresh snow (75–95%)","Deep ocean water (5–10%)","Dark wet ploughed soil (8–10%)"],"a":1,"e":"Fresh snow reflects up to 80–95% of incoming solar radiation, whereas dark wet soils and forests absorb most of it (low albedo)."},{"id":116,"c":"3.2 Agricultural Meteorology","q":"Which radiation law states that the total radiant energy emitted by a blackbody is proportional to the FOURTH power of its absolute temperature (E = σT⁴)?","o":["Beer-Lambert Law","Planck's Constant only","Wien's Displacement Law","Stefan-Boltzmann Law"],"a":3,"e":"Stefan-Boltzmann Law governs total emitted flux (σ = 5.67 × 10⁻⁸ W/m²/K⁴); Wien's Law (λmax = 2897/T µm) explains why the hot Sun emits shortwave (~0.5 µm) and cooler Earth emits longwave infrared (~10 µm)."},{"id":117,"c":"3.2 Agricultural Meteorology","q":"Which weather instrument measures WIND SPEED (velocity)?","o":["Barometer","Cup Anemometer","Hygrometer","Wind Vane"],"a":1,"e":"A 3- or 4-cup anemometer measures wind speed (km/h or m/s), while a Wind Vane indicates wind direction (the direction FROM which the wind blows)."},{"id":118,"c":"3.2 Agricultural Meteorology","q":"Which instrument measures Atmospheric Pressure?","o":["Lysimeter","Barometer (Fortin mercury barometer / Aneroid barometer / Barograph)","Anemometer","Pyranometer"],"a":1,"e":"Standard sea-level atmospheric pressure is 1013.25 hPa (millibars) = 760 mm Hg = 1 atm."},{"id":119,"c":"3.2 Agricultural Meteorology","q":"Relative Humidity (RH) of air is measured using:","o":["Rain gauge","Hygrometer (Hair hygrometer) or Dry-and-Wet Bulb Psychrometer (Assmann / Sling psychrometer)","Pyranometer","Anemometer"],"a":1,"e":"Wet-bulb depression (difference between dry-bulb and wet-bulb temperatures) is zero at 100% RH and increases as air gets drier."},{"id":120,"c":"3.2 Agricultural Meteorology","q":"Which instrument measures total incoming GLOBAL solar radiation (direct + diffuse shortwave radiation) on a horizontal surface?","o":["Pyranometer","Pyrheliometer","Barograph","Albedometer only"],"a":0,"e":"A Pyranometer measures total global (direct + diffuse) shortwave radiation, whereas a Pyrheliometer measures direct solar beam radiation perpendicular to the sun."},{"id":121,"c":"3.2 Agricultural Meteorology","q":"The duration of bright sunshine hours per day is recorded at agromet observatories using a glass sphere instrument called:","o":["Class A Pan Evaporimeter","Symons Rain Gauge","Campbell-Stokes Sunshine Recorder","Stevenson Screen"],"a":2,"e":"The solid glass sphere focuses sunlight to burn a trace on a calibrated cardboard strip, measuring bright sunshine hours."},{"id":122,"c":"3.2 Agricultural Meteorology","q":"Why are Maximum, Minimum, Dry-bulb, and Wet-bulb thermometers housed inside a white-painted, double-louvered wooden 'Stevenson Screen' mounted 1.22 m (4 ft) above grass?","o":["To heat the thermometers artificially","To measure wind speed","To collect rainwater","To shield thermometers from direct solar radiation and rain while allowing free air circulation at standard crop-level height"],"a":3,"e":"The door of a Stevenson Screen always faces NORTH in the Northern Hemisphere so direct sunlight never hits the thermometers when opened."},{"id":123,"c":"3.2 Agricultural Meteorology","q":"What liquid is used inside a standard Minimum Thermometer (which has a small glass dumbbell index inside the bore)?","o":["Water","Mercury","Alcohol (ethyl alcohol — freezing point −114°C)","Glycerine"],"a":2,"e":"Minimum thermometers use alcohol (mercury freezes at −39°C), whereas Maximum thermometers use mercury with a narrow constriction above the bulb."},{"id":124,"c":"3.2 Agricultural Meteorology","q":"According to the India Meteorological Department (IMD), a 'Rainy Day' is officially defined as a 24-hour period receiving rainfall of:","o":["25.0 mm or more","10.0 mm or more","0.1 mm or more","2.5 mm or more"],"a":3,"e":"IMD defines a rainy day as ≥2.5 mm rainfall in 24 hours (a 'crop rainy day' in agrometeorology is often taken as ≥5 mm)."},{"id":125,"c":"3.2 Agricultural Meteorology","q":"Which non-recording rain gauge is the standard manual rain gauge used across Indian meteorological observatories?","o":["Assmann psychrometer","Weighing lysimeter","Tipping-bucket gauge","Symons Rain Gauge (and FRP standard gauge)"],"a":3,"e":"Symons rain gauge collects rain through a 12.7 cm (5-inch) diameter funnel measured daily at 08:30 IST; tipping-bucket and siphon gauges are self-recording."},{"id":126,"c":"3.2 Agricultural Meteorology","q":"On weather maps, lines joining places of EQUAL RAINFALL are called:","o":["Isohyets","Isotherms","Isohels","Isobars"],"a":0,"e":"Key isolines: Isohyets (rainfall), Isobars (pressure), Isotherms (temperature), Isohels (sunshine duration), Isonephs (cloud cover), Isotachs (wind speed)."},{"id":127,"c":"3.2 Agricultural Meteorology","q":"Lines on a meteorological chart connecting points of equal atmospheric pressure are known as:","o":["Isobars measure humidity","Isohalines","Isobars","Isohyets"],"a":2,"e":"Closely spaced isobars indicate a steep pressure gradient and strong winds."},{"id":128,"c":"3.2 Agricultural Meteorology","q":"Which cloud type is a towering vertical 'thunderhead' cloud responsible for heavy downpours, lightning, thunder, and hailstorms?","o":["Stratus","Cumulonimbus","Cirrus","Altocumulus"],"a":1,"e":"Cumulonimbus clouds span from low base to tropopause anvil; Nimbostratus produces steady continuous rain; Cirrus are high wispy ice-crystal clouds."},{"id":129,"c":"3.2 Agricultural Meteorology","q":"In Artificial Rainmaking (Cloud Seeding), which chemical agent is used to seed COLD clouds (below 0°C) vs WARM clouds (above 0°C)?","o":["Cold clouds: Silver Iodide (AgI) or Dry Ice (solid CO2); Warm clouds: Common Salt (NaCl) / hygroscopic particles","Cold clouds: Urea; Warm clouds: Lime","Both use pure nitrogen gas","Cold clouds: NaCl; Warm clouds: Mercury"],"a":0,"e":"AgI mimics ice crystal lattice structure to trigger freezing in supercooled cold clouds, whereas hygroscopic NaCl particles coalesce droplets in warm tropical clouds."},{"id":130,"c":"3.2 Agricultural Meteorology","q":"What is the 'Dew Point Temperature'?","o":["The temperature at which water boils","The maximum daytime air temperature","Always 0°C","The temperature to which air must be cooled at constant pressure and moisture content to reach 100% saturation (condensation begins)"],"a":3,"e":"When nocturnal radiative cooling drops leaf surfaces below the dew point, dew forms (or frost if the dew point is below 0°C)."},{"id":131,"c":"3.2 Agricultural Meteorology","q":"The Southwest (SW) Monsoon (June to September) contributes approximately what percentage of India's total annual rainfall?","o":["About 40%","About 25%","About 75% (70–75%)","About 98%"],"a":2,"e":"India's average annual rainfall is ~1,180–1,190 mm, of which ~75% arrives during the 4-month SW monsoon season."},{"id":132,"c":"3.2 Agricultural Meteorology","q":"What is the normal climatological onset date of the Southwest Monsoon over the Kerala coast?","o":["May 1","June 25","July 1","June 1"],"a":3,"e":"The SW monsoon normally hits Kerala around June 1 and covers the entire country by mid-July, splitting into the Arabian Sea and Bay of Bengal branches."},{"id":133,"c":"3.2 Agricultural Meteorology","q":"Which Indian state receives the majority of its annual rainfall from the Northeast (Retreating) Monsoon during October–December?","o":["Punjab","Tamil Nadu (and adjoining coastal Andhra Pradesh / Rayalaseema)","Rajasthan","Himachal Pradesh"],"a":1,"e":"Tamil Nadu lies in the rain shadow of the Western Ghats during the SW monsoon and depends heavily on the NE monsoon picking up moisture over the Bay of Bengal."},{"id":134,"c":"3.2 Agricultural Meteorology","q":"Winter rainfall in northwestern India (Punjab, Haryana, western UP, J&K) that is highly beneficial for Rabi wheat and mustard is brought by:","o":["Western Disturbances (extratropical cyclones originating over the Mediterranean Sea)","Tropical typhoons from Japan","Trade winds from Australia","Southwest Monsoon"],"a":0,"e":"Western Disturbances travel eastward via the subtropical westerly jet stream, bringing winter rain to the plains and snow to the Himalayas."},{"id":135,"c":"3.2 Agricultural Meteorology","q":"Pre-monsoon violent thunderstorms in West Bengal, Assam, and Odisha during April–May (beneficial for tea, jute, and Aus rice) are locally called:","o":["Kalbaisakhi (Nor'westers; Bardoli Chheerha in Assam)","Chinook","Mango showers","Loo"],"a":0,"e":"Pre-monsoon showers are called Mango Showers in Kerala/Karnataka (helping mango ripening), Cherry Blossom showers in Karnataka (coffee), and Kalbaisakhi in Bengal."},{"id":136,"c":"3.2 Agricultural Meteorology","q":"What is 'El Nino', and what is its typical impact on the Indian Southwest Monsoon?","o":["Warming of the Arctic ice cap only","Abnormal warming of sea surface temperatures in the central/eastern equatorial Pacific Ocean; typically weakens the Indian SW monsoon (higher drought risk)","A local winter wind in Himachal Pradesh","Cooling of the Pacific Ocean; always causes floods in India"],"a":1,"e":"El Nino shifts Walker Circulation convection eastward, suppressing ascending air over the Indian Ocean and often triggering deficient Indian monsoons."},{"id":137,"c":"3.2 Agricultural Meteorology","q":"What is 'La Nina' and its typical effect on Indian agriculture?","o":["Extreme warming of the Arabian Sea causing severe drought","A winter heatwave in Rajasthan","A Himalayan glacier melt","Abnormal cooling of the central/eastern equatorial Pacific Ocean; generally favors normal to above-normal Indian SW monsoon rainfall"],"a":3,"e":"La Nina strengthens Pacific trade winds and intensifies the Indian monsoon circulation, though it can bring harsher cold waves in winter."},{"id":138,"c":"3.2 Agricultural Meteorology","q":"The 'Indian Ocean Dipole' (IOD) is a sea-surface temperature oscillation between the western and eastern Indian Ocean. A POSITIVE IOD generally:","o":["Enhances Indian Southwest Monsoon rainfall and can offset the negative impact of El Nino","Only affects Antarctica","Always causes severe drought across India","Stops the Northeast Monsoon"],"a":0,"e":"During a Positive IOD, the western Indian Ocean (Arabian Sea) is warmer than the eastern Indian Ocean, boosting moisture transport toward India."},{"id":139,"c":"3.2 Agricultural Meteorology","q":"Which place in Meghalaya holds the world record for the highest average annual rainfall (~11,800 mm)?","o":["Mawsynram (followed closely by Cherrapunji / Sohra)","Pune","Leh","Jaisalmer"],"a":0,"e":"Funnel-shaped Khasi Hills force moisture-laden Bay of Bengal monsoon winds to rise abruptly (orographic rainfall) at Mawsynram."},{"id":140,"c":"3.2 Agricultural Meteorology","q":"The 'India Meteorological Department' (IMD) was established in 1875 and is currently headquartered at:","o":["Chennai","Kolkata only","Mumbai","New Delhi (Mausam Bhawan), with its Agricultural Meteorology Division at Pune"],"a":3,"e":"IMD's first HQ was Kolkata (1875), shifted to Shimla, then Pune (1928), and finally New Delhi (1944); Pune remains the Agromet Division hub."},{"id":141,"c":"3.2 Agricultural Meteorology","q":"The World Meteorological Organization (WMO) is a specialized UN agency headquartered at:","o":["Paris, France","New York, USA","Geneva, Switzerland","Rome, Italy"],"a":2,"e":"WMO (Geneva) coordinates global weather observations, climate monitoring, and agricultural meteorology standards."},{"id":142,"c":"3.2 Agricultural Meteorology","q":"Which greenhouse gas accounts for the LARGEST share of global warming from human activities, and which two are the primary agricultural greenhouse gases?","o":["Ozone and Neon","CO2 overall; Methane (CH4) and Nitrous Oxide (N2O) from agriculture","Hydrogen and Helium","Oxygen and Argon"],"a":1,"e":"In agriculture, CH4 comes mainly from enteric fermentation in ruminants and flooded rice paddies, while N2O comes from microbial nitrification/denitrification of nitrogen fertilizers."},{"id":143,"c":"3.2 Agricultural Meteorology","q":"Over a 100-year time horizon, how does the Global Warming Potential (GWP) of Nitrous Oxide (N2O) and Methane (CH4) compare to Carbon Dioxide (CO2 = 1)?","o":["CH4 is 500 times and N2O is 2 times CO2","All three have equal GWP of 1","N2O ≈ 273–298 times CO2; CH4 ≈ 28–34 times CO2","Both are lower than CO2 (<0.5)"],"a":2,"e":"Although emitted in smaller quantities than CO2, CH4 and especially N2O trap far more infrared heat per molecule."},{"id":144,"c":"3.2 Agricultural Meteorology","q":"Under rising atmospheric CO2 concentrations ('CO2 fertilization effect'), which photosynthetic group of crops shows a MUCH stronger increase in photosynthetic rate and biomass?","o":["Both respond identically","C4 crops (Maize, Sorghum, Sugarcane, Pearl millet)","C3 crops (Wheat, Rice, Soybean, Pulses, Cotton)","Neither responds to CO2"],"a":2,"e":"C4 crops already concentrate CO2 around Rubisco (near saturation), whereas C3 crops suffer photorespiration at current CO2 and benefit significantly from elevated CO2—though high heat can offset this gain."},{"id":145,"c":"3.2 Agricultural Meteorology","q":"What is the primary threat of 'Terminal Heat Stress' (sudden high temperatures >32–35°C in February–March) to Rabi Wheat in the Indo-Gangetic Plains?","o":["Excessive tillering","Root waterlogging","Delayed germination","Accelerated senescence, shortened grain-filling duration, shriveled grains, and sharp yield reduction"],"a":3,"e":"Each 1°C rise in mean temperature during wheat grain filling cuts yield by ~4–6%; early sowing (zero tillage) and heat-tolerant varieties (HD 2967, DBW 187, HD 3086) mitigate it."},{"id":146,"c":"3.2 Agricultural Meteorology","q":"ICAR's flagship network project 'NICRA' (National Innovations in Climate Resilient Agriculture, launched 2011) is coordinated by which institute?","o":["ICAR-CSSRI, Karnal","ICAR-CRIDA (Central Research Institute for Dryland Agriculture), Hyderabad","ICAR-IARI, New Delhi","ICAR-CPRI, Shimla"],"a":1,"e":"CRIDA Hyderabad coordinates NICRA across vulnerable districts to develop climate-resilient varieties, practices, and Village Climate Risk Management Committees."},{"id":147,"c":"3.2 Agricultural Meteorology","q":"How many 'Agro-Climatic Zones' (ACZs) was India divided into by the Planning Commission (1989) for regional agricultural planning?","o":["8 Agro-Climatic Zones","15 Agro-Climatic Zones","127 Agro-Climatic Zones","20 Agro-Climatic Zones"],"a":1,"e":"Planning Commission delineated 15 Agro-Climatic Zones; ICAR's NARP further subdivided India into 127 Agro-Climatic Sub-zones; NBSS&LUP delineated 20 Agro-Ecological Regions (AERs)."},{"id":148,"c":"3.2 Agricultural Meteorology","q":"How many 'Agro-Ecological Regions' (AERs) and 'Agro-Ecological Sub-Regions' (AESRs) were delineated for India by ICAR-NBSS&LUP (Nagpur)?","o":["10 Regions and 100 Sub-Regions","15 Regions and 30 Sub-Regions","8 Regions and 24 Sub-Regions","20 Agro-Ecological Regions and 60 Agro-Ecological Sub-Regions"],"a":3,"e":"NBSS&LUP integrated physiography, soils, bioclimate, and Length of Growing Period (LGP) to define 20 AERs and 60 AESRs."},{"id":149,"c":"3.2 Agricultural Meteorology","q":"Under the Planning Commission's 15 Agro-Climatic Zones, West Bengal (excluding northern hills/western plateau fringes) primarily falls under which zone?","o":["Zone 14 — Western Dry Region","Zone 1 — Western Himalayan Region","Zone 3 — Lower Gangetic Plains Region","Zone 6 — Trans-Gangetic Plains Region"],"a":2,"e":"The Gangetic Plains span Zone 3 (Lower — WB), Zone 4 (Middle — Eastern UP/Bihar), Zone 5 (Upper — Western/Central UP), and Zone 6 (Trans-Gangetic — Punjab/Haryana/Delhi)."},{"id":150,"c":"3.2 Agricultural Meteorology","q":"Which of the Planning Commission's 15 Agro-Climatic Zones covers Punjab, Haryana, Delhi, and parts of Rajasthan (highest cropping intensity and irrigation)?","o":["Zone 6 — Trans-Gangetic Plains Region","Zone 2 — Eastern Himalayan Region","Zone 15 — The Islands Region","Zone 11 — East Coast Plains & Hills"],"a":0,"e":"Zone 6 is India's premier food-bowl belt characterized by rice-wheat cropping, high irrigation, and high mechanization."},{"id":151,"c":"3.2 Agricultural Meteorology","q":"Zone 14 (Western Dry Region) of India's 15 Agro-Climatic Zones primarily covers which area?","o":["Western Rajasthan (Thar Desert — low erratic rainfall <400 mm, high PET, sandy soils)","Andaman & Nicobar Islands","Assam and Meghalaya","Kerala and Goa"],"a":0,"e":"Zone 14 experiences extreme aridity, hot winds, pearl millet/cluster bean/moth bean farming, and livestock dominance."},{"id":152,"c":"3.2 Agricultural Meteorology","q":"Which parameter is the key additional criterion used in NBSS&LUP's 20 Agro-Ecological Regions (AERs) alongside physiography, soil, and climate?","o":["State political borders","Highway density","Canal length","Length of Growing Period (LGP — number of days when moisture and temperature support crop growth)"],"a":3,"e":"LGP (typically <90 days arid, 90–150 semi-arid, 150–210 sub-humid, >210 humid) directly indicates cropping potential (single vs double cropping)."},{"id":153,"c":"3.2 Agricultural Meteorology","q":"Growing Degree Days (GDD / Heat Units) for a day are calculated using the formula:","o":["GDD = (Tmax × Tmin) / Tbase","GDD = [(Tmax + Tmin) / 2] − Tbase","GDD = Tmax + Tmin + Tbase","GDD = Tmax − Tmin"],"a":1,"e":"Accumulated GDD predicts crop phenological stages (flowering, maturity) more accurately than calendar days; Tbase is ~4–5°C for wheat and ~10°C for rice/maize."},{"id":154,"c":"3.2 Agricultural Meteorology","q":"If daily Tmax = 30°C, Tmin = 14°C, and Base Temperature (Tbase) for maize is 10°C, what is the GDD for that day?","o":["22°C-days","4°C-days","12°C-days","16°C-days"],"a":2,"e":"Mean temp = (30 + 14) / 2 = 22°C; GDD = 22 − 10 = 12°C-days."},{"id":155,"c":"3.2 Agricultural Meteorology","q":"The three 'Cardinal Temperatures' for any crop species refer to its:","o":["Summer, Winter, and Monsoon temperatures","Soil, Air, and Water temperatures","Morning, Noon, and Night temperatures","Minimum, Optimum, and Maximum temperatures for growth and development"],"a":3,"e":"Growth ceases below Tmin or above Tmax and proceeds fastest at Topt."},{"id":156,"c":"3.2 Agricultural Meteorology","q":"Which type of weather forecast (3 to 10 days in advance) is the MOST useful for issuing operational District Agromet Advisories (sowing, irrigation, spraying, harvesting)?","o":["Nowcasting (<6 hours)","Geological climate projection (100 years)","Medium-Range Weather Forecast (3–10 days)","Long-Range Seasonal Forecast (>1 month)"],"a":2,"e":"Medium-range forecasts give farmers actionable lead time (3–10 days) to schedule irrigation, fertilizer top-dressing, or harvest before rain."},{"id":157,"c":"3.2 Agricultural Meteorology","q":"Which mobile app developed jointly by IMD, IITM, and ICAR delivers location-specific district/block-level Agromet Advisories in local languages to Indian farmers?","o":["e-NAM App","Damini App","Meghdoot App","mKisan only"],"a":2,"e":"Meghdoot provides 5-day weather forecasts and crop/livestock advisories under Gramin Krishi Mausam Sewa (GKMS); Damini provides real-time lightning alerts."},{"id":158,"c":"3.2 Agricultural Meteorology","q":"The National Centre for Medium Range Weather Forecasting (NCMRWF) in India is located at:","o":["Hyderabad, Telangana","Noida, Uttar Pradesh","Pune, Maharashtra","Shimla, Himachal Pradesh"],"a":1,"e":"NCMRWF (under Ministry of Earth Sciences) at Noida runs numerical weather prediction models for medium-range forecasts."},{"id":159,"c":"3.2 Agricultural Meteorology","q":"According to IMD criteria, a 'Meteorological Drought' occurs over an area when seasonal rainfall deficiency from the Long Period Average (LPA) exceeds:","o":["10%","80%","25% (26–50% = Moderate drought; >50% = Severe drought)","5%"],"a":2,"e":"Normal rainfall is within ±19% of LPA (or ±10% at all-India scale); >25% deficit is meteorological drought."},{"id":160,"c":"3.2 Agricultural Meteorology","q":"How does an 'Agricultural Drought' differ from a 'Meteorological Drought'?","o":["There is no difference","Agricultural drought happens only in cities","Meteorological drought affects only reservoirs","Agricultural drought occurs when soil moisture and rainfall are inadequate during the growing season to support healthy crop growth to maturity (even if annual total rain looks normal)"],"a":3,"e":"Four drought types: Meteorological (low rain), Agricultural (crop root-zone moisture deficit), Hydrological (low rivers/reservoirs/groundwater), and Socio-economic."},{"id":161,"c":"3.2 Agricultural Meteorology","q":"Which type of frost occurs on clear, calm, dry winter nights when the ground loses heat rapidly by longwave radiation to space, chilling air near the soil below 0°C?","o":["Radiation frost (ground inversion frost)","Monsoon frost","Frontal blizzard","Advection frost"],"a":0,"e":"Radiation frost forms under clear calm skies (temperature inversion near the ground), whereas advection frost occurs when a freezing air mass blows in with strong wind."},{"id":162,"c":"3.2 Agricultural Meteorology","q":"Why does applying light irrigation to sensitive crops (like potato, mustard, pea, or nurseries) on a clear winter evening protect them from Radiation Frost?","o":["Wet soil conducts stored heat upward and water releases latent heat of fusion (80 cal/g) as it freezes, keeping canopy temperature ~1–3°C warmer","Water turns into alcohol","Water lowers soil heat capacity","Irrigation blocks wind completely"],"a":0,"e":"Light irrigation, smudging/smoke screens, and mulching/thatch covers are classic frost-protection measures in north India."},{"id":163,"c":"3.2 Agricultural Meteorology","q":"What is 'Temperature Inversion' in the lower atmosphere?","o":["A reversal of the normal lapse rate where air temperature INCREASES with height near the ground (common on calm clear winter nights)","Heating of the Earth's core","Constant temperature at all altitudes","Temperature dropping by 20°C/km"],"a":0,"e":"Cold dense air settles in valleys/lowlands beneath warmer air aloft, trapping fog, smoke, and causing valley frost pockets."},{"id":164,"c":"3.2 Agricultural Meteorology","q":"Photoperiodism (response of flowering to day/night length) was discovered in 1920 by Garner and Allard working on:","o":["Cotton and Jute","Wheat and Rice","Maryland Mammoth Tobacco and Biloxi Soybean","Mango and Banana"],"a":2,"e":"Garner and Allard proved that relative length of day and night (actually uninterrupted night length) triggers flowering in Short-Day and Long-Day plants."},{"id":165,"c":"3.2 Agricultural Meteorology","q":"Which group of Indian crops consists primarily of 'Short-Day Plants' (flowering induced when day length is shorter than critical photoperiod — mainly Kharif crops)?","o":["Rice, Soybean, Sorghum, Pearl millet, Sugarcane, and Chrysanthemum","Apple and Pear","Wheat, Barley, Oat, Pea, and Sugarbeet","Tomato, Cucumber, and Cotton"],"a":0,"e":"Kharif crops (rice, soybean, sorghum) are typically Short-Day plants flowering as days shorten in autumn; Rabi crops (wheat, barley, oat, radish, spinach) are typically Long-Day plants."},{"id":166,"c":"3.2 Agricultural Meteorology","q":"Which pigment in plants acts as the photoreceptor regulating photoperiodism, seed germination, and shade avoidance by interconverting between Pr (660 nm) and Pfr (730 nm)?","o":["Carotene","Anthocyanin","Phytochrome","Chlorophyll-a"],"a":2,"e":"Red light (660 nm) converts Pr → active Pfr, while far-red light (730 nm) or darkness reverts Pfr → Pr."},{"id":167,"c":"3.2 Agricultural Meteorology","q":"Vernalization (chilling requirement at 0–5°C to induce flowering) is required by winter wheat and temperate biennial vegetables; the chilling stimulus is perceived by:","o":["Mature lower leaves only","The apical meristem (shoot apex / germinating embryo)","Dry bark","Root hairs"],"a":1,"e":"Unlike photoperiodism (perceived by leaves), vernalization is perceived by dividing cells of the shoot apex or imbibed embryo; Gibberellin (GA3) can sometimes substitute for chilling."},{"id":168,"c":"3.2 Agricultural Meteorology","q":"In Koppen's Climate Classification of India, the letter code 'Aw' represents:","o":["Polar tundra (ET — high Himalayas)","Tropical Savanna climate (distinct dry winter — covering most of Peninsular India)","Hot Desert climate (BWh — Thar)","Tropical Rainforest (Af)"],"a":1,"e":"Koppen codes in India: Aw (Peninsular plateau), Amw (West Coast monsoon), Cwg (Gangetic plains — dry winter), BWhw (Thar desert), BShw (semi-arid steppe)."},{"id":169,"c":"3.2 Agricultural Meteorology","q":"Thornthwaite's (1948) climatic classification is based fundamentally on:","o":["Latitude alone","Wind speed only","Water balance — Moisture Index calculated from Precipitation (P) and Potential Evapotranspiration (PE)","Soil texture only"],"a":2,"e":"Thornthwaite introduced the concept of Potential Evapotranspiration (PE) and Moisture Index (Im) to classify arid, semi-arid, sub-humid, and humid climates."},{"id":170,"c":"3.2 Agricultural Meteorology","q":"In Troll's (1965) climatic classification (widely adopted by ICRISAT for the Semi-Arid Tropics), Semi-Arid climates have how many humid months (where rainfall exceeds PET)?","o":["Exactly 12 humid months","10 to 12 humid months","Zero humid months","2 to 7 humid months (Dry semi-arid: 2–4.5; Wet-dry semi-arid: 4.5–7 months)"],"a":3,"e":"Troll's classification uses monthly rainfall vs PET to identify arid (<2 humid months), semi-arid (2–7), and humid (>7) tropical zones."},{"id":171,"c":"3.2 Agricultural Meteorology","q":"What is 'Relative Humidity' (RH) mathematically defined as?","o":["Rainfall divided by evaporation","Grams of water per kilogram of soil","(Dew point / Air temperature) × 100","(Actual vapor pressure / Saturation vapor pressure at the same temperature) × 100"],"a":3,"e":"Because warm air holds more moisture (higher saturation vapor pressure), RH falls as temperature rises during the afternoon even if actual moisture stays constant."},{"id":172,"c":"3.2 Agricultural Meteorology","q":"What is 'Vapor Pressure Deficit' (VPD), an important driver of crop transpiration?","o":["The ratio of rainfall to runoff","Atmospheric pressure minus sea-level pressure","Wind speed divided by humidity","The difference between Saturation Vapor Pressure (es) and Actual Vapor Pressure (ea) of the air (es − ea)"],"a":3,"e":"High VPD (hot, dry air) creates a strong drying pull on crop leaves, accelerating transpiration and causing midday stomatal closure."},{"id":173,"c":"3.2 Agricultural Meteorology","q":"Which wind-related scale classifies wind force from 0 (Calm) to 12 (Hurricane/Cyclone) based on observable effects on land and sea?","o":["Beaufort Scale","Richter Scale","pF Scale","Munsell Scale"],"a":0,"e":"The Beaufort scale links wind speed ranges to physical indicators like rustling leaves, swaying branches, and structural damage."},{"id":174,"c":"3.2 Agricultural Meteorology","q":"Hot, dry, scorching afternoon winds blowing across northern and northwestern Indian plains during May–June (temperatures 45–48°C) are locally called:","o":["Loo","Mistral","Fohn","Kalbaisakhi"],"a":0,"e":"Loo causes severe scorching and rapid soil moisture desiccation in summer vegetables and orchards unless protected by windbreaks and frequent light irrigation."},{"id":175,"c":"3.2 Agricultural Meteorology","q":"In the Northern Hemisphere, winds spiral around a Low-Pressure Tropical Cyclone in which direction due to the Coriolis Force?","o":["Clockwise inward","Vertical downward only","Straight north-to-south","Counter-clockwise (anti-clockwise) inward"],"a":3,"e":"Coriolis deflection turns moving air to the right in the Northern Hemisphere, creating anti-clockwise cyclonic circulation around lows (and clockwise around highs)."},{"id":176,"c":"3.2 Agricultural Meteorology","q":"Why do most severe tropical cyclones affecting India form over the Bay of Bengal rather than the Arabian Sea?","o":["Higher sea-surface temperatures (>28°C), greater freshwater inflow keeping surface warm, and frequent remnant low-pressure systems entering from the Pacific/South China Sea","Coriolis force does not exist in the Arabian Sea","Arabian Sea has zero wind","Bay of Bengal is colder than 10°C"],"a":0,"e":"Historically ~4 times more cyclones form in the Bay of Bengal (peaking in May and October–November), hitting Odisha, West Bengal, Andhra Pradesh, and Tamil Nadu."},{"id":177,"c":"3.2 Agricultural Meteorology","q":"What is the minimum Sea Surface Temperature (SST) generally required to fuel the formation and intensification of a Tropical Cyclone?","o":["40°C","26.5°C (or ~27°C)","15°C","10°C"],"a":1,"e":"Warm ocean water (≥26.5°C) to ~50 m depth supplies the massive latent heat of condensation that powers tropical cyclones."},{"id":178,"c":"3.2 Agricultural Meteorology","q":"The 'Inter-Tropical Convergence Zone' (ITCZ), which shifts northward over the Gangetic Plains in July as the Monsoon Trough, is a belt of:","o":["Subsurface ocean salinity","Stratospheric ozone depletion","Permanent high pressure at the poles","Low atmospheric pressure where Northeast and Southeast trade winds converge and rise"],"a":3,"e":"The northward migration of the ITCZ over the heated Indian subcontinent pulls moist SE trade winds across the equator, turning them into the SW monsoon."},{"id":179,"c":"3.2 Agricultural Meteorology","q":"In meteorology, 'Adiabatic Cooling' of a rising parcel of air occurs because:","o":["It touches cold ice clouds","As air rises into lower atmospheric pressure, it expands and does work, lowering its internal temperature without exchanging heat with surroundings","Sunlight stops hitting it","Gravity compresses it"],"a":1,"e":"Dry adiabatic lapse rate is ~9.8°C/km (10°C/km); once condensation starts, latent heat release slows cooling to the Saturated/Moist adiabatic lapse rate (~5–6°C/km)."},{"id":180,"c":"3.2 Agricultural Meteorology","q":"The 'Dry Adiabatic Lapse Rate' (DALR) for unsaturated rising air is approximately:","o":["2.0°C per km","9.8°C per km (~10°C/km)","6.5°C per km","20.0°C per km"],"a":1,"e":"Comparing the environmental lapse rate against DALR (9.8°C/km) and SALR (~5°C/km) determines atmospheric stability and thunderstorm likelihood."},{"id":181,"c":"3.2 Agricultural Meteorology","q":"Orographic rainfall (such as heavy rain on the windward Western Ghats and Khasi Hills, and dry rain-shadow over the Deccan Plateau) is caused by:","o":["Warm and cold fronts colliding over oceans","Intense desert heating only","Moist air forced to ascend over mountain barriers, cooling adiabatically and condensing","Solar flares"],"a":2,"e":"On the leeward side (rain shadow, e.g., Pune/Solapur/Rayalaseema), descending air warms and dries out."},{"id":182,"c":"3.2 Agricultural Meteorology","q":"What is the 'Greenhouse Effect' in Earth's atmosphere?","o":["Cooling the surface by blocking oxygen","Atmospheric gases (H2O, CO2, CH4, N2O) transmit incoming shortwave solar radiation freely but absorb and re-emit outgoing longwave terrestrial infrared radiation, warming the lower atmosphere","Reflecting 100% of sunlight back to space","Trapping incoming X-rays in the crust"],"a":1,"e":"The natural greenhouse effect keeps Earth's average surface temperature at ~+15°C instead of −18°C; human emissions intensify it."},{"id":183,"c":"3.2 Agricultural Meteorology","q":"Which international body (established 1988 by WMO and UNEP) produces comprehensive scientific Assessment Reports on global climate change?","o":["ICAR","FAO","WTO","IPCC (Intergovernmental Panel on Climate Change)"],"a":3,"e":"IPCC's Sixth Assessment Report (AR6) highlights severe heatwave, monsoon variability, and crop yield risks for South Asia."},{"id":184,"c":"3.2 Agricultural Meteorology","q":"The Paris Agreement (2015, COP21 under UNFCCC) aims to hold the increase in global average temperature well below 2°C above pre-industrial levels and pursue efforts to limit it to:","o":["3.5°C","0.5°C","1.5°C","5.0°C"],"a":2,"e":"Limiting warming to 1.5°C significantly lowers extreme heat, drought, and staple crop yield losses in tropical countries like India."},{"id":185,"c":"3.2 Agricultural Meteorology","q":"Which crop management practice in flooded Rice paddies is MOST effective in cutting Methane (CH4) emissions?","o":["Keeping 20 cm standing water continuously for 150 days","Doubling floodwater depth","Incorporating raw straw right before flooding","Mid-season drainage / Alternate Wetting and Drying (AWD) and Direct-Seeded Rice (DSR)"],"a":3,"e":"Methanogenic archaea are strict anaerobes; periodic aeration via AWD or aerobic DSR cuts CH4 emissions by 30–70%."},{"id":186,"c":"3.2 Agricultural Meteorology","q":"Which practice best reduces Nitrous Oxide (N2O) emissions from fertilized agricultural soils?","o":["Applying entire seasonal urea dose at sowing in flooded soil","Burning crop residues","Stopping organic matter use","Neem-coated urea, split N application guided by Leaf Colour Chart (LCC), and avoiding waterlogged excess nitrate"],"a":3,"e":"Matching N supply to crop uptake and using nitrification inhibitors curtails excess NO3− available for microbial N2O release."},{"id":187,"c":"3.2 Agricultural Meteorology","q":"Which gas is the primary cause of Stratospheric Ozone Layer depletion (addressed by the 1987 Montreal Protocol)?","o":["Chlorofluorocarbons (CFCs) and halons","Argon","Nitrogen gas","Carbon dioxide"],"a":0,"e":"UV light splits chlorine radicals from CFCs in the stratosphere, catalytically destroying ozone molecules (O3)."},{"id":188,"c":"3.2 Agricultural Meteorology","q":"What is 'Acid Rain' defined as in terms of rainwater pH, and which two pollutant gases primarily cause it?","o":["Rainwater pH < 5.6; caused mainly by Sulphur Dioxide (SO2) and Nitrogen Oxides (NOx) forming H2SO4 and HNO3","Rainwater pH < 7.0; caused by O2 and N2","Rainwater pH > 8.5; caused by NaCl","Rainwater pH < 3.0; caused by CH4"],"a":0,"e":"Clean rainwater is naturally slightly acidic (~pH 5.6) due to dissolved CO2 forming weak carbonic acid; SO2 and NOx push pH below 5.6."},{"id":189,"c":"3.2 Agricultural Meteorology","q":"In an Agrometeorological Observatory, at what standard Indian Standard Time (IST) are morning and afternoon synoptic observations recorded daily?","o":["12:00 noon only","Midnight only","03:00 IST and 23:00 IST","07:00 LMT / 08:30 IST (morning) and 14:00 LMT / 17:30 IST (afternoon)"],"a":3,"e":"Agromet observatories record soil/air temperatures and humidity at 07:00 and 14:00 Local Mean Time (LMT), while IMD synoptic/rainfall readings are taken at 08:30 and 17:30 IST."},{"id":190,"c":"3.2 Agricultural Meteorology","q":"Soil temperature at shallow depths (5, 10, 20 cm) in an agromet observatory is measured using:","o":["Campbell-Stokes recorders","Anemometers","Barometers","Bent-stem mercury-in-glass Soil Thermometers"],"a":3,"e":"Soil thermometers are bent at a 120° angle above the soil surface so observers can read the scale easily without disturbing soil contact."},{"id":191,"c":"3.2 Agricultural Meteorology","q":"At what standard height above ground is a Cup Anemometer mounted in a standard Agrometeorological Observatory for wind speed measurement (used in Penman-Monteith ET0)?","o":["50 meters","2 meters (or 3 meters in older IMD agromet; 10 m at aviation/synoptic stations)","100 meters","0.1 meters"],"a":1,"e":"FAO-56 Penman-Monteith uses wind speed standardized to 2 m height (u2) above a short grass reference surface."},{"id":192,"c":"3.2 Agricultural Meteorology","q":"A 'Heat Wave' is declared by IMD in the Indian plains when the maximum temperature reaches at least:","o":["35°C or more","40°C or more (with departure +4.5°C to +6.4°C above normal; or actual ≥45°C regardless of normal)","50°C only","30°C or more"],"a":1,"e":"IMD thresholds: Plains ≥40°C, Coastal ≥37°C, Hills ≥30°C; actual ≥45°C is automatically a heat wave (≥47°C severe heat wave)."},{"id":193,"c":"3.2 Agricultural Meteorology","q":"A 'Cold Wave' in the Indian plains is declared by IMD when the minimum temperature drops to:","o":["10°C or less (with departure −4.5°C to −6.4°C below normal; or actual ≤4°C regardless of normal)","−10°C only","20°C or less","15°C or less"],"a":0,"e":"Cold waves in December–January threaten rabi potato, mustard, tomato, and mango/litchi saplings across northern India."},{"id":194,"c":"3.2 Agricultural Meteorology","q":"Which phenomenon refers to the long-term trapping of atmospheric carbon in soil humus, biomass, and biochar to mitigate climate change?","o":["Carbon Sequestration","Salinization","Eutrophication","Nitrification"],"a":0,"e":"Conservation tillage, cover crops, agroforestry, and organic manuring increase Soil Organic Carbon (SOC) stocks via carbon sequestration."},{"id":195,"c":"3.2 Agricultural Meteorology","q":"The 'Thermal Time' or 'Heliothermal Unit' (HTU) of a crop combines Growing Degree Days (GDD) with:","o":["Soil bulk density","Atmospheric pressure","Actual bright sunshine hours (HTU = GDD × Bright Sunshine Hours)","Wind speed"],"a":2,"e":"HTU accounts for both temperature and solar radiation duration, improving phenology prediction for wheat, mustard, and rice."},{"id":196,"c":"3.2 Agricultural Meteorology","q":"What is 'Microclimate' in agricultural meteorology?","o":["Stratospheric jet stream patterns","The climate of the immediate shallow air and soil layer surrounding a crop canopy (from root zone up to ~2 m above canopy)","The climate of an entire continent","Ocean floor temperature"],"a":1,"e":"Farmers actively modify microclimate through mulching, shelterbelts, irrigation, plant spacing, intercropping, and polyhouses."},{"id":197,"c":"3.2 Agricultural Meteorology","q":"A 'Break in the Monsoon' (prolonged dry spell of 1–2+ weeks over central and northern India during July–August) occurs when the Monsoon Trough:","o":["Moves to Antarctica","Stays over Sri Lanka","Shifts northward right up to the foothills of the Himalayas (causing heavy floods in Assam/Bihar foothills and dry weather over central India)","Disappears in January"],"a":2,"e":"Monsoon breaks during critical kharif sowing/tillering stages trigger mid-season agricultural droughts in central and western India."},{"id":198,"c":"3.2 Agricultural Meteorology","q":"Which atmospheric pressure belt around 30°N and 30°S latitude is characterized by descending dry air, calm winds ('Horse Latitudes'), and the world's major hot deserts (like the Thar and Sahara)?","o":["Equatorial Low-Pressure Belt (Doldrums)","Subpolar Low-Pressure Belt","Subtropical High-Pressure Belt","Polar High"],"a":2,"e":"Air rising at the equator (Hadley Cell) descends around 30° latitude, warming adiabatically and creating arid desert belts."},{"id":199,"c":"3.2 Agricultural Meteorology","q":"What is 'Evaporative Cooling' inside a Fan-and-Pad greenhouse, and under what ambient condition does it work BEST?","o":["Drawing outside air through wet cellulose pads to cool via latent heat of vaporization; works best in HOT, DRY (low RH) climates","Blowing dry steam into the greenhouse; works best at 100% RH","Using liquid nitrogen","Opening the roof during snowfall"],"a":0,"e":"High VPD (low RH) allows rapid evaporation across the wet pad, dropping greenhouse temperature by 8–12°C; it loses effectiveness when outdoor RH is >80%."},{"id":200,"c":"3.2 Agricultural Meteorology","q":"Which remote-sensing vegetation index derived from Red and Near-Infrared (NIR) satellite bands is widely used in agrometeorology to monitor crop vigor and drought?","o":["NDVI (Normalized Difference Vegetation Index = (NIR − Red) / (NIR + Red))","SAR (Sodium Adsorption Ratio)","CEC","USLE"],"a":0,"e":"Healthy green canopies absorb Red light (chlorophyll) and strongly reflect NIR light, yielding high NDVI values (+0.6 to +0.9), whereas stressed crops or bare soil show low NDVI."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 3?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

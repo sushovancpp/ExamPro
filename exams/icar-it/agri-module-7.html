@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-7</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search breed, disease, dairy, fish, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_7_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous Indian cattle breed is renowned as the highest milk-producing milch breed and is also called 'Lola' due to its loose skin?","o":["Hallikar","Sahiwal","Nagori","Kangayam"],"a":1,"e":"Sahiwal (originating from Montgomery district, now in Pakistan, and bred in Punjab/Haryana) is the best indigenous milch breed, characterized by loose skin ('Lola') and reddish-dun coat."},{"id":2,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous milch cattle breed of Gujarat is distinctly recognized by its broad, convex forehead and long, curled, leaf-like pendulous ears?","o":["Tharparkar","Red Sindhi","Ongole","Gir"],"a":3,"e":"Gir (native to Gir forests of Kathiawar, Gujarat) has a prominent convex forehead, curled pendulous ears, and curved horns; it was extensively exported to Brazil."},{"id":3,"c":"7.1 Livestock & Poultry Breeds","q":"Tharparkar cattle, known for high milk yield and exceptional heat and drought tolerance in arid Rajasthan, is also called:","o":["Sawai Chal","Lola","Bhadawari","White Sindhi (Grey Sindhi)"],"a":3,"e":"Tharparkar (native to Tharparkar district and Jodhpur/Jaisalmer belt) is a dual-purpose/milch breed known as White Sindhi or Grey Sindhi."},{"id":4,"c":"7.1 Livestock & Poultry Breeds","q":"Red Sindhi is an indigenous Indian cattle breed primarily classified under which utility category?","o":["Draught breed","Milch breed","Dual-purpose breed","Beef breed"],"a":1,"e":"Red Sindhi (compact, deep-red coat, adaptable to hot humid climates) is a premier indigenous milch breed widely used in crossbreeding programs."},{"id":5,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous draught cattle breed of Karnataka is considered the progenitor of most South Indian Mysore-type draught breeds?","o":["Kankrej","Hariana","Sahiwal","Hallikar"],"a":3,"e":"Hallikar (native to Mysore/Hassan/Tumkur in Karnataka) is the premier South Indian draught breed with long pointed horns and high endurance."},{"id":6,"c":"7.1 Livestock & Poultry Breeds","q":"Amritmahal, an agile draught cattle breed from Karnataka historically prized for military transport, was patronized by:","o":["Hyder Ali and Tipu Sultan of Mysore","Chola kings of Thanjavur","Mughal rulers of Delhi","Maratha rulers of Pune"],"a":0,"e":"Amritmahal ('Department of Milk/Nectar' in Mysore) was bred for speed and stamina to haul artillery and supplies in the Mysore kingdom."},{"id":7,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous draught cattle breed is native to the Coimbatore and Tiruppur districts of Tamil Nadu?","o":["Khilari","Kangayam","Nagori","Malvi"],"a":1,"e":"Kangayam is a strong, compact grey-white draught breed developed in the Kangayam tract of Tamil Nadu, well suited for ploughing and carting."},{"id":8,"c":"7.1 Livestock & Poultry Breeds","q":"Nagori, famous as one of the fastest trotting draught cattle breeds in India, originates from which state?","o":["Karnataka","Rajasthan","Andhra Pradesh","Tamil Nadu"],"a":1,"e":"Nagori (from Nagaur district, Rajasthan) has long legs, white/grey coat, and remarkable speed for light agricultural work and road transport."},{"id":9,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous dual-purpose cattle breed of Gujarat is the heaviest Indian cattle breed and is famous for its characteristic powerful gait called 'Sawai Chal'?","o":["Hariana","Ongole","Kankrej","Rathi"],"a":2,"e":"Kankrej (native to Banaskantha/Kutch in Gujarat) is the heaviest Indian cattle breed, featuring lyre-shaped horns and a distinctive smooth, swift 'Sawai Chal' gait."},{"id":10,"c":"7.1 Livestock & Poultry Breeds","q":"Hariana is a prominent North Indian cattle breed classified as a:","o":["Strictly milch breed","Strictly draught breed","Exotic dairy breed","Dual-purpose breed"],"a":3,"e":"Hariana (native to Rohtak, Hisar, and Karnal in Haryana) is valued for both good milk production in cows and powerful bullocks for ploughing."},{"id":11,"c":"7.1 Livestock & Poultry Breeds","q":"Ongole (Nellore), a large white dual-purpose cattle breed widely exported to Brazil and the USA for beef and crossbreeding, originates from:","o":["Maharashtra","Andhra Pradesh","Gujarat","Punjab"],"a":1,"e":"Ongole cattle hail from Prakasam and Guntur districts of Andhra Pradesh; in Brazil, its descendants are known as Nelore cattle."},{"id":12,"c":"7.1 Livestock & Poultry Breeds","q":"Which miniature indigenous cattle breed of Kerala is among the smallest cattle breeds in the world?","o":["Deoni","Siri","Vechur","Punganur"],"a":2,"e":"Vechur (Kottayam district, Kerala, ~87 cm tall) and Punganur (Andhra Pradesh) are famous dwarf Indian cattle breeds, with Vechur holding Guinness recognition among the smallest."},{"id":13,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic dairy cattle breed holds the record for the highest milk yield in the world (averaging 6000–7000+ kg per lactation) with characteristic black-and-white patches?","o":["Holstein Friesian","Jersey","Brown Swiss","Ayrshire"],"a":0,"e":"Holstein Friesian (native to the Netherlands) produces the highest volume of milk among all cattle breeds, though with comparatively lower milk fat (~3.5%)."},{"id":14,"c":"7.1 Livestock & Poultry Breeds","q":"Among exotic dairy cattle breeds, which breed produces milk with the highest butterfat percentage (around 5.0–5.5%) and is native to the Channel Islands (UK)?","o":["Holstein Friesian","Brown Swiss","Red Dane","Jersey"],"a":3,"e":"Jersey (from Jersey Island, UK) is small-framed, heat-tolerant, early-maturing, and produces rich yellowish milk with ~5.0–5.5% fat."},{"id":15,"c":"7.1 Livestock & Poultry Breeds","q":"Brown Swiss, a rugged exotic dairy cattle breed known for strong legs and high protein-to-fat ratio ideal for cheese making, originated in:","o":["Switzerland","Netherlands","Denmark","Scotland"],"a":0,"e":"Brown Swiss is one of the oldest dairy breeds, originating in the Alpine regions of Switzerland."},{"id":16,"c":"7.1 Livestock & Poultry Breeds","q":"The crossbred cattle variety 'Karan Swiss' was developed at ICAR-NDRI, Karnal by crossing:","o":["Brown Swiss (male) × Sahiwal (female)","Holstein Friesian (male) × Tharparkar (female)","Jersey (male) × Red Sindhi (female)","Holstein Friesian (male) × Sahiwal (female)"],"a":0,"e":"Karan Swiss was evolved at NDRI Karnal from Brown Swiss × Sahiwal (and Red Sindhi), combining exotic milk yield with indigenous tropical adaptability."},{"id":17,"c":"7.1 Livestock & Poultry Breeds","q":"The high-yielding crossbred cattle 'Karan Fries' was developed at ICAR-NDRI, Karnal by crossing:","o":["Ayrshire × Ongole","Brown Swiss × Sahiwal","Holstein Friesian × Tharparkar","Jersey × Gir"],"a":2,"e":"Karan Fries (Tharparkar female × Holstein Friesian male) was developed at NDRI Karnal and yields ~3500–3700 kg milk per lactation."},{"id":18,"c":"7.1 Livestock & Poultry Breeds","q":"Which synthetic crossbred cattle breed was developed in Kerala by crossing local non-descript cattle with Brown Swiss, Jersey, and Holstein Friesian?","o":["Karan Swiss","Taylor","Sunandini","Frieswal"],"a":2,"e":"Sunandini was developed in Kerala under the Indo-Swiss Project, while Frieswal (HF × Sahiwal, 62.5% HF) was developed by ICAR-CIRC Meerut with Military Dairy Farms."},{"id":19,"c":"7.1 Livestock & Poultry Breeds","q":"Frieswal, a national crossbred dairy cattle developed by ICAR-CIRC (Meerut) in collaboration with Military Farms, has the genetic composition of:","o":["3/4 Brown Swiss and 1/4 Gir","1/2 Jersey and 1/2 Red Sindhi","5/8 Holstein Friesian and 3/8 Sahiwal","1/2 Holstein Friesian and 1/2 Tharparkar"],"a":2,"e":"Frieswal stabilizes 62.5% (5/8) Holstein Friesian and 37.5% (3/8) Sahiwal inheritance for high milk yield under Indian management."},{"id":20,"c":"7.1 Livestock & Poultry Breeds","q":"The diploid chromosome number (2n) of cattle (Bos indicus and Bos taurus) is:","o":["48","50","60","54"],"a":2,"e":"Both zebu (Bos indicus) and taurine (Bos taurus) cattle have 2n = 60 chromosomes (river buffalo has 2n = 50, swamp buffalo 2n = 48, sheep 2n = 54, goat 2n = 60)."},{"id":21,"c":"7.1 Livestock & Poultry Breeds","q":"What is the diploid chromosome number (2n) of Indian riverine buffalo (Bubalus bubalis)?","o":["50","54","48","60"],"a":0,"e":"Riverine buffaloes (Murrah, Surti, etc.) have 2n = 50 chromosomes, whereas swamp buffaloes (found in Assam/Northeast India and SE Asia) have 2n = 48."},{"id":22,"c":"7.1 Livestock & Poultry Breeds","q":"Which buffalo breed, native to Haryana and Punjab, is called the 'Black Gold of Haryana' and has tightly curled jet-black horns?","o":["Surti","Murrah","Jaffarabadi","Bhadawari"],"a":1,"e":"Murrah is the world's premier dairy buffalo breed (1800–2500 kg milk/lactation, ~7% fat), distinctly recognized by its jet-black skin and tightly coiled horns."},{"id":23,"c":"7.1 Livestock & Poultry Breeds","q":"Which buffalo breed of Uttar Pradesh and Madhya Pradesh produces milk with the highest butterfat percentage (up to 12–14%) and has a copper-colored coat?","o":["Mehsana","Bhadawari","Nili-Ravi","Murrah"],"a":1,"e":"Bhadawari (native to Agra/Etawah in UP and Bhind/Morena in MP) is copper-colored and famous for the highest milk fat content (8–14%) among all buffalo breeds, ideal for ghee."},{"id":24,"c":"7.1 Livestock & Poultry Breeds","q":"Sickle-shaped, medium-length flat horns and two white chevrons (collars) on the brisket/jaw are diagnostic features of which Gujarat buffalo breed?","o":["Murrah","Surti","Jaffarabadi","Nagpuri"],"a":1,"e":"Surti (from Kaira/Baroda/Surat in Gujarat) is an economical medium-sized dairy buffalo recognized by sickle-shaped horns and two white collars."},{"id":25,"c":"7.1 Livestock & Poultry Breeds","q":"Which is the heaviest indigenous buffalo breed in India, native to the Gir forest region of Gujarat, with heavy drooping horns that curl up at the tips?","o":["Surti","Bhadawari","Toda","Jaffarabadi"],"a":3,"e":"Jaffarabadi (often called 'Mini Elephant' due to its massive frame and prominent forehead) is the heaviest Indian buffalo breed."},{"id":26,"c":"7.1 Livestock & Poultry Breeds","q":"Mehsana buffalo of northern Gujarat was evolved as a persistent high-yielding dairy breed through crossbreeding between:","o":["Murrah and Toda","Murrah and Surti","Nili-Ravi and Nagpuri","Jaffarabadi and Bhadawari"],"a":1,"e":"Mehsana combines the high milk yield of Murrah with the regularity in breeding and persistence of lactation of Surti."},{"id":27,"c":"7.1 Livestock & Poultry Breeds","q":"Which buffalo breed of the Sutlej-Ravi river valley (Punjab) is called 'Panch Kalyani' due to white markings on forehead, face, muzzle, legs, and tail switch, along with wall eyes?","o":["Marathwadi","Nili-Ravi","Pandharpuri","Murrah"],"a":1,"e":"Nili-Ravi (Ferozepur/Amritsar belt of Punjab) is a high-yielding dairy buffalo known as Panch Kalyani because of five white body markings and walled (white-ringed) eyes."},{"id":28,"c":"7.1 Livestock & Poultry Breeds","q":"Which buffalo breed of Maharashtra is instantly recognizable by its extraordinarily long, twisted, sword-like horns sometimes reaching beyond the shoulder?","o":["Pandharpuri","Chilika","Surti","Bhadawari"],"a":0,"e":"Pandharpuri (Solapur, Kolhapur, Sangli districts of Maharashtra) is famous for its long ribbon/sword-like horns and high reproductive efficiency."},{"id":29,"c":"7.1 Livestock & Poultry Breeds","q":"The semi-wild Toda buffalo breed, known for its thick crescent-shaped horns and high fat milk, is reared by the Toda tribe in:","o":["Sundarbans of West Bengal","Kutch region of Gujarat","Nilgiri Hills of Tamil Nadu","Ladakh plateau"],"a":2,"e":"Toda buffaloes are native to the high-altitude Nilgiri Hills of Tamil Nadu and are reared exclusively by the pastoral Toda community."},{"id":30,"c":"7.1 Livestock & Poultry Breeds","q":"Which Indian goat breed, native to Etawah district (Uttar Pradesh), is the largest and tallest indigenous dairy goat, featuring a prominent Roman nose and long pendulous ears?","o":["Black Bengal","Barbari","Gaddi","Jamunapari"],"a":3,"e":"Jamunapari (between Ganga, Yamuna, and Chambal rivers in Etawah, UP) is the tallest Indian goat breed with a convex Roman nose and thick long hair on the hindquarters."},{"id":31,"c":"7.1 Livestock & Poultry Breeds","q":"Which small, deer-like, erect-eared Indian goat breed is best suited for stall-feeding in urban and peri-urban areas and is called the 'City Goat'?","o":["Jamunapari","Marwari","Barbari","Beetal"],"a":2,"e":"Barbari (native to Agra, Mathura, Etah, and Aligarh in UP) is compact, prolific (twins/triplets common), and adapts exceptionally well to stall feeding."},{"id":32,"c":"7.1 Livestock & Poultry Breeds","q":"Which goat breed of West Bengal, Bihar, and Jharkhand is famous for high prolificacy (multiple births), early maturity, superior chevon (meat), and finest-quality skin for leather?","o":["Changthangi","Beetal","Sirohi","Black Bengal"],"a":3,"e":"Black Bengal is a dwarf meat-and-skin breed renowned for twinning/triplets twice in 14–15 months and globally prized kid-skin leather."},{"id":33,"c":"7.1 Livestock & Poultry Breeds","q":"Which goat breed of Punjab closely resembles Jamunapari in appearance (Roman nose, long ears) but is smaller, predominantly black/brown spotted, and has a prominent beard in bucks?","o":["Malabari","Beetal","Barbari","Osmanabadi"],"a":1,"e":"Beetal (Gurdaspur and Amritsar districts, Punjab) is a top dual-purpose (milk and meat) goat breed widely used to upgrade local goats."},{"id":34,"c":"7.1 Livestock & Poultry Breeds","q":"Sirohi, a hardy dual-purpose goat breed with a slightly depressed back and brown coat with light/dark patches, originates from:","o":["Assam","Rajasthan","Kerala","West Bengal"],"a":1,"e":"Sirohi (from Sirohi and Ajmer districts of Rajasthan) thrives under arid and semi-arid conditions and performs well under both grazing and stall-feeding."},{"id":35,"c":"7.1 Livestock & Poultry Breeds","q":"World-famous Pashmina (Cashmere) fiber is obtained from the fine undercoat of which Indian goat breed reared in Ladakh?","o":["Changthangi (and Chegu)","Black Bengal","Jamunapari","Sirohi"],"a":0,"e":"Changthangi (Changthang plateau of Ladakh) and Chegu (Himachal Pradesh/Uttarakhand) produce ultra-fine Pashmina wool (12–15 microns)."},{"id":36,"c":"7.1 Livestock & Poultry Breeds","q":"Mohair, a lustrous, silk-like textile fiber, is obtained from which exotic goat breed?","o":["Toggenburg","Alpine","Saanen","Angora"],"a":3,"e":"Angora goats (originating from Ankara, Turkey) produce Mohair fiber, whereas Angora rabbits produce Angora wool and Pashmina goats produce Cashmere."},{"id":37,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic dairy goat breed from Switzerland is nicknamed the 'Milk Queen of the Goat World' due to its highest milk production?","o":["Angora","Boer","Nubian","Saanen"],"a":3,"e":"Saanen (pure white Swiss breed) is the highest milk-producing goat breed globally; Boer (South Africa) is the premier meat goat breed."},{"id":38,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic sheep breed, originally from Spain, is world-famous for producing the finest apparel wool?","o":["Suffolk","Karakul","Merino","Dorper"],"a":2,"e":"Merino produces ultra-fine crimped wool (18–22 microns) and forms the foundation of global fine-wool sheep industries, especially in Australia."},{"id":39,"c":"7.1 Livestock & Poultry Breeds","q":"Rambouillet, a large dual-purpose fine-wool sheep breed extensively used in India to improve indigenous wool quality, originated in:","o":["South Africa","England","New Zealand","France"],"a":3,"e":"Rambouillet (French Merino) was developed in France from Spanish Merino stock and used at CSWRI Avikanagar to evolve Indian fine-wool breeds like Bharat Merino and Avivastra."},{"id":40,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous Indian sheep breed of Andhra Pradesh is the tallest sheep breed in India and is reared primarily for mutton (resembling a goat with short hair)?","o":["Nellore","Magra","Gaddi","Chokla"],"a":0,"e":"Nellore (Andhra Pradesh) is India's tallest mutton-type sheep breed with a hairy coat (no wool), found in Jodipi, Palla, and Dora color variants."},{"id":41,"c":"7.1 Livestock & Poultry Breeds","q":"Which Rajasthan sheep breed is popularly known as the 'Merino of Rajasthan' because it produces the finest carpet wool in India?","o":["Nellore","Mandya","Chokla","Deccani"],"a":2,"e":"Chokla (Churu, Sikar, Jhunjhunu, Bikaner districts of Rajasthan) yields fine carpet wool (28–30 microns) and is also called Shekhawati or Chapper."},{"id":42,"c":"7.1 Livestock & Poultry Breeds","q":"Marwari sheep, known for high disease resistance, long-distance migration endurance, and medium-coarse carpet wool, has a characteristic:","o":["Black face extending to the lower part of the neck","Pure white face with curled horns","Fat tail storing energy reserves","Reddish-brown hairy coat without wool"],"a":0,"e":"Marwari (Jodhpur/Pali/Nagaur belt of Rajasthan) is a hardy black-faced migratory sheep breed."},{"id":43,"c":"7.1 Livestock & Poultry Breeds","q":"Deccani sheep, reared across Maharashtra, Telangana, and Karnataka, is primarily valued for:","o":["High milk production for cheese","Pelt production (Astrakhan fur)","Mutton and coarse black/grey wool used for kambals (blankets)","Ultra-fine apparel wool"],"a":2,"e":"Deccani is the largest sheep population group in the Deccan plateau, yielding mutton and coarse wool traditionally woven into rough blankets (kambals)."},{"id":44,"c":"7.1 Livestock & Poultry Breeds","q":"Which sheep breed of Rajasthan produces lustrous white carpet wool prized worldwide as 'Bikaneri Chokla' or 'Bikaneri Magra' for hand-knotted carpets?","o":["Magra","Nellore","Garole","Mecheri"],"a":0,"e":"Magra (Bikaner, Nagaur, Jaisalmer) produces lustrous, chalk-white carpet wool of highest commercial carpet grade; Garole (Sundarbans, WB) is famous for prolificacy (FecB gene)."},{"id":45,"c":"7.1 Livestock & Poultry Breeds","q":"Which Indian sheep breed from the Sundarbans of West Bengal carries the 'FecB' (Booroola) prolificacy gene, routinely producing twins and triplets?","o":["Gaddi","Garole","Chokla","Marwari"],"a":1,"e":"Garole is a micro-sheep breed of the Sundarbans adapted to marshy saline conditions and famous globally as the source of the FecB fecundity gene."},{"id":46,"c":"7.1 Livestock & Poultry Breeds","q":"Karakul, an exotic sheep breed from Central Asia reared in arid tracts, is uniquely famous for producing:","o":["Fine Merino wool","Highest mutton yield","Pelt (lambskin fur)","High-fat sheep milk"],"a":2,"e":"Karakul lambs (slaughtered within 24–48 hours of birth) yield lustrous curly pelts known as Astrakhan or Persian lamb fur."},{"id":47,"c":"7.1 Livestock & Poultry Breeds","q":"Which indigenous Indian poultry breed is famous for its pugnacity, upright stance, pea comb, high stamina, and superior meat quality, traditionally used in cockfighting?","o":["Aseel","Busra","Chittagong","Kadaknath"],"a":0,"e":"Aseel (native to Andhra Pradesh, Uttar Pradesh, and Rajasthan) is prized for fighting qualities, hardiness, and flavorful meat."},{"id":48,"c":"7.1 Livestock & Poultry Breeds","q":"Kadaknath (Kalamasi), a GI-tagged indigenous poultry breed of Jhabua district (Madhya Pradesh), is uniquely characterized by:","o":["Bright red plumage with yellow shanks","Highest annual white-egg production in India","Black flesh, black bones, and black internal organs due to melanin deposition (fibromelanosis)","Featherless neck adapted to desert heat"],"a":2,"e":"Kadaknath has black plumage and melanin-rich black meat (fibromelanosis), valued for high protein, iron, and low fat/cholesterol content."},{"id":49,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic Mediterranean-class poultry breed is the world's premier commercial egg-layer, producing 280–300+ white-shelled eggs per year?","o":["Rhode Island Red","Cornish","White Leghorn","Plymouth Rock"],"a":2,"e":"White Leghorn (originating in Italy) is lightweight, non-broody, has a single comb and white earlobes, and dominates commercial white-egg production."},{"id":50,"c":"7.1 Livestock & Poultry Breeds","q":"Rhode Island Red (RIR) and Plymouth Rock belong to which poultry class and utility type?","o":["Asiatic class; ornamental only","Mediterranean class; strictly white-egg layers","English class; game birds","American class; dual-purpose (brown-shelled eggs and meat)"],"a":3,"e":"Rhode Island Red, Plymouth Rock, and New Hampshire are American-class dual-purpose breeds with yellow skin, red earlobes, and brown-shelled eggs."},{"id":51,"c":"7.1 Livestock & Poultry Breeds","q":"Which commercial poultry breed combination forms the genetic basis of most modern fast-growing broiler chickens?","o":["Rhode Island Red × Australorp","White Cornish (male line) × White Plymouth Rock (female line)","White Leghorn × Minorca","Aseel × Kadaknath"],"a":1,"e":"Cornish (English class) contributes broad breast meat conformation while White Plymouth Rock (American class) provides good egg production and growth rate in broiler crosses."},{"id":52,"c":"7.1 Livestock & Poultry Breeds","q":"Which dual-purpose backyard poultry varieties were developed by ICAR-Directorate of Poultry Research (DPR), Hyderabad for rural poultry farming?","o":["H-4 and Varalaxmi","Karan Swiss and Karan Fries","Vanaraja and Gramapriya","Avivastra and Bharat Merino"],"a":2,"e":"Vanaraja (dual-purpose) and Gramapriya (egg-type) are hardy, colorful scavenging poultry varieties developed by ICAR-DPR, Hyderabad."},{"id":53,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic pig breed is white with erect ears, a long body, and is the most widely used bacon/pork breed in India's piggery development programs?","o":["Large White Yorkshire","Ghungroo","Duroc","Hampshire"],"a":0,"e":"Large White Yorkshire (UK) is the most popular exotic pig breed in India; Ghungroo (West Bengal) is a prolific indigenous pig breed."},{"id":54,"c":"7.1 Livestock & Poultry Breeds","q":"The indigenous pig breed 'Ghungroo', valued for high litter size, docile nature, and quality pork, originates from:","o":["Rajasthan","Gujarat","North Bengal (West Bengal)","Kerala"],"a":2,"e":"Ghungroo (black coat, bull-dog face, native to Darjeeling/Jalpaiguri/Cooch Behar in West Bengal) is one of India's best indigenous pig breeds."},{"id":55,"c":"7.1 Livestock & Poultry Breeds","q":"Which Indian camel breed of Rajasthan is famous for its racing speed and riding qualities, while Bikaneri is prized for draught?","o":["Mewari","Kharai","Jaisalmeri","Kachchhi"],"a":2,"e":"Jaisalmeri is a light, agile riding/racing camel; Kharai (Kutch, Gujarat) is a unique swimming camel breed that grazes on coastal mangroves."},{"id":56,"c":"7.1 Livestock & Poultry Breeds","q":"Which Indian institute located at Karnal, Haryana maintains the national registry of all recognized indigenous livestock and poultry breeds?","o":["ICAR-NDRI","ICAR-IVRI","ICAR-NBAGR (National Bureau of Animal Genetic Resources)","ICAR-CIRG"],"a":2,"e":"ICAR-NBAGR (Karnal, Haryana) is the nodal agency for identification, characterization, evaluation, and registration of indigenous animal genetic resources in India."},{"id":57,"c":"7.1 Livestock & Poultry Breeds","q":"Where is the ICAR-Central Institute for Research on Goats (CIRG) located?","o":["Hisar (Haryana)","Avikanagar (Rajasthan)","Izatnagar (Uttar Pradesh)","Makhdoom, Mathura (Uttar Pradesh)"],"a":3,"e":"ICAR-CIRG is at Makhdoom (Mathura, UP); CSWRI (sheep & wool) is at Avikanagar (Rajasthan); CIRB (buffaloes) is at Hisar (Haryana); IVRI is at Izatnagar (Bareilly, UP)."},{"id":58,"c":"7.1 Livestock & Poultry Breeds","q":"Where is the ICAR-Central Sheep and Wool Research Institute (CSWRI) located?","o":["Anand (Gujarat)","Avikanagar, Tonk (Rajasthan)","Karnal (Haryana)","Hyderabad (Telangana)"],"a":1,"e":"ICAR-CSWRI (established 1962) is located at Avikanagar in Rajasthan and developed breeds like Avikalin, Avivastra, and Avishaan."},{"id":59,"c":"7.1 Livestock & Poultry Breeds","q":"Where is the ICAR-Central Institute for Research on Buffaloes (CIRB) located?","o":["Hisar, Haryana","Anand, Gujarat","Ludhiana, Punjab","Izatnagar, Uttar Pradesh"],"a":0,"e":"ICAR-CIRB is headquartered at Hisar, Haryana (established 1985), with a sub-campus at Nabha, Punjab."},{"id":60,"c":"7.1 Livestock & Poultry Breeds","q":"A castrated male bovine kept for draught work or beef production is called a:","o":["Heifer","Bullock (or Steer)","Wether","Capon"],"a":1,"e":"Terminology: castrated male cattle = bullock/steer; castrated male sheep/goat = wether; castrated male pig = barrow; castrated male fowl = capon; castrated male horse = gelding."},{"id":61,"c":"7.1 Livestock & Poultry Breeds","q":"A castrated male chicken (fowl) reared for tender meat is called a:","o":["Cockerel","Capon","Barrow","Pullet"],"a":1,"e":"Capon is a castrated male bird; cockerel is a young male fowl (<1 year), pullet is a young female fowl (<1 year), and barrow is a castrated male pig."},{"id":62,"c":"7.1 Livestock & Poultry Breeds","q":"The act of parturition (giving birth) in sheep and goats is respectively called:","o":["Farrowing and Lambing","Foaling and Kidding","Calving and Farrowing","Lambing and Kidding"],"a":3,"e":"Parturition terms: Cattle/Buffalo = Calving; Sheep = Lambing; Goat = Kidding; Pig = Farrowing; Horse = Foaling."},{"id":63,"c":"7.1 Livestock & Poultry Breeds","q":"The meat of goat, sheep, and pig is respectively termed:","o":["Mutton, Chevon, and Beef","Chevon, Mutton, and Pork","Veal, Pork, and Venison","Carabeef, Mutton, and Bacon"],"a":1,"e":"Meat terms: Goat = Chevon; Sheep = Mutton (young = Lamb); Pig = Pork; Cattle = Beef (calf = Veal); Buffalo = Carabeef."},{"id":64,"c":"7.1 Livestock & Poultry Breeds","q":"What is the normal incubation period of a domestic chicken (hen) egg?","o":["35 days","18 days","21 days","28 days"],"a":2,"e":"Incubation periods: Chicken = 21 days; Duck/Turkey/Guinea fowl = 28 days; Japanese quail = 17–18 days; Muscovy duck = 35 days."},{"id":65,"c":"7.1 Livestock & Poultry Breeds","q":"In commercial poultry farming, 'brooding' refers to:","o":["Removing the tip of the upper beak to prevent cannibalism","Candling eggs to check embryo development","Care and artificial heating of young chicks during the first 4–6 weeks of life","Selecting unproductive hens for removal from the flock"],"a":2,"e":"Brooding provides warmth (~35 °C in week 1, reduced by ~2.8 °C/week), feed, and protection to newly hatched chicks until they develop feathers."},{"id":66,"c":"7.1 Livestock & Poultry Breeds","q":"Removal of unproductive, sick, or poor-laying birds from a poultry flock to save feed cost is known as:","o":["Debeaking","Culling","Moulting","Dubbing"],"a":1,"e":"Culling eliminates uneconomical birds; debeaking trims the beak to prevent feather pecking/cannibalism; dubbing removes comb/wattles."},{"id":67,"c":"7.1 Livestock & Poultry Breeds","q":"In poultry, what is the standard brooding temperature recommended during the first week of a chick's life?","o":["95 °F (35 °C)","65 °F (18 °C)","75 °F (24 °C)","110 °F (43 °C)"],"a":0,"e":"First-week brooding temperature is 95 °F (35 °C), lowered by 5 °F (~2.8 °C) each week until reaching 70 °F (21 °C)."},{"id":68,"c":"7.1 Livestock & Poultry Breeds","q":"In the deep litter system of poultry housing, which floor space is generally recommended per adult laying hen (White Leghorn)?","o":["8.0–10.0 sq. ft","0.5 sq. ft","2.0–2.5 sq. ft","15.0 sq. ft"],"a":2,"e":"Deep litter housing typically provides ~2 sq. ft per layer bird (1 sq. ft per broiler) with 4–6 inches of dry absorbent litter (rice husk, sawdust, or chopped straw)."},{"id":69,"c":"7.1 Livestock & Poultry Breeds","q":"Which exotic duck breed from England is the highest egg-laying duck breed in the world (averaging 280–300 eggs/year)?","o":["Muscovy","Indian Runner","Khaki Campbell","White Pekin"],"a":2,"e":"Khaki Campbell is the premier egg-type duck breed, while White Pekin is the most popular fast-growing meat-type duck breed."},{"id":70,"c":"7.1 Livestock & Poultry Breeds","q":"As per the 20th Livestock Census (2019), which Indian state has the highest total livestock population?","o":["West Bengal","Madhya Pradesh","Rajasthan","Uttar Pradesh"],"a":3,"e":"Uttar Pradesh holds the largest total livestock population (followed by Rajasthan and Madhya Pradesh), while West Bengal leads in total cattle population and Tamil Nadu leads in poultry."},{"id":71,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which compartment of the four-chambered ruminant stomach is known as the 'true stomach' because it secretes HCl and gastric enzymes?","o":["Abomasum","Omasum","Reticulum","Rumen"],"a":0,"e":"Rumen (largest, fermentation vat), Reticulum (honeycomb, hardware disease site), Omasum (manyplies, water absorption), and Abomasum (true glandular stomach)."},{"id":72,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which roughage preservation method converts green succulent fodder (like maize or sorghum) into acidic fermented feed under anaerobic conditions?","o":["Pelleting","Silage making (Ensiling)","Hay making","Urea-molasses brick making"],"a":1,"e":"Ensiling ferments water-soluble carbohydrates via lactic acid bacteria under airtight anaerobic conditions, lowering pH to 3.8–4.2 for long-term preservation."},{"id":73,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which fodder crop is considered the best crop for silage making due to its high soluble carbohydrate content and low buffering capacity?","o":["Cowpea (Vigna unguiculata)","Lucerne (Medicago sativa)","Berseem (Trifolium alexandrinum)","Maize (Zea mays)"],"a":3,"e":"Cereal fodders like maize, sorghum, and oats are rich in fermentable sugars and ideal for silage; leguminous fodders (berseem, lucerne) are rich in protein/calcium and best for hay."},{"id":74,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Good-quality silage should ideally have a pH between:","o":["1.5 and 2.2","6.5 and 7.5","3.8 and 4.2","8.0 and 8.8"],"a":2,"e":"Proper lactic acid fermentation lowers silage pH to 3.8–4.2, inhibiting clostridial spoilage and butyric acid production."},{"id":75,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"For safe storage without mold growth or spontaneous combustion, well-cured hay should have a moisture content below:","o":["45%","60%","35%","15%"],"a":3,"e":"Green forage is sun-dried to ≤15% moisture to make hay, preserving nutrients while preventing fungal heating; berseem, lucerne, and oats make excellent hay."},{"id":76,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Roughages are distinguished from concentrates in animal nutrition by having:","o":["Zero lignin and 90% starch","More than 40% crude protein","More than 18% crude fiber and less than 60% TDN","Less than 18% crude fiber and more than 60% TDN"],"a":2,"e":"Roughages (straws, hay, green fodders) contain >18% crude fiber and <60% Total Digestible Nutrients (TDN); concentrates (grains, oilcakes) have <18% crude fiber and >60% TDN."},{"id":77,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the approximate dry matter (DM) requirement per 100 kg body weight per day for an indigenous dairy cow and a dairy buffalo, respectively?","o":["5.0 kg for cow and 6.0 kg for buffalo","0.5 kg for cow and 1.0 kg for buffalo","1.0 kg for cow and 1.5 kg for buffalo","2.5 kg for cow and 3.0 kg for buffalo"],"a":3,"e":"Thumb rule: dairy cattle require ~2.5 kg DM/100 kg body weight (crossbreds 2.5–3.0 kg) and buffaloes require ~3.0 kg DM/100 kg body weight daily."},{"id":78,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Young sorghum plants stressed by drought can cause fatal cyanide (HCN) poisoning in cattle due to which cyanogenic glycoside?","o":["Dhurrin","Gossypol","Oxalate","Mimosine"],"a":0,"e":"Young/drought-stressed sorghum accumulates dhurrin, which hydrolyzes to toxic HCN (prussic acid) in the rumen; subabul contains mimosine, cottonseed contains gossypol, and napier/paddy straw has oxalates."},{"id":79,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the average gestation period (in days) of a cow (Bos indicus / Bos taurus)?","o":["145–150 days","280–285 days","114 days","305–310 days"],"a":1,"e":"Average gestation periods: Cow = ~282 days; Buffalo = ~310 days; Sheep = ~148 days; Goat = ~150 days; Pig = 114 days (3 months, 3 weeks, 3 days); Mare = ~340 days."},{"id":80,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the average gestation period of a river buffalo (Bubalus bubalis)?","o":["365 days","150 days","282 days","310 days (about 10 months 10 days)"],"a":3,"e":"Buffalo gestation averages 305–310 days, roughly one month longer than cattle."},{"id":81,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"The gestation period of a sow (pig) is famously remembered as '3 months, 3 weeks, and 3 days', which equals:","o":["63 days","114 days","150 days","282 days"],"a":1,"e":"Pig gestation averages 114 days; sheep and goat average 148–150 days; rabbit averages 30–31 days."},{"id":82,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the average length of the estrous cycle in cows and buffaloes?","o":["14 days","28 days","21 days","17 days"],"a":2,"e":"Cows, buffaloes, goats, and sows have ~21-day estrous cycles, whereas ewes (sheep) have a shorter ~16–17 day cycle."},{"id":83,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In cattle, ovulation occurs approximately 10–14 hours after the end of standing heat; therefore, the 'AM–PM rule' for Artificial Insemination (AI) recommends:","o":["Inseminating immediately at the very first sign of heat","Inseminating only during anestrus","Inseminating cows first seen in heat in the morning during the evening, and evening-detected cows the next morning","Waiting 72 hours after heat ends before inseminating"],"a":2,"e":"Mid-to-late estrus insemination (12–18 hours after heat onset) synchronizes capacitated sperm with ovulation for maximum conception rate."},{"id":84,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Frozen bull semen straws used in Artificial Insemination (AI) are stored long-term in liquid nitrogen at:","o":["−20 °C","−79 °C","−196 °C","4 °C"],"a":2,"e":"Liquid nitrogen at −196 °C preserves semen viability indefinitely; dry ice (solid CO2) is −79 °C."},{"id":85,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which cryoprotectant is routinely added to semen extenders (like egg-yolk citrate or Tris-egg yolk) to protect spermatozoa from freezing damage?","o":["Sodium hydroxide","Phenol","Glycerol","Formalin"],"a":2,"e":"Glycerol prevents lethal intracellular ice crystal formation during cryopreservation of bull semen."},{"id":86,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In cattle AI, the preferred anatomical site for depositing thawed semen using the recto-vaginal technique is the:","o":["Oviduct (Fallopian tube)","Body of the uterus (just past the internal os of the cervix)","Urinary bladder","Posterior vagina"],"a":1,"e":"Depositing semen in the uterine body (mid-cervix to uterine body) yields the highest conception rates in cattle and buffaloes."},{"id":87,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Why is feeding colostrum (first milk secreted after calving) to a newborn calf within the first 2 hours of birth critical?","o":["It replaces the need for all future vaccinations","It contains zero protein and only pure water","It transfers passive immunity via immunoglobulins (IgG) and acts as a laxative to expel meconium","It prevents rumen fermentation permanently"],"a":2,"e":"Calves are born agammaglobulinemic; intestinal absorption of colostral antibodies (IgG) declines sharply after 6–24 hours. Calves should receive colostrum at ~10% of body weight daily for the first 3–4 days."},{"id":88,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the recommended dry period given to a pregnant dairy cow before her next calving to allow udder tissue regeneration and fetal growth?","o":["180 days","10 days","120 days","60 days"],"a":3,"e":"A 60-day dry period optimizes mammary involution and next-lactation milk yield; standard lactation length is 305 days."},{"id":89,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Providing extra concentrate feed (1–2 kg/day) to a pregnant cow during the last 6–8 weeks of gestation to build body reserves for calving and lactation is called:","o":["Flushing","Challenge feeding","Steaming up","Creep feeding"],"a":2,"e":"Steaming up supports rapid late-fetal growth and prepares the udder; flushing refers to extra nutrition given to ewes/sows before breeding to boost ovulation rate."},{"id":90,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Foot and Mouth Disease (FMD), a highly contagious vesicular disease of cloven-hoofed animals (cattle, buffalo, sheep, goat, pig), is caused by an:","o":["Aphthovirus (Picornaviridae, RNA virus)","Pasteurella multocida","Morbillivirus","Bacillus anthracis"],"a":0,"e":"FMD is caused by an Aphthovirus (serotypes O, A, Asia-1 prevalent in India), producing painful blisters in the mouth and hooves and severe milk drop."},{"id":91,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which dreaded viral disease of cattle ('Cattle Plague', caused by Morbillivirus) became the first animal disease globally eradicated (declared in 2011 by OIE/FAO)?","o":["Black Quarter","Anthrax","Foot and Mouth Disease","Rinderpest"],"a":3,"e":"Rinderpest was officially declared eradicated worldwide in May 2011 (India achieved rinderpest-free status in 2006), the only animal disease eradicated to date."},{"id":92,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Ranikhet Disease (Newcastle Disease), one of the most devastating viral diseases of poultry causing respiratory distress, greenish diarrhea, and twisted neck (torticollis), is caused by:","o":["Eimeria tenella","Herpesvirus","Avian Paramyxovirus-1 (APMV-1)","Birnavirus"],"a":2,"e":"Ranikhet disease is prevented by routine F1/Lasota (day 5–7, booster day 28) and R2B/Mukteswar (8 weeks) vaccinations."},{"id":93,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Marek's Disease in poultry, causing paralysis of wings/legs ('range paralysis') and visceral lymphomas, is caused by a:","o":["Protozoan (Eimeria)","Herpesvirus (vaccinated at day-old in hatchery)","Fungal mycotoxin","Bacteria (Salmonella pullorum)"],"a":1,"e":"Marek's disease is caused by an oncogenic avian herpesvirus; HVT vaccine is administered subcutaneously to day-old chicks at the hatchery."},{"id":94,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Infectious Bursal Disease (Gumboro Disease) in young chicks primarily damages the Bursa of Fabricius, leading to severe:","o":["Eggshell thinning","Milk fever","Lameness of hooves","Immunosuppression"],"a":3,"e":"Gumboro disease (Birnavirus) destroys B-lymphocytes in the Bursa of Fabricius in 3–6 week old chicks, causing immunosuppression and vaccination failure."},{"id":95,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Classical Swine Fever (Hog Cholera), causing high fever, purple skin blotches, and high mortality in pigs, is caused by a:","o":["Pestivirus (Flaviviridae)","Clostridium chauvoei","Brucella suis","Rhabdovirus"],"a":0,"e":"Classical Swine Fever is a highly contagious viral disease of pigs prevented by lapinized/cell-culture CSF vaccination."},{"id":96,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Anthrax ('Splenic Fever'), a fatal zoonotic bacterial disease characterized by sudden death and oozing of dark, unclotted tarry blood from natural orifices, is caused by:","o":["Clostridium chauvoei","Brucella abortus","Pasteurella multocida","Bacillus anthracis"],"a":3,"e":"Because Bacillus anthracis forms highly resistant spores upon exposure to air, carcasses of suspected anthrax animals must NEVER be opened for post-mortem."},{"id":97,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Brucellosis (Bang's Disease), a major zoonotic bacterial disease causing contagious abortion in the last trimester (7th–8th month) of pregnancy in cattle, is caused by:","o":["Brucella abortus","Staphylococcus aureus","Mycobacterium bovis","Bacillus anthracis"],"a":0,"e":"Brucella abortus causes late-term abortion and retained placenta; female calves (4–8 months) are vaccinated once in a lifetime with Brucella abortus S19 vaccine under NADCP."},{"id":98,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Black Quarter (BQ / Blackleg), causing hot, painful, crackling (crepitating) gas-filled swellings in heavy thigh/shoulder muscles of young cattle, is caused by:","o":["Pasteurella multocida","Bacillus anthracis","Mycoplasma mycoides","Clostridium chauvoei"],"a":3,"e":"Clostridium chauvoei is an anaerobic spore-forming bacterium; pre-monsoon vaccination (May–June) protects young cattle (6 months to 2 years)."},{"id":99,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Haemorrhagic Septicaemia (HS / Galghotu), an acute bacterial disease of buffaloes and cattle during monsoon causing high fever and painful throat swelling, is caused by:","o":["Pasteurella multocida","Trypanosoma evansi","Clostridium chauvoei","Brucella abortus"],"a":0,"e":"Pasteurella multocida (serotype B:2 in Asia) causes acute septicemia and edematous throat swelling ('Galghotu'); prevented by annual pre-monsoon oil-adjuvant HS vaccination."},{"id":100,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Mastitis (inflammation of the mammary gland), the costliest disease of dairy cattle causing clotted/watery milk and swollen quarters, is most commonly caused by:","o":["Fasciola gigantica","Trypanosoma evansi","Aphthovirus","Staphylococcus aureus and Streptococcus agalactiae"],"a":3,"e":"Subclinical mastitis is detected early using the California Mastitis Test (CMT) or Strip Cup test; hygienic milking and post-milking teat dipping reduce incidence."},{"id":101,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which diagnostic field test detects subclinical mastitis by forming a gel when reagent reacts with DNA of somatic cells in milk?","o":["Hansa test","California Mastitis Test (CMT)","Phosphatase test","Lactometer test"],"a":1,"e":"CMT uses an anionic detergent reagent (alkyl aryl sulfonate with bromocresol purple) that lyses elevated leukocytes (somatic cells) in mastitic milk to form a visible gel."},{"id":102,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Surra (Tibersa), a chronic wasting protozoan disease of camels, horses, cattle, and buffaloes transmitted mechanically by Tabanus (horse) flies, is caused by:","o":["Trypanosoma evansi","Eimeria tenella","Babesia bigemina","Theileria annulata"],"a":0,"e":"Trypanosoma evansi causes intermittent fever, anemia, edema, and nervous signs; camels suffer a prolonged 3-year wasting course ('Tibersa')."},{"id":103,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Coccidiosis in poultry, causing bloody droppings, ruffled feathers, and high mortality in young chicks reared on damp litter, is caused by protozoans of the genus:","o":["Trypanosoma","Babesia","Theileria","Eimeria (e.g., Eimeria tenella)"],"a":3,"e":"Eimeria tenella (caecal coccidiosis) and other Eimeria species thrive in wet deep litter; controlled by dry litter hygiene and anticoccidials (amprolium/ionophores)."},{"id":104,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Tropical Theileriosis, a serious tick-borne protozoan disease of crossbred cattle causing high fever and enlarged prescapular lymph nodes, is transmitted by:","o":["Hyalomma ticks (Theileria annulata)","Culex mosquitoes","Tabanus flies","Biting midges (Culicoides)"],"a":0,"e":"Theileria annulata is transmitted by Hyalomma anatolicum ticks; treated with buparvaquone and prevented via Rakshavac-T vaccination and tick control."},{"id":105,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Babesiosis ('Red Water Fever' / Tick Fever) in cattle, characterized by coffee-colored urine (hemoglobinuria) and severe anemia, is caused by Babesia bigemina and transmitted by:","o":["Tsetse flies","Sandflies","Houseflies","Boophilus (Rhipicephalus) microplus ticks"],"a":3,"e":"Babesia bigemina destroys red blood cells, causing hemoglobinuria ('red water'); controlled by diminazene aceturate and tick eradication."},{"id":106,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Milk Fever (Parturient Paresis), a metabolic disorder occurring in high-yielding dairy cows within 72 hours of calving with S-shaped neck posture, is caused by acute deficiency of:","o":["Blood Glucose (Hypoglycemia)","Blood Magnesium (Hypomagnesemia)","Blood Calcium (Hypocalcemia)","Vitamin A"],"a":2,"e":"Sudden heavy colostrum calcium demand drops serum Ca; cows respond rapidly to slow intravenous calcium borogluconate."},{"id":107,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Ketosis (Acetonemia) in high-yielding dairy cows during early lactation (sweet acetone odor in breath/milk) is primarily a metabolic disorder caused by:","o":["Iron toxicity","Viral infection of the udder","Excess dietary calcium","Negative energy balance and hypoglycemia"],"a":3,"e":"When glucose demand for lactose synthesis outstrips intake, excess fat mobilization produces ketone bodies; treated with IV dextrose and oral propylene glycol."},{"id":108,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Bloat (Tympany) in ruminants, characterized by severe distension of the left paralumbar fossa, results from:","o":["Vitamin D deficiency in calves","Accumulation of trapped fermentation gases in the rumen (often from lush legumes like berseem/lucerne)","Bacterial infection of hooves","Tick infestation on the ears"],"a":1,"e":"Frothy bloat from young lush legumes traps CO2/methane bubbles in stable foam; treated with anti-bloat oils/poloxalene or trocar-cannula in emergencies."},{"id":109,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Lumpy Skin Disease (LSD) in cattle, which caused widespread outbreaks in India in 2022 with characteristic firm skin nodules, is caused by a:","o":["Capripoxvirus (Poxviridae)","Aphthovirus","Clostridium","Rhabdovirus"],"a":0,"e":"LSD virus is a Capripoxvirus transmitted primarily by biting insects (flies, mosquitoes, ticks); India developed the indigenous homologous vaccine 'Lumpi-ProVacInd'."},{"id":110,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Peste des Petits Ruminants (PPR / 'Goat Plague'), a highly fatal viral disease of goats and sheep causing mouth erosions, pneumonia, and diarrhea, is caused by a:","o":["Herpesvirus","Retrovirus","Parvovirus","Morbillivirus"],"a":3,"e":"PPR virus is closely related to rinderpest virus; a single live attenuated PPR vaccine dose provides long-lasting immunity (3+ years)."},{"id":111,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Under India's National Animal Disease Control Programme (NADCP, launched 2019), which two major livestock diseases are targeted for 100% vaccination coverage?","o":["Foot and Mouth Disease (FMD) and Brucellosis","Ranikhet and Marek's Disease","Anthrax and Surra","Coccidiosis and Mastitis"],"a":0,"e":"NADCP aims to control FMD (bi-annual vaccination of cattle, buffalo, sheep, goat, pig) and Brucellosis (once-in-a-lifetime S19 vaccination of 4–8 month female bovine calves)."},{"id":112,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In India's routine cattle vaccination calendar, Haemorrhagic Septicaemia (HS) and Black Quarter (BQ) vaccines are ideally administered during:","o":["December–January (peak winter)","September–October (post-monsoon)","Once every five years","May–June (just before the onset of monsoon)"],"a":3,"e":"Because HS and BQ outbreaks surge with rainy-season humidity and stress, annual pre-monsoon vaccination in May–June is standard practice."},{"id":113,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"At what interval is FMD (Foot and Mouth Disease) vaccination routinely repeated in cattle and buffaloes in India?","o":["Every 6 months (twice a year)","Once in a lifetime","Every 3 years","Every 2 weeks"],"a":0,"e":"FMD trivalent (O, A, Asia-1) oil-adjuvant vaccine is given first at 4 months of age, followed by boosters every 6 months."},{"id":114,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which broad-spectrum anthelmintic class (e.g., Albendazole, Fenbendazole) is widely used for deworming livestock against gastrointestinal roundworms and tapeworms?","o":["Organophosphates","Sulfonamides","Benzimidazoles","Tetracyclines"],"a":2,"e":"Albendazole/Fenbendazole (benzimidazoles) and Ivermectin (macrocyclic lactone) control internal parasites; Fenbendazole is preferred in pregnant animals since Albendazole can be teratogenic in early pregnancy."},{"id":115,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Liver fluke disease (Fascioliasis), causing 'bottle jaw' edema and liver damage in ruminants grazing near marshy ponds, uses which intermediate host?","o":["Tabanus fly","Earthworm","Freshwater snail (Lymnaea)","Hyalomma tick"],"a":2,"e":"Fasciola gigantica/hepatica requires Lymnaea snails to complete its lifecycle; controlled by triclabendazole/oxyclozanide and avoiding marshy grazing."},{"id":116,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the normal rectal body temperature of a healthy cow (Bos indicus / Bos taurus)?","o":["101.5 °F (38.6 °C)","98.6 °F (37.0 °C)","95.0 °F (35.0 °C)","106.5 °F (41.4 °C)"],"a":0,"e":"Normal rectal temperatures: Cow = 101.5 °F (38.6 °C); Buffalo = 100.5–101 °F; Sheep/Goat = 102–103 °F; Poultry = 105–107 °F (41 °C)."},{"id":117,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which animal species has the highest normal body temperature among common farm livestock (~106–107 °F / 41.5 °C)?","o":["Poultry (Chicken)","Buffalo","Pig","Cow"],"a":0,"e":"Birds have a high metabolic rate and normal body temperature of 105–107 °F (~41 °C) without sweat glands, making them highly sensitive to heat stress."},{"id":118,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In cattle, pulse rate is most commonly recorded by palpating which artery?","o":["Femoral artery","Brachial artery","Coccygeal artery (under the base of the tail) or facial artery","Carotid artery"],"a":2,"e":"In cattle and buffaloes, pulse (40–60 beats/min) is taken at the coccygeal or facial artery; in sheep/goats, it is taken at the femoral artery."},{"id":119,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"How many total permanent teeth does an adult cow, buffalo, sheep, or goat possess?","o":["28 teeth","36 teeth","44 teeth","32 teeth (Dental formula: 0/4, 0/0, 3/3, 3/3)"],"a":3,"e":"Ruminants lack upper incisors and canines (having a tough dental pad instead), with 8 lower incisors and 24 premolars/molars totaling 32 teeth."},{"id":120,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In cattle, a 'full-mouth' animal (all four pairs of permanent lower incisors erupted) is approximately how old?","o":["10 years","2 years","4.5 to 5 years","1 year"],"a":2,"e":"Permanent incisor eruption in cattle: 1st pair (central) ~2 yrs, 2nd pair ~2.5–3 yrs, 3rd pair ~3.5–4 yrs, 4th pair (corner) ~4.5–5 yrs."},{"id":121,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Dehorning (disbudding) of dairy calves using caustic potash (KOH) or a hot-iron disbudder is ideally performed at what age?","o":["At first calving","At 6 months of age","At 2 years of age","Within 1–2 weeks of birth"],"a":3,"e":"Early disbudding (7–14 days) destroys horn buds easily with minimal stress and prevents horn injuries in herd housing."},{"id":122,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which method of castration in male calves and bucks is bloodless and crushes the spermatic cord externally without cutting the scrotal skin?","o":["Open surgical castration","Hot iron branding","Burdizzo castrator","Ear notching"],"a":2,"e":"The Burdizzo pincer crushes the spermatic cord bloodlessly, minimizing hemorrhage, infection, and maggot infestation."},{"id":123,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Why is urea sometimes added (at ≤1% of concentrate or 4% urea-treated straw) to the diet of adult ruminants, but NEVER to pigs or poultry?","o":["Pigs and poultry cannot digest any dietary protein","Urea is a carbohydrate source only for buffaloes","Rumen microbes convert non-protein nitrogen (urea) into microbial protein, whereas monogastrics lack rumen fermentation","Ruminants absorb urea directly as milk fat"],"a":2,"e":"Rumen bacteria hydrolyze urea to ammonia and synthesize essential amino acids using energy from carbohydrates; excess urea causes fatal ammonia toxicity."},{"id":124,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Urea treatment of paddy or wheat straw (4 kg urea dissolved in 40–50 L water per 100 kg straw, ensiled for 21 days) primarily improves:","o":["Crude protein content and digestibility of fibrous crop residues","Vitamin C synthesis in straw","Salt content for mineral balance","Milk fat percentage above 15%"],"a":0,"e":"Ammoniation from urea breaks lignocellulose bonds and raises straw crude protein from ~3–4% to ~8–9%, boosting voluntary intake and digestibility."},{"id":125,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Deficiency of which trace mineral in ruminants causes 'Pica' (depraved appetite—chewing bones/soil), poor fertility, and low milk yield?","o":["Cobalt","Iodine","Phosphorus","Selenium"],"a":2,"e":"Phosphorus deficiency triggers bone chewing (pica/osteophagia) and anestrus; cobalt deficiency causes Vitamin B12 deficiency ('pining'); iodine deficiency causes goiter."},{"id":126,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which vitamin is synthesized in adequate amounts by rumen microorganisms in adult cattle and sheep, eliminating dietary need under normal conditions?","o":["Vitamin D","B-complex vitamins and Vitamin K","Vitamin E","Vitamin A"],"a":1,"e":"Rumen microbes synthesize all B-complex vitamins (including B12 if cobalt is present) and Vitamin K, whereas fat-soluble vitamins A, D, and E must be supplied via diet/sunlight."},{"id":127,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In poultry nutrition, 'Crazy Chick Disease' (Encephalomalacia) is caused by a deficiency of:","o":["Calcium","Vitamin E","Manganese","Vitamin B1"],"a":1,"e":"Vitamin E deficiency causes encephalomalacia (crazy chick disease); manganese deficiency causes perosis (slipped tendon); Vitamin B2 (riboflavin) deficiency causes curled-toe paralysis."},{"id":128,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Curled-toe paralysis in young chicks is a classic diagnostic symptom of deficiency of:","o":["Vitamin B2 (Riboflavin)","Vitamin K","Zinc","Vitamin A"],"a":0,"e":"Riboflavin (Vitamin B2) deficiency damages peripheral nerves in chicks, causing toes to curl inward and chicks to walk on their hocks."},{"id":129,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Perosis ('Slipped Tendon') in broiler chicks is primarily caused by a deficiency of:","o":["Manganese (and Choline)","Sodium","Iron","Iodine"],"a":0,"e":"Manganese is essential for cartilage matrix formation; deficiency causes swollen hock joints and slipping of the Achilles tendon."},{"id":130,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the optimum crude protein (CP) percentage recommended in a commercial broiler starter ration (0–3 weeks)?","o":["12–14% CP","22–23% CP","32–35% CP","16–17% CP"],"a":1,"e":"Broiler starter needs ~22–23% CP and 2900–3000 kcal ME/kg; broiler finisher needs ~19–20% CP; commercial layer ration needs ~16–18% CP and 3.5–4.0% calcium for eggshells."},{"id":131,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Why do laying hens require significantly higher dietary calcium (3.5–4.0%) than broilers (~1.0%)?","o":["Calcium increases feather pigmentation","Eggshells are composed of ~94% calcium carbonate","Broilers cannot absorb calcium from feed","Calcium prevents Ranikhet virus infection"],"a":1,"e":"Each eggshell requires ~2 g of elemental calcium (~5 g CaCO3), making oyster shell grit or limestone essential in layer diets."},{"id":132,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"What is the most effective milking method recommended for dairy cows and buffaloes to prevent teat injury and mastitis?","o":["Stripping throughout milking","Pulling with thumb and index finger only","Knuckling","Full-hand milking (fisting)"],"a":3,"e":"Full-hand milking applies uniform pressure without bruising the teat canal; knuckling (pressing bent thumb against teat) causes teat trauma and mastitis."},{"id":133,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which hormone released from the posterior pituitary triggers milk let-down by contracting myoepithelial cells around mammary alveoli?","o":["Prolactin","Adrenaline","Progesterone","Oxytocin"],"a":3,"e":"Oxytocin stimulates milk let-down for ~5–7 minutes (so milking should finish quickly); prolactin maintains milk synthesis, while adrenaline (stress/fear) inhibits milk let-down."},{"id":134,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"In India, the National Milk Day is celebrated every year on November 26 to honor the birth anniversary of:","o":["Dr. Hiralal Chaudhuri","Dr. Verghese Kurien","Dr. Norman Borlaug","Dr. M. S. Swaminathan"],"a":1,"e":"November 26 is celebrated as National Milk Day in India to commemorate Dr. Verghese Kurien (Father of the White Revolution); World Milk Day (FAO) is June 1."},{"id":135,"c":"7.2 Animal Nutrition, Reproduction & Health","q":"Which national portal/system assigns a unique 12-digit ear-tag ID to every bovine in India to track breeding, vaccination, and milk yield?","o":["e-NAM","SATHI","PMFBY","Bharat Pashudhan (INAPH / Pashu Aadhaar)"],"a":3,"e":"Pashu Aadhaar / Bharat Pashudhan registers cattle and buffaloes with 12-digit unique identification numbers for traceability and herd management."},{"id":136,"c":"7.3 Dairy Science & Fisheries","q":"Operation Flood (White Revolution), the world's largest dairy development program transforming India into the top milk producer, was launched in:","o":["1978","1985","1965","1970"],"a":3,"e":"Operation Flood was launched on 13 January 1970 by the National Dairy Development Board (NDDB) under Dr. Verghese Kurien in three phases (1970–1980, 1981–1985, 1985–1996)."},{"id":137,"c":"7.3 Dairy Science & Fisheries","q":"Where is the headquarters of the National Dairy Development Board (NDDB), established in 1965, located?","o":["Anand, Gujarat","Karnal, Haryana","New Delhi","Bengaluru, Karnataka"],"a":0,"e":"NDDB is headquartered at Anand, Gujarat, replicating the three-tier Anand Pattern (AMUL) dairy cooperative model nationwide."},{"id":138,"c":"7.3 Dairy Science & Fisheries","q":"Where is the ICAR-National Dairy Research Institute (NDRI), India's premier dairy research and education institute, located?","o":["Hisar, Haryana","Izatnagar, Uttar Pradesh","Karnal, Haryana","Anand, Gujarat"],"a":2,"e":"ICAR-NDRI is headquartered at Karnal, Haryana (originally started as Imperial Institute of Animal Husbandry and Dairying at Bengaluru in 1923, shifted to Karnal in 1955)."},{"id":139,"c":"7.3 Dairy Science & Fisheries","q":"What is the predominant carbohydrate (milk sugar) present in mammalian milk?","o":["Maltose","Fructose","Lactose (Glucose + Galactose)","Sucrose"],"a":2,"e":"Lactose is a disaccharide unique to milk (~4.6–4.9% in cow/buffalo milk) that gives milk its slight sweetness and is fermented by lactic acid bacteria into lactic acid."},{"id":140,"c":"7.3 Dairy Science & Fisheries","q":"Which protein constitutes about 80% of the total protein in cow and buffalo milk and coagulates upon acidification or rennet action?","o":["Casein","Lactalbumin","Gluten","Lactoglobulin"],"a":0,"e":"Casein (~80% of milk protein) precipitates at its isoelectric pH of 4.6 (curdling in dahi/paneer) or via rennet (cheese); whey proteins (lactalbumin, lactoglobulin) make up the remaining ~20%."},{"id":141,"c":"7.3 Dairy Science & Fisheries","q":"Why does cow milk appear slightly yellowish compared to the pure white color of buffalo milk?","o":["Cow milk contains beta-carotene pigment, whereas buffaloes convert beta-carotene completely into colorless Vitamin A","Cow milk has higher lactose","Buffalo milk contains biliverdin","Buffalo milk contains no fat"],"a":0,"e":"Cow milk fat retains dietary beta-carotene (yellow tint), whereas buffaloes efficiently convert carotene into colorless retinol (Vitamin A), making buffalo milk and ghee white."},{"id":142,"c":"7.3 Dairy Science & Fisheries","q":"What is the approximate normal pH of fresh cow milk at 25 °C?","o":["7.8 to 8.2","6.5 to 6.7","4.5 to 4.8","5.2 to 5.5"],"a":1,"e":"Fresh cow milk is slightly acidic (pH 6.5–6.7; buffalo milk ~6.7–6.8) with a natural titratable acidity of 0.13–0.16% lactic acid."},{"id":143,"c":"7.3 Dairy Science & Fisheries","q":"Which constituent of milk shows the greatest natural variation across breeds, stages of lactation, and milking intervals?","o":["Water","Lactose","Ash (minerals)","Milk fat"],"a":3,"e":"Fat is the most variable milk constituent (ranging ~3.5% in HF cows to >8–12% in Bhadawari buffaloes), while lactose is the least variable."},{"id":144,"c":"7.3 Dairy Science & Fisheries","q":"Under FSSAI standards in India, what are the minimum Fat % and SNF (Solids-Not-Fat) % prescribed for Toned Milk?","o":["6.0% Fat and 9.0% SNF","3.0% Fat and 8.5% SNF","1.5% Fat and 9.0% SNF","4.5% Fat and 8.5% SNF"],"a":1,"e":"FSSAI standards: Toned milk = 3.0% Fat / 8.5% SNF; Double Toned = 1.5% Fat / 9.0% SNF; Standardized = 4.5% Fat / 8.5% SNF; Full Cream = 6.0% Fat / 9.0% SNF."},{"id":145,"c":"7.3 Dairy Science & Fisheries","q":"Under FSSAI standards, Double Toned Milk must contain a minimum of:","o":["4.5% Fat and 8.5% SNF","1.5% Fat and 9.0% SNF","3.0% Fat and 8.5% SNF","0.5% Fat and 8.7% SNF"],"a":1,"e":"Double toned milk is low-fat, high-SNF milk (minimum 1.5% fat and 9.0% SNF), while skimmed milk has ≤0.5% fat and ≥8.7% SNF."},{"id":146,"c":"7.3 Dairy Science & Fisheries","q":"What is the normal specific gravity of cow milk and buffalo milk at 60 °F (15.5 °C), respectively?","o":["1.000 for both cow and buffalo milk","1.080–1.100 for cow milk and 1.120 for buffalo milk","0.950–0.980 for cow milk and 0.990 for buffalo milk","1.028–1.030 for cow milk and 1.030–1.032 for buffalo milk"],"a":3,"e":"Milk is denser than water (1.000) due to SNF; adding water lowers specific gravity toward 1.000, while skimming (removing lighter fat, SG 0.93) raises specific gravity."},{"id":147,"c":"7.3 Dairy Science & Fisheries","q":"Which instrument is used to measure the specific gravity of milk to check for water adulteration or skimming?","o":["Butyrometer","Hygrometer","Lactometer","Refractometer"],"a":2,"e":"A lactometer measures milk density (CLR — Corrected Lactometer Reading), while a Gerber butyrometer measures milk fat percentage."},{"id":148,"c":"7.3 Dairy Science & Fisheries","q":"In the Gerber method for rapid estimation of milk fat percentage, which acid is used to digest milk proteins (casein) while leaving fat globules intact?","o":["Glacial acetic acid","Dilute hydrochloric acid","Nitric acid","Concentrated sulfuric acid (90–91% H2SO4)"],"a":3,"e":"In the Gerber test, 10 mL H2SO4 + 10.75 mL milk + 1 mL amyl alcohol are centrifuged in a butyrometer; amyl alcohol aids clean separation of the fat column."},{"id":149,"c":"7.3 Dairy Science & Fisheries","q":"Which serological test is used to detect adulteration of cow milk with buffalo milk?","o":["Methylene blue reduction test","Hansa test","Alkaline phosphatase test","Clot-on-boiling test"],"a":1,"e":"The Hansa test uses anti-buffalo milk serum developed in rabbits; it causes rapid flocculation/precipitation when buffalo milk is present in cow milk."},{"id":150,"c":"7.3 Dairy Science & Fisheries","q":"Addition of starch as a thickener to adulterate milk is detected in the laboratory by adding:","o":["Copper sulfate (turns green)","Nitric acid (turns yellow)","Iodine solution (turns blue-black)","Litmus paper (turns red)"],"a":2,"e":"Iodine reacts with amylose in starch to produce a deep blue-black color, immediately confirming starch adulteration."},{"id":151,"c":"7.3 Dairy Science & Fisheries","q":"Which rapid platform test assesses the overall microbiological (bacterial) load and keeping quality of raw milk by observing dye decolorization time?","o":["Iodine test","Hansa test","Gerber test","Methylene Blue Reduction Test (MBRT)"],"a":3,"e":"Actively growing bacteria consume dissolved oxygen and reduce blue methylene blue to colorless leucomethylene blue; longer decolorization time (>5 hours) indicates very good milk quality."},{"id":152,"c":"7.3 Dairy Science & Fisheries","q":"What is the standard time–temperature combination for LTLT (Low Temperature Long Time / Batch) pasteurization of milk?","o":["72 °C for 15 seconds","63 °C for 30 minutes","100 °C for 10 minutes","135 °C for 2–4 seconds"],"a":1,"e":"LTLT (holder/batch) pasteurization heats milk to 63 °C (145 °F) for 30 minutes, followed by immediate cooling to ≤5 °C."},{"id":153,"c":"7.3 Dairy Science & Fisheries","q":"What is the standard time–temperature combination for HTST (High Temperature Short Time) continuous pasteurization of milk?","o":["63 °C for 30 minutes","85 °C for 20 minutes","72 °C for 15 seconds","140 °C for 3 seconds"],"a":2,"e":"HTST pasteurization (72 °C / 161 °F for 15 seconds) is the most widely used commercial dairy method, destroying pathogens like Coxiella burnetii and Mycobacterium tuberculosis."},{"id":154,"c":"7.3 Dairy Science & Fisheries","q":"UHT (Ultra-High Temperature) milk processing, which allows aseptic Tetra Pak milk to be stored at room temperature for months without refrigeration, uses:","o":["90 °C for 10 minutes","135–150 °C for 1–4 seconds","72 °C for 15 seconds","63 °C for 30 minutes"],"a":1,"e":"UHT treatment (135–150 °C for 1–4 seconds) achieves commercial sterility by destroying vegetative cells and heat-resistant bacterial spores."},{"id":155,"c":"7.3 Dairy Science & Fisheries","q":"Which enzymatic test is universally used to verify the efficiency of milk pasteurization (confirming no raw milk contamination)?","o":["Catalase test","Amylase test","Alkaline Phosphatase test","Urease test"],"a":2,"e":"Alkaline phosphatase is naturally present in raw milk and has slightly greater thermal resistance than Mycobacterium tuberculosis; its inactivation (negative test) confirms proper pasteurization."},{"id":156,"c":"7.3 Dairy Science & Fisheries","q":"What is the primary purpose of 'Homogenization' of milk under high pressure (2000–2500 psi)?","o":["Break down fat globules to <2 microns so cream does not rise to the surface","Kill all bacterial spores","Convert lactose into lactic acid","Remove all butterfat from milk"],"a":0,"e":"Homogenization mechanically reduces fat globule size uniformly, preventing cream-line formation and giving milk a richer, whiter appearance."},{"id":157,"c":"7.3 Dairy Science & Fisheries","q":"Adjusting the fat and SNF percentages of milk to a desired legal standard (e.g., 4.5% fat and 8.5% SNF) using cream or skim milk is called:","o":["Standardization","Homogenization","Bactofugation","Clarification"],"a":0,"e":"Standardization (commonly calculated using the Pearson Square method) ensures uniform fat and SNF content in market milk."},{"id":158,"c":"7.3 Dairy Science & Fisheries","q":"Under FSSAI standards, pure Ghee (clarified butterfat) must contain a minimum milk fat content of:","o":["90.0%","99.5% (and maximum 0.5% moisture)","80.0%","95.0%"],"a":1,"e":"Ghee contains ≥99.5% milk fat and ≤0.5% moisture (butter contains ≥80% milk fat and ≤16% moisture)."},{"id":159,"c":"7.3 Dairy Science & Fisheries","q":"What is the characteristic chemical index used to detect adulteration of pure ghee with vegetable oils (vanaspati) by measuring volatile water-soluble fatty acids (butyric/caproic)?","o":["Reichert-Meissl (RM) value","Saponification number only","Specific gravity","Brix value"],"a":0,"e":"Pure ghee has a high RM value (typically 28–32 for cow/buffalo ghee) due to short-chain butyric acid, whereas vegetable oils have an RM value near 0–1; Baudouin test specifically detects sesame oil added to vanaspati."},{"id":160,"c":"7.3 Dairy Science & Fisheries","q":"Which traditional Indian heat-desiccated milk product is prepared by boiling milk in an open karahi until its total solids reach ~65–72%?","o":["Chhana","Paneer","Dahi","Khoa (Mawa)"],"a":3,"e":"Khoa is obtained by open-pan evaporation of milk (yield ~20% from cow milk, ~25% from buffalo milk) and comes in three grades: Dhap, Danedar, and Pindi."},{"id":161,"c":"7.3 Dairy Science & Fisheries","q":"Paneer and Chhana are prepared by heat-and-acid coagulation of milk using citric acid, lactic acid, or sour whey at approximately:","o":["20–25 °C","70–80 °C (precipitating casein near pH 4.6–5.3)","135 °C under pressure","4 °C in cold storage"],"a":1,"e":"Buffalo milk is preferred for firm, sliceable Paneer (pressed block), whereas cow milk is preferred for soft, spongy Chhana used in Bengali sweets like rasgulla and sandesh."},{"id":162,"c":"7.3 Dairy Science & Fisheries","q":"Which starter bacteria are primarily responsible for fermenting lactose into lactic acid and producing flavor (diacetyl) in traditional Indian Dahi?","o":["Bacillus anthracis and E. coli","Saccharomyces cerevisiae only","Rhizobium and Azotobacter","Lactococcus lactis, Streptococcus thermophilus, and Lactobacillus bulgaricus"],"a":3,"e":"Lactic acid bacteria lower milk pH to ~4.6, coagulating casein into firm curd (dahi), while citrate-fermenting strains produce diacetyl aroma."},{"id":163,"c":"7.3 Dairy Science & Fisheries","q":"The 'Blue Revolution' (Neel Kranti) in India is associated with rapid expansion and modernization of:","o":["Egg and poultry production","Oilseed production","Dairy and milk cooperatives","Fisheries and aquaculture production"],"a":3,"e":"Blue Revolution focuses on fisheries and aquaculture (Golden = horticulture/honey, Silver = eggs/poultry, White = dairy, Yellow = oilseeds, Pink = shrimp/onion)."},{"id":164,"c":"7.3 Dairy Science & Fisheries","q":"Who is widely regarded as the 'Father of Induced Breeding' (Hypophysation) in Indian carp aquaculture?","o":["Dr. M. S. Swaminathan","Dr. B. P. Pal","Dr. Verghese Kurien","Dr. Hiralal Chaudhuri (with Dr. K. H. Alikunhi)"],"a":3,"e":"On 10 July 1957 at CIFRI Cuttack (Odisha), Dr. Hiralal Chaudhuri and Dr. K. H. Alikunhi successfully induced breeding of Indian major carps using pituitary extract; July 10 is celebrated as National Fish Farmers' Day."},{"id":165,"c":"7.3 Dairy Science & Fisheries","q":"National Fish Farmers' Day is observed across India every year on:","o":["July 10","June 1","November 26","December 23"],"a":0,"e":"July 10 commemorates the 1957 breakthrough in induced breeding of Indian Major Carps (IMCs) by Dr. Hiralal Chaudhuri and Dr. K. H. Alikunhi."},{"id":166,"c":"7.3 Dairy Science & Fisheries","q":"Which three species constitute the 'Indian Major Carps' (IMCs) that form the backbone of Indian freshwater aquaculture?","o":["Catla (Catla catla), Rohu (Labeo rohita), and Mrigal (Cirrhinus mrigala)","Hilsa, Sardine, and Mackerel","Silver carp, Grass carp, and Common carp","Tilapia, Pangasius, and Magur"],"a":0,"e":"Catla (surface feeder), Rohu (column feeder), and Mrigal (bottom feeder) are the three Indian Major Carps contributing the majority of India's inland freshwater fish production."},{"id":167,"c":"7.3 Dairy Science & Fisheries","q":"Which three species constitute the 'Exotic Carps' combined with Indian Major Carps in six-species Composite Fish Culture?","o":["Trout, Salmon, and Tuna","Silver carp, Grass carp, and Common carp","Catla, Rohu, and Mrigal","Milkfish, Mullet, and Pearlspot"],"a":1,"e":"Silver carp (Hypophthalmichthys molitrix), Grass carp (Ctenopharyngodon idella), and Common carp (Cyprinus carpio) complement IMCs to utilize all pond ecological niches."},{"id":168,"c":"7.3 Dairy Science & Fisheries","q":"In Composite Fish Culture, which Indian Major Carp is a surface feeder primarily consuming zooplankton?","o":["Mrigal (Cirrhinus mrigala)","Common carp (Cyprinus carpio)","Rohu (Labeo rohita)","Catla (Catla catla / Labeo catla)"],"a":3,"e":"Catla feeds on surface zooplankton (large upturned mouth), while Silver carp feeds on surface phytoplankton."},{"id":169,"c":"7.3 Dairy Science & Fisheries","q":"In a composite fish pond, which fish is a column (mid-water) feeder feeding on periphyton, decaying vegetation, and plankton?","o":["Silver carp","Mrigal (Cirrhinus mrigala)","Catla (Catla catla)","Rohu (Labeo rohita)"],"a":3,"e":"Rohu occupies the column zone of the pond, utilizing mid-water food resources without competing directly with surface or bottom feeders."},{"id":170,"c":"7.3 Dairy Science & Fisheries","q":"Which pair of fishes acts as bottom feeders (detritivores/omnivores) in six-species Composite Fish Culture?","o":["Rohu and Grass carp","Catla and Silver carp","Catla and Grass carp","Mrigal and Common carp"],"a":3,"e":"Mrigal (Cirrhinus mrigala) and Common carp (Cyprinus carpio) utilize decaying organic matter and benthic organisms at the pond bottom."},{"id":171,"c":"7.3 Dairy Science & Fisheries","q":"Which exotic carp in Composite Fish Culture is a voracious macrophyte feeder used for biological control of submerged aquatic weeds?","o":["Grass carp (Ctenopharyngodon idella)","Common carp (Cyprinus carpio)","Catla (Catla catla)","Silver carp (Hypophthalmichthys molitrix)"],"a":0,"e":"Grass carp consumes submerged aquatic weeds (Hydrilla, Vallisneria, Lemna) and its nutrient-rich excreta fertilize the pond, boosting plankton growth for other carps."},{"id":172,"c":"7.3 Dairy Science & Fisheries","q":"Which exotic carp is a surface phytoplankton feeder in Composite Fish Culture?","o":["Silver carp (Hypophthalmichthys molitrix)","Grass carp (Ctenopharyngodon idella)","Mrigal (Cirrhinus mrigala)","Common carp (Cyprinus carpio)"],"a":0,"e":"Silver carp has fine gill rakers specialized for filtering microscopic phytoplankton from the upper water column."},{"id":173,"c":"7.3 Dairy Science & Fisheries","q":"Why do Indian Major Carps require induced breeding (hypophysation) to spawn in confined aquaculture ponds?","o":["They are sterile hybrids","They only reproduce in sub-zero temperatures","They are strictly marine fishes","They naturally spawn only in flooded rivers during monsoon and do not release gonadotropins in stagnant pond water"],"a":3,"e":"IMCs mature gonads in ponds but need flowing monsoon river stimuli to spawn; injecting pituitary extract or synthetic GnRH analogues triggers ovulation and spawning."},{"id":174,"c":"7.3 Dairy Science & Fisheries","q":"Which synthetic GnRH analogue + dopamine antagonist commercial formulation (e.g., Ovaprim, Ovatide) has largely replaced carp pituitary gland extract in induced breeding?","o":["Salmon GnRH analogue (sGnRHa) + Domperidone","Gibberellic acid + Auxin","Insulin + Glucagon","Oxytocin + Progesterone"],"a":0,"e":"Ovaprim/Ovatide (sGnRHa + Domperidone) requires only a single intramuscular injection to induce synchronous spawning in carps with high fertilization rates."},{"id":175,"c":"7.3 Dairy Science & Fisheries","q":"Which freshwater fish hatchery design, consisting of a breeding pool, incubation/hatching pool, and spawn collection chamber, is most widely used in India for carp seed production?","o":["Vertical tray trout incubator","Earthen pit hapa only","Glass jar hatchery","Chinese circular eco-hatchery"],"a":3,"e":"The Chinese circular hatchery simulates flowing river current via tangential water jets, enabling large-scale commercial carp breeding and hatching."},{"id":176,"c":"7.3 Dairy Science & Fisheries","q":"What is the correct chronological sequence of early developmental life stages of carp seed in fish farming?","o":["Spawn → Fry → Fingerling","Smolt → Spawn → Fry","Fry → Spawn → Fingerling","Fingerling → Fry → Spawn"],"a":0,"e":"Newly hatched larvae (spawn, 5–8 mm) are reared in nursery ponds to fry (20–25 mm), then in rearing ponds to fingerlings (80–100 mm) before stocking in grow-out ponds."},{"id":177,"c":"7.3 Dairy Science & Fisheries","q":"What is the optimum Dissolved Oxygen (DO) concentration required in a freshwater aquaculture pond for healthy fish growth?","o":["5.0 to 8.0 mg/L (ppm)","0.5 to 1.5 mg/L","1.5 to 2.5 mg/L","Below 1.0 mg/L"],"a":0,"e":"Dissolved oxygen should remain ≥5 mg/L; levels below 3 mg/L cause stress and gasping at the surface, and <1–2 mg/L causes mass fish mortality."},{"id":178,"c":"7.3 Dairy Science & Fisheries","q":"What is the ideal water pH range for productive freshwater carp culture ponds?","o":["7.5 to 8.5 (slightly alkaline)","9.8 to 11.0","4.0 to 5.0","5.0 to 6.0"],"a":0,"e":"Slightly alkaline water (pH 7.5–8.5) buffers CO2 fluctuations and maximizes plankton productivity; agricultural lime (CaCO3/CaO) is applied to correct acidic pond bottoms."},{"id":179,"c":"7.3 Dairy Science & Fisheries","q":"Which simple black-and-white circular disc instrument is lowered into a fish pond to measure water turbidity and plankton abundance?","o":["Lactometer","Salinometer","Secchi disc","Tensiometer"],"a":2,"e":"Secchi disc visibility of 30–40 cm indicates optimal plankton density; <20 cm indicates excess algal bloom (oxygen depletion risk) and >50 cm indicates low fertility."},{"id":180,"c":"7.3 Dairy Science & Fisheries","q":"Why is Mahua oil cake (Bassia latifolia) applied at 2000–2500 kg/ha during pre-stocking pond preparation?","o":["It acts as both a biodegradable piscicide (killing predatory/weed fishes via saponin/mowrin) and subsequently an organic pond manure","It permanently sterilizes the pond bottom","It lowers water pH to 3.0","It controls viral diseases in shrimp"],"a":0,"e":"Mowrin (saponin) in mahua oil cake eradicates predatory/weed fishes, detoxifies within 2–3 weeks, and then decomposes as rich organic fertilizer."},{"id":181,"c":"7.3 Dairy Science & Fisheries","q":"Which air-breathing freshwater catfish is native to India and prized for its medicinal/nutritional value and ability to survive in oxygen-poor waters?","o":["Bombay duck (Harpadon nehereus)","Oil sardine (Sardinella longiceps)","Magur (Clarias magur) and Singhi (Heteropneustes fossilis)","Catla (Catla catla)"],"a":2,"e":"Magur (walking catfish) and Singhi (stinging catfish) possess accessory respiratory organs enabling survival in shallow, low-oxygen swamps and high-density culture."},{"id":182,"c":"7.3 Dairy Science & Fisheries","q":"Giant freshwater prawn, widely cultured in India's freshwater and low-saline ponds (popularly called 'Scampi'), has the scientific name:","o":["Litopenaeus vannamei","Macrobrachium rosenbergii","Penaeus monodon","Chanos chanos"],"a":1,"e":"Macrobrachium rosenbergii (scampi) grows in freshwater ponds though its larval stages require brackish water (12–16 ppt salinity) in hatcheries."},{"id":183,"c":"7.3 Dairy Science & Fisheries","q":"Which exotic Pacific whiteleg shrimp species, introduced in India in 2009, currently accounts for over 85% of India's brackishwater farmed shrimp exports?","o":["Penaeus monodon","Litopenaeus vannamei (Penaeus vannamei)","Fenneropenaeus indicus","Macrobrachium rosenbergii"],"a":1,"e":"Specific Pathogen Free (SPF) Litopenaeus vannamei tolerates high stocking density and wide salinity, surpassing native Black Tiger shrimp (Penaeus monodon) in export volume."},{"id":184,"c":"7.3 Dairy Science & Fisheries","q":"Black Tiger Shrimp, India's largest native brackishwater penaeid shrimp species, is scientifically named:","o":["Macrobrachium rosenbergii","Lates calcarifer","Penaeus monodon","Litopenaeus vannamei"],"a":2,"e":"Penaeus monodon (Black Tiger prawn) is native to the Indo-Pacific coast and traditionally farmed in West Bengal's bheries, Odisha, and Andhra Pradesh."},{"id":185,"c":"7.3 Dairy Science & Fisheries","q":"Which devastating viral disease causes white calcium-like spots inside the carapace and up to 100% mortality within days in farmed brackishwater shrimp?","o":["Dropsy","White Spot Syndrome Virus (WSSV)","Ranikhet Disease","Epizootic Ulcerative Syndrome (EUS)"],"a":1,"e":"WSSV (Whispovirus) is the most destructive shrimp pathogen globally, managed through strict biosecurity, SPF seed, and PCR screening."},{"id":186,"c":"7.3 Dairy Science & Fisheries","q":"Epizootic Ulcerative Syndrome (EUS), causing deep hemorrhagic skin ulcers in freshwater and brackishwater fishes, is primarily associated with the oomycete pathogen:","o":["Ichthyophthirius multifiliis","Aphanomyces invadans","Argulus foliaceus","White Spot Virus"],"a":1,"e":"EUS is controlled in ponds using CIFAX (developed by ICAR-CIFA, Bhubaneswar) and liming (CaO/CaCO3)."},{"id":187,"c":"7.3 Dairy Science & Fisheries","q":"Which iconic anadromous fish migrates from the Bay of Bengal into freshwater rivers (Ganga, Hooghly, Padma) specifically for spawning?","o":["Oil sardine (Sardinella longiceps)","Catla (Catla catla)","Hilsa (Tenualosa ilisha)","Asian seabass (Lates calcarifer)"],"a":2,"e":"Hilsa is anadromous (lives in sea, migrates upstream to freshwater to spawn), whereas freshwater eels (Anguilla) are catadromous (live in freshwater, spawn in the sea)."},{"id":188,"c":"7.3 Dairy Science & Fisheries","q":"Traditional tide-fed brackishwater aquaculture ponds in the Sundarbans of West Bengal, culturing shrimp, mullets, and bhetki, are locally called:","o":["Khazan lands","Bheries","Kuttanad kayals","Pokkali fields"],"a":1,"e":"Bheries (West Bengal), Pokkali paddy-cum-prawn fields (Kerala), and Khazan lands (Goa) are India's classic traditional brackishwater aquaculture systems."},{"id":189,"c":"7.3 Dairy Science & Fisheries","q":"Which major brackishwater finfish, prized in coastal India as 'Bhetki', has the scientific name Lates calcarifer?","o":["Asian Seabass","Grey mullet","Pearlspot","Milkfish"],"a":0,"e":"Asian seabass / Bhetki (Lates calcarifer) is a high-value carnivorous euryhaline finfish; Chanos chanos is Milkfish and Etroplus suratensis is Pearlspot (Karimeen, state fish of Kerala)."},{"id":190,"c":"7.3 Dairy Science & Fisheries","q":"Which marine pelagic fish species historically contributes one of the largest shares to India's marine capture fisheries along the southwest coast (Kerala/Karnataka)?","o":["Catla and Rohu","Silver carp and Grass carp","Snow trout and Mahseer","Indian Oil Sardine (Sardinella longiceps) and Indian Mackerel (Rastrelliger kanagurta)"],"a":3,"e":"Oil sardine and Indian mackerel dominate pelagic marine landings along India's west coast."},{"id":191,"c":"7.3 Dairy Science & Fisheries","q":"What is the approximate length of India's coastline and the area of its Exclusive Economic Zone (EEZ) supporting marine fisheries?","o":["8,118 km coastline and 2.02 million sq. km EEZ","2,500 km coastline and 0.5 million sq. km EEZ","15,000 km coastline and 5.0 million sq. km EEZ","4,200 km coastline and 1.0 million sq. km EEZ"],"a":0,"e":"India has an 8,118 km coastline and a 2.02 million sq. km EEZ extending 200 nautical miles from the coast."},{"id":192,"c":"7.3 Dairy Science & Fisheries","q":"Which Indian state ranks first in total inland fish production and overall fish production in India (as per recent Fisheries Statistics)?","o":["Gujarat","Andhra Pradesh","Punjab","Kerala"],"a":1,"e":"Andhra Pradesh leads India in inland and total fish production (driven by carp and vannamei shrimp farming), followed by West Bengal; Gujarat/Tamil Nadu/Karnataka lead marine landings."},{"id":193,"c":"7.3 Dairy Science & Fisheries","q":"Where is the ICAR-Central Institute of Freshwater Aquaculture (CIFA) located?","o":["Kochi (Kerala)","Kausalyaganga, Bhubaneswar (Odisha)","Barrackpore (West Bengal)","Chennai (Tamil Nadu)"],"a":1,"e":"ICAR-CIFA is at Bhubaneswar (Odisha); CIFRI (inland capture) is at Barrackpore (WB); CMFRI & CIFT are at Kochi (Kerala); CIBA (brackishwater) is at Chennai (TN)."},{"id":194,"c":"7.3 Dairy Science & Fisheries","q":"Where is the ICAR-Central Institute of Brackishwater Aquaculture (CIBA) located?","o":["Bhimtal, Uttarakhand","Chennai, Tamil Nadu","Mumbai, Maharashtra","Bhubaneswar, Odisha"],"a":1,"e":"ICAR-CIBA is headquartered in Chennai; ICAR-DCFR (Coldwater Fisheries Research, trout/mahseer) is at Bhimtal, Uttarakhand; ICAR-CIFE (Deemed University) is in Mumbai."},{"id":195,"c":"7.3 Dairy Science & Fisheries","q":"Where is the ICAR-Central Inland Fisheries Research Institute (CIFRI) located?","o":["Barrackpore, West Bengal","Lucknow, Uttar Pradesh","Kochi, Kerala","Visakhapatnam, Andhra Pradesh"],"a":0,"e":"ICAR-CIFRI (established 1947, oldest fisheries research institute in India) is located at Barrackpore, West Bengal; NBFGR (fish genetic resources) is at Lucknow, UP."},{"id":196,"c":"7.3 Dairy Science & Fisheries","q":"Which flagship scheme was launched by the Government of India in September 2020 with an outlay of ₹20,050 crore to modernize the fisheries sector?","o":["Rashtriya Gokul Mission","Operation Flood","Pradhan Mantri Matsya Sampada Yojana (PMMSY)","National Livestock Mission"],"a":2,"e":"PMMSY (2020–2025) aims to boost fish production, aquaculture productivity, cold-chain infrastructure, and seafood exports sustainably."},{"id":197,"c":"7.3 Dairy Science & Fisheries","q":"Which aquaculture system recycles nutrient-rich fish pond water through hydroponic vegetable beds, where nitrifying bacteria convert toxic fish ammonia into plant-usable nitrates?","o":["Aquaponics","Trawling","Cage culture","Biofloc only"],"a":0,"e":"Aquaponics integrates Recirculating Aquaculture Systems (RAS) with hydroponics in a symbiotic loop, saving >90% water compared to soil farming."},{"id":198,"c":"7.3 Dairy Science & Fisheries","q":"In Biofloc Fish Farming Technology (BFT), what is added to the tank water to maintain a high Carbon-to-Nitrogen (C:N ≈ 15:1) ratio so heterotrophic bacteria convert toxic ammonia into edible microbial protein flocs?","o":["Concentrated sulfuric acid","Organic carbon source (such as molasses or jaggery)","Copper sulfate","Bleaching powder"],"a":1,"e":"Adding carbon (molasses) with continuous vigorous aeration stimulates heterotrophic bacteria to assimilate ammonia into nutrient-rich biofloc consumed by tilapia, pangasius, or shrimp."},{"id":199,"c":"7.3 Dairy Science & Fisheries","q":"In integrated fish-cum-duck farming, approximately how many ducks are recommended per hectare of fish pond to naturally fertilize the pond without supplementary fish feed?","o":["10 to 15 ducks per hectare","200 to 300 ducks per hectare","2000 to 3000 ducks per hectare","20 to 30 ducks per hectare"],"a":1,"e":"200–300 ducks/ha provide continuous manuring (10–15 tonnes droppings/year), aerate pond water while swimming, and consume snails/insects while yielding eggs and meat."},{"id":200,"c":"7.3 Dairy Science & Fisheries","q":"Which coldwater game and aquaculture fish species of the Himalayan rivers is popularly known as the 'Tiger of Freshwater'?","o":["Golden Mahseer (Tor putitora)","Rohu (Labeo rohita)","Silver carp","Magur"],"a":0,"e":"Golden Mahseer (Tor putitora) and Rainbow Trout (Oncorhynchus mykiss) are key coldwater fishes researched by ICAR-DCFR, Bhimtal."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 7?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

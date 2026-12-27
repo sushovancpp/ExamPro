@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-8</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search scheme, HQ, MSP, revolution, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_8_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"8.1 Agricultural Revolutions","q":"Who coined the term 'Green Revolution' in 1968 to describe the dramatic jump in cereal yields in developing countries?","o":["William S. Gaud","Norman E. Borlaug","M. S. Swaminathan","C. Subramaniam"],"a":0,"e":"William S. Gaud (Administrator of USAID) coined 'Green Revolution' in March 1968; Norman Borlaug is the Father of the Green Revolution globally and M. S. Swaminathan is its Father in India."},{"id":2,"c":"8.1 Agricultural Revolutions","q":"Dr. Norman E. Borlaug, Father of the Global Green Revolution, received the Nobel Peace Prize in 1970 primarily for developing high-yielding semi-dwarf varieties of:","o":["Rice","Maize","Wheat","Cotton"],"a":2,"e":"Norman Borlaug bred rust-resistant, lodging-tolerant semi-dwarf spring wheat varieties (incorporating Norin-10 genes) at CIMMYT in Mexico."},{"id":3,"c":"8.1 Agricultural Revolutions","q":"Who is recognized as the Father of the Green Revolution in India and was posthumously awarded the Bharat Ratna in 2024?","o":["Dr. Verghese Kurien","Dr. B. P. Pal","Dr. M. S. Swaminathan","Dr. R. S. Paroda"],"a":2,"e":"Prof. M. S. Swaminathan spearheaded the introduction and adaptation of Mexican semi-dwarf wheats (Sonora 64, Lerma Rojo 64A) and HYV rice in India during 1966–67."},{"id":4,"c":"8.1 Agricultural Revolutions","q":"Which Union Agriculture Minister of India provided crucial political leadership to launch the Green Revolution in the mid-1960s?","o":["Charan Singh","Jagjivan Ram","Lal Bahadur Shastri","C. Subramaniam"],"a":3,"e":"C. Subramaniam (Union Minister of Food and Agriculture, 1964–67, Bharat Ratna 1998) championed HYV seed imports, MSP, and institutional reforms alongside M. S. Swaminathan."},{"id":5,"c":"8.1 Agricultural Revolutions","q":"In India, the first phase of the Green Revolution (1966–67 onward) produced its highest immediate yield gains in which pair of crops?","o":["Pulses and Oilseeds","Cotton and Jute","Wheat and Rice","Sorghum and Pearl Millet"],"a":2,"e":"Irrigated semi-dwarf wheat (Punjab, Haryana, Western UP) saw the sharpest yield leap, followed by HYV rice (IR-8, Jaya, Padma)."},{"id":6,"c":"8.1 Agricultural Revolutions","q":"Who is celebrated as the 'Father of the White Revolution' (Operation Flood) in India?","o":["Dr. Verghese Kurien","Sam Pitroda","Dr. M. S. Swaminathan","Dr. Hiralal Chaudhuri"],"a":0,"e":"Dr. Verghese Kurien ('Milkman of India') founded NDDB and led Operation Flood (1970–1996), transforming India from a milk-deficient nation into the world's largest milk producer."},{"id":7,"c":"8.1 Agricultural Revolutions","q":"The 'Blue Revolution' (Neel Kranti) in India, pioneered by Dr. Arun Krishnan and Dr. Hiralal Chaudhuri, relates to:","o":["Marine salt extraction","Fisheries and aquaculture production","Dairy milk processing","Indigo dye cultivation"],"a":1,"e":"Blue Revolution expanded inland carp culture, induced breeding, and coastal aquaculture, making India one of the world's top fish-producing nations."},{"id":8,"c":"8.1 Agricultural Revolutions","q":"The 'Yellow Revolution' in India (launched 1986–87 under the Technology Mission on Oilseeds) is associated with boosting production of:","o":["Edible oilseeds (especially mustard, groundnut, soybean, sunflower)","Pulses (arhar and gram)","Turmeric and saffron","Bananas and mangoes"],"a":0,"e":"The Yellow Revolution, championed by Sam Pitroda, aimed to achieve self-reliance in edible oilseeds through HYVs and market intervention."},{"id":9,"c":"8.1 Agricultural Revolutions","q":"Who is credited as the Father of the Yellow Revolution in India?","o":["Durgesh Patel","Vishal Tewari","Sam Pitroda","Nirpakh Tutej"],"a":2,"e":"Sam Pitroda headed the Technology Mission on Oilseeds (1986) that drove the Yellow Revolution in India."},{"id":10,"c":"8.1 Agricultural Revolutions","q":"The 'Golden Revolution' in India (1991–2003), led by Nirpakh Tutej, is associated with rapid growth in:","o":["Horticulture (fruits, vegetables) and honey production","Jute and mesta fiber","Gold mining and agro-forestry","Wheat and golden rice"],"a":0,"e":"Golden Revolution boosted fruits, vegetables, spices, and apiculture (honey), whereas Golden Fiber Revolution specifically refers to jute."},{"id":11,"c":"8.1 Agricultural Revolutions","q":"The 'Golden Fiber Revolution' in India is specifically associated with which commercial crop?","o":["Coir","Jute","Silk","Cotton"],"a":1,"e":"Jute is called the 'Golden Fiber' because of its golden-brown silky luster and cash value, concentrated in West Bengal, Bihar, and Assam."},{"id":12,"c":"8.1 Agricultural Revolutions","q":"The 'Silver Revolution' in India, promoted under the leadership of Indira Gandhi and Dr. B. V. Rao, is associated with:","o":["Milk and dairy products","Cotton fiber production","Egg and poultry production","Fisheries and prawns"],"a":2,"e":"Silver Revolution modernized India's poultry industry with hybrid layers, vaccines, and balanced feeds, making India a top global egg producer."},{"id":13,"c":"8.1 Agricultural Revolutions","q":"The 'Silver Fiber Revolution' in India is associated with a major breakthrough in the production of:","o":["Jute","Cotton","Wool","Flax"],"a":1,"e":"Silver Fiber Revolution refers to cotton (driven by hybrid cotton and Bt cotton adoption from 2002 onward), distinguishing it from Silver Revolution (eggs/poultry)."},{"id":14,"c":"8.1 Agricultural Revolutions","q":"The 'Pink Revolution' in India, associated with Durgesh Patel, pertains to:","o":["Apples and pomegranates","Tomatoes and meat","Onion, prawns (shrimp), and pharmaceuticals","Roses and floriculture"],"a":2,"e":"Pink Revolution covers onion production, prawn/shrimp aquaculture, and pharmaceuticals in Indian agricultural exam terminology."},{"id":15,"c":"8.1 Agricultural Revolutions","q":"The 'Red Revolution' in India, spearheaded by Vishal Tewari, is associated with increased production of:","o":["Red gram and lentils","Meat and tomato","Red chillies and saffron","Apple and strawberry"],"a":1,"e":"Red Revolution denotes the expansion of meat processing and tomato production in India."},{"id":16,"c":"8.1 Agricultural Revolutions","q":"The 'Brown Revolution' in India, pioneered by Hiralal Chaudri in tribal Visakhapatnam, is linked to:","o":["Jute and coir","Wheat bran and millets","Potato and sweet potato","Leather, cocoa, and non-conventional products (also coffee in tribal areas)"],"a":3,"e":"Brown Revolution is associated with leather, cocoa, and non-conventional/coffee production in India."},{"id":17,"c":"8.1 Agricultural Revolutions","q":"The 'Round Revolution' in India is specifically associated with boosting the production of:","o":["Tomato","Onion","Eggs","Potato"],"a":3,"e":"Round Revolution focuses on potato productivity through Seed Plot Technique, True Potato Seed (TPS), and improved Kufri varieties developed by ICAR-CPRI, Shimla."},{"id":18,"c":"8.1 Agricultural Revolutions","q":"The 'Grey Revolution' in Indian agriculture refers to increased production and availability of:","o":["Coarse cereals","Wool and sheep","Chemical fertilizers","Cement for rural roads"],"a":2,"e":"Grey Revolution represents the rapid growth of India's fertilizer industry to support high-yielding crop varieties."},{"id":19,"c":"8.1 Agricultural Revolutions","q":"The 'Black Revolution' in India is associated with:","o":["Black pepper cultivation","Petroleum and biofuel (ethanol/biodiesel) production","Coal-based power for irrigation","Black soil reclamation"],"a":1,"e":"Black Revolution aims at self-reliance in crude petroleum and blending biofuels (ethanol/biodiesel from Jatropha and sugarcane) with fossil fuels."},{"id":20,"c":"8.1 Agricultural Revolutions","q":"Who coined the term 'Evergreen Revolution' to advocate increasing agricultural productivity in perpetuity without ecological or social harm?","o":["Dr. Verghese Kurien","Dr. M. S. Swaminathan","Dr. Norman Borlaug","Dr. R. S. Paroda"],"a":1,"e":"Dr. M. S. Swaminathan proposed the Evergreen Revolution (integrating soil health, IPM, water conservation, and biodiversity) to overcome the ecological side effects of the first Green Revolution."},{"id":21,"c":"8.1 Agricultural Revolutions","q":"The 'Rainbow Revolution' in India (envisaged in the National Agricultural Policy 2000) represents:","o":["Cultivation of ornamental flowers only","Holistic, integrated development of all agricultural and allied sectors together","Horticultural exports only","Rainfed dryland farming exclusively"],"a":1,"e":"Rainbow Revolution integrates Green, White, Blue, Yellow, Golden, Silver, Red, and Pink revolutions for balanced overall farm growth."},{"id":22,"c":"8.1 Agricultural Revolutions","q":"The 'Sweet Revolution' launched by the Government of India (supported by National Beekeeping and Honey Mission) focuses on:","o":["Sweet potato cultivation","Artificial sweeteners","Beekeeping and honey production","Sugarcane and sugarbeet"],"a":2,"e":"Sweet Revolution promotes scientific apiculture to raise farmer income, boost honey exports, and improve cross-pollination of crops."},{"id":23,"c":"8.1 Agricultural Revolutions","q":"The 'Protein Revolution' (Second Green Revolution) in India, emphasized from 2014 onward, focuses on high-technology agriculture to boost:","o":["Pulses and overall agricultural productivity using modern science","Cotton and jute fibers","Tea and coffee plantations","Dairy butterfat only"],"a":0,"e":"Coined by PM Narendra Modi and Arun Jaitley, the Protein Revolution prioritizes higher productivity and self-sufficiency in protein-rich pulses and farm output."},{"id":24,"c":"8.1 Agricultural Revolutions","q":"The 'Purple Revolution' (Aroma Mission) initiated by CSIR-IIIM in Jammu & Kashmir is famous for commercial cultivation of:","o":["Saffron","Black rice","Lavender","Eggplant (Brinjal)"],"a":2,"e":"Under CSIR's Aroma Mission, the Purple Revolution transformed Doda, Kishtwar, and Bhaderwah in J&K into India's lavender essential-oil hub."},{"id":25,"c":"8.1 Agricultural Revolutions","q":"The 'Saffron Revolution' in India is primarily associated with:","o":["Citrus fruit cultivation","Turmeric exports","Solar energy (and revitalizing Kashmir saffron in agricultural context)","Marigold floriculture"],"a":2,"e":"In national policy, Saffron Revolution refers to solar energy expansion; in J&K agriculture, the National Saffron Mission revitalized GI-tagged Pampore saffron."},{"id":26,"c":"8.1 Agricultural Revolutions","q":"The 'White-Gold' crop of India, whose output surged during the Silver Fiber Revolution, is:","o":["Milk","Sugarcane","Basmati rice","Cotton"],"a":3,"e":"Cotton is popularly termed 'White Gold' (while Murrah buffalo is 'Black Gold of Haryana', jute is 'Golden Fiber', and bamboo is 'Green Gold')."},{"id":27,"c":"8.1 Agricultural Revolutions","q":"The 'Parbhani Kranti' / 'Bhendi' variety is well known, while 'Operation Greens' (TOP to TOTAL) launched in 2018 initially targeted price stabilization of:","o":["Turmeric, Okra, and Peas","Tea, Oilseeds, and Pulses","Tomato, Onion, and Potato (TOP)","Tobacco, Oats, and Paddy"],"a":2,"e":"Operation Greens was launched in Union Budget 2018–19 on the lines of Operation Flood to stabilize supply and prices of Tomato, Onion, and Potato (later expanded to TOTAL fruits/vegetables)."},{"id":28,"c":"8.1 Agricultural Revolutions","q":"Which Indian state was the epicenter of the Intensive Agricultural District Programme (IADP, 1960–61) and later the Green Revolution?","o":["Kerala","Jharkhand","Assam","Punjab (especially Ludhiana district)"],"a":3,"e":"IADP ('Package Programme') started in 7 districts including Ludhiana (Punjab), West Godavari (AP), and Thanjavur (TN), paving the way for the Green Revolution."},{"id":29,"c":"8.1 Agricultural Revolutions","q":"Which unintended ecological problem became a major criticism of the first Green Revolution in northwestern India?","o":["Severe shortage of cereal food grains","Collapse of irrigation canal networks","Complete elimination of chemical fertilizer factories","Groundwater depletion, soil salinity, and loss of crop biodiversity"],"a":3,"e":"Intensive rice–wheat monoculture with heavy chemical fertilizers and tube-well pumping lowered water tables and degraded soil organic matter in Punjab and Haryana."},{"id":30,"c":"8.1 Agricultural Revolutions","q":"The 'Bringing Green Revolution to Eastern India' (BGREI) sub-scheme was launched in 2010–11 under RKVY to tap the rich groundwater potential of:","o":["Assam, Bihar, Chhattisgarh, Jharkhand, Odisha, Eastern UP, and West Bengal","Gujarat, Rajasthan, and Maharashtra","Kerala, Karnataka, and Tamil Nadu","Punjab, Haryana, and Western UP"],"a":0,"e":"BGREI targets the seven eastern states to boost rice and wheat productivity while easing ecological pressure on the northwest."},{"id":31,"c":"8.1 Agricultural Revolutions","q":"Which plant-based revolution is termed 'Green Gold Revolution' in India, focusing on a fast-growing grass reclassified as a non-tree on private lands in 2017?","o":["Cardamom","Tea","Bamboo","Rubber"],"a":2,"e":"Bamboo ('Green Gold' / 'Poor Man's Timber') was removed from the definition of 'tree' in non-forest areas under the Indian Forest (Amendment) Act 2017 to promote the National Bamboo Mission."},{"id":32,"c":"8.1 Agricultural Revolutions","q":"Which agricultural revolution in India is specifically associated with spices production?","o":["Round Revolution","Grey Revolution","Black Revolution","Badami Revolution"],"a":3,"e":"Badami Revolution refers to spices production, while Khaki Revolution refers to leather."},{"id":33,"c":"8.1 Agricultural Revolutions","q":"The 'Food Chain Revolution' in India emphasizes:","o":["Stopping all agricultural exports","Reducing post-harvest wastage of fruits, vegetables, and food grains and doubling farmers' income","Replacing all small farms with corporate estates","Increasing pesticide residues in grains"],"a":1,"e":"Food Chain Revolution focuses on cold chains, food processing, and logistics to cut post-harvest losses."},{"id":34,"c":"8.1 Agricultural Revolutions","q":"Which Indian scientist is known as the 'Father of the Indian Poultry Industry' for his pivotal role alongside the Silver Revolution?","o":["Dr. K. L. Chadha","Dr. B. V. Rao","Dr. Hiralal Chaudhuri","Dr. Verghese Kurien"],"a":1,"e":"Dr. Banda Vasudev Rao founded Venkateshwara Hatcheries (Venky's) and the National Egg Coordination Committee (NECC), earning the title Father of the Indian Poultry Industry."},{"id":35,"c":"8.1 Agricultural Revolutions","q":"Who is widely acclaimed as the 'Father of the Golden Revolution' (Modern Horticulture) in India?","o":["Nirpakh Tutej (and Dr. K. L. Chadha as Father of Golden Revolution / Modern Horticulture)","Durgesh Patel","Vishal Tewari","Sam Pitroda"],"a":0,"e":"Nirpakh Tutej is widely cited in competitive exams for the Golden Revolution (1991–2003), while Dr. K. L. Chadha is recognized as the Father of Modern Horticulture in India."},{"id":36,"c":"8.1 Agricultural Revolutions","q":"Which Indian rice variety, bred by Dr. S. V. S. Shastry (TN-1 × T-141) in 1968, outyielded IR-8 and earned the title 'Miracle Rice of India'?","o":["Swarna","Kala Namak","Basmati-370","Jaya"],"a":3,"e":"Jaya (released 1968) outyielded both IR-8 and TN-1 across Indian agro-climates and became a cornerstone of India's Green Revolution in rice."},{"id":37,"c":"8.1 Agricultural Revolutions","q":"The 'Gene Revolution' in modern agriculture refers to:","o":["Organic composting only","Application of biotechnology, molecular breeding, and genetically modified/edited crops","Farm mechanization with tractors","Traditional cross-breeding without labs"],"a":1,"e":"Gene Revolution leverages genetic engineering (Bt cotton, Golden Rice), Marker-Assisted Selection, and CRISPR genome editing to develop climate-resilient, nutrient-rich crops."},{"id":38,"c":"8.1 Agricultural Revolutions","q":"In Operation Flood, which three-tier cooperative structure formed the backbone of India's White Revolution?","o":["APMC Mandi → FCI → PDS Fair Price Shop","Village Dairy Cooperative Society → District Milk Union → State Milk Federation","Gram Panchayat → Zila Parishad → Parliament","Primary Agricultural Credit Society → RRB → RBI"],"a":1,"e":"The Anand Pattern links village-level producer societies to district unions (like Amul) and state federations (like GCMMF), ensuring fair prices to dairy farmers."},{"id":39,"c":"8.1 Agricultural Revolutions","q":"Which phase of Operation Flood (1985–1996) consolidated dairy cooperatives, expanded veterinary/AI services, and made India self-sufficient in milk?","o":["Phase II","Phase I","Phase III","Pre-launch pilot phase"],"a":2,"e":"Phase I (1970–80) linked 18 milksheds to 4 metros; Phase II (1981–85) expanded to 136 milksheds; Phase III (1985–96) strengthened infrastructure, research, and cooperative self-reliance."},{"id":40,"c":"8.1 Agricultural Revolutions","q":"Which agricultural revolution is matched with 'leather production' in standard Indian agricultural GK?","o":["Khaki Revolution (and Brown Revolution)","Yellow Revolution","Blue Revolution","Silver Revolution"],"a":0,"e":"Khaki Revolution specifically denotes leather production, while Brown Revolution covers leather, cocoa, and non-conventional products."},{"id":41,"c":"8.2 Agricultural Economics & Marketing","q":"According to the Law of Diminishing Marginal Returns, as successive units of a variable input (e.g., nitrogen fertilizer) are added to fixed inputs (e.g., 1 ha land), eventually the:","o":["Price elasticity becomes infinite","Marginal physical product (MPP) begins to decline","Average fixed cost increases indefinitely","Total product immediately drops to zero on the first unit"],"a":1,"e":"After an initial phase of increasing returns, adding more variable input to fixed land yields progressively smaller increments in output (declining MPP)."},{"id":42,"c":"8.2 Agricultural Economics & Marketing","q":"In the classical three-stage production function, which stage represents the 'Rational Zone' of farm production where a profit-maximizing farmer should operate?","o":["Stage II (where MPP is positive but declining, and 0 ≤ Ep ≤ 1)","Stage I (where MPP > APP and Ep > 1)","Stage III (where MPP is negative and TPP declines)","Zero-input origin only"],"a":0,"e":"Stage II starts where APP is maximum (MPP = APP, Ep = 1) and ends where TPP is maximum (MPP = 0, Ep = 0); optimum profit occurs inside Stage II where MVP = MIC."},{"id":43,"c":"8.2 Agricultural Economics & Marketing","q":"At the boundary between Stage I and Stage II of the classical production function:","o":["Elasticity of production equals zero","Average Physical Product (APP) is at its maximum and equals Marginal Physical Product (MPP)","Marginal Physical Product (MPP) is negative","Total Physical Product (TPP) is at its maximum"],"a":1,"e":"MPP intersects APP from above at APP's maximum point (Ep = 1), marking the end of Stage I and start of Stage II."},{"id":44,"c":"8.2 Agricultural Economics & Marketing","q":"For most staple agricultural food grains (such as rice and wheat), the price elasticity of demand is generally:","o":["Highly elastic (greater than 2)","Inelastic (less than 1)","Perfectly elastic (infinite)","Unitary elastic (exactly 1)"],"a":1,"e":"Because food grains are daily necessities with few close substitutes, quantity demanded changes proportionately less than price changes (|Ed| < 1)."},{"id":45,"c":"8.2 Agricultural Economics & Marketing","q":"According to Engel's Law of Consumption, as a household's income increases, the proportion (percentage) of income spent on food:","o":["Remains constant at 50%","Becomes negative","Increases proportionally","Decreases"],"a":3,"e":"While absolute spending on quality food may rise, the share of total income spent on food declines as income grows—explaining why agriculture's GDP share shrinks as economies develop."},{"id":46,"c":"8.2 Agricultural Economics & Marketing","q":"In farm management, the point of maximum profit (economic optimum) for a single variable input occurs where:","o":["Marginal Physical Product (MPP) is maximum","Total Physical Product (TPP) is maximum","Average Fixed Cost (AFC) equals zero","Marginal Value Product (MVP) equals Marginal Input Cost (MIC)"],"a":3,"e":"Profit is maximized when the extra revenue from the last unit of input (MVP = MPP × Py) exactly equals its marginal cost (MIC = Px)."},{"id":47,"c":"8.2 Agricultural Economics & Marketing","q":"In CACP's farm cost classification in India, which cost concept includes all actual paid-out expenses in cash and kind incurred by the owner-farmer (seeds, fertilizers, hired labor, irrigation, depreciation, land revenue)?","o":["Cost C3","Cost B2","Cost C2","Cost A1"],"a":3,"e":"Cost A1 covers all paid-out operational costs plus depreciation and interest on working capital; Cost A2 = Cost A1 + rent paid for leased-in land."},{"id":48,"c":"8.2 Agricultural Economics & Marketing","q":"In CACP's cost concepts, what does 'Cost A2 + FL' represent?","o":["Cost A1 plus imputed rental value of owned land","Comprehensive cost including 10% managerial allowance","Only seed and fertilizer expenditure","All paid-out costs including rent for leased-in land plus the imputed value of unpaid family labor"],"a":3,"e":"Since Union Budget 2018–19, the Government of India sets MSP at a minimum of 1.5 times (50% return over) the all-India weighted average Cost A2 + FL."},{"id":49,"c":"8.2 Agricultural Economics & Marketing","q":"Which CACP cost concept is the 'Comprehensive Cost of Cultivation' that adds imputed rental value of owned land and imputed interest on owned fixed capital to A2 + FL?","o":["Cost B1","Cost A2","Cost C2","Cost A1"],"a":2,"e":"Cost B1 = A1 + interest on owned fixed capital; Cost B2 = B1 + rental value of owned land + rent for leased-in land; Cost C1 = B1 + FL; Cost C2 = B2 + FL."},{"id":50,"c":"8.2 Agricultural Economics & Marketing","q":"What does 'Cost C3' add on top of Cost C2 in CACP's cost of cultivation framework?","o":["50% profit margin","10% of Cost C2 to account for the farmer's managerial functions","Transport cost to export ports","Crop insurance premium only"],"a":1,"e":"Cost C3 = Cost C2 + 10% of Cost C2 (managerial input of the farmer), representing the total economic cost of production."},{"id":51,"c":"8.2 Agricultural Economics & Marketing","q":"The Swaminathan Commission (National Commission on Farmers, 2006) recommended that Minimum Support Price (MSP) should be at least:","o":["Equal to Cost A1 only","20% above Cost A2","100% above international export price","50% above the weighted average Comprehensive Cost (C2 + 50%)"],"a":3,"e":"The NCF chaired by Dr. M. S. Swaminathan recommended MSP = C2 + 50%, whereas current government policy guarantees at least 1.5 × (A2 + FL)."},{"id":52,"c":"8.2 Agricultural Economics & Marketing","q":"Which expert body under the Ministry of Agriculture & Farmers Welfare recommends Minimum Support Prices (MSPs) for mandated crops in India?","o":["Commission for Agricultural Costs and Prices (CACP)","NITI Aayog","Reserve Bank of India (RBI)","Food Corporation of India (FCI)"],"a":0,"e":"CACP (established in 1965 as Agricultural Prices Commission, renamed CACP in 1985) recommends MSPs, while the Cabinet Committee on Economic Affairs (CCEA) takes the final decision."},{"id":53,"c":"8.2 Agricultural Economics & Marketing","q":"Which apex government body gives final approval and announces Minimum Support Prices (MSPs) in India based on CACP recommendations?","o":["Cabinet Committee on Economic Affairs (CCEA)","ICAR Governing Body","Securities and Exchange Board of India (SEBI)","NABARD Board"],"a":0,"e":"CCEA (chaired by the Prime Minister) approves and announces MSPs before the Kharif and Rabi sowing seasons."},{"id":54,"c":"8.2 Agricultural Economics & Marketing","q":"For how many mandated agricultural crops does CACP recommend MSPs (22 MSPs + 1 FRP for sugarcane)?","o":["15 crops","23 crops (14 Kharif, 6 Rabi, 2 commercial crops + Sugarcane FRP)","10 crops","35 crops"],"a":1,"e":"CACP recommends MSP for 22 mandated crops (7 cereals, 5 pulses, 7 oilseeds, 3 commercial crops: copra, cotton, raw jute) plus Fair and Remunerative Price (FRP) for sugarcane (total 23; toria and dehusked coconut are linked to rapeseed/copra)."},{"id":55,"c":"8.2 Agricultural Economics & Marketing","q":"Which statutory minimum price is announced by the Central Government for sugarcane instead of MSP, which sugar mills are legally bound to pay farmers?","o":["Fair and Remunerative Price (FRP)","Procurement Bonus Price","State Advised Price (SAP)","Statutory Issue Price (SIP)"],"a":0,"e":"FRP (introduced in 2009–10 replacing SMP under the Sugarcane Control Order 1966) is linked to a basic sugar recovery rate (10.25%), while some states like UP also announce a higher State Advised Price (SAP)."},{"id":56,"c":"8.2 Agricultural Economics & Marketing","q":"Which central agency procures wheat and paddy at MSP, maintains India's central buffer stock, and supplies food grains for the Public Distribution System (PDS)?","o":["CWC","Food Corporation of India (FCI)","NAFED","APEDA"],"a":1,"e":"FCI (established 14 January 1965 under the Food Corporations Act 1964) manages central procurement, storage, movement, and buffer stocks for NFSA/PDS."},{"id":57,"c":"8.2 Agricultural Economics & Marketing","q":"Under the National Food Security Act (NFSA), 2013, Antyodaya Anna Yojana (AAY) households are entitled to how much subsidized food grain per family per month?","o":["15 kg per household per month","5 kg per household per month","50 kg per household per month","35 kg per household per month"],"a":3,"e":"NFSA covers up to 75% rural and 50% urban population: Priority Households get 5 kg/person/month, while poorest AAY families get 35 kg/household/month (provided free under PMGKAY)."},{"id":58,"c":"8.2 Agricultural Economics & Marketing","q":"The difference between the price paid by the final consumer and the net price received by the farmer is called:","o":["Producer's surplus","Price spread (Marketing margin + Marketing cost)","Consumer surplus","Marketable surplus"],"a":1,"e":"A smaller price spread means a higher Producer's Share in Consumer's Rupee (PSCR = [Farmer's net price / Consumer's price] × 100) and greater marketing efficiency."},{"id":59,"c":"8.2 Agricultural Economics & Marketing","q":"The quantity of produce that a farmer actually sells in the market after harvest (regardless of family consumption needs, sometimes forced by cash distress) is called:","o":["Marketed surplus","Marketable surplus","Buffer stock","Reserve stock"],"a":0,"e":"Marketable surplus = Total production − Farm/family requirements (theoretical surplus), whereas Marketed surplus is the actual quantity sold (can exceed marketable surplus during distress sales)."},{"id":60,"c":"8.2 Agricultural Economics & Marketing","q":"Agricultural Produce Market Committees (APMCs) are regulated markets established under State laws primarily to:","o":["Manufacture chemical fertilizers","Provide crop insurance payouts","Regulate international maritime shipping","Ensure transparent open-auction trading, standard weights, and fair prices to farmers"],"a":3,"e":"APMCs regulate wholesale mandis to curb malpractices and unauthorized deductions; the Model APLM Act 2017 was introduced to promote private markets and direct marketing."},{"id":61,"c":"8.2 Agricultural Economics & Marketing","q":"e-NAM (Electronic National Agriculture Market), a pan-India electronic trading portal networking existing APMC mandis into a unified national market, was launched on:","o":["October 2, 2014","February 24, 2019","July 1, 2017","April 14, 2016"],"a":3,"e":"Launched on 14 April 2016, e-NAM is implemented by the Small Farmers' Agribusiness Consortium (SFAC) under the Ministry of Agriculture & Farmers Welfare."},{"id":62,"c":"8.2 Agricultural Economics & Marketing","q":"Which agency is the lead implementing body for the e-NAM (Electronic National Agriculture Market) platform?","o":["FSSAI","Small Farmers' Agribusiness Consortium (SFAC)","NABARD","FCI"],"a":1,"e":"SFAC promotes Farmer Producer Organizations (FPOs) and implements e-NAM across participating states and Union Territories."},{"id":63,"c":"8.2 Agricultural Economics & Marketing","q":"AGMARK, the certification mark certifying quality standards of agricultural products in India, is enforced under the Agricultural Produce (Grading and Marking) Act of:","o":["1955","1937","1966","2006"],"a":1,"e":"AGMARK is administered by the Directorate of Marketing and Inspection (DMI), headquartered in Faridabad (Haryana), with Central AGMARK Laboratory at Nagpur (Maharashtra)."},{"id":64,"c":"8.2 Agricultural Economics & Marketing","q":"Where is the Central AGMARK Laboratory (CAL) of India located?","o":["New Delhi","Nagpur, Maharashtra","Faridabad, Haryana","Mumbai, Maharashtra"],"a":1,"e":"The Directorate of Marketing and Inspection (DMI) headquarters is at Faridabad, while the Central AGMARK Laboratory is at Nagpur."},{"id":65,"c":"8.2 Agricultural Economics & Marketing","q":"The Food Safety and Standards Authority of India (FSSAI), the statutory regulator for food safety and hygiene standards, was established under the FSS Act of:","o":["2006","1986","1954","2013"],"a":0,"e":"FSSAI (under Ministry of Health & Family Welfare) was set up under the Food Safety and Standards Act, 2006, consolidating earlier laws like PFA Act 1954 and FPO 1955."},{"id":66,"c":"8.2 Agricultural Economics & Marketing","q":"Which apex cooperative marketing federation in India serves as the nodal agency for procurement of pulses and oilseeds under the Price Support Scheme (PSS)?","o":["FCI","NAFED","TRIFED","IFFCO"],"a":1,"e":"National Agricultural Cooperative Marketing Federation of India Ltd. (NAFED), established on 2 October 1958 in New Delhi, handles cooperative marketing and PSS procurement of oilseeds/pulses."},{"id":67,"c":"8.2 Agricultural Economics & Marketing","q":"Which statutory corporation established in 1957 provides scientific public warehousing and negotiable warehouse receipts (NWRs) to prevent distress sales by farmers?","o":["National Seeds Corporation (NSC)","Central Warehousing Corporation (CWC)","Food Corporation of India (FCI)","NABARD"],"a":1,"e":"CWC (under Ministry of Consumer Affairs, Food & Public Distribution) operates scientific warehouses; WDRA (Warehousing Development and Regulatory Authority, 2010) regulates electronic NWRs (e-NWR)."},{"id":68,"c":"8.2 Agricultural Economics & Marketing","q":"Which regulatory body promotes exports of Indian agricultural and processed food products (such as Basmati rice, mangoes, grapes, meat, and organic products)?","o":["NCDC","APEDA","CACP","MPEDA"],"a":1,"e":"Agricultural and Processed Food Products Export Development Authority (APEDA, established 1986 under Ministry of Commerce & Industry) promotes agri-exports and implements NPOP for organic exports; MPEDA handles marine exports."},{"id":69,"c":"8.2 Agricultural Economics & Marketing","q":"NABARD (National Bank for Agriculture and Rural Development) was established on July 12, 1982 on the recommendation of which committee?","o":["Swaminathan Committee","B. Sivaraman Committee (CRAFICARD)","Narasimham Committee","Ashok Dalwai Committee"],"a":1,"e":"NABARD (headquartered in Mumbai) was set up via the NABARD Act 1981 on the recommendations of the B. Sivaraman Committee to serve as India's apex rural credit and refinancing bank."},{"id":70,"c":"8.2 Agricultural Economics & Marketing","q":"The Rural Infrastructure Development Fund (RIDF), which funds rural roads, irrigation, and cold storages using commercial banks' Priority Sector Lending shortfalls, is managed by:","o":["SIDBI","FCI","EXIM Bank","NABARD"],"a":3,"e":"Established in 1995–96, RIDF is maintained by NABARD to extend low-cost loans to State Governments for rural and agricultural infrastructure."},{"id":71,"c":"8.2 Agricultural Economics & Marketing","q":"Regional Rural Banks (RRBs) were first established in India on October 2, 1975 (Prathama Bank, Moradabad) on the recommendation of which committee?","o":["Sivaraman Committee","Rangarajan Committee","Narasimham Working Group (1975)","Kelkar Committee"],"a":2,"e":"RRBs have a three-way ownership share: Central Government (50%), Sponsor Commercial Bank (35%), and State Government (15%)."},{"id":72,"c":"8.2 Agricultural Economics & Marketing","q":"What is the standard shareholding ratio of Central Government, Sponsor Bank, and State Government in a Regional Rural Bank (RRB)?","o":["50% : 35% : 15%","50% : 25% : 25%","70% : 20% : 10%","60% : 30% : 10%"],"a":0,"e":"Under the RRB Act 1976, equity is shared 50% by the Central Government, 35% by the sponsoring public sector bank, and 15% by the respective State Government."},{"id":73,"c":"8.2 Agricultural Economics & Marketing","q":"Under RBI's Priority Sector Lending (PSL) guidelines, what percentage of Adjusted Net Bank Credit (ANBC) must domestic scheduled commercial banks lend to Agriculture (and specifically to Small & Marginal Farmers)?","o":["25% to Agriculture","40% to Agriculture","18% to Agriculture (including 10% sub-target for Small & Marginal Farmers)","10% to Agriculture"],"a":2,"e":"Domestic commercial banks must meet 40% overall PSL, of which 18% is earmarked for Agriculture (with a 10% sub-target for Small & Marginal Farmers)."},{"id":74,"c":"8.2 Agricultural Economics & Marketing","q":"In India's three-tier Short-Term Cooperative Credit Structure, which institution operates directly at the village level to provide crop loans to farmers?","o":["Primary Agricultural Credit Society (PACS)","District Central Cooperative Bank (DCCB)","NABARD","State Cooperative Bank (StCB)"],"a":0,"e":"The short-term cooperative credit pyramid has PACS at the village level, DCCB at the district level, and StCB at the state apex level."},{"id":75,"c":"8.2 Agricultural Economics & Marketing","q":"In agricultural finance, crop loans advanced for buying seeds, fertilizers, and pesticides for one crop season (repayable within 12–15 months) are classified as:","o":["Medium-term credit","Venture capital","Long-term credit","Short-term credit"],"a":3,"e":"Short-term credit (<15 months) covers seasonal inputs; medium-term (15 months–5 years) covers livestock/machinery; long-term (>5 years) covers land development, tractors, and orchards."},{"id":76,"c":"8.2 Agricultural Economics & Marketing","q":"What are the '3 Rs of Credit' evaluated by a banker before sanctioning an agricultural loan?","o":["Refinance, Recovery, and Rebate","Returns from the investment, Repayment capacity, and Risk-bearing ability","Rate of interest, Land area, and Rainfall","Rent, Revenue, and Reserve"],"a":1,"e":"The 3 Rs (Returns, Repayment capacity, Risk-bearing ability) and 5 Cs (Character, Capacity, Capital, Collateral, Conditions) guide sound farm credit appraisal."},{"id":77,"c":"8.2 Agricultural Economics & Marketing","q":"Which financial statement summarizes a farm's assets, liabilities, and net worth at a specific point in time?","o":["Cash Flow Statement","Balance Sheet (Net Worth Statement)","Income Statement (Profit & Loss Account)","Partial Budget"],"a":1,"e":"A Balance Sheet is a snapshot of Assets = Liabilities + Net Worth (Owner's Equity), whereas an Income Statement measures revenues and expenses over a full accounting period."},{"id":78,"c":"8.2 Agricultural Economics & Marketing","q":"Which farm budgeting tool is used to evaluate a minor, localized change in farm organization (such as substituting one crop variety or buying a thresher) without re-budgeting the whole farm?","o":["Complete farm budgeting","Enterprise accounting","Partial budgeting","Linear programming"],"a":2,"e":"Partial budgeting compares Added Returns + Reduced Costs against Added Costs + Reduced Returns for a single proposed change."},{"id":79,"c":"8.2 Agricultural Economics & Marketing","q":"Depreciation of a tractor or pump set over its useful life is classified in farm accounting as a:","o":["Variable cost","Marginal cost","Opportunity cost","Fixed cost (overhead cost)"],"a":3,"e":"Fixed costs (depreciation, land revenue, interest on fixed capital, permanent labor) do not vary with output level in the short run, unlike variable costs (seed, fertilizer, fuel)."},{"id":80,"c":"8.2 Agricultural Economics & Marketing","q":"The income foregone by not using a farm resource (such as owned land or capital) in its next best alternative use is called:","o":["Sunk cost","Prime cost","Opportunity cost","Variable cost"],"a":2,"e":"Opportunity cost reflects the value of the best forgone alternative, guiding optimal resource allocation under limited capital (Principle of Equi-Marginal Returns)."},{"id":81,"c":"8.2 Agricultural Economics & Marketing","q":"Under the Principle of Equi-Marginal Returns, a farmer with limited capital maximizes total profit across multiple enterprises when:","o":["The marginal return per rupee spent is equal across all enterprises","All capital is invested only in the crop with highest gross yield","Fixed costs are reduced to zero","Every acre gets equal fertilizer regardless of crop"],"a":0,"e":"Equi-marginal returns (MVP1/Px1 = MVP2/Px2 = ... = MVPn/Pxn) ensure no rupee can earn more by shifting from one enterprise to another."},{"id":82,"c":"8.2 Agricultural Economics & Marketing","q":"When the output of one farm enterprise increases the output of another enterprise using the same resources (e.g., legume rotation fixing nitrogen for the next cereal crop), the two enterprises are:","o":["Antagonistic","Supplementary","Complementary","Competitive"],"a":2,"e":"Complementary enterprises boost each other; supplementary enterprises use otherwise idle resources without affecting each other (e.g., backyard poultry alongside crops); competitive enterprises compete for limited land/labor."},{"id":83,"c":"8.2 Agricultural Economics & Marketing","q":"In the Agriculture Census of India, a farmer operating an agricultural landholding of less than 1.0 hectare is classified as a:","o":["Semi-medium farmer","Small farmer","Medium farmer","Marginal farmer"],"a":3,"e":"Landholding classes in India: Marginal (<1 ha), Small (1–2 ha), Semi-medium (2–4 ha), Medium (4–10 ha), and Large (≥10 ha). Small and marginal farmers together comprise ~86% of Indian operational holdings."},{"id":84,"c":"8.2 Agricultural Economics & Marketing","q":"According to the 10th Agriculture Census (2015–16), the average size of an operational landholding in India is approximately:","o":["2.50 hectares","1.08 hectares","0.45 hectares","4.20 hectares"],"a":1,"e":"India's average operational holding declined from 2.28 ha (1970–71) to 1.08 ha (2015–16) due to population growth and land fragmentation."},{"id":85,"c":"8.2 Agricultural Economics & Marketing","q":"Which type of farming system involves a single farm producing both crops and livestock where each contributes at least 10% to gross income (up to 49%)?","o":["Mixed farming","Specialized farming","Plantation farming","Ranching"],"a":0,"e":"Mixed farming integrates crops with dairy/poultry/fishery to spread risk and recycle nutrients; specialized farming derives ≥50% of gross income from a single enterprise."},{"id":86,"c":"8.2 Agricultural Economics & Marketing","q":"In a market structure where there are many buyers and many sellers of a homogeneous agricultural commodity with free entry and exit and no individual influencing price, it is called:","o":["Monopoly","Perfect competition","Monopsony","Oligopoly"],"a":1,"e":"Perfect competition makes farmers 'price takers'; monopsony has a single buyer (e.g., a lone sugar mill in a zone), and oligopoly has a few dominant sellers."},{"id":87,"c":"8.2 Agricultural Economics & Marketing","q":"A market situation characterized by a single buyer facing many sellers (for example, a single procurement agency or lone processing factory buying from many farmers) is known as:","o":["Monopsony","Monopoly","Monopolistic competition","Duopoly"],"a":0,"e":"Monopsony gives the sole buyer strong bargaining power over purchase prices, which is why regulated mandis and MSP/FRP protect farmers."},{"id":88,"c":"8.2 Agricultural Economics & Marketing","q":"In WTO's Agreement on Agriculture (AoA), non-trade-distorting government subsidies such as agricultural research, extension, pest control, and food security stocks fall under which 'Box'?","o":["Amber Box","Red Box","Blue Box","Green Box"],"a":3,"e":"Green Box subsidies are permitted without limits; Amber Box covers trade-distorting price/input subsidies (subject to de minimis limits: 10% for developing nations); Blue Box covers production-limiting payments."},{"id":89,"c":"8.2 Agricultural Economics & Marketing","q":"Under the WTO Agreement on Agriculture, minimum support price (MSP) procurement and input subsidies (fertilizer, power) are classified as trade-distorting subsidies under the:","o":["Yellow Box","Green Box","Blue Box","Amber Box"],"a":3,"e":"Amber Box subsidies (Aggregate Measurement of Support — AMS) are capped at 10% of value of production for developing countries (5% for developed countries), with India invoking the Bali Peace Clause for public stockholding."},{"id":90,"c":"8.2 Agricultural Economics & Marketing","q":"Which committee was constituted in 2016 by the Government of India to formulate a strategy for 'Doubling Farmers' Income' (DFI) by 2022–23?","o":["Ramesh Chand Committee","Kelkar Committee","Shanta Kumar Committee","Ashok Dalwai Committee"],"a":3,"e":"The Inter-Ministerial Committee chaired by Dr. Ashok Dalwai submitted a 14-volume DFI report emphasizing productivity, diversification, value addition, and shifting non-farm labor."},{"id":91,"c":"8.2 Agricultural Economics & Marketing","q":"The Shanta Kumar Committee (2015) was constituted by the Government of India primarily to recommend reforms for restructuring:","o":["ICAR research institutes","NABARD and Regional Rural Banks","Food Corporation of India (FCI) and public grain procurement/storage","Seed certification agencies"],"a":2,"e":"The High-Level Committee under Shanta Kumar recommended modernizing FCI silos, negotiable warehouse receipts, direct benefit transfers, and decentralizing procurement."},{"id":92,"c":"8.2 Agricultural Economics & Marketing","q":"Which agricultural marketing reform allows farmers to enter a pre-sowing agreement with a buyer/processor specifying guaranteed purchase price, quantity, and quality standards?","o":["Barter exchange","Contract farming","Distress selling","Forward hoarding"],"a":1,"e":"Contract farming reduces price risk for farmers and ensures consistent raw material quality for agro-processors (e.g., potato for chips, barley for malting, broiler poultry)."},{"id":93,"c":"8.2 Agricultural Economics & Marketing","q":"The national agricultural marketing research and training institute, CCS National Institute of Agricultural Marketing (NIAM), is located at:","o":["Nagpur, Maharashtra","Jaipur, Rajasthan","New Delhi","Hyderabad, Telangana"],"a":1,"e":"CCS NIAM (established 1988) is at Jaipur; MANAGE (National Institute of Agricultural Extension Management) is at Hyderabad."},{"id":94,"c":"8.2 Agricultural Economics & Marketing","q":"Which portal operated by the Directorate of Marketing and Inspection (DMI) provides real-time daily mandi prices and arrival data across Indian markets?","o":["AGMARKNET","SATHI","e-Choupal","BHUVAN"],"a":0,"e":"AGMARKNET links wholesale markets nationwide to disseminate daily commodity prices and arrivals, empowering farmers with market intelligence."},{"id":95,"c":"8.2 Agricultural Economics & Marketing","q":"The 'Cobweb Theorem' in agricultural economics explains:","o":["Cyclical fluctuations in agricultural prices and production caused by the time lag between planting decisions and harvest","Permanent decline in demand for pulses","Direct relationship between rainfall and soil pH","Uniform stability of milk prices throughout the year"],"a":0,"e":"Because farmers base current planting on last season's prices, high prices lead to overproduction next season (crashing prices), followed by underproduction—creating cobweb price cycles (common in onion, potato, and pork)."},{"id":96,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"The Indian Council of Agricultural Research (ICAR), headquartered in New Delhi, was established on July 16, 1929 (as Imperial Council of Agricultural Research) on the recommendation of:","o":["Famine Commission of 1880","Sivaraman Committee","Royal Commission on Agriculture (1928, chaired by Lord Linlithgow)","Swaminathan Commission"],"a":2,"e":"ICAR (autonomous body under DARE, Ministry of Agriculture & Farmers Welfare) celebrates ICAR Foundation Day every year on July 16."},{"id":97,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Who serves as the ex-officio President of the ICAR Society?","o":["Prime Minister of India","Director General of ICAR","Cabinet Secretary of India","Union Minister of Agriculture and Farmers Welfare"],"a":3,"e":"The Union Agriculture Minister is the President of ICAR, while the Secretary, DARE & Director General, ICAR serves as its principal executive head."},{"id":98,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"The Indian Agricultural Research Institute (IARI — 'Pusa Institute'), originally founded in 1905 at Pusa (Bihar), was shifted to New Delhi in 1936 following:","o":["The Bengal Famine of 1943","Establishment of ICAR in 1929","The devastating 1934 Bihar earthquake","India's Independence in 1947"],"a":2,"e":"Founded at Pusa (Samastipur, Bihar) in 1905 with a grant from Henry Phipps, IARI moved to New Delhi in 1936 after the 1934 earthquake and gained Deemed University status in 1958."},{"id":99,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Which four premier ICAR institutes hold 'Deemed University' status for postgraduate and doctoral agricultural education in India?","o":["CRIDA, CAZRI, CPRI, and IISR","NBPGR, NBAGR, NBFGR, and NBSS&LUP","IARI (New Delhi), NDRI (Karnal), IVRI (Izatnagar), and CIFE (Mumbai)","NRRI, IIWBR, IIPR, and CICR"],"a":2,"e":"IARI (agriculture), NDRI (dairy), IVRI (veterinary), and CIFE (fisheries) are the four ICAR Deemed Universities."},{"id":100,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Veterinary Research Institute (IVRI), established in 1889 (oldest veterinary research institute in India), located?","o":["Hisar, Haryana","Izatnagar, Bareilly (Uttar Pradesh)","Mathura, Uttar Pradesh","Karnal, Haryana"],"a":1,"e":"ICAR-IVRI started in Pune (1889), moved to Mukteswar (1893), and has its main campus at Izatnagar, Bareilly (UP)."},{"id":101,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Institute of Fisheries Education (CIFE), India's only Fisheries Deemed University, headquartered?","o":["Bhubaneswar, Odisha","Kochi, Kerala","Mumbai, Maharashtra","Barrackpore, West Bengal"],"a":2,"e":"ICAR-CIFE (established 1961, Deemed University 1989) is located at Versova, Mumbai."},{"id":102,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-National Rice Research Institute (NRRI, formerly CRRI), established in 1946, located?","o":["Cuttack, Odisha","Ludhiana, Punjab","Hyderabad, Telangana","Kolkata, West Bengal"],"a":0,"e":"ICAR-NRRI is at Cuttack (Odisha), while ICAR-Indian Institute of Rice Research (IIRR, formerly DRR) is at Hyderabad (Telangana)."},{"id":103,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Wheat and Barley Research (IIWBR) located?","o":["Kanpur, Uttar Pradesh","Pantnagar, Uttarakhand","Ludhiana, Punjab","Karnal, Haryana"],"a":3,"e":"ICAR-IIWBR (formerly Directorate of Wheat Research) is located at Karnal, Haryana (alongside NDRI, CSSRI, and NBAGR)."},{"id":104,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Pulses Research (IIPR) located?","o":["Jodhpur, Rajasthan","Lucknow, Uttar Pradesh","Bhopal, Madhya Pradesh","Kanpur, Uttar Pradesh"],"a":3,"e":"ICAR-IIPR is headquartered at Kanpur (UP), coordinating national research on chickpea, pigeonpea, mungbean, urdbean, lentil, and fieldpea."},{"id":105,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Sugarcane Research (IISR) located?","o":["Lucknow, Uttar Pradesh","Kanpur, Uttar Pradesh","Coimbatore, Tamil Nadu","Pune, Maharashtra"],"a":0,"e":"ICAR-IISR is at Lucknow (UP), whereas ICAR-Sugarcane Breeding Institute (SBI, which bred noble 'Co' canes) is at Coimbatore (Tamil Nadu)."},{"id":106,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Sugarcane Breeding Institute (SBI), famous for developing 'Co' series sugarcane varieties, located?","o":["Lucknow, Uttar Pradesh","Meerut, Uttar Pradesh","Cuttack, Odisha","Coimbatore, Tamil Nadu"],"a":3,"e":"Established in 1912 by C. A. Barber and T. S. Venkatraman, ICAR-SBI Coimbatore takes advantage of Coimbatore's flowering climate for sugarcane breeding."},{"id":107,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Institute for Cotton Research (CICR) headquartered?","o":["Nagpur, Maharashtra","Coimbatore, Tamil Nadu","Surat, Gujarat","Sirsa, Haryana"],"a":0,"e":"ICAR-CICR is headquartered at Nagpur (Maharashtra) with regional stations at Coimbatore (TN) and Sirsa (Haryana)."},{"id":108,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Potato Research Institute (CPRI), developer of 'Kufri' potato varieties, located?","o":["Jalandhar, Punjab","Patna, Bihar","Shimla, Himachal Pradesh","Ooty, Tamil Nadu"],"a":2,"e":"ICAR-CPRI (shifted from Patna to Shimla in 1956) is headquartered at Shimla (HP); its varieties carry the prefix 'Kufri' after its highland breeding station."},{"id":109,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Research Institute for Dryland Agriculture (CRIDA) located?","o":["Nagpur, Maharashtra","Hyderabad, Telangana","Bhopal, Madhya Pradesh","Jodhpur, Rajasthan"],"a":1,"e":"ICAR-CRIDA (established 1985) is located at Santoshnagar, Hyderabad, coordinating AICRP for Dryland Agriculture and NICRA."},{"id":110,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Arid Zone Research Institute (CAZRI) located?","o":["Jodhpur, Rajasthan","Bhuj, Gujarat","Jaipur, Rajasthan","Bikaner, Rajasthan"],"a":0,"e":"ICAR-CAZRI (established 1959) at Jodhpur leads research on desert agriculture, sand-dune stabilization, and arid agroforestry."},{"id":111,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the International Crops Research Institute for the Semi-Arid Tropics (ICRISAT), a CGIAR center established in 1972, headquartered?","o":["Bengaluru, Karnataka","Manila, Philippines","New Delhi","Patancheru, Hyderabad (Telangana)"],"a":3,"e":"ICRISAT (Patancheru, Hyderabad) is the only CGIAR global headquarters located in India, focusing on sorghum, pearl millet, finger millet, chickpea, pigeonpea, and groundnut."},{"id":112,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the global headquarters of the International Rice Research Institute (IRRI), and where is its South Asia Regional Centre (ISARC) located in India?","o":["Los Banos (Philippines) globally; Varanasi (Uttar Pradesh) for ISARC","Nairobi (Kenya) globally; Kolkata for ISARC","Rome (Italy) globally; Cuttack (Odisha) for ISARC","Mexico City globally; Hyderabad for ISARC"],"a":0,"e":"IRRI is headquartered at Los Banos, Philippines (established 1960), and opened the IRRI South Asia Regional Centre (ISARC) at Varanasi, UP in December 2018."},{"id":113,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Food and Agriculture Organization (FAO) of the United Nations, founded on October 16, 1945?","o":["New York, USA","Rome, Italy","Geneva, Switzerland","Paris, France"],"a":1,"e":"FAO is headquartered in Rome, Italy; its founding date (October 16) is celebrated globally as World Food Day."},{"id":114,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is CIMMYT (International Maize and Wheat Improvement Center), where Dr. Norman Borlaug conducted his Green Revolution wheat breeding, headquartered?","o":["Lima, Peru","Aleppo, Syria","Texcoco (El Batan), Mexico","Los Banos, Philippines"],"a":2,"e":"CIMMYT is in Mexico; CIP (International Potato Center) is in Lima, Peru; ICARDA (dry areas) was founded in Aleppo, Syria (now Lebanon/Morocco)."},{"id":115,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Soil Science (IISS) located?","o":["Karnal, Haryana","Nagpur, Maharashtra","Dehradun, Uttarakhand","Bhopal, Madhya Pradesh"],"a":3,"e":"ICAR-IISS is at Bhopal (MP), while ICAR-NBSS&LUP (Soil Survey & Land Use Planning) is at Nagpur (Maharashtra), CSSRI (Soil Salinity) is at Karnal (Haryana), and IISWC (Soil & Water Conservation) is at Dehradun."},{"id":116,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Soil Salinity Research Institute (CSSRI) located?","o":["Jodhpur, Rajasthan","Anand, Gujarat","Bhopal, Madhya Pradesh","Karnal, Haryana"],"a":3,"e":"ICAR-CSSRI (established 1969) at Karnal pioneers gypsum reclamation of sodic soils and salt-tolerant varieties (CSR rice, KRL wheat)."},{"id":117,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-National Bureau of Soil Survey and Land Use Planning (NBSS&LUP) headquartered?","o":["New Delhi","Hyderabad, Telangana","Bhopal, Madhya Pradesh","Nagpur, Maharashtra"],"a":3,"e":"ICAR-NBSS&LUP (Nagpur) delineated India's 20 Agro-Ecological Regions (AERs) and prepares national soil resource maps."},{"id":118,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Horticultural Research (IIHR) located?","o":["Lucknow, Uttar Pradesh","Pune, Maharashtra","Varanasi, Uttar Pradesh","Hessaraghatta, Bengaluru (Karnataka)"],"a":3,"e":"ICAR-IIHR is at Bengaluru (famous for 'Arka' varieties); CISH (subtropical horticulture) is at Lucknow; IIVR (vegetable research) is at Varanasi."},{"id":119,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Vegetable Research (IIVR), developer of 'Kashi' vegetable varieties, located?","o":["Shimla, Himachal Pradesh","Bengaluru, Karnataka","Varanasi, Uttar Pradesh","New Delhi"],"a":2,"e":"ICAR-IIVR is at Varanasi (UP), releasing popular 'Kashi' varieties (Kashi Pragati okra, Kashi Vishesh tomato, etc.)."},{"id":120,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Plantation Crops Research Institute (CPCRI, researching coconut, arecanut, and cocoa) located?","o":["Kottayam, Kerala","Kasaragod, Kerala","Kochi, Kerala","Kozhikode, Kerala"],"a":1,"e":"ICAR-CPCRI is at Kasaragod (Kerala); IISR (Indian Institute of Spices Research) is at Kozhikode (Kerala); CTCRI (Tuber Crops) is at Thiruvananthapuram (Kerala)."},{"id":121,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Spices Research (IISR) located?","o":["Guntur, Andhra Pradesh","Bengaluru, Karnataka","Kozhikode (Calicut), Kerala","Kochi, Kerala"],"a":2,"e":"ICAR-IISR (research on black pepper, cardamom, ginger, turmeric) is at Kozhikode, whereas the statutory Spices Board of India is headquartered at Kochi (Kerala)."},{"id":122,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Spices Board of India (under the Ministry of Commerce & Industry)?","o":["Bengaluru, Karnataka","Kozhikode, Kerala","Kochi, Kerala","Kolkata, West Bengal"],"a":2,"e":"Spices Board (established 1987) is headquartered at Kochi, Kerala, promoting export and quality regulation of 52 scheduled spices."},{"id":123,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Tea Board of India located?","o":["Darjeeling, West Bengal","Coonoor, Tamil Nadu","Guwahati, Assam","Kolkata, West Bengal"],"a":3,"e":"Tea Board of India (statutory body under Tea Act 1953) is headquartered in Kolkata; Tocklai Tea Research Institute (oldest tea research station, 1911) is at Jorhat, Assam."},{"id":124,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Coffee Board of India located?","o":["Kochi, Kerala","Bengaluru, Karnataka","Chikkamagaluru, Karnataka","Chennai, Tamil Nadu"],"a":1,"e":"Coffee Board of India (Coffee Act 1942) is headquartered in Bengaluru, Karnataka (Karnataka produces ~70% of India's coffee)."},{"id":125,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Rubber Board of India located?","o":["Agartala, Tripura","Kochi, Kerala","Thiruvananthapuram, Kerala","Kottayam, Kerala"],"a":3,"e":"Rubber Board (Rubber Act 1947) is headquartered at Kottayam, Kerala, India's largest natural rubber-producing state."},{"id":126,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the Tobacco Board of India located?","o":["Guntur, Andhra Pradesh","Hyderabad, Telangana","Rajahmundry, Andhra Pradesh","Anand, Gujarat"],"a":0,"e":"Tobacco Board is at Guntur (AP), while ICAR-Central Tobacco Research Institute (CTRI) is at Rajahmundry (AP)."},{"id":127,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Research Institute for Jute and Allied Fibres (CRIJAF) located?","o":["Patna, Bihar","Barrackpore, West Bengal","Guwahati, Assam","Cuttack, Odisha"],"a":1,"e":"ICAR-CRIJAF is at Barrackpore (near Kolkata, WB), while ICAR-NINFET (National Institute of Natural Fibre Engineering & Technology, formerly NIRJAFT) is in Kolkata."},{"id":128,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Oilseeds Research (IIOR) located?","o":["Bharatpur, Rajasthan","Indore, Madhya Pradesh","Hyderabad, Telangana","Junagadh, Gujarat"],"a":2,"e":"ICAR-IIOR is at Hyderabad; DRMR (Rapeseed-Mustard) is at Bharatpur (Rajasthan); DGR (Groundnut) is at Junagadh (Gujarat); IISR (Soybean) is at Indore (MP)."},{"id":129,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Soybean Research (IISR) located?","o":["Indore, Madhya Pradesh","Junagadh, Gujarat","Bhopal, Madhya Pradesh","Nagpur, Maharashtra"],"a":0,"e":"ICAR-Indian Institute of Soybean Research is at Indore, Madhya Pradesh (the 'Soybean State' of India)."},{"id":130,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Directorate of Rapeseed-Mustard Research (DRMR) located?","o":["Hisar, Haryana","Bharatpur, Rajasthan","Jodhpur, Rajasthan","Kanpur, Uttar Pradesh"],"a":1,"e":"ICAR-DRMR (Sevar, Bharatpur, Rajasthan) leads national research on rapeseed and mustard."},{"id":131,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Millets Research (IIMR), designated as the Global Centre of Excellence on Millets (Shree Anna), located?","o":["Bengaluru, Karnataka","Jodhpur, Rajasthan","Pune, Maharashtra","Hyderabad, Telangana"],"a":3,"e":"ICAR-IIMR at Rajendranagar, Hyderabad was declared the Global Centre of Excellence for Shree Anna (Millets) during International Year of Millets 2023."},{"id":132,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Institute of Maize Research (IIMR) headquartered?","o":["Ludhiana, Punjab","Hyderabad, Telangana","Begusarai, Bihar","New Delhi"],"a":0,"e":"ICAR-Indian Institute of Maize Research shifted from New Delhi to PAU Campus, Ludhiana (Punjab)."},{"id":133,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Institute of Agricultural Engineering (CIAE) located?","o":["Bhopal, Madhya Pradesh","Ludhiana, Punjab","Coimbatore, Tamil Nadu","New Delhi"],"a":0,"e":"ICAR-CIAE is at Bhopal (MP), while ICAR-CIPHET (Post-Harvest Engineering & Technology) is at Ludhiana (Punjab)."},{"id":134,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Central Institute of Post-Harvest Engineering and Technology (CIPHET) located?","o":["Mumbai, Maharashtra","Ludhiana, Punjab","Bhopal, Madhya Pradesh","Mysuru, Karnataka"],"a":1,"e":"ICAR-CIPHET is at Ludhiana (Punjab); CSIR-CFTRI (Central Food Technological Research Institute) is at Mysuru (Karnataka)."},{"id":135,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Indian Grassland and Fodder Research Institute (IGFRI) located?","o":["Bikaner, Rajasthan","Jhansi, Uttar Pradesh","Avikanagar, Rajasthan","Karnal, Haryana"],"a":1,"e":"ICAR-IGFRI and ICAR-CAFRI (Central Agroforestry Research Institute) are both located at Jhansi, Uttar Pradesh."},{"id":136,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-National Academy of Agricultural Research Management (NAARM) located?","o":["Bengaluru, Karnataka","Pune, Maharashtra","New Delhi","Hyderabad, Telangana"],"a":3,"e":"ICAR-NAARM (established 1976 at Rajendranagar, Hyderabad) trains newly recruited ARS scientists and senior agricultural research managers."},{"id":137,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-Directorate of Weed Research (DWR) located?","o":["Jabalpur, Madhya Pradesh","Kanpur, Uttar Pradesh","Bhopal, Madhya Pradesh","Nagpur, Maharashtra"],"a":0,"e":"ICAR-DWR (established 1989) is located at Maharajpur, Jabalpur (MP)."},{"id":138,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-National Institute of Biotic Stress Management (NIBSM) and ICAR-National Institute of Abiotic Stress Management (NIASM) located, respectively?","o":["Raipur (Chhattisgarh) and Baramati (Maharashtra)","New Delhi and Hyderabad","Ludhiana and Karnal","Bengaluru and Pune"],"a":0,"e":"NIBSM (pests/diseases/weeds) is at Raipur, Chhattisgarh, while NIASM (drought/heat/salinity) is at Malegaon, Baramati, Maharashtra."},{"id":139,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Which was the first State Agricultural University (SAU) established in India in 1960 on the US Land-Grant pattern?","o":["Punjab Agricultural University, Ludhiana","Bidhan Chandra Krishi Viswavidyalaya, Mohanpur","G. B. Pant University of Agriculture and Technology, Pantnagar (Uttarakhand)","Tamil Nadu Agricultural University, Coimbatore"],"a":2,"e":"Inaugurated by Pandit Jawaharlal Nehru on 17 November 1960 as UP Agricultural University (now GBPUAT, Pantnagar), it is hailed as the 'Harbinger of Green Revolution in India'."},{"id":140,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"India's first Central Agricultural University (CAU), established in 1993 to serve the Northeastern Hill states, is headquartered at:","o":["Samastipur, Bihar","Jhansi, Uttar Pradesh","Imphal, Manipur","Guwahati, Assam"],"a":2,"e":"India has three Central Agricultural Universities: CAU Imphal (1993), Rani Lakshmi Bai CAU Jhansi (2014), and Dr. Rajendra Prasad CAU Pusa, Samastipur, Bihar (2016)."},{"id":141,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where was the first Krishi Vigyan Kendra (KVK — Farm Science Centre) in India established in 1974 on the recommendation of the Mohan Singh Mehta Committee?","o":["Ludhiana, Punjab","Puducherry (under TNAU Coimbatore)","Cuttack, Odisha","Pantnagar, Uttarakhand"],"a":1,"e":"The first KVK was set up in Puducherry in 1974 to conduct on-farm testing (OFT), frontline demonstrations (FLDs), and vocational farmer training."},{"id":142,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the National Institute of Agricultural Extension Management (MANAGE) located?","o":["Jaipur, Rajasthan","Bhopal, Madhya Pradesh","New Delhi","Hyderabad, Telangana"],"a":3,"e":"MANAGE (autonomous institute under Ministry of Agriculture & Farmers Welfare) is located at Rajendranagar, Hyderabad."},{"id":143,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the National Bank for Agriculture and Rural Development (NABARD) located?","o":["New Delhi","Mumbai, Maharashtra","Hyderabad, Telangana","Kolkata, West Bengal"],"a":1,"e":"NABARD is headquartered at Bandra-Kurla Complex, Mumbai."},{"id":144,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the headquarters of the National Institute of Plant Health Management (NIPHM) located?","o":["Hyderabad, Telangana","Bengaluru, Karnataka","Faridabad, Haryana","New Delhi"],"a":0,"e":"NIPHM (formerly Central Plant Protection Training Institute) is at Hyderabad, while the Directorate of Plant Protection, Quarantine and Storage (DPPQ&S) is at Faridabad, Haryana."},{"id":145,"c":"8.3 Key Agricultural Institutions & Headquarters","q":"Where is the ICAR-National Research Centre for Banana (NRCB) located?","o":["Kochi, Kerala","Jalgaon, Maharashtra","Bengaluru, Karnataka","Tiruchirappalli (Trichy), Tamil Nadu"],"a":3,"e":"ICAR-NRCB is at Tiruchirappalli (TN); NRC for Grapes is at Pune (Maharashtra); NRC for Litchi is at Muzaffarpur (Bihar); NRC for Citrus (CCRI) is at Nagpur (Maharashtra)."},{"id":146,"c":"8.4 Flagship Government Schemes","q":"Under the Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) scheme (launched February 24, 2019 from Gorakhpur, UP), what is the annual Direct Benefit Transfer (DBT) amount provided to eligible landholding farmer families?","o":["₹10,000 per year in two installments","₹12,000 per year in monthly installments of ₹1,000","₹6,000 per year in three equal installments of ₹2,000 every four months","₹5,000 per year in a single lump sum"],"a":2,"e":"PM-KISAN is a 100% Central Sector Scheme transferring ₹6,000/year directly into Aadhaar-seeded bank accounts of eligible farmer families (expanded to all landholding farmers in June 2019)."},{"id":147,"c":"8.4 Flagship Government Schemes","q":"Under PM-KISAN, who among the following is EXCLUDED from receiving income support benefits?","o":["Income tax payers, serving/retired government officers (except Group D/MTS), and institutional landholders","Small farmers owning 1.5 hectares of land","Marginal farmers owning 0.5 hectares of land","Sharecroppers who also own 0.2 ha cultivable land"],"a":0,"e":"Higher economic status categories (income tax payers, constitutional post holders, Group A/B/C government employees, pensioners getting ≥₹10,000/month, and institutional landholders) are excluded."},{"id":148,"c":"8.4 Flagship Government Schemes","q":"Pradhan Mantri Fasal Bima Yojana (PMFBY), India's flagship 'One Nation – One Scheme' crop insurance program, was launched in:","o":["October 2020","April 2014","February 2016 (effective from Kharif 2016)","January 2019"],"a":2,"e":"PMFBY replaced NAIS and MNAIS to offer comprehensive yield-based risk coverage from pre-sowing to post-harvest with uniform low farmer premiums."},{"id":149,"c":"8.4 Flagship Government Schemes","q":"Under PMFBY, what are the maximum uniform premium rates payable by farmers for Kharif crops, Rabi crops, and Annual Commercial/Horticultural crops, respectively?","o":["2% for Kharif, 1.5% for Rabi, and 5% for Commercial/Horticultural crops","5% for Kharif, 3% for Rabi, and 10% for Commercial crops","3% for Kharif, 2% for Rabi, and 7% for Commercial crops","1% for Kharif, 1% for Rabi, and 2% for Commercial crops"],"a":0,"e":"Farmers pay a maximum of 2% (Kharif), 1.5% (Rabi), and 5% (commercial/horticultural crops); the balance actuarial premium is shared 50:50 by Centre and States (90:10 in NE states)."},{"id":150,"c":"8.4 Flagship Government Schemes","q":"Following the 2020 revamp of PMFBY, enrollment in the crop insurance scheme for loanee farmers (those availing KCC crop loans) was made:","o":["Voluntary (opt-out / optional for all farmers)","Strictly mandatory with automatic deduction","Available only for irrigated wheat","Restricted only to farmers with >5 hectares"],"a":0,"e":"Since Kharif 2020, PMFBY was made voluntary for all farmers (both loanee and non-loanee) to improve farmer satisfaction and transparency."},{"id":151,"c":"8.4 Flagship Government Schemes","q":"The Soil Health Card (SHC) Scheme, with the motto 'Swasth Dharaa, Khet Haraa', was launched on February 19, 2015 from:","o":["Suratgarh, Rajasthan","Anand, Gujarat","Karnal, Haryana","Gorakhpur, Uttar Pradesh"],"a":0,"e":"The SHC scheme assesses soil nutrient status across 12 key parameters and issues crop-wise fertilizer recommendations to promote balanced nutrient management."},{"id":152,"c":"8.4 Flagship Government Schemes","q":"How many soil parameters are tested and reported on a standard Soil Health Card (SHC) issued to farmers in India?","o":["6 parameters (N, P, K, pH, moisture, and texture)","12 parameters (N, P, K, S; Zn, Fe, Cu, Mn, B; pH, EC, and Organic Carbon)","3 parameters (N, P, and K only)","17 parameters (all essential plant nutrients)"],"a":1,"e":"The 12 SHC parameters comprise 3 primary nutrients (N, P, K), 1 secondary nutrient (S), 5 micronutrients (Zn, Fe, Cu, Mn, B), and 3 physical-chemical indicators (pH, EC, OC)."},{"id":153,"c":"8.4 Flagship Government Schemes","q":"The Kisan Credit Card (KCC) scheme, enabling timely and hassle-free short-term institutional credit to farmers, was introduced in 1998 based on the recommendations of:","o":["Narasimham Committee","Ashok Dalwai Committee","B. Sivaraman Committee","R. V. Gupta Committee"],"a":3,"e":"Prepared by NABARD on the R. V. Gupta Committee's recommendations in August 1998, KCC was later extended to animal husbandry and fisheries farmers (2018–19)."},{"id":154,"c":"8.4 Flagship Government Schemes","q":"Under the Modified Interest Subvention Scheme (MISS) for Kisan Credit Card (KCC) loans up to ₹3 lakh, what is the effective interest rate for farmers who repay promptly on time?","o":["9% per annum","4% per annum (7% base rate minus 3% Prompt Repayment Incentive)","7% per annum","2% per annum"],"a":1,"e":"Short-term crop loans up to ₹3 lakh are provided at 7% p.a. (with 1.5% interest subvention to banks), and prompt repayment earns an additional 3% Prompt Repayment Incentive (PRI), reducing effective interest to 4%."},{"id":155,"c":"8.4 Flagship Government Schemes","q":"Pradhan Mantri Krishi Sinchayee Yojana (PMKSY), launched in July 2015, carries the overarching twin vision of:","o":["'One Nation, One Mandi'","'Swasth Dharaa, Khet Haraa'","'Lab to Land'","'Har Khet Ko Pani' and 'More Crop Per Drop'"],"a":3,"e":"PMKSY merges AIBP, Har Khet Ko Pani (HKKP), Watershed Development (WDC), and Per Drop More Crop (PDMC — drip and sprinkler micro-irrigation)."},{"id":156,"c":"8.4 Flagship Government Schemes","q":"Which component of PMKSY specifically promotes drip and sprinkler micro-irrigation systems with financial subsidies to enhance on-farm water use efficiency?","o":["Command Area Development (CAD)","Per Drop More Crop (PDMC)","Accelerated Irrigation Benefits Programme (AIBP)","Watershed Development Component (WDC)"],"a":1,"e":"PDMC (now implemented under Rashtriya Krishi Vikas Yojana — RKVY) provides 55% subsidy to small/marginal farmers and 45% to other farmers for micro-irrigation."},{"id":157,"c":"8.4 Flagship Government Schemes","q":"Paramparagat Krishi Vikas Yojana (PKVY), launched in 2015–16, promotes cluster-based organic farming across India using which low-cost participatory certification system?","o":["ISO 9001","AGMARK","PGS-India (Participatory Guarantee System)","FSSAI Organic Export NPOP only"],"a":2,"e":"PKVY forms clusters of 20 hectares (50 acres) and provides financial assistance (~₹31,500–₹50,000/ha over 3 years) with peer-reviewed PGS-India certification for domestic markets."},{"id":158,"c":"8.4 Flagship Government Schemes","q":"Which dedicated organic farming scheme was launched in 2015–16 specifically for the eight Northeastern states of India?","o":["PKVY-South","Mission Organic Value Chain Development for North Eastern Region (MOVCDNER)","BGREI","RKVY-RAFTAAR"],"a":1,"e":"MOVCDNER develops certified third-party (NPOP) organic value chains for high-value NE crops like ginger, turmeric, kiwi, pineapple, and black rice."},{"id":159,"c":"8.4 Flagship Government Schemes","q":"Which Indian state became the world's first 100% organic state in January 2016?","o":["Sikkim","Uttarakhand","Himachal Pradesh","Kerala"],"a":0,"e":"Sikkim converted all ~75,000 hectares of its agricultural land to certified organic farming and won the FAO Future Policy Gold Award (2018)."},{"id":160,"c":"8.4 Flagship Government Schemes","q":"The National Mission on Natural Farming (NMNF), approved by the Union Cabinet in November 2024 as a standalone Centrally Sponsored Scheme (evolving from BPKP), promotes:","o":["100% hydroponic greenhouse farming","Mandatory GM crop adoption","Chemical-free, cow-based traditional natural farming (Jeevamrit, Beejamrit, mulching) targeting 1 crore farmers","Aerial spraying of synthetic herbicides"],"a":2,"e":"NMNF (outlay ₹2,481 crore, 2024–26) scales up Bhartiya Prakritik Krishi Paddhati (BPKP) across 15,000 clusters with Bio-Input Resource Centres (BRCs) and Krishi Sakhis."},{"id":161,"c":"8.4 Flagship Government Schemes","q":"The Agriculture Infrastructure Fund (AIF), launched in 2020 with a ₹1 lakh crore financing facility (extended to 2032–33), provides medium-to-long-term debt support for post-harvest infrastructure with:","o":["Export subsidy for fertilizer companies","100% free grant with zero repayment","Only short-term 3-month seed loans","3% interest subvention per annum up to ₹2 crore loan limit for 7 years + CGTMSE credit guarantee"],"a":3,"e":"AIF funds cold storages, warehouses, grading/sorting units, primary processing, and custom hiring centres for farmers, PACS, FPOs, SHGs, and agri-entrepreneurs."},{"id":162,"c":"8.4 Flagship Government Schemes","q":"Mission for Integrated Development of Horticulture (MIDH), launched in 2014–15, subsumed which major earlier horticulture mission?","o":["National Horticulture Mission (NHM) along with HMNEH, NHB, CDB, and CIH","National Livestock Mission","National Food Security Mission (NFSM)","Operation Flood"],"a":0,"e":"MIDH covers holistic development of fruits, vegetables, root/tuber crops, mushrooms, spices, flowers, plantation crops, and bamboo (60:40 Centre:State funding, 90:10 in NE/Himalayan states)."},{"id":163,"c":"8.4 Flagship Government Schemes","q":"Rashtriya Gokul Mission (RGM), launched in December 2014, is specifically aimed at:","o":["Expanding marine deep-sea trawlers","Establishing poultry hatcheries","Conservation and genetic upgradation of indigenous bovine breeds (cattle and buffaloes)","Promoting mulberry sericulture"],"a":2,"e":"RGM sets up Gokul Grams, supports Nationwide AI Programme, sex-sorted semen, IVF technology, and indigenous breed conservation."},{"id":164,"c":"8.4 Flagship Government Schemes","q":"The 'Formation and Promotion of 10,000 Farmer Producer Organizations (FPOs)' Central Sector Scheme (launched 2020 with ₹6,865 crore outlay) follows which product-focused approach?","o":["Single national crop monopoly","Export-only tea estates","One District One Product (ODOP) cluster approach","Mandatory corporate takeover of village land"],"a":2,"e":"Implemented via SFAC, NABARD, NCDC, and NAFED, the 10,000 FPO scheme provides equity grant up to ₹15 lakh/FPO and credit guarantee up to ₹2 crore to boost smallholder bargaining power."},{"id":165,"c":"8.4 Flagship Government Schemes","q":"Under the 'Namo Drone Didi' Central Sector Scheme (approved November 2023, outlay ₹1,261 crore), how many Women Self-Help Groups (SHGs) are targeted to receive agricultural drones with 80% subsidy (up to ₹8 lakh)?","o":["5,000 Women SHGs","1,000 Women SHGs","15,000 Women SHGs","50,000 Women SHGs"],"a":2,"e":"Namo Drone Didi equips 15,000 women SHGs with drones (and trains SHG members as drone pilots) to rent spraying services for nano-fertilizers and pesticides, creating rural women-led income."},{"id":166,"c":"8.4 Flagship Government Schemes","q":"Pradhan Mantri Kisan Maan-Dhan Yojana (PM-KMY, launched September 2019) is a voluntary contributory pension scheme providing small and marginal farmers (joining at age 18–40) a monthly pension upon turning 60 of:","o":["₹5,000 per month","₹10,000 per month","₹3,000 per month","₹1,000 per month"],"a":2,"e":"Under PM-KMY (managed by LIC), farmers contribute ₹55–₹200/month (matched equally by the Central Government) to receive ₹3,000/month pension after age 60."},{"id":167,"c":"8.4 Flagship Government Schemes","q":"The National Mission on Edible Oils – Oil Palm (NMEO-OP), launched in August 2021 with an outlay of ₹11,040 crore, focuses primarily on expanding oil palm cultivation in:","o":["Punjab and Haryana","Thar Desert of Rajasthan","Ladakh and Himachal Pradesh","Northeastern states and the Andaman & Nicobar Islands"],"a":3,"e":"NMEO-OP introduces a Viability Price (VP) mechanism protecting oil palm farmers from global price crashes and aims to cut India's heavy edible oil import bill."},{"id":168,"c":"8.4 Flagship Government Schemes","q":"National Food Security Mission (NFSM), launched in 2007–08 to raise production of rice, wheat, and pulses (later expanded to coarse cereals, nutri-cereals, and commercial crops), is now renamed/integrated as:","o":["PM-AASHA","Operation Greens","PM-KUSUM","National Food Security and Nutrition Mission (NFSNM)"],"a":3,"e":"NFSNM continues area expansion and productivity enhancement in cereals, pulses, and nutri-cereals (Shree Anna) through cluster demonstrations and HYV seed distribution."},{"id":169,"c":"8.4 Flagship Government Schemes","q":"PM-AASHA (Pradhan Mantri Annadata Aay Sanrakshan Abhiyan, launched 2018) provides MSP price assurance to farmers for pulses, oilseeds, and copra through which three components?","o":["Price Support Scheme (PSS), Price Deficiency Payment Scheme (PDPS), and Private Procurement & Stockist Scheme (PPSS)","PM-KISAN, PMFBY, and KCC","PGS, NPOP, and AGMARK","AIBP, HKKP, and PDMC"],"a":0,"e":"PM-AASHA complements FCI's cereal procurement by ensuring remunerative MSP realization for pulses and oilseeds."},{"id":170,"c":"8.4 Flagship Government Schemes","q":"PM-KUSUM (Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan, 2019) supports farmers by promoting:","o":["Diesel subsidy for tractors","Wind turbines on paddy bunds","Decentralized solar power plants and standalone/grid-connected solar agricultural water pumps","Coal-fired cold storages"],"a":2,"e":"PM-KUSUM (Components A, B, and C) helps farmers shift from diesel/grid pumps to solar irrigation and sell surplus solar electricity back to DISCOMs."},{"id":171,"c":"8.4 Flagship Government Schemes","q":"Rashtriya Krishi Vikas Yojana (RKVY), launched in 2007–08 to incentivize states to increase public investment in agriculture and later revamped as RKVY-RAFTAAR (2017–18), stands for:","o":["Rapid Automated Farming Technology and Research","Regional Agricultural Food Transport and Storage Authority","Remunerative Approaches for Agriculture and Allied Sector Rejuvenation","Rural Agriculture Financing and Trade Assistance Reserve"],"a":2,"e":"RKVY-RAFTAAR gives states flexibility in project planning and specifically funds agri-business incubation and agri-startups."},{"id":172,"c":"8.4 Flagship Government Schemes","q":"Which flagship scheme of the Ministry of Agriculture promotes farm mechanization, Custom Hiring Centres (CHCs), and Hi-Tech Hubs to make modern machinery affordable for smallholders?","o":["National Livestock Mission (NLM)","MIDH","Sub-Mission on Agricultural Mechanization (SMAM)","PM-KMY"],"a":2,"e":"Launched in 2014–15, SMAM provides subsidies (40–50% for individuals, up to 80% for CHCs/FPOs) for tractors, rotavators, happy seeders, and kisan drones."},{"id":173,"c":"8.4 Flagship Government Schemes","q":"The 'Pradhan Mantri Matsya Sampada Yojana' (PMMSY, launched 2020) set a target to increase India's annual fish production to 22 million metric tonnes and double fisheries exports to:","o":["₹5 lakh crore","₹1 lakh crore","₹10,000 crore","₹25,000 crore"],"a":1,"e":"PMMSY (₹20,050 crore) focuses on critical gaps in fish seed, cold chains, fishing harbors, aquaculture productivity, and fisher welfare."},{"id":174,"c":"8.4 Flagship Government Schemes","q":"Under the 'Pradhan Mantri Kisan Samriddhi Kendras' (PMKSKs) initiative (launched October 2022), existing village fertilizer retail shops are being converted into:","o":["One-stop agri-input and advisory centres offering fertilizers, seeds, soil testing, and scheme information","Rural post offices","Grain procurement mandis only","Tractor manufacturing workshops"],"a":0,"e":"Over 2.8 lakh fertilizer retail outlets are being upgraded into PMKSKs alongside the 'One Nation, One Fertilizer' (Bharat brand) initiative."},{"id":175,"c":"8.4 Flagship Government Schemes","q":"Under the 'One Nation, One Fertilizer' (ONOF) scheme launched in October 2022, all subsidized fertilizers (Urea, DAP, MOP, NPK) are sold across India under which single brand name?","o":["Bharat (e.g., Bharat Urea, Bharat DAP)","Kisan Gold","India Fert","Krishi Shakti"],"a":0,"e":"ONOF (under PMBJP) mandates a uniform 'Bharat' brand design on two-thirds of fertilizer bags to stop unnecessary criss-cross movement of identical subsidized fertilizers."},{"id":176,"c":"8.4 Flagship Government Schemes","q":"Which government scheme provides 100% Neem-Coated Urea across India (mandatory since 2015) primarily to:","o":["Turn urea into an organic manure","Prevent fungal rust in wheat","Increase phosphorus content of urea to 46%","Slow down nitrogen release (nitrification inhibition) and curb illegal industrial diversion of subsidized urea"],"a":3,"e":"Neem oil coating inhibits Nitrosomonas bacteria, boosting Nitrogen Use Efficiency (NUE) by 5–10% and preventing diversion to plywood/chemical industries."},{"id":177,"c":"8.4 Flagship Government Schemes","q":"The 'Nutrient Based Subsidy' (NBS) regime (introduced in April 2010) determines fertilizer subsidy based on nutrient content (N, P, K, S) for:","o":["Phosphatic and Potassic (P&K) fertilizers (DAP, MOP, SSP, complex NPKs), while Urea remains under statutory MRP","Micronutrient foliar sprays only","Organic vermicompost only","Urea exclusively"],"a":0,"e":"Under NBS, the government fixes annual per-kg subsidy rates for N, P, K, and S in P&K fertilizers, while Urea continues under a fixed statutory MRP (~₹242 per 45 kg bag)."},{"id":178,"c":"8.4 Flagship Government Schemes","q":"PM-PRANAM (PM Programme for Restoration, Awareness, Nourishment and Amelioration of Mother Earth, announced 2023) incentivizes States/UTs to:","o":["Import 100% of potash requirements","Replace all pulses with paddy","Reduce excessive chemical fertilizer consumption by sharing 50% of the saved central fertilizer subsidy as a grant","Double chemical urea application per hectare"],"a":2,"e":"PM-PRANAM rewards states that cut chemical fertilizer use below their 3-year average by returning 50% of the subsidy savings to fund sustainable agriculture and biofertilizer infrastructure."},{"id":179,"c":"8.4 Flagship Government Schemes","q":"The 'Digital Agriculture Mission' (approved September 2024 with ₹2,817 crore outlay) builds Digital Public Infrastructure (DPI) for agriculture centered on:","o":["Launching a new cryptocurrency for tractors","Digitizing only metropolitan supermarkets","Replacing all human farmers with robots","AgriStack (Farmers' Registry, Geo-referenced Village Maps, Digital Crop Survey) and Krishi Decision Support System"],"a":3,"e":"AgriStack creates a unique digital 'Kisan Ki Pehchaan' (Farmer ID, akin to Aadhaar) linked to land records and seasonal crop sown data for seamless KCC, PMFBY, and MSP delivery."},{"id":180,"c":"8.4 Flagship Government Schemes","q":"Under the 'Atma Nirbhar Clean Plant Programme' (approved 2024, ₹1,765.67 crore outlay), Clean Plant Centres (CPCs) are being set up across India to supply:","o":["Virus-free, disease-free certified planting material for high-value horticultural fruit crops","Clean drinking water for cattle","Free chemical pesticides for paddy","Hybrid maize seeds only"],"a":0,"e":"Implemented by NHB and ICAR, the Clean Plant Programme establishes 9 world-class Clean Plant Centres for virus-indexed nursery material in apple, citrus, mango, grape, avocado, and berries."},{"id":181,"c":"8.4 Flagship Government Schemes","q":"The 'Kisan Call Centre' (KCC) helpline launched in January 2004 answers farmers' queries in 22 local languages via which toll-free number?","o":["1800-111-2020","1912","100","1800-180-1551"],"a":3,"e":"Farmers anywhere in India can dial toll-free 1800-180-1551 (6 AM to 10 PM, 7 days a week) for free expert agricultural advice in local languages."},{"id":182,"c":"8.4 Flagship Government Schemes","q":"ATMA (Agricultural Technology Management Agency), a registered society at the district level integrating research and extension under SREP (Strategic Research and Extension Plan), was launched under:","o":["Support to State Extension Programmes for Extension Reforms (2005–06)","Operation Flood","PMFBY","NABARD Act 1981"],"a":0,"e":"ATMA coordinates public, private, and NGO extension services at the district and block levels with farmer advisory committees."},{"id":183,"c":"8.4 Flagship Government Schemes","q":"The 'Agri-Clinics and Agri-Business Centres' (ACABC) scheme (launched 2002 by Ministry of Agriculture with NABARD and MANAGE) provides training and credit-linked subsidy to:","o":["Foreign multinational seed corporations","Urban real-estate developers","Unemployed agriculture and allied graduates to establish private agri-advisory clinics and agri-ventures","Retired bank managers only"],"a":2,"e":"ACABC offers free 45-day training via MANAGE Nodal Training Institutes and 36%–44% composite subsidy (higher for women/SC/ST/NE candidates) on NABARD-refinanced loans."},{"id":184,"c":"8.4 Flagship Government Schemes","q":"The 'National Mission for Sustainable Agriculture' (NMSA, operationalized 2014–15) is one of the eight missions under India's:","o":["Make in India Mission","Smart Cities Mission","National Action Plan on Climate Change (NAPCC)","Digital India Mission"],"a":2,"e":"NMSA focuses on Rainfed Area Development (RAD), Soil Health Management (SHM), Sub-Mission on Agroforestry (SMAF), and climate-resilient farming."},{"id":185,"c":"8.4 Flagship Government Schemes","q":"NICRA (National Innovations in Climate Resilient Agriculture), a major network project launched in February 2011 to build climate-resilient villages, is coordinated by:","o":["NABARD","FCI","APEDA","ICAR (led by CRIDA, Hyderabad)"],"a":3,"e":"NICRA conducts strategic research, technology demonstrations in 150+ climatically vulnerable districts, and capacity building."},{"id":186,"c":"8.4 Flagship Government Schemes","q":"The 'Pradhan Mantri Formalisation of Micro Food Processing Enterprises' (PMFME) scheme (2020, under MoFPI) provides credit-linked capital subsidy of 35% (up to ₹10 lakh) based on the:","o":["Minimum Support Price formula","One District One Product (ODOP) approach","Anand dairy model only","Green Box WTO norm"],"a":1,"e":"PMFME supports micro food processing units, FPOs, SHGs (₹40,000 seed capital/member), and cooperatives for branding, packaging, and formalization."},{"id":187,"c":"8.4 Flagship Government Schemes","q":"The 'Animal Husbandry Infrastructure Development Fund' (AHIDF, ₹15,000 crore, launched 2020) incentivizes private investment in dairy/meat processing and feed plants by offering:","o":["100% export duty waiver on milk powder","Free land in metropolitan cities","3% interest subvention for 8 years plus credit guarantee up to 25% of loan amount","Direct cash payout of ₹6,000/year to cattle"],"a":2,"e":"AHIDF supports individual entrepreneurs, FPOs, MSMEs, and Section 8 companies in building dairy processing, animal feed, and breed multiplication infrastructure."},{"id":188,"c":"8.4 Flagship Government Schemes","q":"The 'National Beekeeping and Honey Mission' (NBHM, launched 2020 under Atmanirbhar Bharat) is implemented by which board to achieve the Sweet Revolution?","o":["National Bee Board (NBB)","Central Silk Board","Coffee Board","Spices Board"],"a":0,"e":"NBHM focuses on scientific beekeeping, honey testing labs, Madhukranti traceability portal, and pollination support for crops."},{"id":189,"c":"8.4 Flagship Government Schemes","q":"Which flagship scheme of ICAR (launched 2015) connects agricultural scientists directly with farming communities for participatory field trials and rapid feedback?","o":["PMFBY","Mera Gaon Mera Gaurav (MGMG)","PM-KISAN","e-NAM"],"a":1,"e":"Under Mera Gaon Mera Gaurav, multidisciplinary teams of 4 ICAR/SAU scientists each adopt a cluster of 5 villages for regular technical handholding."},{"id":190,"c":"8.4 Flagship Government Schemes","q":"ARYA (Attracting and Retaining Youth in Agriculture) is an ICAR scheme implemented through KVKs to:","o":["Distribute free chemical herbicides","Recruit youth exclusively into FCI godowns","Train rural youth in profitable agri-enterprises like mushroom cultivation, beekeeping, poultry, and nursery raising","Provide free air tickets to foreign farms"],"a":2,"e":"ARYA builds entrepreneurial skills among rural youth (under 35) to curb rural-to-urban distress migration and modernize village agriculture."},{"id":191,"c":"8.4 Flagship Government Schemes","q":"Which ICAR initiative integrates women farmers into mainstream agriculture through gender-friendly farm tools and nutri-sensitive farming?","o":["BGREI","PM-KUSUM","Operation Flood","ICAR-CIWA (Central Institute for Women in Agriculture, Bhubaneswar) and Mahila Kisan Sashaktikaran Pariyojana (MKSP)"],"a":3,"e":"ICAR-CIWA (Bhubaneswar, Odisha) leads research on women in agriculture, while MKSP (a sub-component of DAY-NRLM) empowers women farmers in agro-ecological practices."},{"id":192,"c":"8.4 Flagship Government Schemes","q":"The 'Crop Residue Management' (CRM) scheme (launched 2018–19 for Punjab, Haryana, UP, and NCT Delhi) subsidizes machines like Happy Seeder, Super Seeder, and Balers primarily to stop:","o":["In-situ paddy stubble burning and winter air pollution","Locust swarms in Gujarat","Overgrazing in Ladakh","Soil erosion in coastal Kerala"],"a":0,"e":"CRM provides 50% subsidy to individual farmers and 80% to CHCs/cooperatives for in-situ and ex-situ paddy straw management machinery."},{"id":193,"c":"8.4 Flagship Government Schemes","q":"Which scheme launched in 2019–20 promotes 'Shree Anna' (millets like jowar, bajra, ragi, kodo, kutki) and coincided with the UN declaring 2023 as the International Year of Millets (on India's proposal)?","o":["Operation Greens","National Bamboo Mission","Blue Revolution","Sub-Mission on Nutri-Cereals (under NFSM / NFSNM)"],"a":3,"e":"India's proposal led the UN General Assembly to declare 2023 as the International Year of Millets (IYM 2023), branding millets as 'Shree Anna'."},{"id":194,"c":"8.4 Flagship Government Schemes","q":"Which flagship scheme of the Ministry of Cooperation is digitizing over 63,000 Primary Agricultural Credit Societies (PACS) to turn them into multipurpose rural hubs?","o":["Computerization of PACS Project","PKVY","PMKSY","PM-KMY"],"a":0,"e":"Computerization of PACS integrates village credit societies with NABARD's common ERP software, enabling them to function as CSCs, PMKSKs, Jan Aushadhi Kendras, and grain storage units."},{"id":195,"c":"8.4 Flagship Government Schemes","q":"The 'World's Largest Grain Storage Plan in the Cooperative Sector' (approved 2023) aims to construct decentralized godowns and processing units directly at the level of:","o":["Primary Agricultural Credit Societies (PACS)","Metropolitan railway stations","International seaports only","Private IT parks"],"a":0,"e":"Converging AIF, AMI, SMAM, and PMFME, this plan builds 700 lakh tonnes of decentralized PACS-level grain storage to slash transport costs and post-harvest losses."},{"id":196,"c":"8.4 Flagship Government Schemes","q":"Under the 'Krishi UDAN 2.0' scheme (Ministry of Civil Aviation & Ministry of Agriculture), air cargo facilitation is prioritized for perishable agricultural produce especially from:","o":["Offshore oil rigs","Hilly areas, Northeastern states, and tribal regions","Only Mumbai and Delhi metros","Arid coal belts"],"a":1,"e":"Krishi UDAN waives landing/parking/terminal charges at designated airports to seamlessly move perishable fruits, vegetables, and fish from NE, hilly, and tribal regions to national/global markets."},{"id":197,"c":"8.4 Flagship Government Schemes","q":"The 'National Livestock Mission' (NLM, realigned 2021–22) focuses on entrepreneurship development and breed improvement specifically in:","o":["Bovine dairy cattle exclusively","Marine shrimp trawlers","Tea and coffee estates","Poultry, sheep, goat, piggery, and feed/fodder sectors"],"a":3,"e":"While Rashtriya Gokul Mission covers cattle and buffaloes, NLM provides 50% capital subsidy for rural poultry, sheep/goat, piggery, and fodder entrepreneurship."},{"id":198,"c":"8.4 Flagship Government Schemes","q":"Under the 'Interest Equalization / Modified Interest Subvention' and 'PM-KISAN' ecosystem, which mobile app/chatbot ('Kisan e-Mitra') was launched in 2023 to answer PM-KISAN beneficiary queries in regional languages?","o":["Kisan e-Mitra (AI Chatbot)","m-Kisan SMS only","BHUVAN Geo-portal","e-Raktkosh"],"a":0,"e":"Kisan e-Mitra is India's first AI-powered voice chatbot integrated with Bhashini to assist farmers on PM-KISAN installment status, e-KYC, and grievance redressal in multiple Indian languages."},{"id":199,"c":"8.4 Flagship Government Schemes","q":"The 'Weather Based Crop Insurance Scheme' (RWBCIS), operating alongside PMFBY, settles farmer insurance claims automatically based on:","o":["Annual income tax returns","Mandi arrival prices","Adverse weather parameter triggers (rainfall deficit/excess, temperature, humidity, wind speed) recorded at reference weather stations","Manual crop cutting experiments (CCEs) only"],"a":2,"e":"RWBCIS uses automated weather station indices as proxies for crop loss, enabling faster claim settlement—especially valuable for perennial horticultural crops."},{"id":200,"c":"8.4 Flagship Government Schemes","q":"Which day is celebrated every year in India as 'Kisan Diwas' (National Farmers' Day) to honor former Prime Minister Chaudhary Charan Singh?","o":["July 16","November 26","December 23","October 16"],"a":2,"e":"December 23 is National Farmers' Day (Kisan Diwas), July 16 is ICAR Foundation Day, October 16 is World Food Day, November 26 is National Milk Day, and December 5 is World Soil Day."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 8?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

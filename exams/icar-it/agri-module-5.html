@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-5</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search pest, disease, weed, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_5_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"5.1 Plant Pathology","q":"The classic 'Disease Triangle' in plant pathology states that a plant disease occurs only when which three factors interact favorably?","o":["High nitrogen, pathogen, and sunlight","Resistant host, fungicide, and soil pH","Susceptible host, virulent pathogen, and favorable environment","Insect vector, weed host, and rainfall"],"a":2,"e":"Disease development requires the simultaneous presence of a susceptible host, a virulent pathogen, and conducive environmental conditions (adding time forms the disease tetrahedron)."},{"id":2,"c":"5.1 Plant Pathology","q":"Who is universally regarded as the 'Father of Modern Plant Pathology' for proving that Phytophthora infestans caused the Irish Potato Famine?","o":["Robert Koch","T. J. Burrill","Anton de Bary","E. J. Butler"],"a":2,"e":"Heinrich Anton de Bary (1831–1888) proved the fungal nature of potato late blight and established experimental mycology and plant pathology."},{"id":3,"c":"5.1 Plant Pathology","q":"Who is known as the 'Father of Indian Plant Pathology' and authored the classic book 'Fungi and Disease in Plants' (1918)?","o":["B. B. Mundkur","M. J. Thirumalachar","K. C. Mehta","E. J. Butler"],"a":3,"e":"Sir Edwin John Butler served as Imperial Mycologist at IARI (Pusa) and laid the foundation of plant pathology research in India."},{"id":4,"c":"5.1 Plant Pathology","q":"The devastating Bengal Famine of 1943 was caused by an epidemic of which rice disease?","o":["Bacterial Leaf Blight","Brown Spot of Rice (Bipolaris oryzae / Helminthosporium oryzae)","Rice Tungro Virus","Rice Blast (Pyricularia oryzae)"],"a":1,"e":"Epiphytotic brown spot of rice caused by Bipolaris oryzae (formerly Helminthosporium oryzae) led to massive yield losses in Bengal in 1942–43."},{"id":5,"c":"5.1 Plant Pathology","q":"The Irish Potato Famine of 1845–1849 was triggered by which oomycete pathogen?","o":["Alternaria solani","Synchytrium endobioticum","Phytophthora infestans","Ralstonia solanacearum"],"a":2,"e":"Phytophthora infestans causes Late Blight of potato and tomato, destroying Ireland's potato crop in 1845."},{"id":6,"c":"5.1 Plant Pathology","q":"What is the characteristic diagnostic symptom of Rice Blast caused by Magnaporthe oryzae (Pyricularia oryzae)?","o":["Velvety green spore balls replacing grains","Yellow wavy marginal leaf streaks with milky ooze","Stunted yellow-orange leaves with no spots","Spindle-shaped (boat-shaped) leaf spots with grey centers and dark brown margins"],"a":3,"e":"Rice blast produces eye- or spindle-shaped lesions on leaves and causes severe 'neck blast' (rotten neck) at panicle emergence."},{"id":7,"c":"5.1 Plant Pathology","q":"Which systemic fungicide is considered the most specific and effective for managing Rice Blast?","o":["Tricyclazole","Streptocycline","Sulphur dust","2,4-D"],"a":0,"e":"Tricyclazole inhibits melanin biosynthesis in the appressoria of Magnaporthe oryzae, preventing penetration into rice tissue."},{"id":8,"c":"5.1 Plant Pathology","q":"Bacterial Leaf Blight (BLB) of rice is caused by:","o":["Pseudomonas syringae","Rhizoctonia solani","Xanthomonas oryzae pv. oryzae","Pyricularia oryzae"],"a":2,"e":"Xanthomonas oryzae pv. oryzae causes wavy yellow-to-straw-colored leaf blight from tips/margins and severe seedling wilting known as 'Kresek'."},{"id":9,"c":"5.1 Plant Pathology","q":"The 'Kresek' phase (complete wilting and death of transplanted seedlings) is the most destructive stage of which disease?","o":["Brown spot of rice","False smut of rice","Sheath blight of rice","Bacterial Leaf Blight (BLB) of rice"],"a":3,"e":"In systemic early infection of BLB, bacteria plug xylem vessels, causing rapid wilting ('kresek'); cutting a leaf in clear water shows milky bacterial ooze."},{"id":10,"c":"5.1 Plant Pathology","q":"Rice Tungro disease is caused by a complex of two viruses (RTBV and RTSV) and is transmitted by which insect vector?","o":["Whitefly (Bemisia tabaci)","Rice Gundhi bug","Brown Plant Hopper (Nilaparvata lugens)","Green Leafhopper (Nephotettix virescens)"],"a":3,"e":"Rice Tungro Bacilliform Virus (RTBV) and Rice Tungro Spherical Virus (RTSV) are transmitted semi-persistently by the green leafhopper (Nephotettix virescens)."},{"id":11,"c":"5.1 Plant Pathology","q":"Which rice disease led to the discovery of the plant growth hormone Gibberellin in Japan?","o":["False Smut","Bakanae (Foolish Seedling) disease caused by Fusarium fujikuroi (Gibberella fujikuroi)","Rice Blast","Sheath Rot"],"a":1,"e":"Japanese scientist E. Kurosawa (1926) found that Gibberella fujikuroi secreted gibberellic acid, causing abnormally tall, pale, spindly rice seedlings."},{"id":12,"c":"5.1 Plant Pathology","q":"False Smut of rice (velvety yellow-orange turning olive-green spore balls on panicles) is caused by:","o":["Tilletia indica","Ustilago nuda","Ustilaginoidea virens","Claviceps fusiformis"],"a":2,"e":"Ustilaginoidea virens infects individual rice spikelets at booting/flowering, especially under high humidity and excess nitrogen."},{"id":13,"c":"5.1 Plant Pathology","q":"Sheath Blight of rice (oval greenish-grey water-soaked lesions with brown borders on leaf sheaths) is caused by:","o":["Sclerotium rolfsii","Xanthomonas oryzae","Rhizoctonia solani","Magnaporthe oryzae"],"a":2,"e":"Rhizoctonia solani survives as brown mustard-seed-like sclerotia in soil and thrives under dense canopies and high N."},{"id":14,"c":"5.1 Plant Pathology","q":"Black (Stem) Rust of wheat is caused by which heteroecious, macrocyclic fungus?","o":["Puccinia graminis f. sp. tritici","Ustilago tritici","Puccinia triticina (recondita)","Puccinia striiformis"],"a":0,"e":"Puccinia graminis tritici causes dark reddish-brown to black elongated pustules on wheat stems and leaf sheaths."},{"id":15,"c":"5.1 Plant Pathology","q":"What is the alternate host of Black Stem Rust of wheat (Puccinia graminis tritici)?","o":["Barberry (Berberis vulgaris)","Wild oat","Brinjal","Mahonia only in plains"],"a":0,"e":"Barberry serves as the alternate host for the sexual (pycnial/aecial) stage in temperate countries, though in Indian plains the rust oversummers as urediniospores in the hills."},{"id":16,"c":"5.1 Plant Pathology","q":"Who discovered the annual recurrence cycle of wheat rusts in India (proving that urediniospores survive in the Himalayas and Nilgiris during summer)?","o":["Dr. M. S. Swaminathan","Dr. K. C. Mehta","Dr. E. J. Butler","Dr. B. B. Mundkur"],"a":1,"e":"Prof. Karam Chand Mehta (Agra College) solved the mystery of annual wheat rust epidemics in India by showing inoculum blows down from hills to plains in winter."},{"id":17,"c":"5.1 Plant Pathology","q":"Yellow (Stripe) Rust of wheat, appearing as lemon-yellow pustules arranged in linear rows along leaf veins, is caused by:","o":["Puccinia graminis","Puccinia triticina","Tilletia caries","Puccinia striiformis"],"a":3,"e":"Puccinia striiformis thrives in cooler temperatures (10–15°C) and is most destructive in northern foothills, Punjab, Haryana, and western UP."},{"id":18,"c":"5.1 Plant Pathology","q":"Brown (Leaf) Rust of wheat, the earliest and most widespread wheat rust in India, is caused by:","o":["Puccinia striiformis","Puccinia graminis","Urocystis agropyri","Puccinia triticina (formerly P. recondita)"],"a":3,"e":"Puccinia triticina produces scattered, round orange-brown uredinia mainly on the upper surface of wheat leaves."},{"id":19,"c":"5.1 Plant Pathology","q":"Loose Smut of wheat (Ustilago nuda tritici) is classified as which type of seed-borne disease?","o":["Strictly soil-borne","Internally seed-borne (mycelium dormant inside the embryo)","Vector-borne by aphids","Externally seed-borne on the seed coat"],"a":1,"e":"Spores infect wheat ovaries at flowering and remain dormant inside the embryo; hence surface protectants fail and systemic fungicides (Carboxin/Vitavax) or solar heat treatment are required."},{"id":20,"c":"5.1 Plant Pathology","q":"The 'Solar Heat Treatment' for controlling Loose Smut of wheat (soaking seed in water for 4 hours then drying in hot summer sun) was developed by:","o":["Mitra (1931)","Luthra and Sattar (1934)","Millardet (1885)","Jensen (1888)"],"a":1,"e":"J. C. Luthra and A. Sattar adapted Jensen's hot water treatment into an economical solar heat method suited for Indian summers."},{"id":21,"c":"5.1 Plant Pathology","q":"Karnal Bunt of wheat (discovered by M. Mitra in 1931 at Karnal) is caused by:","o":["Ustilago tritici","Bipolaris sorokiniana","Tilletia indica (Neovossia indica)","Puccinia graminis"],"a":2,"e":"Tilletia indica partially converts wheat grains into black powdery teliospores emitting a distinct rotten-fish odor due to trimethylamine."},{"id":22,"c":"5.1 Plant Pathology","q":"The foul rotten-fish odor in Karnal Bunt-infected wheat grains is due to the chemical compound:","o":["Ammonia","Hydrogen sulphide","Trimethylamine","Ethylene"],"a":2,"e":"Teliospores of Tilletia indica release trimethylamine, degrading flour quality and causing international quarantine rejections."},{"id":23,"c":"5.1 Plant Pathology","q":"'Tundu' (Yellow Ear Rot) disease of wheat is caused by the synergistic association of a bacterium (Rathayibacter tritici) and which nematode?","o":["Root-knot nematode (Meloidogyne incognita)","Reniform nematode","Seed-gall nematode (Anguina tritici)","Cyst nematode (Heterodera avenae)"],"a":2,"e":"Anguina tritici causes Ear Cockle (black seed galls) and carries Rathayibacter tritici into the wheat earhead, producing yellow bacterial slime (Tundu)."},{"id":24,"c":"5.1 Plant Pathology","q":"Early Blight of potato and tomato, characterized by dark brown lesions with concentric 'target-board' rings, is caused by:","o":["Fusarium oxysporum","Phytophthora infestans","Colletotrichum capsici","Alternaria solani"],"a":3,"e":"Alternaria solani produces dry, necrotic spots with concentric rings on older lower leaves, managed by Mancozeb or Chlorothalonil."},{"id":25,"c":"5.1 Plant Pathology","q":"Domestic quarantine in India restricts the movement of seed potatoes from Darjeeling hills (West Bengal) to prevent the spread of:","o":["Late Blight","Common Scab","Potato Wart (Synchytrium endobioticum)","Early Blight"],"a":2,"e":"Synchytrium endobioticum produces dark, cauliflower-like warty outgrowths on tubers and persists in soil for decades; domestic quarantine keeps it confined to Darjeeling."},{"id":26,"c":"5.1 Plant Pathology","q":"Which disease is famously called the 'Cancer of Sugarcane' due to reddened internal pith interrupted by white transverse bands and an alcoholic odor?","o":["Grassy Shoot","Red Rot (Colletotrichum falcatum)","Whip Smut (Sporisorium scitamineum)","Ratoon Stunting"],"a":1,"e":"Red Rot (Colletotrichum falcatum; teleomorph Glomerella tucumanensis) is primarily sett-borne and causes drying of the 3rd/4th leaf and sour alcoholic-smelling red pith."},{"id":27,"c":"5.1 Plant Pathology","q":"Sugarcane Whip Smut, producing a long black whip-like shoot from the growing apex, is caused by:","o":["Colletotrichum falcatum","Sporisorium scitamineum (Ustilago scitaminea)","Xanthomonas albilineans","Fusarium moniliforme"],"a":1,"e":"Hot water treatment of setts (50°C for 2 hours or 52°C for 30 min) and roguing smutted clumps help manage whip smut."},{"id":28,"c":"5.1 Plant Pathology","q":"Grassy Shoot Disease (GSD) of sugarcane (profuse thin chlorotic tillers resembling grass) is caused by:","o":["Viroid","Phytoplasma (MLO — transmitted by aphids/leafhoppers)","Fungus","Nematode"],"a":1,"e":"GSD is a phytoplasma disease carried in infected setts and managed by moist hot air treatment (54°C for 2.5–4 hours)."},{"id":29,"c":"5.1 Plant Pathology","q":"Black Arm (Angular Leaf Spot) of cotton is caused by which bacterium?","o":["Pseudomonas solanacearum","Xanthomonas citri pv. malvacearum (X. axonopodis pv. malvacearum)","Fusarium oxysporum","Rhizoctonia solani"],"a":1,"e":"It produces water-soaked angular leaf spots, dark elongated stem lesions ('black arm'), and boll rot; acid delinting of seed helps control seed-borne inoculum."},{"id":30,"c":"5.1 Plant Pathology","q":"Cotton Leaf Curl Virus (CLCuV), causing upward/downward leaf curling, vein thickening, and leaf-like enations on the underside, is transmitted by:","o":["Aphids","Whitefly (Bemisia tabaci)","Jassids","Thrips"],"a":1,"e":"CLCuV is a Begomovirus (ssDNA) vectored persistently by Bemisia tabaci, particularly severe in northern India's American cotton belt."},{"id":31,"c":"5.1 Plant Pathology","q":"Citrus Canker, characterized by raised corky brown lesions surrounded by a yellow halo on leaves, twigs, and fruits, is caused by:","o":["Elsinoe fawcettii","Xanthomonas citri subsp. citri","Phytophthora nicotianae","Colletotrichum gloeosporioides"],"a":1,"e":"Citrus canker is especially severe on acid lime (Kagzi lime); injuries made by the citrus leaf miner (Phyllocnistis citrella) greatly accelerate bacterial entry."},{"id":32,"c":"5.1 Plant Pathology","q":"Citrus Greening (Huanglongbing / HLB) is caused by a phloem-limited fastidious bacterium (Candidatus Liberibacter asiaticus) transmitted by:","o":["Mealybug","Citrus Psylla (Diaphorina citri)","Citrus Aphid (Toxoptera citricida)","Whitefly"],"a":1,"e":"Citrus psylla transmits HLB, whereas Citrus Tristeza Virus (CTV) is transmitted by the brown citrus aphid (Toxoptera citricida)."},{"id":33,"c":"5.1 Plant Pathology","q":"Mango Malformation (compact bunchy panicles and vegetative shoots that fail to bear fruit) is associated with which fungus and managed by spraying which PGR?","o":["Pythium; managed by Ethrel","Colletotrichum; managed by 2,4-D","Oidium mangiferae; managed by GA3","Fusarium mangiferae; managed by deblossoming + NAA (200 ppm) spray in October"],"a":3,"e":"Fusarium mangiferae (F. moniliforme var. subglutinans) causes floral and vegetative malformation; spraying 200 ppm NAA in October reduces floral malformation."},{"id":34,"c":"5.1 Plant Pathology","q":"Panama Wilt of banana (yellowing of older leaf margins, longitudinal splitting of pseudostem, and reddish-brown vascular discoloration) is caused by:","o":["Banana Bunchy Top Virus","Ralstonia solanacearum","Mycosphaerella musicola","Fusarium oxysporum f. sp. cubense"],"a":3,"e":"Panama wilt (especially Tropical Race 4) is a devastating soil-borne vascular wilt of banana."},{"id":35,"c":"5.1 Plant Pathology","q":"Banana Bunchy Top Virus (BBTV), which produces dark green 'Morse-code' streaks on petioles and rosetted upright leaves, is transmitted by:","o":["Root-knot nematode","Thrips","Banana aphid (Pentalonia nigronervosa)","Whitefly (Bemisia tabaci)"],"a":2,"e":"Pentalonia nigronervosa transmits BBTV persistently; virus-free tissue-cultured plantlets and roguing are key management tools."},{"id":36,"c":"5.1 Plant Pathology","q":"Tikka disease (leaf spot) of groundnut is caused by which pair of fungal pathogens?","o":["Puccinia arachidis and Aspergillus flavus","Cercospora arachidicola (Early leaf spot) and Phaeoisariopsis personata (Late leaf spot)","Alternaria alternata and Pythium","Fusarium oxysporum and Sclerotium rolfsii"],"a":1,"e":"Early tikka spots have a prominent yellow halo (upper surface), while late tikka spots are darker, circular, without a distinct halo, and cause severe defoliation."},{"id":37,"c":"5.1 Plant Pathology","q":"Ergot of Bajra (pearl millet), which starts with pinkish sugary 'honeydew' droplets on ears and forms toxic dark sclerotia, is caused by:","o":["Puccinia penniseti","Claviceps fusiformis","Tolyposporium penicillariae","Sclerospora graminicola"],"a":1,"e":"Claviceps fusiformis sclerotia contain ergot alkaloids toxic to humans and cattle; steeping seeds in 20% common salt solution floats off sclerotia."},{"id":38,"c":"5.1 Plant Pathology","q":"Green Ear disease (Downy Mildew) of Bajra, transforming floral parts into twisted green leaf-like structures (phyllody), is caused by:","o":["Sclerospora graminicola","Peronospora parasitica","Albugo candida","Claviceps fusiformis"],"a":0,"e":"Sclerospora graminicola is an oomycete managed by seed treatment with Metalaxyl (Apron 35 SD) and resistant hybrids."},{"id":39,"c":"5.1 Plant Pathology","q":"White Rust of crucifers (mustard/rapeseed), which causes creamy-white pustules on leaves and hypertrophied 'staghead' inflorescences, is caused by:","o":["Alternaria brassicae","Albugo candida","Erysiphe cruciferarum","Plasmodiophora brassicae"],"a":1,"e":"Albugo candida is an obligate oomycete (not a true rust fungus) causing systemic floral distortion ('staghead')."},{"id":40,"c":"5.1 Plant Pathology","q":"Clubroot of crucifers (swollen, club-shaped malformed roots) caused by Plasmodiophora brassicae is favored by acidic soils and managed culturally by:","o":["Applying excess urea","Flooding continuously","Liming the soil to raise pH above 7.2","Applying elemental sulphur to lower pH"],"a":2,"e":"Plasmodiophora brassicae zoospore germination is sharply inhibited in alkaline soils (pH >7.2), making liming the primary cultural control."},{"id":41,"c":"5.1 Plant Pathology","q":"Sterility Mosaic Disease (SMD) of pigeonpea (arhar), often called the 'Green Plague', is transmitted by which vector?","o":["Eriophyid mite (Aceria cajani)","Pod borer","Aphid (Aphis craccivora)","Whitefly (Bemisia tabaci)"],"a":0,"e":"Aceria cajani transmits Pigeonpea Sterility Mosaic Virus (PPSMV), producing bushy pale-green sterile plants with small leaves."},{"id":42,"c":"5.1 Plant Pathology","q":"Damping-off of vegetable seedlings in nursery beds (toppling of seedlings at the collar region) is most commonly caused by:","o":["Puccinia graminis","Erysiphe polygoni","Pythium aphanidermatum (and Phytophthora / Rhizoctonia)","Xanthomonas citri"],"a":2,"e":"Excess moisture, poor drainage, and overcrowded nurseries trigger Pythium damping-off; raised beds, soil solarization, and Trichoderma/Metalaxyl drenching prevent it."},{"id":43,"c":"5.1 Plant Pathology","q":"Bordeaux mixture, the world's first widely successful fungicide, was accidentally discovered in 1885 in France by:","o":["Anton de Bary","Louis Pasteur","P. M. A. Millardet (against Downy Mildew of grapevine, Plasmopara viticola)","B. B. Mundkur"],"a":2,"e":"Millardet noticed grapevines sprayed with copper sulphate + lime paste (to deter pilferers) remained free of downy mildew."},{"id":44,"c":"5.1 Plant Pathology","q":"What is the standard composition of a 1% Bordeaux mixture?","o":["1 kg Copper Sulphate + 1 kg Quicklime + 100 litres of water (1:1:100)","5 kg Copper Sulphate + 1 kg Lime + 100 litres of water","10 kg Copper Sulphate + 10 kg Lime + 100 litres of water","1 kg Sulphur + 1 kg Lime + 100 litres of water"],"a":0,"e":"The classic 5:5:50 formula (in pounds/gallons) equals 1 kg CuSO4 : 1 kg CaO : 100 L water (1%); Burgundy mixture substitutes sodium carbonate (washing soda) for lime."},{"id":45,"c":"5.1 Plant Pathology","q":"Which group of fungicides is most effective specifically against Oomycete pathogens (Pythium, Phytophthora, Downy mildews)?","o":["Triazoles alone","Phenylamides (e.g., Metalaxyl / Ridomil) and Fosetyl-Al","Benzimidazoles (Carbendazim)","Elemental Sulphur"],"a":1,"e":"Because oomycetes lack true chitin cell walls and ergosterol, benzimidazoles and many triazoles fail against them, whereas Metalaxyl targets their RNA polymerase I."},{"id":46,"c":"5.1 Plant Pathology","q":"Carbendazim (Bavistin) belongs to which class of systemic fungicides?","o":["Organomercurials","Benzimidazoles","Strobilurins","Dithiocarbamates"],"a":1,"e":"Carbendazim is a broad-spectrum systemic benzimidazole fungicide inhibiting fungal beta-tubulin assembly (mitosis)."},{"id":47,"c":"5.1 Plant Pathology","q":"Mancozeb (Dithane M-45) and Zineb belong to which class of broad-spectrum protectant (contact) fungicides?","o":["Antibiotics","Dithiocarbamates","Triazoles","Copper fungicides"],"a":1,"e":"Mancozeb is a multi-site contact dithiocarbamate fungicide with very low risk of resistance development."},{"id":48,"c":"5.1 Plant Pathology","q":"Elemental Sulphur (Wettable Sulphur / Sulphur dust) is most effective against Powdery Mildews, but should be avoided on which 'sulphur-shy' crops in hot weather?","o":["Pea","Wheat and barley","Cucurbits (and some apple/gooseberry varieties)","Mango"],"a":2,"e":"Cucurbits are sulphur-shy and suffer severe leaf scorching (phytotoxicity) when sprayed with sulphur above 30°C."},{"id":49,"c":"5.1 Plant Pathology","q":"Which antibiotic formulation is most widely used in Indian agriculture to manage bacterial plant diseases such as Citrus Canker, Rice BLB, and Cotton Black Arm?","o":["Penicillin-G","Rifampicin","Amphotericin-B","Streptocycline (Streptomycin sulphate + Tetracycline hydrochloride)"],"a":3,"e":"Streptocycline (100–200 ppm) combined with copper oxychloride effectively suppresses bacterial leaf blights and cankers."},{"id":50,"c":"5.1 Plant Pathology","q":"Which fungal biocontrol agent is most widely used as a seed treatment and soil application against soil-borne fungal wilts and root rots (Fusarium, Rhizoctonia, Pythium)?","o":["Metarhizium anisopliae","Bacillus thuringiensis","Beauveria bassiana","Trichoderma viride / Trichoderma harzianum"],"a":3,"e":"Trichoderma species act via mycoparasitism, antibiosis, and root-zone competition to suppress soil-borne plant pathogens."},{"id":51,"c":"5.1 Plant Pathology","q":"Pseudomonas fluorescens is a widely used bacterial biocontrol agent (PGPR) that suppresses plant pathogens mainly through:","o":["Direct predation by mandibles","Injecting viral RNA","Siderophore production (iron chelation), antibiotics (DAPG), and induced systemic resistance (ISR)","Raising soil pH to 11"],"a":2,"e":"P. fluorescens colonizes roots and leaves, chelating iron away from pathogens and triggering host defense pathways."},{"id":52,"c":"5.1 Plant Pathology","q":"According to Vanderplank (1963), 'Vertical Resistance' in crop varieties is characterized by:","o":["Moderate race-nonspecific polygenic resistance that is durable","Resistance induced solely by fungicides","Complete immunity to all insects and weeds","High race-specific resistance governed by one or a few major genes (monogenic/oligogenic), prone to breakdown by new pathogen races"],"a":3,"e":"Vertical resistance is gene-for-gene specific (Flor's hypothesis) and can fail ('boom-and-bust'), whereas horizontal resistance is polygenic and durable across races."},{"id":53,"c":"5.1 Plant Pathology","q":"Who proposed the 'Gene-for-Gene Hypothesis' (for every gene conditioning resistance in the host, there is a corresponding gene conditioning avirulence in the pathogen)?","o":["J. E. Vanderplank","Anton de Bary","H. H. Flor (working on flax rust, Melampsora lini)","Gregor Mendel"],"a":2,"e":"Harold Henry Flor (1942–1956) established the gene-for-gene model in flax and Melampsora lini."},{"id":54,"c":"5.1 Plant Pathology","q":"Which step is NOT part of Koch's Postulates used to prove pathogenicity of a suspected microorganism?","o":["The pathogen must always be cultured on synthetic agar media even if it is an obligate virus","Re-isolation of the identical organism from the inoculated host","Re-inoculation into a healthy host reproducing identical symptoms","Constant association of the organism with disease symptoms"],"a":0,"e":"Obligate parasites (viruses, viroids, phytoplasmas, rusts, powdery mildews) cannot be grown on cell-free synthetic media, so modified postulates are used for them."},{"id":55,"c":"5.1 Plant Pathology","q":"Viroids (such as Potato Spindle Tuber Viroid, discovered by T. O. Diener in 1971) differ from plant viruses because viroids consist solely of:","o":["Naked, low-molecular-weight circular single-stranded RNA without a protein coat","Cell-wall-less bacteria","Double-stranded DNA inside a lipid envelope","Pure protein without nucleic acid"],"a":0,"e":"Viroids are the smallest known infectious plant agents—naked circular ssRNA molecules lacking any capsid protein."},{"id":56,"c":"5.1 Plant Pathology","q":"Phytoplasmas (formerly Mycoplasma-Like Organisms / MLOs), which cause Little Leaf of brinjal and Sesame Phyllody, are uniquely characterized by:","o":["Presence of a capsid protein coat","Chitin cell walls and wind dispersal","Strictly xylem-limited colonization","Lack of a rigid cell wall, pleomorphic shape, phloem limitation, and sensitivity to tetracycline (resistant to penicillin)"],"a":3,"e":"Because phytoplasmas lack peptidoglycan cell walls, penicillin has no effect on them, whereas tetracyclines temporarily suppress symptoms."},{"id":57,"c":"5.1 Plant Pathology","q":"Little Leaf of brinjal (phytoplasma) is transmitted in the field by which insect vector?","o":["Leafhopper / Jassid (Hishimonus phycitis)","Thrips","Brinjal shoot borer","Whitefly"],"a":0,"e":"The brown leafhopper Hishimonus phycitis transmits brinjal little leaf phytoplasma; Orosius albicinctus transmits sesame phyllody."},{"id":58,"c":"5.1 Plant Pathology","q":"Yellow Vein Mosaic Virus (YVMV) of okra (bhindi) and Tomato Leaf Curl Virus (TLCV) are both transmitted by:","o":["Jassid (Amrasca biguttula)","Aphid (Myzus persicae)","Thrips (Thrips tabaci)","Whitefly (Bemisia tabaci)"],"a":3,"e":"Bemisia tabaci is the primary vector of Begomoviruses including YVMV of okra, TLCV of tomato, CLCuV of cotton, and YMV of mungbean/soybean."},{"id":59,"c":"5.1 Plant Pathology","q":"Tobacco Mosaic Virus (TMV) is primarily transmitted from plant to plant by:","o":["Brown plant hopper","Whitefly","Soil nematodes","Mechanical contact (sap inoculation via hands, tools, and tobacco debris)"],"a":3,"e":"TMV is extraordinarily heat-stable (thermal inactivation point ~93°C) and spreads readily by mechanical handling and contaminated tools."},{"id":60,"c":"5.1 Plant Pathology","q":"The Destructive Insects and Pests (DIP) Act, which forms the legal basis for plant quarantine in India, was enacted in:","o":["1968","1947","1986","1914"],"a":3,"e":"The DIP Act of 1914 empowers the Government of India to regulate import and domestic movement of plants and plant products to prevent exotic pest/pathogen entry."},{"id":61,"c":"5.1 Plant Pathology","q":"Which type of pathogen can ONLY survive and multiply on living host cells (e.g., rusts, powdery mildews, downy mildews, viruses)?","o":["Obligate parasite (Biotroph)","Obligate saprophyte","Facultative saprophyte","Necrotroph"],"a":0,"e":"Biotrophs draw nutrients from living cells via specialized haustoria without immediately killing them; necrotrophs kill cells with toxins/enzymes first."},{"id":62,"c":"5.1 Plant Pathology","q":"Downy mildews (e.g., Peronospora, Plasmopara, Sclerospora) typically produce whitish downy fungal growth on the:","o":["Exclusively on dry seeds","Inside woody roots only","Underside (abaxial surface) of leaves, emerging through stomata","Upper surface only as dry talcum powder"],"a":2,"e":"Downy mildews are oomycetes thriving in cool, wet, humid conditions, unlike powdery mildews (true Ascomycetes) which thrive in dry, warm weather on upper leaf surfaces."},{"id":63,"c":"5.1 Plant Pathology","q":"Powdery mildew fungi (e.g., Erysiphe, Oidium, Leveillula) are unique among major foliar fungal diseases because their conidia can germinate under:","o":["Continuous flooded submergence only","Relatively dry atmospheric conditions without free liquid water on the leaf surface","Anaerobic soil conditions","Temperatures below 0°C only"],"a":1,"e":"Free water actually inhibits germination of many powdery mildew conidia; high relative humidity without rain splash favors powdery mildew outbreaks."},{"id":64,"c":"5.1 Plant Pathology","q":"Wilt diseases caused by Fusarium oxysporum (e.g., in pigeonpea, chickpea, cotton, banana) kill plants primarily by:","o":["Colonizing and plugging xylem vessels with mycelium, tyloses, and gums, blocking water transport","Causing superficial leaf spots","Destroying floral anthers only","Eating leaf lamina tissue"],"a":0,"e":"Splitting the stem of a Fusarium-wilted plant reveals characteristic dark brown vascular browning inside the xylem."},{"id":65,"c":"5.1 Plant Pathology","q":"Root-knot nematodes (Meloidogyne incognita / M. javanica) produce which unmistakable symptom on vegetable crops like tomato, brinjal, and okra?","o":["Black powdery pustules on leaves","Bead-like swellings or galls (knots) on roots, causing stunting and midday wilting","Hollow stems","White rings on fruits"],"a":1,"e":"Meloidogyne juveniles induce giant feeding cells in root vascular tissue, forming characteristic root galls; marigold intercropping and neem cake help suppress them."},{"id":66,"c":"5.1 Plant Pathology","q":"Which famous 1869–1880 plant disease epidemic forced Sri Lanka (Ceylon) to switch from coffee cultivation to tea?","o":["Coffee Berry Disease","Coffee Leaf Rust (Hemileia vastatrix)","Panama Wilt","Tea Blister Blight"],"a":1,"e":"Hemileia vastatrix devastated Sri Lanka's coffee plantations in the 1870s, transforming the island into a major tea producer."},{"id":67,"c":"5.1 Plant Pathology","q":"Apple Scab (dark olive-green velvety spots on leaves and corky scabby lesions on fruits) is caused by:","o":["Monilinia fructigena","Podosphaera leucotricha","Erwinia amylovora","Venturia inaequalis"],"a":3,"e":"Venturia inaequalis caused major epidemics in Jammu & Kashmir and Himachal Pradesh; Dodine, Captan, and systemic sterol inhibitors manage it."},{"id":68,"c":"5.1 Plant Pathology","q":"Fire Blight of apple and pear (the FIRST plant disease ever proven to be caused by a bacterium, by T. J. Burrill in 1878) is caused by:","o":["Xanthomonas citri","Ralstonia solanacearum","Erwinia amylovora","Agrobacterium tumefaciens"],"a":2,"e":"T. J. Burrill demonstrated that the bacterium Erwinia amylovora causes fire blight, inaugurating plant bacteriology."},{"id":69,"c":"5.1 Plant Pathology","q":"Crown Gall disease of stone fruits and roses is caused by which soil bacterium that naturally transfers a T-DNA plasmid into plant genomes?","o":["Agrobacterium tumefaciens (Rhizobium radiobacter)","Xanthomonas campestris","Clavibacter michiganensis","Streptomyces scabies"],"a":0,"e":"Agrobacterium tumefaciens uses its Ti (tumor-inducing) plasmid to induce galls and is widely harnessed as a vector in plant genetic engineering."},{"id":70,"c":"5.1 Plant Pathology","q":"Common Scab of potato (corky, pitted surface lesions on tubers) is caused by which filamentous bacterium (actinomycete) favored by alkaline soils?","o":["Alternaria solani","Fusarium solani","Streptomyces scabies","Ralstonia solanacearum"],"a":2,"e":"Maintaining slightly acidic soil pH (5.2–5.5) and adequate soil moisture during tuber initiation suppresses Streptomyces scabies."},{"id":71,"c":"5.1 Plant Pathology","q":"Sclerotinia Stem Rot (white cottony mycelium and black rat-dropping-like sclerotia inside stems) is a major rabi disease of:","o":["Flooded rice","Sugarcane","Coconut","Mustard (Brassica juncea) and chickpea"],"a":3,"e":"Sclerotinia sclerotiorum thrives in cool, moist rabi weather and survives for years via black sclerotia in soil."},{"id":72,"c":"5.1 Plant Pathology","q":"Whip-like black smutted ears in Sorghum (Grain Smut / Covered Smut) are caused by:","o":["Sporisorium sorghi (Sphacelotheca sorghi)","Puccinia purpurea","Colletotrichum graminicola","Sclerospora sorghi"],"a":0,"e":"Grain smut of sorghum is externally seed-borne and easily controlled by seed dressing with Sulphur or Thiram/Carbendazim."},{"id":73,"c":"5.1 Plant Pathology","q":"Which type of fungicide moves ONLY upward through the xylem from roots/stems to leaves (apoplastic movement), as seen in most systemic fungicides like Carbendazim and Triazoles?","o":["Xylem-mobile (acropetal) systemic fungicide","Purely contact protectant","Phloem-only downward fungicide","Fumigant gas"],"a":0,"e":"Nearly all systemic fungicides move upward in the transpiration stream (xylem); Fosetyl-Al is a rare example with ambimobile (both xylem and phloem) movement."},{"id":74,"c":"5.1 Plant Pathology","q":"Hot-water seed treatment is ineffective against viral diseases, but is specifically effective against:","o":["Soil-borne nematodes","Air-borne rust spores arriving later in the season","Deep-seated internally seed-borne fungal and bacterial infections (e.g., Wheat loose smut, Cabbage black rot)","Whitefly vectors"],"a":2,"e":"Carefully controlled hot-water temperature kills internal mycelium or bacteria inside the seed without killing the plant embryo."},{"id":75,"c":"5.1 Plant Pathology","q":"Monocyclic (simple interest) plant diseases, such as Fusarium wilts and cereal smuts, are best managed primarily by:","o":["Increasing plant density","Reducing initial inoculum (x0) through seed treatment, crop rotation, and resistant varieties","Weekly foliar contact sprays late in the season","Ignoring seed health"],"a":1,"e":"Because monocyclic diseases complete only one infection cycle per crop season, cutting initial inoculum (x0) directly cuts final disease severity."},{"id":76,"c":"5.2 Agricultural Entomology","q":"Insects (Class Insecta, Phylum Arthropoda) are uniquely distinguished from spiders and mites by having:","o":["Two body regions and four pairs of legs","No antennae and eight legs","Three body regions (head, thorax, abdomen), three pairs of jointed legs on the thorax, and one pair of antennae","Segmented worms with zero legs"],"a":2,"e":"Spiders and mites belong to Class Arachnida (two body regions, four pairs of legs, no antennae), whereas adult insects have 3 body divisions and 6 legs."},{"id":77,"c":"5.2 Agricultural Entomology","q":"Which insect order is the LARGEST order in the entire animal kingdom, comprising beetles and weevils with hardened forewings called elytra?","o":["Hemiptera","Coleoptera","Lepidoptera","Diptera"],"a":1,"e":"Coleoptera accounts for nearly 40% of all described insect species (~400,000+ species), characterized by tough shell-like forewings (elytra)."},{"id":78,"c":"5.2 Agricultural Entomology","q":"Which type of insect mouthparts is found in grasshoppers, locusts, beetles, termites, and lepidopteran caterpillars?","o":["Siphoning type","Rasping and sucking type","Piercing and sucking type","Biting and chewing type"],"a":3,"e":"Biting-and-chewing insects use toothed mandibles to cut solid plant tissues, causing holes, defoliation, or stem boring."},{"id":79,"c":"5.2 Agricultural Entomology","q":"Aphids, whiteflies, jassids, brown plant hoppers, and bugs feed on plant sap using which type of mouthparts?","o":["Sponging type","Piercing and sucking type (stylets)","Chewing and lapping type","Biting and chewing type"],"a":1,"e":"Hemipteran pests insert needle-like mandibular and maxillary stylets into phloem/xylem to suck sap and often transmit plant viruses."},{"id":80,"c":"5.2 Agricultural Entomology","q":"Which insect pest group uniquely possesses 'Rasping and Sucking' asymmetrical mouthparts?","o":["Honeybees (Order Hymenoptera)","Houseflies (Order Diptera)","Butterflies (Order Lepidoptera)","Thrips (Order Thysanoptera)"],"a":3,"e":"Thrips scrape (rasp) epidermal plant cells and suck the exuding sap, causing silvery-white streaks and upward leaf curling."},{"id":81,"c":"5.2 Agricultural Entomology","q":"Adult butterflies and moths (Order Lepidoptera) feed on flower nectar using which specialized mouthparts?","o":["Sponging type","Biting and chewing type","Siphoning type (coiled proboscis)","Piercing and sucking type"],"a":2,"e":"While lepidopteran larvae (caterpillars) have destructive biting-and-chewing mouthparts, adults have a coiled siphoning proboscis."},{"id":82,"c":"5.2 Agricultural Entomology","q":"Complete metamorphosis (Holometabolous development: Egg → Larva → Pupa → Adult) is characteristic of which group of insects?","o":["Bugs and leafhoppers only","Moths, butterflies, beetles, flies, and bees (Lepidoptera, Coleoptera, Diptera, Hymenoptera)","Grasshoppers, locusts, aphids, and termites","Silverfish and springtails"],"a":1,"e":"Holometabolous insects pass through an inactive pupal stage between larva and adult; hemimetabolous insects (grasshoppers, bugs, aphids) develop via Egg → Nymph → Adult without a pupa."},{"id":83,"c":"5.2 Agricultural Entomology","q":"Incomplete metamorphosis (Hemimetabolous: Egg → Nymph → Adult, with no pupal stage) occurs in:","o":["Beetles and weevils","Moths and butterflies","Houseflies and mosquitoes","Locusts, aphids, whiteflies, leafhoppers, and plant bugs"],"a":3,"e":"Nymphs resemble wingless miniature adults and share the same habitat and feeding habits as adults."},{"id":84,"c":"5.2 Agricultural Entomology","q":"In insects, the hormone that triggers molting (ecdysis) is Ecdysone (secreted by prothoracic glands), while the hormone that maintains juvenile/larval traits is:","o":["Gibberellin","Juvenile Hormone (secreted by Corpora Allata)","Adrenaline","Insulin"],"a":1,"e":"High Juvenile Hormone (JH) keeps a molting insect in the larval/nymphal state; a drop in JH allows metamorphosis into pupa and adult."},{"id":85,"c":"5.2 Agricultural Entomology","q":"Insects breathe through a branching internal network of air tubes called tracheae that open to the exterior via:","o":["Stomata","Spiracles","Gills","Malpighian tubules"],"a":1,"e":"Spiracles on the thorax and abdomen regulate air entry; Malpighian tubules perform excretion (uric acid) and osmoregulation."},{"id":86,"c":"5.2 Agricultural Entomology","q":"The Desert Locust (Schistocerca gregaria) is notorious for transforming from harmless solitary individuals into destructive migratory swarms under:","o":["Severe freezing winters","Deep soil waterlogging","High population density following good rainfall and lush desert vegetation (phase polyphenism)","Complete drought with zero vegetation"],"a":2,"e":"Under crowding, solitary green locusts shift hormonally (serotonin) into brightly colored gregarious bands and swarms; India's Locust Warning Organisation (LWO) is at Jodhpur."},{"id":87,"c":"5.2 Agricultural Entomology","q":"Which cotton bollworm causes 'rosette flowers' (interlocked petals) and 'double seeds' (two hollowed seeds webbed together for pupation)?","o":["Spotted Bollworm (Earias vittella)","Tobacco Caterpillar (Spodoptera litura)","Pink Bollworm (Pectinophora gossypiella)","American Bollworm (Helicoverpa armigera)"],"a":2,"e":"Pink bollworm is a monophagous/stenophagous cotton pest whose larvae feed inside bolls, causing stained lint and double seeds; it has also developed resistance to Cry1Ac/Cry2Ab Bt cotton in parts of India."},{"id":88,"c":"5.2 Agricultural Entomology","q":"The American Bollworm / Gram Pod Borer (Helicoverpa armigera) is best described as a:","o":["Polyphagous pest attacking cotton, chickpea, pigeonpea, tomato, and maize, feeding with its head inside the pod/boll and posterior half outside","Monophagous pest of rice only","Sap-sucking virus vector","Beneficial egg parasitoid"],"a":0,"e":"Helicoverpa armigera is India's most economically damaging polyphagous caterpillar; marigold is used as a trap crop and HaNPV as a biological control."},{"id":89,"c":"5.2 Agricultural Entomology","q":"Which cotton bollworm causes drooping and drying of terminal shoots ('flare-up' of squares and shoot boring) early in the season before boll formation?","o":["Red Cotton Bug","Cotton Jassid","Spotted Bollworm (Earias vittella / E. insulana)","Pink Bollworm"],"a":2,"e":"Spotted bollworm larvae bore into tender growing shoots before fruiting and later into flower buds and bolls."},{"id":90,"c":"5.2 Agricultural Entomology","q":"Yellow Stem Borer of rice (Scirpophaga incertulas) causes which pair of classic symptoms at the vegetative and reproductive stages respectively?","o":["'Kresek' and 'Neck blast'","'Hopperburn' and 'Silver shoot'","'Window-pane' and 'Rosette'","'Dead heart' (vegetative stage) and 'White earhead' (reproductive stage)"],"a":3,"e":"Larvae sever the central shoot during tillering (dead heart, easily pulled out) and cut panicle bases at heading, producing chaffy white earheads."},{"id":91,"c":"5.2 Agricultural Entomology","q":"Brown Plant Hopper (Nilaparvata lugens) causes sudden circular drying patches in flooded rice fields known as:","o":["Hopperburn","Dead heart","White ear","Silver shoot"],"a":0,"e":"Large colonies of BPH suck sap from the base of rice tillers near water level, causing plants to turn yellow and dry up in circular 'hopperburn' patches; making 'alleyways' helps manage it."},{"id":92,"c":"5.2 Agricultural Entomology","q":"Rice Gall Midge (Orseolia oryzae) maggots induce the formation of hollow, tubular, onion-leaf-like modified tillers called:","o":["Silver shoots (Onion leaf)","Dead hearts","White ears","Hopperburn"],"a":0,"e":"Feeding at the apical meristem transforms the leaf sheath into a pale tubular gall ('silver shoot') that never produces a panicle."},{"id":93,"c":"5.2 Agricultural Entomology","q":"Rice Gundhi Bug (Leptocorisa acuta) causes maximum yield loss by sucking sap at which exact growth stage of the rice crop?","o":["Nursery seedling stage","Milky stage of grain filling","Active tillering stage","Post-harvest storage"],"a":1,"e":"Adults and nymphs pierce developing grains at the milky stage, producing chaffy or spotted grains and emitting a pungent odor ('gundhi')."},{"id":94,"c":"5.2 Agricultural Entomology","q":"Fall Armyworm (Spodoptera frugiperda), an invasive pest first reported in India (Karnataka) in 2018, primarily devastates which crop?","o":["Maize (corn)","Tea","Coconut","Apple"],"a":0,"e":"Fall armyworm larvae feed inside the maize whorl leaving ragged holes and sawdust-like frass; they are identified by an inverted 'Y' on the head and four dark spots arranged in a square on the 8th abdominal segment."},{"id":95,"c":"5.2 Agricultural Entomology","q":"Mustard Aphid (Lipaphis erysimi) multiplies explosively during cool cloudy rabi weather primarily through:","o":["Viviparous parthenogenesis (females give birth directly to live nymphs without mating)","Pupating inside mustard roots","Laying hard-shelled eggs in soil once a year","Spore dispersal by wind"],"a":0,"e":"Aphids excrete sugary honeydew that encourages black sooty mold, reducing photosynthesis; ladybird beetles (Coccinella) and Chrysoperla are key natural predators."},{"id":96,"c":"5.2 Agricultural Entomology","q":"Termites (Odontotermes obesus / Microtermes obesi) cause severe damage to wheat, sugarcane, and groundnut primarily in:","o":["Hydroponic greenhouses","Continuously flooded lowland paddy fields","Waterlogged peat swamps","Light-textured (sandy/loamy) rainfed soils under moisture stress"],"a":3,"e":"Termites digest cellulose with symbiotic gut microbes, hollow out roots/stems, and thrive in dry sandy soils; well-rotted FYM (never raw dung) and timely irrigation discourage them."},{"id":97,"c":"5.2 Agricultural Entomology","q":"Sorghum Shoot Fly (Atherigona soccata) attacks sorghum mainly during which period after germination?","o":["Flowering stage only","Grain ripening stage only","First 1 to 4 weeks (seedling stage), causing dead hearts","Post-harvest storage"],"a":2,"e":"Early sowing with the onset of monsoon, higher seed rate, and fishmeal traps effectively reduce sorghum shoot fly damage."},{"id":98,"c":"5.2 Agricultural Entomology","q":"Diamondback Moth (Plutella xylostella) is the most destructive global pest of cruciferous vegetables (cabbage, cauliflower) and is managed culturally using which trap crop?","o":["Indian Mustard (2 rows of mustard after every 25 rows of cabbage)","Sunflower","Marigold","Castor"],"a":0,"e":"Mustard is more attractive to egg-laying DBM females than cabbage; spraying only the mustard trap rows protects the main cabbage crop."},{"id":99,"c":"5.2 Agricultural Entomology","q":"Which trap crop is widely recommended in Cotton, Tomato, and Chickpea to attract egg-laying by Helicoverpa armigera?","o":["African Marigold (Tagetes erecta)","Berseem","Mustard","Castor"],"a":0,"e":"Tall African marigold planted as border/intercrop rows lures Helicoverpa moths away from tomato/cotton buds and also suppresses soil root-knot nematodes."},{"id":100,"c":"5.2 Agricultural Entomology","q":"Sugarcane Leafhopper (Pyrilla perpusilla) is one of India's greatest biological control success stories using which ectoparasitoid moth?","o":["Rodolia cardinalis","Zygogramma bicolorata","Trichogramma japonicum","Epiricania melanoleuca"],"a":3,"e":"Conservation and release of Epiricania melanoleuca cocoons/eggs naturally suppresses Pyrilla outbreaks across northern Indian sugarcane belts without insecticides."},{"id":101,"c":"5.2 Agricultural Entomology","q":"Which pest of brinjal causes drooping of tender shoots and bores into fruits, making them unfit for market?","o":["Aphid","Brinjal Shoot and Fruit Borer (Leucinodes orbonalis)","Whitefly","Brinjal Hadda beetle"],"a":1,"e":"Leucinodes orbonalis is the most serious pest of brinjal; pheromone traps (Lucin-lure), clipping infested shoots, and Bt sprays are core IPM tactics."},{"id":102,"c":"5.2 Agricultural Entomology","q":"Mango Hoppers (Amritodus atkinsoni / Idioscopus spp.) cause heavy flower drop and black sooty mold on panicles during:","o":["Post-harvest dormancy only","Flowering / inflorescence emergence (February–April)","Cold storage of fruits","Monsoon root growth"],"a":1,"e":"Nymphs and adults suck sap from tender inflorescences and secrete honeydew, turning panicles black with sooty mold."},{"id":103,"c":"5.2 Agricultural Entomology","q":"Characteristic V-shaped geometric cuts on newly emerged coconut fronds are the unmistakable symptom of:","o":["Black-headed Caterpillar","Red Palm Weevil","Coconut Rhinoceros Beetle (Oryctes rhinoceros)","Coconut Eriophyid Mite"],"a":2,"e":"Adult rhinoceros beetles bore into the unopened spindle leaf; when the frond unfolds, symmetric V-shaped cuts appear. Metarhizium anisopliae (green muscardine fungus) controls grubs in manure pits."},{"id":104,"c":"5.2 Agricultural Entomology","q":"Which stored-grain pest is the ONLY major storage beetle whose larvae (not adults) are the primary destructive feeders and can survive extreme dryness and starvation for years?","o":["Pulse Beetle (Callosobruchus chinensis)","Khapra Beetle (Trogoderma granarium)","Rice Weevil (Sitophilus oryzae)","Red Flour Beetle (Tribolium castaneum)"],"a":1,"e":"Khapra beetle is a major quarantine pest of stored wheat; its hairy larvae feed on the germ portion and resist many contact insecticides."},{"id":105,"c":"5.2 Agricultural Entomology","q":"Pulse Beetle / Bruchid (Callosobruchus chinensis) is easily recognized in stored pulses (gram, moong, cowpea) by:","o":["Silken webbing across wheat flour","Reddish foul-smelling powder","Hollowed coconut trunks","Small white oval eggs glued on seed coats and neat circular exit holes left by emerging adults"],"a":3,"e":"Bruchids infest pulses both in the field and in storage; coating pulse seeds with edible oil (e.g., mustard/castor oil @ 3–5 ml/kg) prevents egg laying and hatching."},{"id":106,"c":"5.2 Agricultural Entomology","q":"Rice Weevil (Sitophilus oryzae) and Lesser Grain Borer (Rhyzopertha dominica) are classified as:","o":["Internal (primary) stored-grain feeders capable of damaging sound, whole cereal grains","Predatory storage beetles","Secondary feeders restricted to broken flour only","Field-only stem borers"],"a":0,"e":"Primary storage pests puncture intact whole grains, whereas secondary pests like Tribolium castaneum (Red Flour Beetle) feed on milled flour or previously damaged grains."},{"id":107,"c":"5.2 Agricultural Entomology","q":"Which safe grain moisture content threshold is generally recommended for long-term storage of cereal grains to prevent insect and fungal spoilage?","o":["25% moisture","15–16% moisture","Below 10–12% moisture (and <8–9% for oilseeds)","18–20% moisture"],"a":2,"e":"Keeping cereal moisture below 10–12% sharply curtails insect reproduction and prevents Aspergillus flavus (aflatoxin) growth."},{"id":108,"c":"5.2 Agricultural Entomology","q":"Which honeybee species is the largest, wild, migratory 'Rock Bee' producing the highest honey yield per colony (~35–50 kg) in India, though it cannot be domesticated in hives?","o":["Apis florea","Apis cerana indica","Apis mellifera","Apis dorsata"],"a":3,"e":"Apis dorsata builds single giant open combs on tall trees and cliffs; A. florea is the tiny 'Little Bee'."},{"id":109,"c":"5.2 Agricultural Entomology","q":"Which exotic European/Italian honeybee species is most widely used for commercial modern beekeeping in India due to its gentle nature, low swarming, and high honey yield?","o":["Trigona iridipennis","Apis mellifera","Apis florea","Apis dorsata"],"a":1,"e":"Apis mellifera (introduced successfully in Punjab/Himachal in the 1960s) yields 25–40 kg honey per hive/year in Langstroth movable-frame hives."},{"id":110,"c":"5.2 Agricultural Entomology","q":"In a honeybee colony, which caste develops from unfertilized (haploid) eggs via arrhenotoky?","o":["Queen (fertile female)","Drones (fertile males)","Soldier bees","Worker bees (sterile females)"],"a":1,"e":"Fertilized diploid eggs become females (workers or queens depending on royal jelly diet), while unfertilized haploid eggs develop into male drones."},{"id":111,"c":"5.2 Agricultural Entomology","q":"Royal Jelly, which determines whether a female honeybee larva develops into a Queen, is secreted by which glands of young nurse worker bees?","o":["Malpighian tubules","Salivary silk glands","Wax glands on the abdomen","Hypopharyngeal (and mandibular) glands"],"a":3,"e":"Nurse workers feed all larvae royal jelly for the first 3 days, but only the future queen receives royal jelly exclusively throughout her larval life."},{"id":112,"c":"5.2 Agricultural Entomology","q":"Who won the Nobel Prize (1973) for decoding the 'Round Dance' and 'Waggle Dance' language of honeybees used to communicate food distance and direction?","o":["Karl von Frisch","Charles Darwin","L. L. Langstroth","E. O. Wilson"],"a":0,"e":"Karl von Frisch showed that the round dance indicates food within ~50–100 m, while the figure-eight waggle dance conveys both direction (relative to the sun) and distance."},{"id":113,"c":"5.2 Agricultural Entomology","q":"The modern movable-frame wooden beehive based on the discovery of 'Bee Space' (~6–9 mm) was invented by:","o":["Jethro Tull","Karl von Frisch","Gregor Mendel","L. L. Langstroth (1851)"],"a":3,"e":"Lorenzo Langstroth discovered that bees leave gaps of 6–9 mm open without filling them with comb or propolis, enabling removable frames and non-destructive honey extraction."},{"id":114,"c":"5.2 Agricultural Entomology","q":"Which country is the ONLY nation in the world that commercially produces all four major varieties of natural silk (Mulberry, Tasar, Eri, and Muga)?","o":["India","Brazil","Japan","China"],"a":0,"e":"India is the world's second-largest silk producer (after China) and the sole producer of all four commercial silks."},{"id":115,"c":"5.2 Agricultural Entomology","q":"Mulberry silk, which accounts for over 70% of India's silk production, is produced by which silkworm species, and which Indian state is its largest producer?","o":["Samia ricini; Jharkhand","Antheraea assamensis; Assam","Bombyx mori; Karnataka","Antheraea mylitta; Punjab"],"a":2,"e":"Domesticated Bombyx mori feeds exclusively on mulberry (Morus alba) leaves; Karnataka leads India in mulberry silk output."},{"id":116,"c":"5.2 Agricultural Entomology","q":"Golden-yellow 'Muga silk', holding a Geographical Indication (GI) tag and endemic to Assam, is produced by:","o":["Samia ricini (castor)","Antheraea mylitta (arjun/asan)","Antheraea assamensis (feeding on Som and Soalu trees)","Bombyx mori (mulberry)"],"a":2,"e":"Muga silk is famed for its natural shimmering golden luster that brightens with every wash."},{"id":117,"c":"5.2 Agricultural Entomology","q":"Eri silk (often called 'Ahimsa' or peace silk because the moth emerges naturally from open-ended cocoons without stifling the pupa) is produced by:","o":["Antheraea assamensis","Kerria lacca","Bombyx mori","Samia ricini / Philosamia ricini (feeding mainly on Castor leaves)"],"a":3,"e":"Eri silkworm is domesticated and reared primarily on castor (Ricinus communis) leaves in Assam and Northeast India."},{"id":118,"c":"5.2 Agricultural Entomology","q":"Tropical Tasar silk (reared widely in Jharkhand, Chhattisgarh, and Odisha) is produced by Antheraea mylitta feeding primarily on:","o":["Arjun (Terminalia arjuna) and Asan (Terminalia tomentosa) trees","Mulberry leaves","Eucalyptus leaves","Castor leaves"],"a":0,"e":"Tasar is a Vanya (wild/forest) silk providing major tribal livelihoods in central-eastern India."},{"id":119,"c":"5.2 Agricultural Entomology","q":"Pebrine, the most devastating disease of silkworms (Bombyx mori) that can be transmitted transovarially from mother moth to eggs, is caused by:","o":["Bacillus bacteria (Flacherie)","Beauveria bassiana (Muscardine)","Nosema bombycis (a microsporidian protozoan)","Nuclear Polyhedrosis Virus (Grasserie)"],"a":2,"e":"Louis Pasteur developed mother-moth microscopic examination to eliminate pebrine; Grasserie is viral, Flacherie is bacterial/viral, and Muscardine is fungal."},{"id":120,"c":"5.2 Agricultural Entomology","q":"Natural Lac resin is secreted as a protective scale covering by which minute sap-sucking insect?","o":["Apis dorsata","Kerria lacca (formerly Laccifer lacca, Order Hemiptera)","Dactylopius tomentosus","Bombyx mori"],"a":1,"e":"Female Kerria lacca scale insects secrete resinous lac on host twigs; Jharkhand is India's largest lac-producing state."},{"id":121,"c":"5.2 Agricultural Entomology","q":"The two main commercial strains of lac insect (Kerria lacca) in India are Rangeeni and Kusumi. Which host tree yields the superior, lighter-colored Kusumi lac?","o":["Kusum (Schleichera oleosa)","Mulberry","Ber (Ziziphus mauritiana)","Palas (Butea monosperma)"],"a":0,"e":"Kusumi strain thrives on Kusum (yielding Aghani and Jethwi crops), while Rangeeni thrives on Palas and Ber (yielding Katki and Baisakhi crops)."},{"id":122,"c":"5.2 Agricultural Entomology","q":"The ICAR-National Institute of Secondary Agriculture (formerly Indian Institute of Natural Resins and Gums / Indian Lac Research Institute) is located at:","o":["Namkum, Ranchi (Jharkhand)","Bengaluru (Karnataka)","Jodhpur (Rajasthan)","Nagpur (Maharashtra)"],"a":0,"e":"Established in 1924 at Namkum, Ranchi, it is India's apex institute for lac and natural resin research."},{"id":123,"c":"5.2 Agricultural Entomology","q":"In Integrated Pest Management (IPM), the 'Economic Threshold Level' (ETL) is defined as the:","o":["Pest density at which control measures MUST be applied to prevent the increasing pest population from reaching the Economic Injury Level (EIL)","Zero-pest eradication level","Highest population a pest ever reaches in nature","Pest density where crop loss equals 100%"],"a":0,"e":"ETL is the operational 'action threshold' set below EIL (where cost of control equals value of crop loss prevented) so farmers act in time."},{"id":124,"c":"5.2 Agricultural Entomology","q":"In IPM, the 'Economic Injury Level' (EIL) is mathematically defined as the lowest pest population density that will cause:","o":["Complete death of the field","Any single bite mark on a leaf","Economic damage (where the monetary value of yield loss equals the cost of pest control)","Natural predator extinction"],"a":2,"e":"EIL = C / (V × I × D × K), where C = cost of control, V = market value per unit produce, I = injury per insect, D = damage per injury, K = control efficiency."},{"id":125,"c":"5.2 Agricultural Entomology","q":"Trichogramma chilonis and Trichogramma japonicum (released via 'Tricho-cards') act as biological control agents by functioning as:","o":["Egg parasitoids of lepidopteran pests (stem borers, bollworms, sugarcane borers)","Predators of adult locusts","Pathogenic fungi of termites","Weed-eating beetles"],"a":0,"e":"Tiny Trichogramma wasps lay their eggs inside host moth eggs, killing the pest before the destructive caterpillar even hatches."},{"id":126,"c":"5.2 Agricultural Entomology","q":"Chrysoperla zastrowi sillemi (formerly C. carnea — Green Lacewing) is popularly called the 'Aphid Lion' because its larvae are voracious predators of:","o":["Soil nematodes","Hard-shelled coconut beetles","Stored wheat weevils","Soft-bodied sucking pests (aphids, whiteflies, jassids, thrips, and bollworm eggs)"],"a":3,"e":"Green lacewing larvae have sickle-shaped sucking jaws that consume hundreds of aphids and insect eggs."},{"id":127,"c":"5.2 Agricultural Entomology","q":"The world's first classic international biological control triumph (1888) used the Australian Vedalia ladybird beetle (Rodolia cardinalis) to control:","o":["Desert locust in Africa","Pink bollworm in India","Fall armyworm in maize","Cottony Cushion Scale (Icerya purchasi) on California citrus"],"a":3,"e":"Rodolia cardinalis saved California's citrus industry within 18 months and was later introduced successfully to India's Nilgiris as well."},{"id":128,"c":"5.2 Agricultural Entomology","q":"Cryptolaemus montrouzieri (Australian ladybird beetle) is mass-reared in India specifically to control:","o":["Termites","Wheat aphids","Mealybugs (e.g., on grapes, citrus, custard apple, cotton)","Rice stem borer"],"a":2,"e":"Both larvae and adults of Cryptolaemus montrouzieri are specialized predators of mealybugs."},{"id":129,"c":"5.2 Agricultural Entomology","q":"How does the microbial biopesticide Bacillus thuringiensis (Bt) kill lepidopteran caterpillars?","o":["It inhibits chlorophyll in weeds","Its Cry crystal protein (delta-endotoxin) dissolves in the insect's alkaline midgut, creating pores in gut epithelial cells and causing septicemia/starvation","It penetrates through the wings on contact","It suffocates eggs underwater"],"a":1,"e":"Bt Cry protoxins require an alkaline midgut (pH >9) and specific gut receptors present in target insects, making Bt completely safe for humans and mammals (acidic stomachs)."},{"id":130,"c":"5.2 Agricultural Entomology","q":"Nuclear Polyhedrosis Virus (HaNPV and SlNPV) is a highly specific viral biopesticide used respectively against:","o":["Helicoverpa armigera (HaNPV) and Spodoptera litura (SlNPV)","Aphids and whiteflies","Termites and locusts","Rice blast and wheat rust"],"a":0,"e":"NPV-infected caterpillars turn pale, climb to plant tops, hang upside down by prolegs ('tree-top disease'), and liquefy; NPV is applied in the evening to avoid UV inactivation."},{"id":131,"c":"5.2 Agricultural Entomology","q":"Beauveria bassiana (White Muscardine fungus) and Metarhizium anisopliae (Green Muscardine fungus) are classified as:","o":["Entomopathogenic fungi that infect insects directly through the cuticle","Herbicide-degrading bacteria","Symbiotic mycorrhizae","Plant-parasitic rust fungi"],"a":0,"e":"Unlike Bt and NPV (which must be ingested), entomopathogenic fungi germinate on the insect cuticle and penetrate directly, enabling control of sucking pests and soil grubs."},{"id":132,"c":"5.2 Agricultural Entomology","q":"What is the primary active insecticidal compound in Neem Seed Kernel Extract (NSKE 5%) that acts as an antifeedant, repellent, and insect growth regulator?","o":["Rotenone","Pyrethrin","Nicotine","Azadirachtin"],"a":3,"e":"Azadirachtin disrupts insect ecdysone/molting hormones and deters feeding and egg laying while remaining safe for pollinators and natural enemies."},{"id":133,"c":"5.2 Agricultural Entomology","q":"Yellow Sticky Traps are widely used in greenhouse and field IPM primarily to monitor and mass-trap:","o":["Soil termites","Stored grain weevils","Whiteflies, aphids, and leafminers","Nocturnal bollworm moths"],"a":2,"e":"Yellow attracts whiteflies and aphids, while blue sticky traps are specially effective for thrips."},{"id":134,"c":"5.2 Agricultural Entomology","q":"Sex pheromone traps (e.g., Gossyplure for pink bollworm, Helilure for Helicoverpa) work by attracting:","o":["Adult male moths using synthetic female sex pheromones (for monitoring or mass trapping)","Both male and female beetles equally","Honeybees","Female caterpillars"],"a":0,"e":"Monitoring uses ~5 traps/ha; mass trapping uses 15–20 traps/ha; high-dose mating disruption confuses males so females remain unmated."},{"id":135,"c":"5.2 Agricultural Entomology","q":"On Indian pesticide containers, the color-coded toxicity triangle indicates 'Extremely Toxic' (Class Ia/Ib, oral LD50 1–50 mg/kg) with which color and warning word?","o":["Bright Blue triangle","Bright Red triangle with 'POISON' and skull-and-crossbones","Bright Yellow triangle","Bright Green triangle"],"a":1,"e":"Indian pesticide toxicity triangles: Red = Extremely toxic (1–50 mg/kg), Yellow = Highly toxic (51–500), Blue = Moderately toxic (501–5000), Green = Slightly toxic (>5000)."},{"id":136,"c":"5.2 Agricultural Entomology","q":"Which law regulates the import, manufacture, sale, transport, distribution, and use of pesticides in India through the Central Insecticides Board and Registration Committee (CIBRC)?","o":["The Insecticides Act, 1968","The Seed Act, 1966","The DIP Act, 1914","The Essential Commodities Act, 1955"],"a":0,"e":"The Insecticides Act of 1968 (enforced from 1971) governs pesticide registration (CIBRC, Faridabad) and safety standards across India."},{"id":137,"c":"5.2 Agricultural Entomology","q":"Systemic insecticides (such as Imidacloprid, Thiamethoxam, Dimethoate) are particularly effective against which group of insect pests?","o":["Soil earthworms","External stored-grain beetles only","Sap-sucking pests (aphids, jassids, whiteflies, thrips, hoppers)","Adult butterflies only"],"a":2,"e":"Systemic insecticides are absorbed into plant sap, poisoning sap-sucking insects while sparing non-feeding surface predators."},{"id":138,"c":"5.2 Agricultural Entomology","q":"Imidacloprid and Thiamethoxam belong to which widely used modern class of systemic insecticides?","o":["Organochlorines","Organophosphates","Neonicotinoids","Carbamates"],"a":2,"e":"Neonicotinoids act as agonists on insect nicotinic acetylcholine receptors (nAChRs); seed treatment reduces environmental exposure to honeybees."},{"id":139,"c":"5.2 Agricultural Entomology","q":"Synthetic Pyrethroids (e.g., Deltamethrin, Cypermethrin, Lambda-cyhalothrin) are synthetic analogues of natural pyrethrins extracted from the flowers of:","o":["Nicotiana tabacum","Chrysanthemum cinerariifolium","Derris elliptica","Azadirachta indica"],"a":1,"e":"Pyrethroids provide rapid knockdown by disrupting voltage-gated sodium channels in insect axons, though overuse can trigger mite/whitefly resurgence."},{"id":140,"c":"5.2 Agricultural Entomology","q":"Organophosphate (e.g., Chlorpyrifos, Malathion, Quinalphos) and Carbamate (e.g., Carbofuran, Carbaryl) insecticides kill insects by inhibiting which nervous system enzyme?","o":["Nitrogenase","Rubisco","Urease","Acetylcholinesterase (AChE)"],"a":3,"e":"Inhibition of AChE causes acetylcholine buildup at synapses, leading to continuous nerve firing, paralysis, and death."},{"id":141,"c":"5.2 Agricultural Entomology","q":"Why was the organochlorine insecticide DDT banned for agricultural use in India (1989) and globally under the Stockholm Convention?","o":["It only killed weeds","It was water-soluble and washed away immediately","It decomposed within 2 hours of spraying","Extreme environmental persistence, fat-soluble bioaccumulation, and biomagnification up the food chain (thinning bird eggshells)"],"a":3,"e":"Persistent organic pollutants (POPs) like DDT, BHC/HCH, Aldrin, and Endosulfan bioaccumulate in fatty tissues and disrupt ecosystems."},{"id":142,"c":"5.2 Agricultural Entomology","q":"Pest Resurgence (a sharp rebound of pest numbers to higher levels than before spraying) after indiscriminate broad-spectrum insecticide use occurs primarily because:","o":["Natural enemies (predators and parasitoids) are wiped out faster than the fast-breeding pest","Plants grow too slowly","Insecticides turn into sugar","Insects stop reproducing permanently"],"a":0,"e":"Classic examples include Brown Plant Hopper resurgence in rice and Whitefly/Mite resurgence in cotton after excessive synthetic pyrethroid sprays."},{"id":143,"c":"5.2 Agricultural Entomology","q":"Fumigants such as Aluminium Phosphide (Celphos — releasing phosphine gas PH3) are used strictly for:","o":["Open-field foliar spraying on standing wheat","Seedling root dipping","Airtight godown/silo disinfestation of stored grains against all life stages of storage insects","Honeybee hive cleaning"],"a":2,"e":"Phosphine gas penetrates tightly packed grain bulks to kill internal larvae and pupae, but requires airtight sealing and trained handling."},{"id":144,"c":"5.2 Agricultural Entomology","q":"The 'Waiting Period' (Pre-Harvest Interval / PHI) of a pesticide refers to the:","o":["Hours between sowing and germination","Time taken to mix spray solution in the tank","Minimum number of days that must elapse between the last pesticide spray and crop harvest so residues fall below the Maximum Residue Limit (MRL)","Shelf life of a pesticide bottle"],"a":2,"e":"Observing PHI ensures harvested vegetables and fruits remain safe for human consumption below FSSAI/Codex MRLs."},{"id":145,"c":"5.2 Agricultural Entomology","q":"In cotton, the 'Refuge' strategy (planting 5–20% non-Bt cotton around Bt cotton fields) is mandated specifically to:","o":["Increase fertilizer uptake","Attract honeybees only","Prevent fungal root rot","Delay the evolution of Bt-toxin resistance in bollworms by maintaining susceptible moths for mating"],"a":3,"e":"Susceptible moths emerging from non-Bt refuge rows mate with rare resistant moths from Bt rows, keeping resistance genes diluted (heterozygous)."},{"id":146,"c":"5.2 Agricultural Entomology","q":"The ICAR-National Bureau of Agricultural Insect Resources (NBAIR), India's premier hub for insect taxonomy and biological control, is located at:","o":["Ranchi, Jharkhand","Jabalpur, Madhya Pradesh","New Delhi","Bengaluru, Karnataka"],"a":3,"e":"ICAR-NBAIR (formerly PDBC/NBAII) at Bengaluru maintains live cultures of biocontrol agents and national insect collections."},{"id":147,"c":"5.2 Agricultural Entomology","q":"Which insect pest of sugarcane bores into the top shoot, causing a 'bunchy top' appearance of side shoots and parallel 'shot-holes' across unfolded leaves?","o":["Sugarcane Top Borer (Scirpophaga excerptalis)","Sugarcane Pyrilla","White grub","Termite"],"a":0,"e":"Top borer larvae tunnel through the midrib into the central growing point, killing the apex and inducing side-shoot bunching."},{"id":148,"c":"5.2 Agricultural Entomology","q":"White Grub (Holotrichia consanguinea) is a severe soil pest of groundnut, sugarcane, and pearl millet whose C-shaped fleshy larvae damage crops by:","o":["Cutting and feeding on underground roots, causing sudden wilting of plants in patches","Rolling upper leaves","Mining inside pods","Sucking sap from flowers"],"a":0,"e":"Adult beetles emerge after first monsoon showers to mate on host trees (neem, ber, khejri); shaking/spraying host trees at dusk breaks the life cycle."},{"id":149,"c":"5.2 Agricultural Entomology","q":"Which physiological/behavioral phenomenon allows insects like pink bollworm or stem borer to survive adverse winter or dry summer periods in a state of arrested development?","o":["Parthenogenesis","Diapause","Viviparity","Autotomy"],"a":1,"e":"Diapause is a hormonally programmed dormancy triggered by photoperiod/temperature cues; destroying crop stubbles breaks overwintering diapause."},{"id":150,"c":"5.2 Agricultural Entomology","q":"Push-Pull IPM strategy (developed for stem borers and Striga in maize) uses which combination of companion plants?","o":["Desmodium intercrop (pushes stem borers away & suppresses Striga) + Napier grass border (pulls moths in as a dead-end trap crop)","Cotton + Rice","Urea + 2,4-D","Wheat + Mustard"],"a":0,"e":"Volatile repellents from Desmodium push moths out of the maize field, while attractive volatiles from perimeter Napier grass pull them in where sticky sap traps larvae."},{"id":151,"c":"5.3 Weed Management","q":"Who coined the term 'Weed' and is regarded as the 'Father of Tillage / Weed Science' through his 1731 book 'Horse-Hoeing Husbandry'?","o":["Jethro Tull","Norman Borlaug","Anton de Bary","Justus von Liebig"],"a":0,"e":"Jethro Tull popularized row-crop drilling and inter-row hoeing to control weeds and coined the modern agronomic term 'weed'."},{"id":152,"c":"5.3 Weed Management","q":"How are 'Sedges' (e.g., Cyperus rotundus) morphologically distinguished from true 'Grasses' (e.g., Echinochloa)?","o":["Sedges have solid triangular stems and 3-ranked leaves without ligules, whereas grasses have hollow cylindrical stems with nodes and 2-ranked leaves","Sedges are woody trees","Sedges have broad netted-vein leaves and taproots","Grasses have triangular stems and tubers"],"a":0,"e":"The classic rhyme 'Sedges have edges (triangular stems); grasses are round and hollow' easily separates Cyperaceae from Poaceae."},{"id":153,"c":"5.3 Weed Management","q":"Weeds that complete their entire life cycle (germination, flowering, seed set, and death) within a single growing season (e.g., Phalaris minor, Chenopodium album) are classified as:","o":["Biennial weeds","Parasitic weeds","Perennial weeds","Annual weeds"],"a":3,"e":"Annuals propagate almost entirely by seeds; biennials (e.g., Daucus carota, Cichorium intybus) take two seasons; perennials survive >2 years via rhizomes, tubers, or stolons."},{"id":154,"c":"5.3 Weed Management","q":"Which weed is universally ranked as the 'World's Worst Weed' due to its deep underground chain of dormant tubers and rapid vegetative spread?","o":["Phalaris minor","Amaranthus viridis","Cyperus rotundus (Purple Nutsedge / Motha)","Chenopodium album"],"a":2,"e":"Cyperus rotundus (a perennial sedge) reproduces prolifically by underground tubers and rhizomes, infesting >50 crops across >90 countries."},{"id":155,"c":"5.3 Weed Management","q":"Cuscuta reflexa / Cuscuta campestris (Dodder / Amarbel), a leafless yellow thread-like vine attacking lucerne, berseem, and niger, is a:","o":["Partial (hemi-) stem parasite","Total root parasite","Total (holo-) stem parasite","Partial root parasite"],"a":2,"e":"Cuscuta lacks chlorophyll and roots, drawing all water and photosynthates from host stems via haustoria."},{"id":156,"c":"5.3 Weed Management","q":"Orobanche cernua / O. aegyptiaca (Broomrape), a major menace in tobacco, mustard, tomato, and brinjal, is classified as a:","o":["Total (holo-) root parasite","Total stem parasite","Partial root parasite","Partial stem parasite"],"a":0,"e":"Orobanche lacks chlorophyll and attaches completely to host roots; trap crops like pepper/sesame/sunhemp induce suicidal germination."},{"id":157,"c":"5.3 Weed Management","q":"Striga asiatica / S. lutea (Witchweed), attacking sorghum, pearl millet, maize, and sugarcane, is a:","o":["Total stem parasite","Total root parasite","Partial stem parasite","Partial (hemi-) root parasite"],"a":3,"e":"Striga possesses green chlorophyll leaves to make some food, but depends on host roots for water and minerals; cotton and cowpea act as trap crops (suicidal germination)."},{"id":158,"c":"5.3 Weed Management","q":"Loranthus (Dendrophthoe falcata), commonly growing as a green bushy clump on branches of mango, tea, and citrus trees, is a:","o":["Total root parasite","Total stem parasite","Partial root parasite","Partial (hemi-) stem parasite"],"a":3,"e":"The classic CLOD mnemonic helps remember parasitic weeds: Cuscuta (Total Stem), Loranthus (Partial Stem), Orobanche (Total Root), and Striga (Partial Root — sometimes C-L-O-S)."},{"id":159,"c":"5.3 Weed Management","q":"Phalaris minor (Little Seed Canary Grass / Gulli Danda) is the most notorious 'mimicry weed' of which crop in northwestern India?","o":["Groundnut","Irrigated Wheat (especially in Rice-Wheat cropping systems)","Cotton","Transplanted Rice"],"a":1,"e":"Phalaris minor closely mimics wheat seedlings before flowering; its 1000-seed weight is only ~2 g (vs ~40 g for wheat), making seed sieving easy."},{"id":160,"c":"5.3 Weed Management","q":"Which weed is the classic 'mimicry weed' of transplanted and direct-seeded Rice?","o":["Echinochloa crus-galli / E. colona (Barnyard grass / Sawan)","Chenopodium album","Orobanche","Phalaris minor"],"a":0,"e":"Echinochloa seedlings resemble rice seedlings closely, but lack the auricles and ligule found at the leaf-sheath junction of rice."},{"id":161,"c":"5.3 Weed Management","q":"Parthenium hysterophorus (Congress grass / Carrot grass), an invasive Asteraceae weed causing allergic dermatitis and asthma, is biologically controlled in India using:","o":["Mexican beetle (Zygogramma bicolorata)","Cyrtobagous salviniae","Neochetina eichhorniae","Teleonemia scrupulosa"],"a":0,"e":"Zygogramma bicolorata (introduced from Mexico in 1983) defoliates Parthenium extensively during the monsoon; Cassia sericea / C. tora also suppresses it competitively."},{"id":162,"c":"5.3 Weed Management","q":"Water Hyacinth (Eichhornia crassipes), an obnoxious floating aquatic weed choking Indian ponds and canals, is biologically controlled by which weevil?","o":["Rodolia cardinalis","Dactylopius tomentosus","Zygogramma bicolorata","Neochetina eichhorniae and N. bruchi"],"a":3,"e":"Neochetina weevils feed on water hyacinth leaves and petioles, reducing its buoyancy and reproductive vigor."},{"id":163,"c":"5.3 Weed Management","q":"Prickly Pear cactus (Opuntia spp.) in India was historically controlled by which classic biological control agent?","o":["Lantana bug","Mexican beetle","Cochineal scale insect (Dactylopius tomentosus / D. ceylonicus)","Vedalia beetle"],"a":2,"e":"Dactylopius tomentosus cleared thousands of hectares of Opuntia dillenii in southern India—one of the earliest weed biocontrol successes."},{"id":164,"c":"5.3 Weed Management","q":"The floating aquatic fern Salvinia molesta (African Payal) in Kerala's backwaters was successfully controlled using the weevil:","o":["Neochetina bruchi","Epiricania melanoleuca","Cyrtobagous salviniae","Zygogramma bicolorata"],"a":2,"e":"Cyrtobagous salviniae (introduced from Brazil via Australia) dramatically cleared Salvinia mats in Kuttanad waterways."},{"id":165,"c":"5.3 Weed Management","q":"Adulteration of mustard oil with the seeds of which prickly yellow-flowered weed causes 'Epidemic Dropsy' in humans?","o":["Avena fatua","Chenopodium album","Parthenium hysterophorus","Argemone mexicana (Mexican poppy / Satyanashi)"],"a":3,"e":"Argemone mexicana seeds closely resemble black mustard seeds and contain toxic alkaloids (sanguinarine) causing epidemic dropsy."},{"id":166,"c":"5.3 Weed Management","q":"A crop plant of a previous season (e.g., mustard or potato) growing unwantedly inside the current main crop (e.g., wheat) is termed a:","o":["Obligate weed","Parasitic weed","Noxious weed","Volunteer (or Relative) weed"],"a":3,"e":"Volunteer weeds arise from shattered seeds/tubers of the preceding crop; 'rogue' plants are off-type plants of the same crop species in seed production plots."},{"id":167,"c":"5.3 Weed Management","q":"The release of phytotoxic biochemicals by one plant (such as Parthenium, Sorghum, Sunflower, or Eucalyptus) that inhibit germination or growth of neighboring plants is called:","o":["Allelopathy","Photoperiodism","Mimicry","Symbiosis"],"a":0,"e":"Allelopathic compounds (e.g., parthenin from Parthenium, sorgoleone from sorghum) suppress germination and seedling vigor of nearby species."},{"id":168,"c":"5.3 Weed Management","q":"What is the 'Critical Period of Crop-Weed Competition' for most annual field crops (like rice, wheat, maize, cotton, soybean)?","o":["The last 15 days before harvest","Roughly the first one-third of the crop's life cycle (typically 15–45 DAS/DAT)","Only after physiological maturity","Only during seed storage"],"a":1,"e":"Keeping crops weed-free during the initial 30–45 days prevents irreversible yield loss; weeds emerging late cause minimal yield reduction."},{"id":169,"c":"5.3 Weed Management","q":"The 'Stale Seedbed Technique' is a highly effective cultural weed management practice that involves:","o":["Sowing old expired crop seeds","Preparing the seedbed and irrigating/waiting for the first flush of weeds to germinate, then killing them with shallow tillage or a non-selective herbicide BEFORE sowing the crop","Leaving the field unploughed for 5 years","Burning standing green crops"],"a":1,"e":"Stale seedbed flushes out and destroys early-germinating weeds in the top soil layer, giving the main crop a clean head start."},{"id":170,"c":"5.3 Weed Management","q":"Soil Solarization controls weed seeds, soil fungi, and nematodes by:","o":["Flooding with cold mountain water","Spraying urea on bare soil","Covering moist tilled soil with transparent polyethylene sheet (25–50 micron) for 4–6 weeks during peak hot summer","Covering dry soil with thick black rubber in winter"],"a":2,"e":"Transparent polythene traps solar heat (greenhouse effect), raising top-soil temperatures by 8–12°C (to 50–55°C+) and killing imbibed weed seeds and pathogens."},{"id":171,"c":"5.3 Weed Management","q":"Which herbicide is a 'Non-selective, Systemic (translocated)' foliar herbicide that inhibits the EPSP synthase enzyme in the shikimate pathway?","o":["2,4-D","Pendimethalin","Paraquat","Glyphosate"],"a":3,"e":"Glyphosate translocates down to underground rhizomes and tubers, making it effective against tough perennials like Cyperus rotundus and Cynodon dactylon."},{"id":172,"c":"5.3 Weed Management","q":"Which herbicide is a 'Non-selective, Contact' bipyridilium herbicide that rapidly scorches green foliage by diverting electrons in Photosystem I?","o":["Atrazine","Glyphosate","Paraquat (Gramoxone)","Sulfosulfuron"],"a":2,"e":"Paraquat acts within hours in sunlight, is immediately inactivated upon touching soil clay particles (zero residual soil activity), and kills only green above-ground tissue."},{"id":173,"c":"5.3 Weed Management","q":"2,4-D (2,4-Dichlorophenoxyacetic acid), the world's first widely used synthetic organic herbicide, is a:","o":["Selective, translocated post-emergence herbicide controlling BROADLEAF weeds in cereal crops (wheat, rice, maize, sugarcane)","Grass-killer used in cotton","Non-selective soil sterilant","Pre-plant nematicide"],"a":0,"e":"2,4-D mimics auxin, causing uncontrolled twisted growth (epinasty) in dicot broadleaf weeds; even minute spray drift severely damages cotton, grapes, and pulses."},{"id":174,"c":"5.3 Weed Management","q":"Which herbicide is classified as a 'Pre-Plant Incorporation (PPI)' herbicide (must be mixed into the top 5 cm of soil before sowing to prevent photodecomposition/volatilization)?","o":["2,4-D","Bispyribac-sodium","Paraquat","Fluchloralin (Basalin) and Trifluralin"],"a":3,"e":"Dinitroaniline herbicides like Fluchloralin and Trifluralin are volatile and light-sensitive, requiring shallow incorporation into soil before sowing."},{"id":175,"c":"5.3 Weed Management","q":"Pendimethalin (Stomp 30 EC) is one of the most versatile 'Pre-Emergence' (PE) herbicides in India, safely used across:","o":["Aquatic ponds only","Only post-emergence at flowering","Foliar spray on mature fruit trees","Pulses, oilseeds, cotton, wheat, vegetables, and rice (applied 1–3 DAS before weed and crop emergence)"],"a":3,"e":"Pendimethalin inhibits root/shoot microtubule assembly in germinating weed seedlings (mainly annual grasses and some small-seeded broadleaves)."},{"id":176,"c":"5.3 Weed Management","q":"Atrazine (a triazine Photosystem II inhibitor) is the standard selective Pre-Emergence (and early post-emergence) herbicide for which group of C4 crops?","o":["Soybean and Chickpea","Maize, Sorghum, Sugarcane, and Pearl Millet","Tomato and Potato","Wheat and Barley"],"a":1,"e":"Maize and sorghum rapidly detoxify atrazine enzymatically (via glutathione-S-transferase), making them highly tolerant to it."},{"id":177,"c":"5.3 Weed Management","q":"Butachlor (Machete) and Pretilachlor (Rifit) are standard Pre-Emergence herbicides applied 2–4 days after transplanting in:","o":["Mustard","Cotton","Irrigated Wheat","Transplanted Rice"],"a":3,"e":"Butachlor and Pretilachlor (chloroacetamides) selectively control grassy weeds like Echinochloa in puddle-transplanted rice; Pretilachlor + safener is used in direct-seeded rice."},{"id":178,"c":"5.3 Weed Management","q":"Bispyribac-sodium (Nominee Gold) is a popular broad-spectrum 'Post-Emergence' (15–25 DAS/DAT) herbicide for controlling grasses, sedges, and broadleaves in:","o":["Chickpea","Rice (both direct-seeded and transplanted)","Mustard","Cotton"],"a":1,"e":"Bispyribac-sodium is an ALS (acetolactate synthase) inhibitor offering broad-spectrum post-emergence weed control in rice."},{"id":179,"c":"5.3 Weed Management","q":"Continuous sole use of Isoproturon for over a decade in Haryana and Punjab led to widespread herbicide resistance in which weed?","o":["Phalaris minor (Little seed canary grass) in wheat","Eichhornia crassipes","Parthenium hysterophorus","Cuscuta reflexa"],"a":0,"e":"Isoproturon-resistant Phalaris minor emerged in the early 1990s (reported by R. K. Malik), requiring a shift to alternate modes of action like Sulfosulfuron, Clodinafop, and Pinoxaden."},{"id":180,"c":"5.3 Weed Management","q":"Which post-emergence herbicides are recommended to control Isoproturon-resistant Phalaris minor in Wheat?","o":["Paraquat broadcast over wheat","Butachlor at 45 DAS","Atrazine","Sulfosulfuron, Clodinafop-propargyl, Fenoxaprop-p-ethyl, or Pinoxaden (30–35 DAS)"],"a":3,"e":"Clodinafop and Pinoxaden (ACCase inhibitors) target grassy weeds only, while Sulfosulfuron (ALS inhibitor) controls both Phalaris minor and some broadleaves."},{"id":181,"c":"5.3 Weed Management","q":"Metsulfuron-methyl (Algrip) and Carfentrazone-ethyl are selective post-emergence herbicides used in Wheat specifically to control:","o":["Broadleaf weeds (e.g., Chenopodium album, Rumex dentatus, Melilotus)","Phalaris minor and wild oat","Aquatic algae","Perennial Bermuda grass"],"a":0,"e":"Metsulfuron-methyl is applied at very low doses (4 g a.i./ha) at 30–35 DAS to control stubborn broadleaf weeds like Rumex in wheat."},{"id":182,"c":"5.3 Weed Management","q":"Imazethapyr (Pursuit) is a widely recommended early post-emergence (15–20 DAS) herbicide for which crop group?","o":["Maize and Sorghum","Sugarcane","Legumes / Pulses and Oilseeds (Soybean, Groundnut, Black gram, Green gram, Cluster bean)","Wheat and Barley"],"a":2,"e":"Imazethapyr (an imidazolinone ALS inhibitor) controls both annual grasses and broadleaf weeds safely in soybean and kharif pulses."},{"id":183,"c":"5.3 Weed Management","q":"What is a 'Herbicide Safener' (or Antidote, e.g., Fenclorim mixed with Pretilachlor in direct-seeded rice)?","o":["A fertilizer added to boost weed growth","A chemical compound that protects the crop plant from herbicide injury without reducing toxicity to target weeds","A dye that colors spray water","A plastic shield on a tractor"],"a":1,"e":"Safeners induce crop detoxification enzymes (such as glutathione-S-transferase), widening the selectivity margin between crop and weed."},{"id":184,"c":"5.3 Weed Management","q":"Which spray nozzle produces a uniform flat fan-shaped spray pattern with larger droplets, making it the BEST nozzle for applying herbicides with minimal drift?","o":["Hollow-cone nozzle","Fogger nozzle","Flat-fan nozzle (or Flood-jet nozzle)","Mist blower nozzle"],"a":2,"e":"Flat-fan and flood-jet nozzles operate at lower pressure (15–30 psi) with coarser droplets to minimize herbicide drift, whereas hollow-cone nozzles are preferred for insecticides/fungicides."},{"id":185,"c":"5.3 Weed Management","q":"If a herbicide recommendation is 1.0 kg a.i./ha and the commercial product is Pendimethalin 30% EC, how much commercial formulation is needed per hectare?","o":["30.0 litres/ha","1.00 litre/ha","0.30 litre/ha","3.33 litres/ha"],"a":3,"e":"Commercial product required = (Recommended a.i. × 100) / (% a.i. in formulation) = (1.0 × 100) / 30 = 3.33 L/ha."},{"id":186,"c":"5.3 Weed Management","q":"When a herbicide is applied AFTER sowing the crop but BEFORE the emergence of both crop and weeds (typically 1–3 DAS), it is called:","o":["Pre-plant incorporation (PPI)","Pre-emergence (PE) application","Post-emergence (PoE) application","Lay-by application"],"a":1,"e":"Pre-emergence herbicides form a thin chemical barrier on the moist soil surface that kills emerging weed seedlings."},{"id":187,"c":"5.3 Weed Management","q":"Applying a non-selective herbicide like Paraquat or Glyphosate between wide crop rows (e.g., cotton, sugarcane, orchards) using a protective hood so spray does not touch crop foliage is called:","o":["Seed dressing","Blanket broadcast spray","Aerial fogging","Directed (shielded) spray"],"a":3,"e":"A protective hood prevents contact of non-selective herbicides with crop leaves while clearing inter-row weeds."},{"id":188,"c":"5.3 Weed Management","q":"Why is 'Zero Tillage' in the Rice-Wheat system of northwestern India effective in reducing Phalaris minor infestation?","o":["Undisturbed soil prevents buried Phalaris minor seeds from being brought to the surface light/moisture zone for germination","Zero tillage heats the soil to 80°C","Phalaris minor cannot grow in India","Zero tillage eliminates wheat roots"],"a":0,"e":"Zero-till drilling leaves lower soil undisturbed and allows early wheat sowing, cutting Phalaris minor emergence by 30–50%."},{"id":189,"c":"5.3 Weed Management","q":"Which perennial grass weed, known as 'Doob grass' or Bermuda grass, propagates aggressively by both surface stolons and underground rhizomes?","o":["Chenopodium album","Cynodon dactylon","Anagallis arvensis","Phalaris minor"],"a":1,"e":"Deep summer ploughing exposes Cynodon dactylon rhizomes to desiccation, and directed glyphosate controls established patches."},{"id":190,"c":"5.3 Weed Management","q":"Johnson grass (Sorghum halepense) is a troublesome perennial grass weed that can also poison grazing livestock due to:","o":["Cyanogenic glycoside (Dhurrin / HCN prussic acid) buildup in young wilted shoots","Sanguinarine","Aflatoxins","Ergot alkaloids"],"a":0,"e":"Like young moisture-stressed sorghum, Sorghum halepense accumulates toxic HCN (dhurrin) in tender shoots."},{"id":191,"c":"5.3 Weed Management","q":"Which rabi broadleaf weed, locally called 'Bathua', is one of the most common annual weeds of wheat, mustard, and winter vegetables?","o":["Chenopodium album","Amaranthus spinosus","Trianthema portulacastrum","Echinochloa colona"],"a":0,"e":"Chenopodium album produces tens of thousands of seeds per plant and is easily controlled in wheat by 2,4-D or Metsulfuron-methyl."},{"id":192,"c":"5.3 Weed Management","q":"Trianthema portulacastrum (Horse purslane / Itsit) is a major fast-spreading kharif broadleaf weed in:","o":["Maize, cotton, soybean, and kharif vegetables","Temperate apple orchards in winter","Flooded deep-water rice","High-altitude wheat"],"a":0,"e":"Horse purslane forms a dense prostrate mat within 2–3 weeks of sowing and produces seeds very rapidly."},{"id":193,"c":"5.3 Weed Management","q":"Herbicide resistance in weeds is best delayed or prevented by:","o":["Doubling the same herbicide dose continuously","Rotating herbicides with DIFFERENT modes of action (chemical groups) and integrating cultural/mechanical weed control","Never ploughing or rotating crops","Spraying the same herbicide at half-dose every year"],"a":1,"e":"Relying on a single mode of action year after year selects for resistant biotypes; rotating crops and herbicide MOA groups prevents resistance."},{"id":194,"c":"5.3 Weed Management","q":"The ICAR-Directorate of Weed Research (DWR, formerly NRCWS), India's national apex center for weed science, is located at:","o":["New Delhi","Karnal, Haryana","Jabalpur, Madhya Pradesh","Bengaluru, Karnataka"],"a":2,"e":"ICAR-DWR at Jabalpur coordinates the All India Coordinated Research Project (AICRP) on Weed Management."},{"id":195,"c":"5.3 Weed Management","q":"Which mechanical implement is most widely used in SRI (System of Rice Intensification) and line-transplanted rice to incorporate weeds into mud and aerate roots?","o":["Mouldboard plough","Disc harrow","Subsoiler","Cono-weeder (or Rotary weeder)"],"a":3,"e":"Running a cono-weeder between square-planted SRI rows buries weeds as green manure and stimulates vigorous root growth."},{"id":196,"c":"5.3 Weed Management","q":"In herbicide terminology, 'Surfactants' (wetting agents/adjuvants) are added to post-emergence spray solutions primarily to:","o":["Neutralize the herbicide completely","Reduce surface tension of water droplets so the herbicide spreads uniformly and penetrates waxy weed leaf cuticles","Turn liquid spray into solid granules","Make the herbicide settle to the bottom of the tank"],"a":1,"e":"Non-ionic surfactants improve foliar retention and absorption, especially on waxy or hairy weed leaves."},{"id":197,"c":"5.3 Weed Management","q":"Which aquatic weed management practice is most eco-friendly for controlling submerged aquatic weeds like Hydrilla and Vallisneria in fish ponds?","o":["Pouring diesel oil","Stocking Grass Carp (Ctenopharyngodon idella)","Dumping heavy doses of 2,4-D","Adding common salt"],"a":1,"e":"Grass carp is a voracious herbivorous fish that feeds on submerged aquatic weeds while generating additional fish biomass."},{"id":198,"c":"5.3 Weed Management","q":"Oxyfluorfen (Goal) is a widely used Pre-Emergence herbicide especially effective in:","o":["Aquatic fish ponds","Post-emergence in mustard","Onion, garlic, rice, and plantation crops (tea/coffee)","Broadcast over standing chickpea"],"a":2,"e":"Oxyfluorfen (PPO inhibitor) controls both annual broadleaves and grasses in transplanted onion and garlic when applied immediately after transplanting."},{"id":199,"c":"5.3 Weed Management","q":"Which herbicide is a 'Soil Sterilant / Total Vegetation Killer' used strictly on non-cropped areas (railway tracks, industrial yards, bunds) at high rates?","o":["Clodinafop-propargyl","Bispyribac-sodium","Diuron / Bromacil / Tebuthiuron (at high non-selective doses)","Metsulfuron-methyl"],"a":2,"e":"Persistent photosynthesis inhibitors like Diuron and Bromacil at high rates keep non-crop industrial sites vegetation-free for months."},{"id":200,"c":"5.3 Weed Management","q":"Integrated Weed Management (IWM) is defined as:","o":["Eradicating every single weed seed from the planet","Combining preventive, cultural, mechanical, biological, and chemical methods to keep weed populations below economic threshold levels sustainably","Relying exclusively on hand weeding","Using only chemical herbicides at maximum rates"],"a":1,"e":"IWM reduces herbicide load, delays resistance, lowers costs, and protects soil and environmental health."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 5?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>
