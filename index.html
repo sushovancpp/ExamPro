@@ -524,7 +524,7 @@ const POSITION_KEY = 'exampro_position_v1';
 
 function loadPosition() {
   try {
-    const p = JSON.parse(sessionStorage.getItem(POSITION_KEY)) || {};
+    const p = JSON.parse(localStorage.getItem(POSITION_KEY)) || {};
     return { exam: p.exam || null, tabs: p.tabs || {}, tops: p.tops || {} };
   } catch (_) {
     return { exam: null, tabs: {}, tops: {} };
@@ -534,7 +534,7 @@ function loadPosition() {
 function savePosition(change) {
   const p = loadPosition();
   change(p);
-  try { sessionStorage.setItem(POSITION_KEY, JSON.stringify(p)); } catch (_) {}
+  try { localStorage.setItem(POSITION_KEY, JSON.stringify(p)); } catch (_) {}
 }
 
 function restorePosition(pager) {
@@ -547,7 +547,9 @@ function restorePosition(pager) {
     }
     pageEl.scrollTop = p.tops[id] || 0;
     if (id === p.exam) {
-      pager.scrollTo({ left: idx * pager.clientWidth, behavior: 'instant' });
+      pager.style.scrollBehavior = 'auto';
+      pager.scrollLeft = idx * pager.clientWidth;
+      pager.style.scrollBehavior = '';
     }
   });
 }
