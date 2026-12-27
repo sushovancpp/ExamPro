@@ -519,6 +519,39 @@ function saveSelectedIds(ids) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
 }
 
+// Remember where the user was, so Back returns to the same exam, tab and scroll position.
+const POSITION_KEY = 'exampro_position_v1';
+
+function loadPosition() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(POSITION_KEY)) || {};
+    return { exam: p.exam || null, tabs: p.tabs || {}, tops: p.tops || {} };
+  } catch (_) {
+    return { exam: null, tabs: {}, tops: {} };
+  }
+}
+
+function savePosition(change) {
+  const p = loadPosition();
+  change(p);
+  try { sessionStorage.setItem(POSITION_KEY, JSON.stringify(p)); } catch (_) {}
+}
+
+function restorePosition(pager) {
+  const p = loadPosition();
+  pager.querySelectorAll('.page').forEach((pageEl, idx) => {
+    const id = pageEl.dataset.examId;
+    const tab = p.tabs[id];
+    if (tab !== undefined && pageEl.querySelector(`.pane[data-pane="${tab}"]`)) {
+      setPageTab(pageEl, tab);
+    }
+    pageEl.scrollTop = p.tops[id] || 0;
+    if (id === p.exam) {
+      pager.scrollTo({ left: idx * pager.clientWidth, behavior: 'instant' });
+    }
+  });
+}
+
 function renderCardHTML(r, idx) {
   const num = String(idx + 1).padStart(2, '0');
   const tag = r.type === 'pdf' ? '<span class="tag">PDF</span>' :
@@ -729,12 +762,41 @@ function renderWorkspace() {
   pager.querySelectorAll('.page').forEach(pageEl => {
     bindCardGlow(pageEl);
     pageEl.querySelectorAll('.tabs button').forEach(btn => {
-      btn.addEventListener('click', () => setPageTab(pageEl, btn.dataset.t));
+      btn.addEventListener('click', () => {
+        setPageTab(pageEl, btn.dataset.t);
+        savePosition(p => {
+          p.exam = pageEl.dataset.examId;
+          p.tabs[p.exam] = btn.dataset.t;
+        });
+      });
     });
   });
 
+  // Save the exact spot when a resource is opened
+  pager.querySelectorAll('.page').forEach(pageEl => {
+    pageEl.querySelectorAll('.c').forEach(card => {
+      card.addEventListener('click', () => savePosition(p => {
+        p.exam = pageEl.dataset.examId;
+        p.tops[p.exam] = pageEl.scrollTop;
+      }));
+    });
+  });
+
+  restorePosition(pager);
   updatePagerFade();
   tick();
+}
+
+// Remember the exam the user has swiped to
+let saveTimer = null;
+function saveVisibleExam() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const pager = document.getElementById('pager');
+    if (pager.classList.contains('hidden') || !pager.clientWidth) return;
+    const page = pager.querySelectorAll('.page')[Math.round(pager.scrollLeft / pager.clientWidth)];
+    if (page) savePosition(p => { p.exam = page.dataset.examId; });
+  }, 120);
 }
 
 // Clock & Live Routine Highlight
@@ -765,6 +827,7 @@ function tick() {
 }
 
 document.getElementById('pager').addEventListener('scroll', schedulePagerFade, { passive: true });
+document.getElementById('pager').addEventListener('scroll', saveVisibleExam, { passive: true });
 window.addEventListener('resize', schedulePagerFade, { passive: true });
 
 document.getElementById('btnContinue').addEventListener('click', () => {
