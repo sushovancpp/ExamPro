@@ -1,6 +1,6 @@
 /* ExamPro service worker: offline cache for the hub and all HTML study pages.
    Bump CACHE_VERSION to force every device to re-download everything. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE = 'exampro-' + CACHE_VERSION;
 
 const CORE = ['./', 'index.html', 'exams.json', 'manifest.json'];
@@ -72,7 +72,7 @@ self.addEventListener('fetch', e => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(req, { ignoreSearch: sameOrigin });
 
-    const network = fetch(req).then(res => {
+    const network = fetch(sameOrigin ? new Request(req, { cache: 'no-cache' }) : req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
       return res;
     }).catch(() => null);
