@@ -79,23 +79,28 @@
           "label": "To Read",
           "resources": [
             {
-              "title": "English",
-              "url": "exams/wb-panchayet/english.html",
+              "title": "Articles & Prepositions",
+              "url": "exams/wb-clerkship/Articles_Prepositions.html",
               "type": "html"
             },
             {
-              "title": "Quant",
-              "url": "exams/wb-panchayet/quant.html",
+              "title": "Synonym & Antonyms",
+              "url": "exams/wb-clerkship/Synonyms_Antonyms.html",
               "type": "html"
             },
             {
-              "title": "Bengali",
-              "url": "exams/wb-panchayet/bengali.html",
+              "title": "Subject Wise Revision",
+              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
               "type": "html"
             },
             {
-              "title": "GK / GS",
-              "url": "exams/wb-panchayet/gk_gs.html",
+              "title": "GK / GS (BOOK)",
+              "url": "exams/wb-clerkship/GK%20%26%20GS.html",
+              "type": "html"
+            },
+            {
+              "title": "Current Affairs",
+              "url": "exams/wb-clerkship/Current%20Affairs.html",
               "type": "html"
             }
           ]
@@ -105,10 +110,30 @@
           "label": "To Test",
           "resources": [
             {
-              "title": "Mock",
-              "url": "exams/wb-panchayet/mock.html",
+              "title": "Daily Mock",
+              "url": "exams/wb-clerkship/dmock.html",
               "type": "html"
-            }
+            },
+            {
+              "title": "CA Marathon 1",
+              "url": "exams/wb-clerkship/CaQuiz.html",
+              "type": "html"
+            },
+            {
+              "title": "GK Marathon 1",
+              "url": "exams/wb-clerkship/Quiz.html",
+              "type": "html"
+            },
+            {
+              "title": "GK Marathon 2",
+              "url": "exams/wb-clerkship/gk2.html",
+              "type": "html"
+            },
+            {
+              "title": "Subject Wise Test",
+              "url": "exams/wb-clerkship/SubjectWiseTest.html",
+              "type": "html"
+            }          
           ]
         }
       ]
@@ -192,23 +217,18 @@
               "type": "html"
             },
             {
-              "title": "Quant",
-              "url": "exams/icar-it/quant.html",
-              "type": "html"
-            },
-            {
-              "title": "GK / GS",
-              "url": "exams/icar-it/gk_gs.html",
+              "title": "GK / GS (BOOK)",
+              "url": "exams/wb-clerkship/GK%20%26%20GS.html",
               "type": "html"
             },
             {
               "title": "General Agriculture",
-              "url": "exams/icar-it/general_agriculture.html",
+              "url": "exams/icar-it/GeneralAgriculture.html",
               "type": "html"
             },
             {
-              "title": "PK-IT",
-              "url": "exams/icar-it/pk_it.html",
+              "title": "IT BOOK",
+              "url": "exams/ibps-so-it/BOOK_SO_IT.html",
               "type": "html"
             }
           ]
@@ -218,8 +238,23 @@
           "label": "To Test",
           "resources": [
             {
-              "title": "Mock",
-              "url": "exams/icar-it/mock.html",
+              "title": "Daily Mock",
+              "url": "exams/icar-it/dmock.html",
+              "type": "html"
+            },
+            {
+              "title": "Pre Mock",
+              "url": "exams/icar-it/pre-mock.html",
+              "type": "html"
+            },
+            {
+              "title": "Mains Mock",
+              "url": "exams/icar-it/mains-mock.html",
+              "type": "html"
+            },
+            {
+              "title": "Subject Wise Test",
+              "url": "exams/icar-it/dmock.html",
               "type": "html"
             }
           ]
