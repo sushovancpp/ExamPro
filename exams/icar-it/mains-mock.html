@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mains Mock</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Apple & Nothing inspired typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #fafafa;
+    }
+
+    .font-mono-accent {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle Nothing dot-matrix pattern */
+    .bg-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Ambient slow glow */
+    @keyframes subtleDrift {
+      0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+      50% { transform: translate(15px, -15px); opacity: 0.25; }
+    }
+
+    .ambient-glow {
+      animation: subtleDrift 10s ease-in-out infinite;
+    }
+
+    /* Sturdy tactile button dynamics */
+    .sturdy-btn {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .sturdy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .sturdy-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+      transition-duration: 0.08s;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen w-full flex items-center justify-center p-6 py-12 bg-grid relative overflow-x-hidden select-none">
+
+  <!-- Fixed ambient light sphere -->
+  <div class="fixed inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+    <div class="ambient-glow w-96 h-96 rounded-full bg-zinc-700/20 blur-[130px]"></div>
+  </div>
+
+  <!-- Main Container: Centered Button List (Mains Mock 1 – 10) -->
+  <main class="w-full max-w-sm sm:max-w-md flex flex-col gap-3.5 relative z-10">
+
+    <!-- Mains Mock 1 -->
+    <a href="mains-mock-1.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 1</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">01</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 2 -->
+    <a href="mains-mock-2.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 2</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">02</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 3 -->
+    <a href="mains-mock-3.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 3</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">03</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 4 -->
+    <a href="mains-mock-4.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 4</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">04</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 5 -->
+    <a href="mains-mock-5.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 5</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">05</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 6 -->
+    <a href="mains-mock-6.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 6</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">06</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 7 -->
+    <a href="mains-mock-7.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 7</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">07</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 8 -->
+    <a href="mains-mock-8.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 8</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">08</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 9 -->
+    <a href="mains-mock-9.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 9</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">09</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- Mains Mock 10 -->
+    <a href="mains-mock-10.html" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">Mains Mock 10</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">10</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+  </main>
+
+</body>
+</html>

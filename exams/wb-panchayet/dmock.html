@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WBGP</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Apple & Nothing inspired typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #fafafa;
+    }
+
+    .font-mono-accent {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle Nothing dot-matrix pattern */
+    .bg-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Ambient slow glow */
+    @keyframes subtleDrift {
+      0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+      50% { transform: translate(15px, -15px); opacity: 0.25; }
+    }
+
+    .ambient-glow {
+      animation: subtleDrift 10s ease-in-out infinite;
+    }
+
+    /* Sturdy tactile button dynamics */
+    .sturdy-btn {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .sturdy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .sturdy-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+      transition-duration: 0.08s;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen w-full flex items-center justify-center p-6 py-12 bg-grid relative overflow-x-hidden select-none">
+
+  <!-- Fixed ambient light sphere -->
+  <div class="fixed inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+    <div class="ambient-glow w-96 h-96 rounded-full bg-zinc-700/20 blur-[130px]"></div>
+  </div>
+
+  <!-- Main Container: Centered Button List (Dec 29 – Jan 31, Daily) -->
+  <main class="w-full max-w-sm sm:max-w-md flex flex-col gap-3.5 relative z-10">
+
+    <!-- DEC 29 -->
+    <a href="WBGP_29_DEC.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">DEC 29</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">01</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- DEC 30 -->
+    <a href="WBGP_30_DEC.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">DEC 30</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">02</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- DEC 31 -->
+    <a href="WBGP_31_DEC.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">DEC 31</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">03</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 1 -->
+    <a href="WBGP_01_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 1</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">04</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 2 -->
+    <a href="WBGP_02_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 2</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">05</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 3 -->
+    <a href="WBGP_03_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 3</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">06</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 4 -->
+    <a href="WBGP_04_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 4</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">07</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 5 -->
+    <a href="WBGP_05_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 5</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">08</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 6 -->
+    <a href="WBGP_06_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 6</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">09</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 7 -->
+    <a href="WBGP_07_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 7</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">10</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 8 -->
+    <a href="WBGP_08_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 8</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">11</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 9 -->
+    <a href="WBGP_09_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 9</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">12</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 10 -->
+    <a href="WBGP_10_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 10</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">13</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 11 -->
+    <a href="WBGP_11_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 11</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">14</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 12 -->
+    <a href="WBGP_12_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 12</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">15</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 13 -->
+    <a href="WBGP_13_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 13</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">16</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 14 -->
+    <a href="WBGP_14_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 14</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">17</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 15 -->
+    <a href="WBGP_15_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 15</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">18</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 16 -->
+    <a href="WBGP_16_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 16</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">19</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 17 -->
+    <a href="WBGP_17_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 17</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">20</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 18 -->
+    <a href="WBGP_18_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 18</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">21</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 19 -->
+    <a href="WBGP_19_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 19</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">22</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 20 -->
+    <a href="WBGP_20_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 20</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">23</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 21 -->
+    <a href="WBGP_21_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 21</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">24</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 22 -->
+    <a href="WBGP_22_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 22</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">25</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 23 -->
+    <a href="WBGP_23_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 23</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">26</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 24 -->
+    <a href="WBGP_24_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 24</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">27</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 25 -->
+    <a href="WBGP_25_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 25</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">28</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 26 -->
+    <a href="WBGP_26_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 26</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">29</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 27 -->
+    <a href="WBGP_27_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 27</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">30</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 28 -->
+    <a href="WBGP_28_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 28</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">31</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 29 -->
+    <a href="WBGP_29_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 29</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">32</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 30 -->
+    <a href="WBGP_30_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 30</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">33</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+    <!-- JAN 31 -->
+    <a href="WBGP_31_JAN.HTML" class="sturdy-btn group flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md">
+      <span class="text-sm font-medium tracking-tight text-zinc-200 group-hover:text-white transition-colors">JAN 31</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono-accent text-zinc-600 group-hover:text-zinc-400 transition-colors">34</span>
+        <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+        </svg>
+      </div>
+    </a>
+
+  </main>
+
+</body>
+</html>
