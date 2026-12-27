@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-1</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search keyword, crop, term, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_1_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"1.1 Basics of Agronomy","q":"The word 'Agronomy' is derived from which two Greek words?","o":["Ager (plant) and Nomos (cultivate)","Agros (field) and Nomos (to manage)","Agros (crop) and Nomos (harvest)","Ager (soil) and Logos (study)"],"a":1,"e":"Agronomy comes from the Greek 'agros' (field) and 'nomos' (to manage), literally meaning the science and art of field crop management."},{"id":2,"c":"1.1 Basics of Agronomy","q":"Who is universally recognized as the 'Father of Agronomy' for his landmark 14th-century treatise 'Opus Ruralium Commodorum'?","o":["Jethro Tull","Arthur Young","Pietro de' Crescenzi","Justus von Liebig"],"a":2,"e":"Italian scholar Pietro de' Crescenzi (1230–1307) compiled 'Opus Ruralium Commodorum', earning the title 'Father of Agronomy'."},{"id":3,"c":"1.1 Basics of Agronomy","q":"Which of the following crop seasons in India is characterized by sowing with the onset of the Southwest Monsoon (June–July) and harvesting in September–October?","o":["Winter annual","Zaid","Rabi","Kharif"],"a":3,"e":"Kharif (monsoon) crops are sown in June–July and harvested in September–October; they generally require warm, wet conditions for vegetative growth."},{"id":4,"c":"1.1 Basics of Agronomy","q":"Which set of crops consists exclusively of typical Rabi season crops in India?","o":["Wheat, Barley, Chickpea, Mustard","Maize, Sorghum, Jute, Soybean","Watermelon, Muskmelon, Cucumber, Moong","Rice, Cotton, Groundnut, Bajra"],"a":0,"e":"Wheat, barley, chickpea (gram), mustard, lentil, and linseed are classic Rabi crops sown in October–November and harvested in March–April."},{"id":5,"c":"1.1 Basics of Agronomy","q":"Zaid crops in India are grown primarily during which period of the year?","o":["June to October","December to February","March to June","October to March"],"a":2,"e":"Zaid is the short summer season between Rabi harvest and Kharif sowing (March to June), featuring watermelon, muskmelon, cucumber, bitter gourd, and summer moong."},{"id":6,"c":"1.1 Basics of Agronomy","q":"Based on photosynthetic pathway, which of the following groups contains ONLY C4 crops?","o":["Maize, Sorghum, Sugarcane, Pearl Millet","Rice, Wheat, Barley","Soybean, Groundnut, Cotton","Pineapple, Sisal, Agave"],"a":0,"e":"Maize, sorghum, sugarcane, pearl millet (bajra), and amaranthus are C4 plants with Kranz anatomy and high photosynthetic efficiency under high light and temperature."},{"id":7,"c":"1.1 Basics of Agronomy","q":"Which of the following crops follows the Crassulacean Acid Metabolism (CAM) photosynthetic pathway?","o":["Pineapple","Soybean","Wheat","Maize"],"a":0,"e":"Pineapple (Ananas comosus), sisal, and agave are CAM plants that open stomata at night to minimize transpirational water loss."},{"id":8,"c":"1.1 Basics of Agronomy","q":"In photoperiodic classification, Kharif crops such as rice, soybean, and sorghum are predominantly:","o":["Long-day plants","Day-neutral plants","Intermediate-day plants","Short-day plants"],"a":3,"e":"Most Kharif crops (rice, soybean, sorghum, sugarcane) are short-day plants that initiate flowering when day length falls below a critical photoperiod (typically <12 hours)."},{"id":9,"c":"1.1 Basics of Agronomy","q":"Which of the following crops is classified as a 'Long-day plant' requiring >12 hours of daylight to induce flowering?","o":["Cotton and Sunflower","Rice and Sorghum","Tomato and Maize","Wheat and Barley"],"a":3,"e":"Rabi cereals such as wheat, barley, and oat (along with sugarbeet and potato) are long-day plants that flower as spring days lengthen."},{"id":10,"c":"1.1 Basics of Agronomy","q":"Which crop is widely cited as a classic 'Day-neutral plant' whose flowering is largely independent of photoperiod?","o":["Tomato","Barley","Soybean","Wheat"],"a":0,"e":"Tomato, cotton, sunflower, maize (most modern hybrids), and cucumber are day-neutral plants whose flowering depends mainly on thermal time rather than day length."},{"id":11,"c":"1.1 Basics of Agronomy","q":"A short-duration crop grown quickly between two main crops or to salvage a season after main-crop failure (such as toria, moong, or cowpea) is called a:","o":["Exhaustive crop","Catch crop","Guard crop","Nurse crop"],"a":1,"e":"A catch (contingent) crop is raised rapidly to 'catch' an upcoming season or utilize residual moisture/space between main crops."},{"id":12,"c":"1.1 Basics of Agronomy","q":"Crops like cowpea, groundnut, and lobia grown with dense foliage primarily to protect the soil surface from raindrop impact and erosion are termed:","o":["Trap crops","Cover crops","Alley crops","Silage crops"],"a":1,"e":"Cover crops form a close canopy over the soil surface, reducing splash and sheet erosion while conserving soil moisture."},{"id":13,"c":"1.1 Basics of Agronomy","q":"Growing marigold around tomato fields to attract Helicoverpa armigera or okra around cotton to lure spotted bollworm is an example of a:","o":["Cash crop","Trap crop","Smother crop","Restorative crop"],"a":1,"e":"Trap crops are planted to lure insect pests or parasitic weeds away from the main economic crop so pests can be destroyed on a small area."},{"id":14,"c":"1.1 Basics of Agronomy","q":"Which term describes a quick-growing, dense-canopy crop (like cowpea, berseem, or sorghum) that suppresses weed growth by shading?","o":["Companion crop","Smother crop","Augmenting crop","Guard crop"],"a":1,"e":"Smother crops establish rapid ground cover that cuts off light to emerging weeds, suppressing them naturally."},{"id":15,"c":"1.1 Basics of Agronomy","q":"Planting thorny safflower around chickpea or mesta around sugarcane along field borders to deter stray cattle and wind is an example of a:","o":["Nurse crop","Guard (Border) crop","Catch crop","Mulch crop"],"a":1,"e":"Guard or border crops are hardy/thorny species sown around the perimeter of a main crop to protect it from trespassing animals or desiccating winds."},{"id":16,"c":"1.1 Basics of Agronomy","q":"Leguminous crops that enrich soil fertility through biological nitrogen fixation and organic matter addition are agronomically classified as:","o":["Restorative crops","Aromatic crops","Stimulant crops","Exhaustive crops"],"a":0,"e":"Legumes (pulses, berseem, lucerne, dhaincha) are restorative crops because they fix atmospheric N₂ via Rhizobium and improve soil structure."},{"id":17,"c":"1.1 Basics of Agronomy","q":"A crop like Japanese mustard sown along with berseem to boost the forage yield of the first cutting is specifically called an:","o":["Trap crop","Ley crop","Augmenting crop","Alley crop"],"a":2,"e":"Augmenting crops are sub-crops sown to supplement the yield of the main crop—classic example: mustard or oats mixed with berseem for higher first-cut fodder."},{"id":18,"c":"1.1 Basics of Agronomy","q":"Based on life cycle, sugarbeet, onion, and carrot are classified as:","o":["Biennials","Perennials","Annuals","Ephemerals"],"a":0,"e":"Biennial crops complete vegetative growth and food storage in the first year and flower/produce seed in the second year before dying."},{"id":19,"c":"1.1 Basics of Agronomy","q":"To which botanical family do major cereal crops (rice, wheat, maize, sorghum, pearl millet, and sugarcane) belong?","o":["Brassicaceae","Fabaceae","Solanaceae","Poaceae (Gramineae)"],"a":3,"e":"All true cereals and sugarcane belong to the grass family Poaceae (formerly Gramineae)."},{"id":20,"c":"1.1 Basics of Agronomy","q":"Pulses such as chickpea, pigeonpea, green gram, black gram, lentil, and groundnut belong to which botanical family?","o":["Asteraceae","Pedaliaceae","Malvaceae","Fabaceae (Leguminosae)"],"a":3,"e":"All pulses and leguminous oilseeds (groundnut, soybean) belong to Fabaceae (subfamily Papilionoideae)."},{"id":21,"c":"1.1 Basics of Agronomy","q":"Cotton (Gossypium spp.) and okra belong to which botanical family?","o":["Malvaceae","Euphorbiaceae","Tiliaceae","Solanaceae"],"a":0,"e":"Cotton, okra (bhindi), and mesta belong to the mallow family Malvaceae."},{"id":22,"c":"1.1 Basics of Agronomy","q":"Rapeseed and Indian mustard (Brassica juncea) belong to which botanical family?","o":["Asteraceae","Chenopodiaceae","Brassicaceae (Cruciferae)","Linaceae"],"a":2,"e":"Mustard, rapeseed, cabbage, cauliflower, and radish belong to Brassicaceae (Cruciferae), characterized by four cross-shaped petals."},{"id":23,"c":"1.1 Basics of Agronomy","q":"Potato, tobacco, tomato, and brinjal all belong to which botanical family?","o":["Convolvulaceae","Apiaceae","Solanaceae","Cucurbitaceae"],"a":2,"e":"Potato (Solanum tuberosum), tobacco (Nicotiana tabacum), tomato, chilli, and brinjal belong to the nightshade family Solanaceae."},{"id":24,"c":"1.1 Basics of Agronomy","q":"Sunflower (Helianthus annuus) and safflower (Carthamus tinctorius) belong to which botanical family?","o":["Asteraceae (Compositae)","Linaceae","Fabaceae","Pedaliaceae"],"a":0,"e":"Sunflower, safflower, and niger belong to Asteraceae (Compositae), characterized by capitulum (head) inflorescences."},{"id":25,"c":"1.1 Basics of Agronomy","q":"Sesame (Sesamum indicum), often called the 'Queen of Oilseeds', belongs to which botanical family?","o":["Malvaceae","Brassicaceae","Euphorbiaceae","Pedaliaceae"],"a":3,"e":"Sesame belongs to the family Pedaliaceae (2n = 26) and is prized for its high-quality oil containing sesamol antioxidant."},{"id":26,"c":"1.1 Basics of Agronomy","q":"What is the botanical family of Jute (Corchorus capsularis and C. olitorius) under classical classification (and modern APG)?","o":["Tiliaceae (now under Malvaceae)","Fabaceae","Solanaceae","Poaceae"],"a":0,"e":"Jute is traditionally placed in Tiliaceae (merged into Malvaceae sensu lato in APG); ICAR exams routinely test Tiliaceae."},{"id":27,"c":"1.1 Basics of Agronomy","q":"The exposure of germinating seeds or young winter-cereal seedlings to low temperatures (0–5°C) to accelerate flowering is called:","o":["Scarification","Vernalization","Etiolation","Photoperiodism"],"a":1,"e":"Vernalization (coined by T. D. Lysenko) is the cold-temperature treatment required by winter wheat, rye, and biennials to trigger reproductive development."},{"id":28,"c":"1.1 Basics of Agronomy","q":"In agronomy, 'Harvest Index (HI)' is defined as:","o":["(Biological yield / Economic yield) × 100","(Net photosynthesis / Gross respiration) × 100","(Grain weight / Straw weight) × 100","(Economic yield / Biological yield) × 100"],"a":3,"e":"Harvest Index = (Economic yield / Total biological yield) × 100. Modern dwarf wheat and rice varieties have HI around 40–50%."},{"id":29,"c":"1.1 Basics of Agronomy","q":"Which parameter is defined as the total one-sided green leaf area per unit ground surface area?","o":["Leaf Area Index (LAI)","Leaf Area Duration (LAD)","Net Assimilation Rate (NAR)","Crop Growth Rate (CGR)"],"a":0,"e":"Leaf Area Index (LAI) = Total leaf area / Ground area (dimensionless), introduced by D. J. Watson (1947)."},{"id":30,"c":"1.1 Basics of Agronomy","q":"The concept of 'Growing Degree Days (GDD)' or heat units is calculated as:","o":["Tmax − Base temperature","[(Tmax + Tmin) / 2] − Base temperature","[(Tmax + Tmin) / 2] + Base temperature","(Tmax − Tmin) × Base temperature"],"a":1,"e":"GDD = [(Tmax + Tmin)/2] − Tbase (e.g., Tbase ≈ 4–5°C for wheat, 10°C for maize/rice), measuring thermal time for crop phenology."},{"id":31,"c":"1.1 Basics of Agronomy","q":"Which term refers to the ratio of total biomass produced to the amount of water transpired or evapotranspired?","o":["Harvest Index","Relative Growth Rate","Water Use Efficiency (WUE)","Land Equivalent Ratio"],"a":2,"e":"Crop WUE = Yield (kg/ha) / Evapotranspiration (mm), expressing how efficiently a crop converts water into economic produce."},{"id":32,"c":"1.1 Basics of Agronomy","q":"In crop classification, 'Arable crops' are those that:","o":["Are grown solely for tree timber","Require preparatory tillage and cultivation of soil for sowing","Grow only in flooded wetlands","Grow exclusively on rocky slopes without soil"],"a":1,"e":"Arable crops (wheat, maize, cotton, potato, sugarcane) require ploughing/tillage of the land before sowing."},{"id":33,"c":"1.1 Basics of Agronomy","q":"Which term denotes the practice of growing grass/forage crops in rotation with arable crops for 2–4 years to restore soil fertility?","o":["Ratoon farming","Ley farming","Terrace farming","Ranching"],"a":1,"e":"Ley farming rotates temporary pastures/leguminous forage leys with arable food crops to rebuild organic matter and control weeds."},{"id":34,"c":"1.1 Basics of Agronomy","q":"In agronomy, 'Cardinal temperatures' for a crop species refer to:","o":["Only the freezing point of cell sap","Minimum, optimum, and maximum temperatures for growth and germination","Soil temperatures at 30 cm depth only","Daytime temperatures during harvest"],"a":1,"e":"Every crop has three cardinal temperatures: minimum (below which growth stops), optimum (fastest growth), and maximum (above which growth ceases)."},{"id":35,"c":"1.1 Basics of Agronomy","q":"Which of the following crops is classified as a 'Pseudo-cereal' (broad-leaved non-grass cultivated for starchy grain)?","o":["Finger millet","Barley","Oat","Buckwheat (Fagopyrum esculentum)"],"a":3,"e":"Buckwheat (Polygonaceae), grain amaranth (Amaranthaceae), and quinoa are pseudo-cereals—dicots harvested for cereal-like seeds."},{"id":36,"c":"1.1 Basics of Agronomy","q":"What is the optimum plant population per hectare if a crop is sown at a spacing of 50 cm × 20 cm?","o":["2,00,000 plants/ha","1,00,000 plants/ha","1,50,000 plants/ha","50,000 plants/ha"],"a":1,"e":"Plant population = 10,000 m² / (0.50 m × 0.20 m) = 10,000 / 0.10 = 1,00,000 plants/ha."},{"id":37,"c":"1.1 Basics of Agronomy","q":"The 'Law of the Minimum'—stating that crop yield is limited by the single scarcest essential growth factor—was formulated by:","o":["F. F. Blackman","E. A. Mitscherlich","G. W. Wilcox","Justus von Liebig"],"a":3,"e":"German chemist Justus von Liebig (1840) proposed the Law of the Minimum, often illustrated using Liebig's barrel."},{"id":38,"c":"1.1 Basics of Agronomy","q":"In crop growth analysis, the dry matter accumulated per unit ground area per unit time (g/m²/day) is known as:","o":["Crop Growth Rate (CGR)","Relative Growth Rate (RGR)","Net Assimilation Rate (NAR)","Specific Leaf Area (SLA)"],"a":0,"e":"Crop Growth Rate (CGR) = (W₂ − W₁) / [P × (t₂ − t₁)], expressing rate of dry matter production per unit land area per day."},{"id":39,"c":"1.1 Basics of Agronomy","q":"Which crop is classified as an 'Energy crop' or 'Biofuel crop' widely promoted for biodiesel extraction in India?","o":["Lucerne","Jatropha (Jatropha curcas)","Isabgol","Berseem"],"a":1,"e":"Jatropha curcas (Ratanjyot) and Pongamia pinnata (Karanj) produce non-edible oilseeds rich in oil suitable for biodiesel."},{"id":40,"c":"1.1 Basics of Agronomy","q":"A crop grown specifically to be ploughed under while still green and succulent to add organic matter and nitrogen to soil is called a:","o":["Cash crop","Silage crop","Green manure crop","Trap crop"],"a":2,"e":"Green manure crops such as Sesbania aculeata (Dhaincha) and Crotalaria juncea (Sunhemp) are incorporated at flowering stage to supply 40–60 kg N/ha."},{"id":41,"c":"1.2 Major Field Crops of India","q":"What is the scientific name and somatic chromosome number (2n) of cultivated Asian rice?","o":["Oryza glaberrima, 2n = 20","Oryza sativa, 2n = 42","Oryza nivara, 2n = 14","Oryza sativa, 2n = 24"],"a":3,"e":"Cultivated Asian rice is Oryza sativa (Poaceae) with diploid chromosome number 2n = 24; its center of origin is South-East Asia / Indo-Burma."},{"id":42,"c":"1.2 Major Field Crops of India","q":"Which dwarfing gene isolated from the Taiwanese variety 'Dee-Geo-Woo-Gen' triggered the Rice Green Revolution via IR-8?","o":["sd-1","Opaque-2","Rht-B1","ms-1"],"a":0,"e":"The recessive semi-dwarfing gene sd-1 (from Dee-Geo-Woo-Gen) was crossed with Peta at IRRI to produce IR-8 ('Miracle Rice', 1966)."},{"id":43,"c":"1.2 Major Field Crops of India","q":"Which Indian rice variety—developed by Dr. S. V. S. Shastry (TN-1 × T-141) in 1968—is famously hailed as India's 'Miracle Rice'?","o":["Padma","Swarna","Ratna","Jaya"],"a":3,"e":"Jaya (TN-1 × T-141) was released in 1968 and outyielded IR-8 across Indian trials, earning the title 'Miracle Rice of India'."},{"id":44,"c":"1.2 Major Field Crops of India","q":"In the 'Dapog' method of rice nursery raising (originating from the Philippines), seedlings become ready for transplanting in just:","o":["40–45 days","11–14 days","30–35 days","21–25 days"],"a":1,"e":"In the soil-less Dapog nursery (raised on banana leaves or polythene sheets), seedlings are ready for transplanting in 11–14 days, requiring 25–30 m² nursery area per hectare."},{"id":45,"c":"1.2 Major Field Crops of India","q":"Under the System of Rice Intensification (SRI), what is the recommended seedling age and seed rate per hectare?","o":["35 days old; 100 kg/ha","8–12 days old (2-leaf stage); 5–8 kg/ha","25–30 days old; 50–60 kg/ha","20 days old; 30 kg/ha"],"a":1,"e":"SRI (developed in Madagascar by Fr. Henri de Laulanié) transplants single young 8–12 day seedlings at wide square spacing (25 × 25 cm), using only 5–8 kg seed/ha."},{"id":46,"c":"1.2 Major Field Crops of India","q":"In West Bengal, the three traditional rice growing seasons are called Aus, Aman, and Boro. Which one is the main winter/summer irrigated rice sown in Nov–Dec and harvested in April–May?","o":["Aman","Kharif","Aus","Boro"],"a":3,"e":"Boro (summer/spring) rice is sown in Nov–Dec and harvested in Apr–May; Aus is autumn rice and Aman is the main Kharif/winter rice."},{"id":47,"c":"1.2 Major Field Crops of India","q":"What is the primary purpose of 'Puddling' in transplanted lowland rice cultivation?","o":["Increasing soil aeration for aerobic roots","Increasing deep percolation losses","Preventing iron availability","Destroying soil aggregates to create a soft impervious plough pan that reduces percolation and suppresses weeds"],"a":3,"e":"Puddling churns wet soil to break aggregates and form a low-permeability hardpan, minimizing percolation losses of water and nutrients while burying weeds."},{"id":48,"c":"1.2 Major Field Crops of India","q":"The world's first super-fine high-yielding aromatic Basmati rice variety 'Pusa Basmati-1' was developed by:","o":["NRRI, Cuttack","IARI, New Delhi","PAU, Ludhiana","IRRI, Philippines"],"a":1,"e":"Pusa Basmati-1 (1989) was developed at IARI, New Delhi (led by Dr. E. A. Siddiq), becoming the first semi-dwarf high-yielding Basmati variety."},{"id":49,"c":"1.2 Major Field Crops of India","q":"What is the hulling percentage (ratio of brown rice to rough paddy) typically obtained in rice?","o":["40–45%","66–70%","50–55%","85–90%"],"a":1,"e":"Hulling percentage in paddy is roughly 66–70% (about two-thirds of paddy weight), while head-rice milling recovery is ~60–65%."},{"id":50,"c":"1.2 Major Field Crops of India","q":"Which state consistently ranks first in total rice production in India (alternating closely with Uttar Pradesh) and is known as India's 'Rice Bowl of the East'?","o":["West Bengal","Gujarat","Rajasthan","Haryana"],"a":0,"e":"West Bengal is a leading rice-producing state in India (cultivating Aus, Aman, and Boro across all three seasons), alongside Uttar Pradesh and Punjab."},{"id":51,"c":"1.2 Major Field Crops of India","q":"What is the scientific name and ploidy level of common bread wheat, which accounts for ~90% of India's wheat area?","o":["Triticum dicoccum, tetraploid (2n = 28)","Triticum monococcum, diploid (2n = 14)","Triticum aestivum, hexaploid (2n = 42)","Triticum durum, tetraploid (2n = 28)"],"a":2,"e":"Common bread wheat is hexaploid Triticum aestivum (2n = 6x = 42, genome AABBDD); macaroni wheat is tetraploid T. durum (2n = 28)."},{"id":52,"c":"1.2 Major Field Crops of India","q":"Which Japanese wheat variety was the source of the Rht1 and Rht2 dwarfing genes used by Dr. Norman Borlaug to breed semi-dwarf Mexican wheats?","o":["Sonora-64","Lerma Rojo","Dee-Geo-Woo-Gen","Norin-10"],"a":3,"e":"Norin-10 (carrying Rht-B1b and Rht-D1b genes) enabled Dr. Norman Borlaug to create lodging-resistant, fertilizer-responsive dwarf wheats."},{"id":53,"c":"1.2 Major Field Crops of India","q":"Which protein complex in wheat flour imparts elasticity and dough-making quality for chapatis and bread?","o":["Oryzenin","Zein","Hordein","Gluten (Gliadin + Glutenin)"],"a":3,"e":"Gluten, composed of gliadin (extensibility) and glutenin (elasticity), gives wheat dough its unique viscoelastic strength."},{"id":54,"c":"1.2 Major Field Crops of India","q":"What is the recommended seed rate for timely-sown normal irrigated bread wheat in India?","o":["100 kg/ha","160–180 kg/ha","40–50 kg/ha","25 kg/ha"],"a":0,"e":"Timely-sown irrigated wheat uses 100 kg seed/ha (22.5 cm row spacing); late-sown or bold-seeded wheat requires 125 kg/ha."},{"id":55,"c":"1.2 Major Field Crops of India","q":"Which is the single most critical stage for irrigation in dwarf wheat, occurring about 21 days after sowing?","o":["Flowering stage","Tillering stage","Crown Root Initiation (CRI) stage","Dough stage"],"a":2,"e":"Crown Root Initiation (CRI) at 20–25 DAS is the most critical irrigation stage in wheat; moisture stress here causes the steepest yield penalty."},{"id":56,"c":"1.2 Major Field Crops of India","q":"Which Indian state ranks first in total wheat production, while which state leads in wheat productivity (yield per hectare)?","o":["Uttar Pradesh (production), Punjab (productivity)","Madhya Pradesh (production), Bihar (productivity)","Punjab (production), Haryana (productivity)","Rajasthan (production), Uttar Pradesh (productivity)"],"a":0,"e":"Uttar Pradesh leads India in total wheat area and production, while Punjab (closely followed by Haryana) achieves the highest per-hectare productivity."},{"id":57,"c":"1.2 Major Field Crops of India","q":"What is the scientific name and chromosome number of Maize, known as the 'Queen of Cereals'?","o":["Sorghum bicolor, 2n = 20","Pennisetum glaucum, 2n = 14","Hordeum vulgare, 2n = 14","Zea mays, 2n = 20"],"a":3,"e":"Maize is Zea mays (Poaceae, 2n = 20), originating in Central America/Mexico and called the 'Queen of Cereals' for its unmatched genetic yield potential."},{"id":58,"c":"1.2 Major Field Crops of India","q":"In maize (Zea mays), the male inflorescence at the apex is called the ______ and the female ear-bearing flowers emerge as ______.","o":["Panicle; Glume","Spike; Awn","Tassel; Silk","Umbel; Cob"],"a":2,"e":"Maize is monoecious and protandrous: the terminal male flower is the tassel, and the elongated styles emerging from the ear are silks."},{"id":59,"c":"1.2 Major Field Crops of India","q":"Quality Protein Maize (QPM) varieties such as Shaktiman-1 and HQPM-1 are biofortified with which two essential amino acids via the Opaque-2 gene?","o":["Methionine and Cysteine","Lysine and Tryptophan","Leucine and Valine","Proline and Glycine"],"a":1,"e":"Normal maize protein (zein) is deficient in lysine and tryptophan; the Opaque-2 mutation in QPM nearly doubles both essential amino acids."},{"id":60,"c":"1.2 Major Field Crops of India","q":"What was the first single/double-cross hybrid maize released in India in 1961?","o":["CSH-1","HB-1","H-4","Ganga-1"],"a":3,"e":"Ganga-1 (along with Ganga-101, Ranjit, and Deccan) was among India's first four double-cross maize hybrids released in 1961."},{"id":61,"c":"1.2 Major Field Crops of India","q":"Which cereal is famously called the 'Camel Crop' because of its extraordinary drought tolerance and ability to resume growth after dry spells?","o":["Barley","Wheat","Sorghum (Jowar)","Rice"],"a":2,"e":"Sorghum bicolor (2n = 20, origin: East/Northeast Africa) has a waxy leaf coating and deep fibrous roots, earning the nickname 'Camel Crop'."},{"id":62,"c":"1.2 Major Field Crops of India","q":"Young sorghum plants subjected to moisture stress accumulate a toxic cyanogenic glycoside called ______, which can poison grazing cattle.","o":["Solanin","Coumarin","Gossypol","Dhurrin (HCN / Prussic acid)"],"a":3,"e":"Dhurrin hydrolyzes into hydrocyanic acid (HCN / prussic acid) in young or drought-stressed sorghum shoots; toxicity drops sharply after 50% flowering."},{"id":63,"c":"1.2 Major Field Crops of India","q":"What was the first commercial sorghum hybrid released in India (1964)?","o":["HB-1","ICPH-8","Ganga-1","CSH-1"],"a":3,"e":"CSH-1 (Coordinated Sorghum Hybrid-1, CK-60A × IS-84) was released in 1964 as India's first grain sorghum hybrid."},{"id":64,"c":"1.2 Major Field Crops of India","q":"What is the scientific name and chromosome number of Pearl Millet (Bajra)?","o":["Setaria italica, 2n = 18","Eleusine coracana, 2n = 36","Panicum miliaceum, 2n = 36","Pennisetum glaucum, 2n = 14"],"a":3,"e":"Pearl millet is Pennisetum glaucum (syn. Cenchrus americanus), 2n = 14, originating in West Africa; Rajasthan is India's top producer."},{"id":65,"c":"1.2 Major Field Crops of India","q":"Which floral mechanism promotes heavy cross-pollination (~80%) in pearl millet (Bajra)?","o":["Protogyny (stigmas emerge before anthers shed pollen)","Protandry","Self-incompatibility only","Cleistogamy"],"a":0,"e":"Pearl millet is strongly protogynous—the female stigmas become receptive 2–3 days before the anthers dehisce—favouring cross-pollination."},{"id":66,"c":"1.2 Major Field Crops of India","q":"India's first pearl millet hybrid 'HB-1' (Tift-23A × BIL-3B) was developed in 1965 at PAU, Ludhiana by:","o":["Dr. D. S. Athwal","Dr. Pushkarnath","Dr. C. T. Patel","Dr. M. S. Swaminathan"],"a":0,"e":"Dr. Dilbagh Singh Athwal developed HB-1 (Hybrid Bajra-1) in 1965 at Punjab Agricultural University using cytoplasmic male sterility."},{"id":67,"c":"1.2 Major Field Crops of India","q":"Chickpea (Cicer arietinum) is the largest pulse crop of India. What is the main difference between 'Desi' and 'Kabuli' chickpea?","o":["Desi is grown in Kharif; Kabuli in Zaid","Desi has no nodules; Kabuli fixes N","Desi has 2n = 14 (smaller, darker, wrinkled seeds); Kabuli has 2n = 16 (larger, cream/white smooth seeds)","Desi is a perennial shrub"],"a":2,"e":"Desi gram (2n = 14, ~85% of India's area) has small brown/dark seeds, whereas Kabuli gram (2n = 16) has large creamy-white seeds."},{"id":68,"c":"1.2 Major Field Crops of India","q":"The agronomic practice of plucking apical buds of chickpea plants at 30–40 days after sowing to promote lateral branching and higher pod set is called:","o":["Nipping","Earthing up","Ratooning","Topping"],"a":0,"e":"Nipping removes apical dominance in chickpea (often done manually or by spraying 75 ppm TIBA), stimulating side branches and pod bearing."},{"id":69,"c":"1.2 Major Field Crops of India","q":"The characteristic sour taste of chickpea leaves is due to the presence of which two organic acids?","o":["Formic and Acetic acids","Malic acid (~90–96%) and Oxalic acid (~4–10%)","Citric and Tartaric acids","Lactic and Butyric acids"],"a":1,"e":"Glandular trichomes on chickpea leaves secrete malic acid (dominant) and oxalic acid, imparting a sour taste and deterring some insect pests."},{"id":70,"c":"1.2 Major Field Crops of India","q":"What is the scientific name of Pigeonpea (Arhar / Red Gram / Tur), and which ICRISAT-developed variety was the world's first pigeonpea hybrid?","o":["Lens culinaris; Pant L-406","Vigna mungo; T-9","Cajanus cajan; ICPH-8","Vigna radiata; Pusa Vishal"],"a":2,"e":"Pigeonpea is Cajanus cajan (2n = 22); ICPH-8 (1991, developed by ICRISAT using genetic male sterility) was the world's first commercial pigeonpea hybrid."},{"id":71,"c":"1.2 Major Field Crops of India","q":"What are the botanical names of Green Gram (Moong) and Black Gram (Urad) respectively?","o":["Vigna radiata and Vigna mungo","Phaseolus vulgaris and Pisum sativum","Vigna unguiculata and Cyamopsis tetragonoloba","Vigna mungo and Vigna radiata"],"a":0,"e":"Green gram (Moong) is Vigna radiata (2n = 22) and Black gram (Urad) is Vigna mungo (2n = 22), both originating in India."},{"id":72,"c":"1.2 Major Field Crops of India","q":"What is the scientific name of Lentil (Masoor), an important Rabi pulse rich in ~25% protein?","o":["Lathyrus sativus","Vigna aconitifolia","Cicer arietinum","Lens culinaris (syn. Lens esculenta)"],"a":3,"e":"Lentil is Lens culinaris (2n = 14, family Fabaceae), a hardy Rabi pulse grown extensively in Uttar Pradesh, Madhya Pradesh, Bihar, and West Bengal."},{"id":73,"c":"1.2 Major Field Crops of India","q":"Which pulse crop contains the neurotoxin BOAA (β-N-oxalyl-L-α,β-diaminopropionic acid) that can cause lathyrism if consumed excessively?","o":["Lentil","Chickpea","Khesari (Lathyrus sativus)","Moth bean"],"a":2,"e":"Lathyrus sativus (Khesari / grass pea) contains the neurotoxin BOAA (ODAP); low-toxin varieties like Pusa-24, Ratan (Bio L-212), and Prateek have been bred."},{"id":74,"c":"1.2 Major Field Crops of India","q":"What is the scientific name, chromosome number, and center of origin of Groundnut (Peanut)?","o":["Ricinus communis, 2n = 20, Ethiopia","Sesamum indicum, 2n = 26, Africa","Glycine max, 2n = 40, China","Arachis hypogaea, 2n = 40, Brazil (South America)"],"a":3,"e":"Groundnut is Arachis hypogaea (Fabaceae, 2n = 40, origin: Brazil), containing ~45% oil and ~26% protein; Gujarat is India's top producer."},{"id":75,"c":"1.2 Major Field Crops of India","q":"In groundnut, the geotropic stalk that elongates after fertilization to push the developing ovary underground for pod formation is called the:","o":["Tendril","Rhizome","Peg (Gynophore)","Stolon"],"a":2,"e":"Pegging occurs 50–55 days after sowing when the fertilized gynophore (peg) bends downward into loose soil; calcium (gypsum @ 250–500 kg/ha) is vital here to prevent 'pops' (empty pods)."},{"id":76,"c":"1.2 Major Field Crops of India","q":"Which nutrient deficiency in groundnut causes 'Pops' (unfilled/hollow pods without kernels), prevented by applying Gypsum at flowering?","o":["Molybdenum","Zinc","Calcium","Potassium"],"a":2,"e":"Calcium is immobile in the phloem and must be absorbed directly by developing pegs/pods from the soil; gypsum (CaSO₄·2H₂O) supplies both Ca and S."},{"id":77,"c":"1.2 Major Field Crops of India","q":"What is the typical oil percentage and protein percentage in Soybean (Glycine max), often called the 'Wonder Crop'?","o":["10% oil, 60% protein","45% oil, 20% protein","20% oil, 40–42% protein","35% oil, 15% protein"],"a":2,"e":"Soybean (Glycine max, 2n = 40, origin: China) uniquely combines ~40–42% high-quality protein with ~20% edible oil; Madhya Pradesh and Maharashtra lead Indian production."},{"id":78,"c":"1.2 Major Field Crops of India","q":"The pungent flavour of Indian mustard (Brassica juncea) oil is caused by which sulphur-containing compound?","o":["Erucic acid","Gossypol","Sinigrin (Allyl isothiocyanate / glucosinolates)","Ricinin"],"a":2,"e":"Glucosinolates (chiefly sinigrin) hydrolyze via myrosinase into allyl isothiocyanate, giving mustard oil its sharp pungency."},{"id":79,"c":"1.2 Major Field Crops of India","q":"Double-zero ('00' / Canola-type) rapeseed-mustard varieties like Pusa Mustard-21 and GSC-6 are bred specifically for low levels of:","o":["Fibre and ash","Protein and starch","Linoleic acid and Vitamin E","Erucic acid (<2%) in oil and Glucosinolates (<30 µmol/g) in meal"],"a":3,"e":"Canola ('00') varieties contain <2% erucic acid (heart-safe oil) and <30 µmol/g glucosinolates (safe oilcake for livestock)."},{"id":80,"c":"1.2 Major Field Crops of India","q":"Which state is the largest producer of Rapeseed and Mustard in India, and where is the ICAR-Directorate of Rapeseed-Mustard Research (DRMR) located?","o":["Gujarat; Junagadh","Punjab; Ludhiana","Madhya Pradesh; Indore","Rajasthan; Bharatpur"],"a":3,"e":"Rajasthan accounts for the largest share of India's mustard production, and ICAR-DRMR is headquartered at Sewar, Bharatpur (Rajasthan)."},{"id":81,"c":"1.2 Major Field Crops of India","q":"Why is Sunflower (Helianthus annuus) oil considered heart-healthy for human consumption?","o":["It contains high erucic acid","It has zero calories","It is rich in polyunsaturated linoleic acid (~64%) and Vitamin E","It contains 90% saturated fatty acids"],"a":2,"e":"Sunflower oil (45–50% oil in seed) is rich in linoleic acid (PUFA) which helps lower blood cholesterol, and sunflower exhibits heliotropism (tracking the sun)."},{"id":82,"c":"1.2 Major Field Crops of India","q":"What is the scientific name of 'Noble Cane' (tropical thick, juicy, high-sucrose sugarcane) cultivated worldwide?","o":["Saccharum spontaneum","Saccharum barberi","Saccharum sinense","Saccharum officinarum"],"a":3,"e":"Saccharum officinarum (2n = 80, origin: New Guinea) is the 'Noble Cane'; modern commercial canes are interspecific hybrids with hardy S. spontaneum ('Nobilization' by T. S. Venkatraman at SBI, Coimbatore)."},{"id":83,"c":"1.2 Major Field Crops of India","q":"In sugarcane, what is the optimum Brix reading on a hand refractometer indicating crop maturity for harvesting?","o":["8–10%","18–20% (or ≥16–18° Brix)","30–35%","5–7%"],"a":1,"e":"Sugarcane is considered mature when juice Brix reaches 18–20% (top-to-bottom Brix ratio ≈ 1.0) and Fehling's test shows <0.5% glucose."},{"id":84,"c":"1.2 Major Field Crops of India","q":"In Maharashtra and southern India, 'Adsali' sugarcane is planted in July–August and takes approximately how many months to mature?","o":["18 months","24 months","10–12 months","12–14 months"],"a":0,"e":"Adsali sugarcane (planted July–August) is an 18-month crop yielding the highest cane tonnage; Eksali is 12 months, and Autumn cane is 14–15 months."},{"id":85,"c":"1.2 Major Field Crops of India","q":"Which intercultural operation is performed in sugarcane 7–10 days after planting—BEFORE shoot emergence—to break the soil crust and kill germinating weeds?","o":["Blind hoeing","Detrashing","Wrapping","Propping"],"a":0,"e":"Blind hoeing is shallow hoeing performed after planting but prior to crop emergence to break hard crust and destroy early weeds."},{"id":86,"c":"1.2 Major Field Crops of India","q":"Which portion of the sugarcane stalk is preferred as planting material (setts) because of higher glucose and moisture content for rapid germination?","o":["Arrowed flower stalk","Only the dried basal stubbles","Top one-third to one-half","Bottom one-third"],"a":2,"e":"The top one-third portion of immature cane has higher reducing sugars (glucose), active buds, and moisture, giving faster, higher germination (~35,000–40,000 three-budded setts/ha)."},{"id":87,"c":"1.2 Major Field Crops of India","q":"What is the process of tying sugarcane clumps together with dried lower leaves to prevent lodging during strong winds called?","o":["Tying / Propping (Wrapping)","Curing","Ginning","Retting"],"a":0,"e":"Propping/wrapping binds neighbouring cane stalks together (often with trash-twist) around August–September to prevent lodging."},{"id":88,"c":"1.2 Major Field Crops of India","q":"Which of the four cultivated cotton species accounts for over 90% of India's cotton area (American / Upland cotton)?","o":["Gossypium hirsutum (2n = 52)","Gossypium herbaceum (2n = 26)","Gossypium arboreum (2n = 26)","Gossypium barbadense (2n = 52)"],"a":0,"e":"New World tetraploid Gossypium hirsutum (2n = 52) dominates India's cotton cultivation (>90%, mostly Bt cotton hybrids), while G. barbadense gives extra-long Egyptian staple."},{"id":89,"c":"1.2 Major Field Crops of India","q":"Who developed 'H-4' (Hybrid-4), the world's first commercial intra-hirsutum cotton hybrid, at Surat (Gujarat) in 1970?","o":["Dr. M. S. Swaminathan","Dr. B. P. Pal","Dr. C. T. Patel","Dr. T. S. Venkatraman"],"a":2,"e":"Dr. Chandrakant T. Patel ('Father of Hybrid Cotton') released H-4 (G-67 × American Nectariless) in 1970 at Gujarat Agricultural University, Surat."},{"id":90,"c":"1.2 Major Field Crops of India","q":"In cotton processing, what is 'Ginning Percentage' and what is the standard weight of 1 cotton bale in India?","o":["(Lint weight / Seed cotton weight) × 100; 1 bale = 170 kg","(Fibre length / Boll weight) × 100; 1 bale = 100 kg","(Lint weight / Plant weight) × 100; 1 bale = 200 kg","(Seed weight / Lint weight) × 100; 1 bale = 180 kg"],"a":0,"e":"Ginning % = (Weight of lint / Weight of seed cotton) × 100 (typically 30–35%). Standard weight of 1 Indian cotton bale is 170 kg (jute bale = 180 kg)."},{"id":91,"c":"1.2 Major Field Crops of India","q":"Which toxic yellow phenolic pigment present in cottonseed limits the direct feeding of raw cottonseed cake to non-ruminants?","o":["Dhurrin","Gossypol","Solanin","Aflatoxin"],"a":1,"e":"Gossypol is a polyphenolic aldehyde present in pigment glands of cottonseed; ruminants tolerate it better than monogastric animals."},{"id":92,"c":"1.2 Major Field Crops of India","q":"How do the two cultivated jute species—White Jute (Corchorus capsularis) and Tossa Jute (Corchorus olitorius)—differ in adaptability and fibre quality?","o":["White jute tolerates waterlogging (lowlands); Tossa jute requires well-drained uplands and yields finer, stronger golden fibre","Tossa jute leaves taste bitter; White jute leaves are sweet","Tossa jute tolerates deep standing water; White jute grows only in deserts","White jute has long cylindrical pods; Tossa jute has round capsules"],"a":0,"e":"C. capsularis (White/Tita pat, round capsules, bitter leaves) tolerates waterlogging; C. olitorius (Tossa/Mitha pat, cylindrical pods, sweet leaves) thrives on uplands and yields superior golden fibre."},{"id":93,"c":"1.2 Major Field Crops of India","q":"What is the optimum water temperature for microbial 'Retting' of jute stalks to separate bast fibre cleanly?","o":["15–18°C","10–12°C","55–60°C","34°C (32–35°C)"],"a":3,"e":"Retting is a microbial process (Clostridium, Bacillus, Pseudomonas) that dissolves pectin/gums binding bast fibres to woody cores; it completes fastest (8–15 days) in slow-moving soft water at ~34°C."},{"id":94,"c":"1.2 Major Field Crops of India","q":"What is the standard weight of 1 commercial bale of Jute in India, and which state is India's largest jute producer?","o":["150 kg; Bihar","180 kg; West Bengal","200 kg; Odisha","170 kg; Assam"],"a":1,"e":"One standard Indian jute bale weighs 180 kg (vs. 170 kg for cotton); West Bengal produces over 70% of India's raw jute."},{"id":95,"c":"1.2 Major Field Crops of India","q":"What is the scientific name of the two main cultivated tobacco species in India, and which one is used for Flue-Cured Virginia (FCV) cigarette tobacco?","o":["Nicotiana sylvestris and Nicotiana glauca","Nicotiana tabacum (FCV/bidi/cigar, ~90% area) and Nicotiana rustica (hookah/chewing)","Nicotiana rustica (FCV) and Nicotiana tabacum (hookah)","Solanum nicotiana and Capsicum tabacum"],"a":1,"e":"Nicotiana tabacum (2n = 48, 0.5–5.5% nicotine) accounts for ~90% of Indian tobacco (including FCV); N. rustica has higher nicotine (3.5–8%) for hookah/chewing."},{"id":96,"c":"1.2 Major Field Crops of India","q":"In tobacco cultivation, what is the correct chronological sequence of field operations after vegetative growth?","o":["Topping → Desuckering → Priming → Curing","Curing → Priming → Topping → Desuckering","Priming → Topping → Curing → Desuckering","Desuckering → Curing → Topping → Priming"],"a":0,"e":"First, Topping removes the terminal flower bud; second, Desuckering removes axillary shoots; third, Priming harvests mature lower leaves progressively; fourth, Curing dries leaves to develop aroma and colour."},{"id":97,"c":"1.2 Major Field Crops of India","q":"What is the recommended seed rate for True Potato Seed (TPS) per hectare compared to conventional seed tubers?","o":["5 kg/ha (TPS) vs. 10 tonnes/ha (tubers)","25 kg/ha (TPS) vs. 500 kg/ha (tubers)","100–150 g/ha (TPS) vs. 2.5–3.0 tonnes/ha (tubers)","1 kg/ha (TPS) vs. 100 kg/ha (tubers)"],"a":2,"e":"True Potato Seed (TPS), pioneered in India by Dr. S. Ramanujan, requires only 100–150 g botanical seed/ha compared to 25–30 quintals (2.5–3.0 t/ha) of bulky seed tubers."},{"id":98,"c":"1.2 Major Field Crops of India","q":"The greening of potato tubers exposed to sunlight produces which toxic glycoalkaloid?","o":["Aflatoxin","Erucic acid","Solanine","Nicotine"],"a":2,"e":"Sunlight stimulates chlorophyll and solanine synthesis in exposed tubers; proper earthing up prevents greening (safe solanine limit <20 mg/100 g fresh weight)."},{"id":99,"c":"1.2 Major Field Crops of India","q":"In potato seed production in the northern Indian plains, the 'Seed Plot Technique' (developed by Dr. Pushkarnath at CPRI) is used to produce virus-free seed tubers by growing the crop during which aphid-free period?","o":["May to August","July to September","October to early January (hauling/dehaulming before aphid vectors build up)","February to May"],"a":2,"e":"The Seed Plot Technique grows seed potatoes from October to December/early January when Myzus persicae (aphid vector of potato viruses) population is minimal."},{"id":100,"c":"1.2 Major Field Crops of India","q":"Which famous series of Indian potato varieties (such as Kufri Jyoti, Kufri Chandramukhi, Kufri Pukhraj, Kufri Bahar) is bred by ICAR-CPRI, Shimla?","o":["Arka series","Pusa series","Swarna series","Kufri series"],"a":3,"e":"ICAR-Central Potato Research Institute (CPRI), Shimla names its potato varieties with the prefix 'Kufri' after its main breeding station at Kufri, Himachal Pradesh."},{"id":101,"c":"1.2 Major Field Crops of India","q":"What is the optimum temperature range for tuberization (tuber initiation and bulking) in potato?","o":["28–32°C","35–38°C","5–10°C","17–20°C (night temp ~15–18°C)"],"a":3,"e":"Potato tuberization is favoured by cool nights (15–18°C) and mean temperatures of 17–20°C; above 30°C tuberization stops."},{"id":102,"c":"1.2 Major Field Crops of India","q":"Which wheat variety released by IARI is renowned for high yield, rust resistance, and wide adaptation across the North Western Plains Zone of India?","o":["HD-2967","CSH-9","IR-64","JS-335"],"a":0,"e":"HD-2967 (along with HD-3086 and DBW-187) is a mega wheat variety developed by IARI; IR-64 is rice, CSH-9 is sorghum, and JS-335 is soybean."},{"id":103,"c":"1.2 Major Field Crops of India","q":"Which soybean variety has been the most widely cultivated cultivar across Madhya Pradesh and central India?","o":["Pusa Bold","Swarna","Kufri Jyoti","JS-335"],"a":3,"e":"JS-335 (Jawahar Soybean-335, bred at JNKVV Jabalpur) and Bragg/NRC-37 are landmark Indian soybean varieties."},{"id":104,"c":"1.2 Major Field Crops of India","q":"Which variety of Indian mustard (Brassica juncea) is famous for bold seeds and wide cultivation across northern India?","o":["ICPL-87","Jaya","Pusa Bold (and Varuna / Kranti)","HB-1"],"a":2,"e":"Pusa Bold, Varuna (T-59), Kranti, and RH-30 are classic high-yielding varieties of Indian mustard (Brassica juncea)."},{"id":105,"c":"1.2 Major Field Crops of India","q":"In rice, the physiological disorder 'Akiochi' (root rot and bronzing) occurs in degraded submerged soils due to toxicity of:","o":["Hydrogen sulphide (H₂S)","Boron toxicity","Nitrogen excess","Excess calcium"],"a":0,"e":"In iron-deficient submerged soils, sulphate reduces to toxic H₂S gas which damages rice roots—prevented by avoiding sulphate fertilizers like ammonium sulphate."},{"id":106,"c":"1.2 Major Field Crops of India","q":"In maize, the 'Baby Corn' is harvested:","o":["Only from popcorn varieties","At milk stage (60 days after flowering)","Within 1–3 days of silk emergence (before fertilization)","After physiological maturity when grains are hard"],"a":2,"e":"Baby corn is the young, unfertilized ear harvested 1–3 days after silk emergence; detasseling is done to prevent pollination."},{"id":107,"c":"1.2 Major Field Crops of India","q":"What is the optimum seed rate for Hybrid Maize (grain crop) sown at 60 cm × 20–25 cm spacing?","o":["60–70 kg/ha","5–8 kg/ha","20–25 kg/ha","100 kg/ha"],"a":2,"e":"Grain maize requires 20–25 kg seed/ha (composite/hybrid), whereas fodder maize uses a higher seed rate of 40–50 kg/ha."},{"id":108,"c":"1.2 Major Field Crops of India","q":"What is the recommended seed rate for transplanted rice (normal varieties) per hectare of main field?","o":["150 kg/ha","30–40 kg/ha (hybrids 15–20 kg/ha)","5 kg/ha","100–120 kg/ha"],"a":1,"e":"Conventional transplanted rice requires 30–40 kg seed/ha (direct-seeded/broadcast rice takes 80–100 kg/ha; SRI takes 5–8 kg/ha)."},{"id":109,"c":"1.2 Major Field Crops of India","q":"Which cereal crop is known as 'Poor Man's Food' and has the highest drought and salinity tolerance among small millets, rich in calcium?","o":["Finger Millet (Ragi — Eleusine coracana)","Rye","Oat","Barley"],"a":0,"e":"Finger millet / Ragi (Eleusine coracana) is exceptionally rich in calcium (~344 mg/100 g) and Karnataka is India's leading producer."},{"id":110,"c":"1.2 Major Field Crops of India","q":"What is the typical seed rate for Pearl Millet (Bajra) sown by drilling in rows?","o":["80 kg/ha","25–30 kg/ha","50–60 kg/ha","4–5 kg/ha"],"a":3,"e":"Because bajra seeds are very small (test weight ~5–7 g), only 4–5 kg/ha is needed for drilling (spacing 45 × 12–15 cm)."},{"id":111,"c":"1.2 Major Field Crops of India","q":"What is the recommended seed rate for Sorghum (Jowar) grown for grain vs. fodder?","o":["10–12 kg/ha for grain; 35–40 kg/ha for fodder","100 kg/ha for grain; 5 kg/ha for fodder","2 kg/ha for both","40 kg/ha for grain; 10 kg/ha for fodder"],"a":0,"e":"Grain sorghum needs 10–12 kg/ha at 45 × 15 cm spacing, whereas dense fodder sorghum requires 35–40 kg/ha."},{"id":112,"c":"1.2 Major Field Crops of India","q":"What is the recommended seed rate for Chickpea (Desi gram) per hectare?","o":["15–20 kg/ha","75–80 kg/ha (Kabuli: 90–100 kg/ha)","5 kg/ha","150 kg/ha"],"a":1,"e":"Desi chickpea uses 75–80 kg seed/ha (30 × 10 cm spacing), while bold-seeded Kabuli chickpea needs 90–100 kg/ha."},{"id":113,"c":"1.2 Major Field Crops of India","q":"Which Indian state is the largest producer of Groundnut, and which state leads in Soybean production?","o":["Gujarat (Groundnut); Madhya Pradesh / Maharashtra (Soybean)","Bihar (Groundnut); Haryana (Soybean)","West Bengal (Groundnut); Punjab (Soybean)","Kerala (Groundnut); Assam (Soybean)"],"a":0,"e":"Gujarat leads India in groundnut production (and hosts ICAR-DGR at Junagadh), while Madhya Pradesh and Maharashtra dominate soybean."},{"id":114,"c":"1.2 Major Field Crops of India","q":"In sugarcane, 'Arrowing' refers to:","o":["Tillering from underground buds","Rotting of basal nodes","Bending of leaves due to boron deficiency","Emergence of the open-branched inflorescence (flowering), which signals cessation of vegetative growth"],"a":3,"e":"Arrowing is flowering in sugarcane; once a stalk arrows, vegetative elongation stops and sucrose inversion begins if harvest is delayed."},{"id":115,"c":"1.2 Major Field Crops of India","q":"Which state leads India in total sugarcane production, while which region achieves the highest sugar recovery percentage?","o":["Rajasthan (production); Assam (recovery %)","Odisha (production); Haryana (recovery %)","Punjab (production); Bihar (recovery %)","Uttar Pradesh (production); Maharashtra / Peninsular India (recovery %)"],"a":3,"e":"Uttar Pradesh leads in total sugarcane area and production, while Maharashtra and tropical southern states enjoy higher sucrose recovery (~11–12%) due to maritime/equable climate."},{"id":116,"c":"1.2 Major Field Crops of India","q":"In cotton, the phenomenon of shedding squares, buds, and young bolls due to hormonal imbalance or water stress is called:","o":["Topping","Bad boll opening (Tirak)","Boll bursting","Boll shedding (Abscission)"],"a":3,"e":"Boll shedding is caused by ethylene/ABA buildup under drought, waterlogging, or pest attack; spraying NAA (Planofix) @ 10–20 ppm reduces shedding."},{"id":117,"c":"1.2 Major Field Crops of India","q":"'Tirak' (bad opening of cotton bolls) is a physiological disorder observed in Punjab/Rajasthan mainly caused by:","o":["Alkalinity/salinity and nitrogen/water deficiency during boll development","Excessive rainfall at sowing","Boron toxicity","Early sowing on fertile loam"],"a":0,"e":"Tirak (premature/bad boll opening) occurs in light sandy or alkaline soils suffering water and nitrogen stress during fruiting; delayed sowing and extra irrigation mitigate it."},{"id":118,"c":"1.2 Major Field Crops of India","q":"Which variety of jute (Corchorus olitorius) is a landmark high-yielding, premature-flowering-resistant Tossa jute variety bred by ICAR-CRIJAF, Barrackpore?","o":["HD-2329","Kufri Sindhuri","JRO-524 (Navin)","IR-36"],"a":2,"e":"JRO-524 (Navin), along with JRO-8432 (Shakti) and JRO-204 (Suren), is an iconic Tossa jute variety developed by ICAR-CRIJAF, Barrackpore (West Bengal)."},{"id":119,"c":"1.2 Major Field Crops of India","q":"What is the test weight (weight of 1,000 grains) of Basmati rice vs. normal non-Basmati rice and wheat?","o":["Basmati rice ~60 g; wheat ~10 g","Wheat ~5 g; pearl millet ~40 g","Basmati rice ~21 g; normal rice ~25 g; wheat ~40 g","All cereals have identical 100 g test weight"],"a":2,"e":"Standard 1,000-grain test weights: Basmati rice ≈ 21 g, normal rice ≈ 25 g, wheat ≈ 40 g, pearl millet ≈ 5–7 g, Phalaris minor ≈ 2 g."},{"id":120,"c":"1.2 Major Field Crops of India","q":"Which state is the largest producer of Flue-Cured Virginia (FCV) tobacco in India, and where is ICAR-CTRI located?","o":["Kerala; Kasaragod","Punjab; Ludhiana","West Bengal; Cooch Behar","Andhra Pradesh; Rajahmundry"],"a":3,"e":"Andhra Pradesh (followed by Karnataka) leads FCV tobacco production, and ICAR-Central Tobacco Research Institute (CTRI) is at Rajahmundry, Andhra Pradesh."},{"id":121,"c":"1.3 Cropping Systems & Patterns","q":"Growing only a single crop species on the same piece of land year after year (e.g., Rice–Rice–Rice) is termed:","o":["Relay cropping","Monoculture (Mono-cropping)","Alley cropping","Strip cropping"],"a":1,"e":"Monoculture (or monocropping) is the repetitive cultivation of the same sole crop on the same land season after season, which often builds up crop-specific pests and depletes specific soil layers."},{"id":122,"c":"1.3 Cropping Systems & Patterns","q":"Growing two or more crops simultaneously on the same field in a DEFINITE ROW ARRANGEMENT (e.g., 2 rows of pigeonpea + 4 rows of groundnut) is called:","o":["Mixed cropping","Sequential cropping","Intercropping","Ratoon cropping"],"a":2,"e":"Intercropping maintains distinct row geometry for each component crop, enabling easier intercultural operations and targeted input use compared to random mixed cropping."},{"id":123,"c":"1.3 Cropping Systems & Patterns","q":"Sowing seeds of two or more crops together by broadcasting WITHOUT any definite row pattern (common in drylands as insurance against weather failure) is:","o":["Intercropping","Alley cropping","Relay cropping","Mixed cropping"],"a":3,"e":"Mixed cropping mixes seeds before broadcasting with no row arrangement—mainly practiced in rainfed/dryland tracts to minimize risk of total crop failure."},{"id":124,"c":"1.3 Cropping Systems & Patterns","q":"Sowing the succeeding crop BEFORE the harvest of the standing crop (such as broadcasting lathyrus or lentil into standing lowland rice 10–15 days before harvest) is called:","o":["Ratoon cropping","Relay cropping (Paira / Utera)","Strip cropping","Multistoried cropping"],"a":1,"e":"Relay cropping overlaps the life cycles of two crops; in Bihar/West Bengal it is called 'Paira' cropping, and in Madhya Pradesh/Chhattisgarh 'Utera' cropping."},{"id":125,"c":"1.3 Cropping Systems & Patterns","q":"Cultivating a fresh crop from the regrowth of stubbles/roots left in the field after harvesting the planted crop (widely practiced in sugarcane, sorghum, and banana) is:","o":["Ratoon cropping","Alley cropping","Ley farming","Strip cropping"],"a":0,"e":"Ratooning saves land preparation and seed costs and matures earlier than the main planted crop, though it requires ~20–25% higher nitrogen."},{"id":126,"c":"1.3 Cropping Systems & Patterns","q":"Growing arable food crops in the alleys (spaces) formed between hedgerows of fast-growing nitrogen-fixing trees/shrubs like Subabul (Leucaena leucocephala) or Gliricidia is called:","o":["Monocropping","Relay cropping","Alley cropping (Hedgerow intercropping)","Contour strip cropping"],"a":2,"e":"Alley cropping combines woody perennial hedgerows (pruned periodically for mulch/fodder) with annual food crops in between—a key agroforestry practice for sloping/dryland soils."},{"id":127,"c":"1.3 Cropping Systems & Patterns","q":"Growing crops of different heights and rooting depths simultaneously on the same land (e.g., Coconut + Black Pepper + Cocoa + Pineapple) is known as:","o":["Multistoried (Multi-tier) cropping","Parallel cropping","Mono-cropping","Ratoon cropping"],"a":0,"e":"Multistoried cropping maximizes vertical interception of solar radiation and utilizes soil moisture/nutrients from different soil depths."},{"id":128,"c":"1.3 Cropping Systems & Patterns","q":"Growing alternating narrow strips of erosion-permitting row crops (like maize/cotton) and erosion-resisting close-growing crops (like cowpea/groundnut) across the slope is:","o":["Ratoon cropping","Parallel cropping","Strip cropping","Relay cropping"],"a":2,"e":"Strip cropping slows surface runoff and traps eroded sediment in the dense-canopy strips, making it a vital soil-conservation practice."},{"id":129,"c":"1.3 Cropping Systems & Patterns","q":"In intercropping, when two crops have ZERO competition and different peak nutrient-demand periods (e.g., Black gram + Maize), it is called:","o":["Parallel cropping","Ratoon cropping","Synergistic cropping","Exhaustive cropping"],"a":0,"e":"In parallel cropping, two crops with completely different growth habits and peak demand periods (e.g., Maize + Urad) grow side by side with virtually zero mutual competition."},{"id":130,"c":"1.3 Cropping Systems & Patterns","q":"When the combined yield of two crops grown together EXCEEDS the sum of their individual sole-crop yields on a unit area basis (e.g., Sugarcane + Potato), it is called:","o":["Synergistic cropping","Catch cropping","Competitive cropping","Monoculture"],"a":0,"e":"Synergistic cropping yields more combined output than either sole crop—Sugarcane + Potato is a classic example because potato matures before sugarcane canopy closes."},{"id":131,"c":"1.3 Cropping Systems & Patterns","q":"Which formula correctly calculates Cropping Intensity (CI) in percentage?","o":["(Fallow Land / Net Sown Area) × 100","(Net Sown Area / Gross Cropped Area) × 100","(Irrigated Area / Total Geographical Area) × 100","(Gross Cropped Area / Net Sown Area) × 100"],"a":3,"e":"Cropping Intensity (%) = (Gross Cropped Area / Net Sown Area) × 100. Growing 2 crops a year on the entire farm gives CI = 200%."},{"id":132,"c":"1.3 Cropping Systems & Patterns","q":"A farmer owns 4 hectares of Net Sown Area. He grows Rice on 4 ha in Kharif, Wheat on 3 ha in Rabi, and Moong on 1 ha in Zaid. What is his Cropping Intensity?","o":["150%","200%","225%","175%"],"a":1,"e":"Gross Cropped Area = 4 + 3 + 1 = 8 ha. CI = (8 / 4) × 100 = 200%."},{"id":133,"c":"1.3 Cropping Systems & Patterns","q":"In an intercropping system, what does a Land Equivalent Ratio (LER) of 1.35 signify?","o":["135% increase in fertilizer requirement","35% yield loss compared to sole cropping","Complete crop failure","35% yield advantage (or 35% more land would be needed under sole cropping to obtain the same yield)"],"a":3,"e":"LER = (Yab/Yaa) + (Yba/Ybb). LER > 1 indicates biological/yield advantage of intercropping; LER = 1.35 means a 35% land-use efficiency gain."},{"id":134,"c":"1.3 Cropping Systems & Patterns","q":"In a Maize + Soybean intercrop, sole Maize yields 40 q/ha and sole Soybean yields 20 q/ha. In intercropping, Maize yields 32 q/ha and Soybean yields 10 q/ha. What is the LER?","o":["1.40","1.20","1.30","1.10"],"a":2,"e":"LER = (32/40) + (10/20) = 0.80 + 0.50 = 1.30 (30% yield advantage over sole cropping)."},{"id":135,"c":"1.3 Cropping Systems & Patterns","q":"In an 'Additive Series' intercropping system (most common in India):","o":["Seeds are mixed randomly before broadcasting","The main (base) crop is kept at 100% of its sole population and the intercrop is added in inter-row spaces","One crop completely replaces another every alternate year","Both crops are sown at 50% of their sole-crop population"],"a":1,"e":"In additive series, the base crop maintains 100% sole population and an intercrop is added between rows; in replacement series, rows of the base crop are sacrificed for the intercrop."},{"id":136,"c":"1.3 Cropping Systems & Patterns","q":"What is the Rotational Intensity (RI) of a 2-year crop rotation: Rice – Wheat – Moong – Maize – Potato – Onion (6 crops in 2 years)?","o":["400%","150%","300%","200%"],"a":2,"e":"Rotational Intensity (%) = (Number of crops in rotation / Duration of rotation in years) × 100 = (6 / 2) × 100 = 300%."},{"id":137,"c":"1.3 Cropping Systems & Patterns","q":"Which is a cardinal principle of scientific 'Crop Rotation'?","o":["Grow crops from the same botanical family consecutively","Leave the soil bare throughout the monsoon","Grow deep-rooted crops continuously without break","Alternate tap-rooted crops with fibrous-rooted crops and legumes with non-legumes"],"a":3,"e":"Sound crop rotation alternates legumes with cereals, deep-rooted with shallow-rooted crops, and non-host families to break pest/weed cycles and balance soil nutrients."},{"id":138,"c":"1.3 Cropping Systems & Patterns","q":"Which cropping sequence is the most dominant irrigated cropping system in the Indo-Gangetic Plains of India (covering >10 million hectares)?","o":["Rice – Wheat","Soybean – Sugarcane","Cotton – Groundnut","Jute – Bajra"],"a":0,"e":"The Rice–Wheat cropping system is the backbone of India's food security across Punjab, Haryana, Uttar Pradesh, Bihar, and parts of West Bengal."},{"id":139,"c":"1.3 Cropping Systems & Patterns","q":"Shifting cultivation (slash-and-burn agriculture) is known as 'Jhum' in North-East India. What is its local name in Odisha and Andhra Pradesh?","o":["Bewar","Podu / Dahi","Kumari","Valre"],"a":1,"e":"Regional names of shifting cultivation: Jhum (NE India), Podu (Andhra Pradesh/Odisha), Bewar/Dahiya (MP), Kumari (Western Ghats), Ponam (Kerala), Kuruwa (Jharkhand), Valre (SE Rajasthan)."},{"id":140,"c":"1.3 Cropping Systems & Patterns","q":"In Kerala, traditional shifting cultivation is locally called ______, whereas in Madhya Pradesh it is known as ______.","o":["Kuruwa; Bringa","Penda; Khil","Jhum; Podu","Ponam; Bewar / Dahiya"],"a":3,"e":"Ponam is used in Kerala (Kumari in Western Ghats) and Bewar/Dahiya in Madhya Pradesh."},{"id":141,"c":"1.3 Cropping Systems & Patterns","q":"Which cropping-system index measures the total number of days a piece of land remains occupied by crops in a year, expressed as a percentage of 365 days?","o":["Multiple Cropping Index (MCI)","Cultivated Land Utilization Index (CLUI)","Diversity Index (DI)","Cropping Intensity (CI)"],"a":1,"e":"CLUI = [Σ(ai × di) / (A × 365)] × 100 (proposed by Chuang, 1973), measuring how efficiently land and time are utilized across the year."},{"id":142,"c":"1.3 Cropping Systems & Patterns","q":"Which index proposed by Dalrymple (1971) equals (Total cropped area / Net cultivated area) × 100—identical in concept to Cropping Intensity?","o":["Land Equivalent Ratio (LER)","Multiple Cropping Index (MCI)","Harvest Index (HI)","Aggressivity Index"],"a":1,"e":"Multiple Cropping Index (MCI) measures the intensity of land use in terms of crops harvested per unit land area per year."},{"id":143,"c":"1.3 Cropping Systems & Patterns","q":"Which index in intercropping measures the relative yield increase of species 'a' over species 'b' to quantify competitive dominance?","o":["Aggressivity (Aab)","Brix Index","Aridity Index","Harvest Index"],"a":0,"e":"Aggressivity (proposed by McGilchrist, 1965) indicates how much greater the relative yield increase is in component 'a' than in 'b'; A = 0 means both are equally competitive."},{"id":144,"c":"1.3 Cropping Systems & Patterns","q":"What is the difference between 'Cropping Pattern' and 'Cropping System'?","o":["Cropping pattern is the yearly sequence and spatial arrangement of crops on a given area; cropping system = cropping pattern + its management and interaction with farm resources","Both terms mean exclusively monoculture","Cropping system ignores soil and weather","Cropping pattern applies only to orchards"],"a":0,"e":"Cropping pattern describes the proportion of area under various crops at a point in time, while cropping system encompasses the pattern plus all management practices and resource interactions."},{"id":145,"c":"1.3 Cropping Systems & Patterns","q":"Growing two or more crops one after another on the same land within a single agricultural year (where the second crop is sown AFTER harvesting the first) is:","o":["Intercropping","Mixed cropping","Sequential cropping","Relay cropping"],"a":2,"e":"Sequential (double/triple/quadruple) cropping has zero overlap between crops—the succeeding crop is planted after the preceding crop is harvested."},{"id":146,"c":"1.3 Cropping Systems & Patterns","q":"In West Bengal's Gangetic alluvial zone, which is a classic 300% intensity annual crop sequence?","o":["Jute – Aman Rice – Potato (or Mustard)","Fallow – Wheat","Coconut monoculture","Sugarcane sole crop"],"a":0,"e":"Jute (Apr–Jul) → Aman Rice (Aug–Nov) → Potato/Mustard (Nov–Mar) is a classic triple-crop (300% CI) sequence in West Bengal."},{"id":147,"c":"1.3 Cropping Systems & Patterns","q":"What is 'Sole Cropping'?","o":["Growing three crops mixed together","Growing one crop variety alone in pure stand at normal density","Growing crops without sunlight","Growing crops only on saline soil"],"a":1,"e":"Sole cropping (solid planting) refers to cultivating a single crop species in a pure stand at its recommended plant population."},{"id":148,"c":"1.3 Cropping Systems & Patterns","q":"Which term describes the system where a crop is grown with a complementary legume specifically to improve soil nitrogen for the next cereal?","o":["Ranching","Allelopathic cropping","Legume-based crop rotation","Monoculture"],"a":2,"e":"Including a pulse/legume (e.g., moong, cowpea, chickpea) in cereal rotations supplies 20–40 kg N/ha residual nitrogen and breaks cereal-weed cycles like Phalaris minor."},{"id":149,"c":"1.3 Cropping Systems & Patterns","q":"What is 'Allelopathy' in cropping systems?","o":["Direct or indirect biochemical inhibition (or stimulation) of one plant by chemical compounds released by another plant","Cross-pollination between two varieties","Mechanical shading by tall trees","Symbiotic nitrogen fixation by Rhizobium"],"a":0,"e":"Allelopathy occurs when roots/residues release allelochemicals (e.g., sorgoleone from sorghum, juglone from walnut, parthenin from Parthenium) affecting neighbouring or succeeding crops."},{"id":150,"c":"1.3 Cropping Systems & Patterns","q":"Which intercropping ratio of Sugarcane + Potato or Wheat + Mustard is a classic 'Companion / Complementary' system in northern India?","o":["Wheat + Barley (1:1)","Rice + Rice (1:1)","Wheat + Mustard (9:1 row ratio)","Jute + Sugarcane (1:1)"],"a":2,"e":"Wheat + Mustard in a 9:1 row ratio is widely recommended in north-west India for higher LER and farm income without reducing wheat yield significantly."},{"id":151,"c":"1.3 Cropping Systems & Patterns","q":"What is 'Companion Cropping'?","o":["Planting only ornamental flowers","Growing a crop in a greenhouse","Growing two weeds together","An intercropping system where the yield of both crops equals their respective sole-crop yields (e.g., Mustard/Potato with Sugarcane)"],"a":3,"e":"In companion cropping, intercrop yields match pure-stand yields because competition is minimal and growth durations/canopies complement each other."},{"id":152,"c":"1.3 Cropping Systems & Patterns","q":"In dryland areas, what is the primary advantage of intercropping Pigeonpea (long-duration, deep-rooted) with Sorghum or Groundnut (short-duration, shallow-rooted)?","o":["Both crops peak in water demand on the exact same day","It doubles soil erosion","Temporal and spatial complementarity—short crop finishes early while pigeonpea exploits late moisture and deeper soil layers","It prevents nodulation"],"a":2,"e":"Pigeonpea grows slowly initially while sorghum/groundnut uses early rains and harvests first; pigeonpea then expands to utilize residual deep-profile moisture."},{"id":153,"c":"1.3 Cropping Systems & Patterns","q":"Which metric expresses the economic return of an entire cropping system by converting yields of all component crops into equivalent yield of the main crop?","o":["Harvest Index (HI)","Bulk Density","Leaf Area Index (LAI)","Crop Equivalent Yield (CEY)"],"a":3,"e":"Crop Equivalent Yield (e.g., Rice Equivalent Yield, REY) = Yield of main crop + [Yield of intercrop × (Price of intercrop / Price of main crop)]."},{"id":154,"c":"1.3 Cropping Systems & Patterns","q":"What is the 'Relative Crowding Coefficient (K)' used to evaluate in replacement-series intercropping?","o":["Rainfall distribution across monsoon months","Whether a species produced more or less yield than expected in a mixture (K > 1 indicates yield advantage)","Soil porosity under zero tillage","Seed germination rate in cold storage"],"a":1,"e":"Proposed by de Wit (1960), if the product of crowding coefficients (K = Kab × Kba) > 1, the intercropping mixture has a definite yield advantage."},{"id":155,"c":"1.3 Cropping Systems & Patterns","q":"In a 'Fallow – Wheat' cropping system practiced in low-rainfall tracts, keeping land fallow during Kharif primarily aims to:","o":["Increase weed seedbank","Conserve monsoon soil moisture and mineralize nutrients for the Rabi wheat crop","Cause maximum runoff","Prevent earthworm activity"],"a":1,"e":"Kharif fallowing stores monsoon rainfall in the soil profile (especially in deep Vertisols) to sustain a winter Rabi crop."},{"id":156,"c":"1.3 Cropping Systems & Patterns","q":"What is 'Spatial Arrangement' in intercropping?","o":["The price of seeds in the market","The geometric row pattern (e.g., 1:1, 2:1, paired-row planting) of component crops in the field","The depth of groundwater","The date of harvesting"],"a":1,"e":"Spatial arrangement (such as paired-row planting 30/60 cm) opens wider inter-row corridors for light penetration and intercrop growth."},{"id":157,"c":"1.3 Cropping Systems & Patterns","q":"What is 'Paired-Row Planting' in sugarcane or maize?","o":["Planting two seeds in one hole","Ploughing twice in the same direction","Sowing only on field bunds","Bringing two adjacent rows closer together to create a wider gap between pairs for growing an intercrop or laying a single drip lateral"],"a":3,"e":"Paired-row planting maintains full main-crop plant population while providing wider inter-pair space for intercrops and cutting drip lateral cost by up to 50%."},{"id":158,"c":"1.3 Cropping Systems & Patterns","q":"Which cropping system is most prone to building up the grassy weed Phalaris minor (canary grass) in India?","o":["Continuous Rice – Wheat system","Groundnut – Sunflower","Cotton – Pigeonpea","Sugarcane – Ratoon"],"a":0,"e":"Continuous Rice–Wheat monocropping in NW India led to severe Phalaris minor infestation and isoproturon resistance; rotating with berseem, mustard, or potato breaks its cycle."},{"id":159,"c":"1.3 Cropping Systems & Patterns","q":"In India, what is the approximate national average Cropping Intensity (as per recent agricultural statistics)?","o":["~300%","~105%","~220%","~142–155%"],"a":3,"e":"India's national Cropping Intensity has risen from ~111% in 1950–51 to roughly 142–155% in recent years, with Punjab (~190%+) and West Bengal (~185%+) among the highest."},{"id":160,"c":"1.3 Cropping Systems & Patterns","q":"Which type of farming system integrates crops, dairy cattle, poultry, fishery, mushroom, and biogas on the same farm so waste from one enterprise becomes input for another?","o":["Extensive ranching","Shifting cultivation","Integrated Farming System (IFS)","Monoculture"],"a":2,"e":"IFS recycles on-farm residues (e.g., livestock manure → biogas/pond fertilizer → fish + crop compost), stabilizing year-round income and employment for smallholders."},{"id":161,"c":"1.4 Tillage & Modern Farming Systems","q":"Who is revered as the 'Father of Tillage' and invented the horse-drawn seed drill and horse-hoe (authoring 'Horse-Hoeing Husbandry' in 1731)?","o":["Justus von Liebig","M. S. Swaminathan","Jethro Tull","Pietro de' Crescenzi"],"a":2,"e":"English agriculturist Jethro Tull (1674–1741) coined the term 'tillage' and 'weed' and invented the mechanical seed drill."},{"id":162,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Soil Tilth'?","o":["The depth of the water table","The physical condition of soil resulting from tillage in relation to plant growth (friable, crumbly, well-aerated)","The percentage of clay only","The chemical pH of soil"],"a":1,"e":"Tilth describes the physical readiness of soil for seedbed preparation—characterized by stable granular aggregates, good aeration, and moisture retention."},{"id":163,"c":"1.4 Tillage & Modern Farming Systems","q":"Which of the following implements is strictly a PRIMARY tillage implement used to open, invert, and loosen compact soil?","o":["Spike-tooth harrow","Mouldboard (MB) plough / Disc plough / Subsoiler","Planker (Patela)","Blade harrow (Bakhar)"],"a":1,"e":"Primary tillage implements (mouldboard plough, disc plough, chisel plough, subsoiler, country plough) perform deep initial soil opening and inversion."},{"id":164,"c":"1.4 Tillage & Modern Farming Systems","q":"Which implements perform SECONDARY tillage (clod crushing, levelling, weed uprooting, and fine seedbed preparation)?","o":["Disc harrow, Cultivator, Planker, and Roller","Subsoiler and Chisel plough","Combine harvester","Mouldboard plough only"],"a":0,"e":"Secondary tillage follows primary ploughing using harrows, cultivators, rollers, and plankers to pulverize clods and level the seedbed."},{"id":165,"c":"1.4 Tillage & Modern Farming Systems","q":"Which primary tillage implement is specifically designed to shatter deep compacted hardpans (30–60 cm depth) WITHOUT inverting the topsoil?","o":["Peg-tooth harrow","Mouldboard plough","Subsoiler / Chisel plough","Puddler"],"a":2,"e":"Subsoilers and chisel ploughs break impervious plough soles/hardpans at depth to improve drainage and root penetration while leaving surface residue intact."},{"id":166,"c":"1.4 Tillage & Modern Farming Systems","q":"Which implement cuts, lifts, and completely INVERTS the furrow slice, making it ideal for burying green manure and crop residues?","o":["Spike-tooth harrow","Mouldboard (MB) plough","Star weeder","Duck-foot cultivator"],"a":1,"e":"The curved mouldboard turns the soil slice upside down, cleanly incorporating stubbles, weeds, and green manure crops."},{"id":167,"c":"1.4 Tillage & Modern Farming Systems","q":"Which plough is best suited for stony, sticky, hard, and root-infested soils where a mouldboard plough would clog or break?","o":["Ridger","Wooden country plough","Disc plough","Spike-tooth harrow"],"a":2,"e":"A disc plough rolls over stones and roots and cuts through sticky or hard dry soils cleanly where MB ploughs fail to scour."},{"id":168,"c":"1.4 Tillage & Modern Farming Systems","q":"What defines 'Conservation Tillage' according to the standard agronomic threshold?","o":["Removing all topsoil before sowing","Burning all crop stubbles completely","Ploughing the field at least 5 times before sowing","Leaving at least 30% of the soil surface covered with crop residues after planting"],"a":3,"e":"Conservation tillage retains ≥30% crop residue cover on the soil surface after planting to curb water/wind erosion and conserve soil moisture."},{"id":169,"c":"1.4 Tillage & Modern Farming Systems","q":"In 'Zero Tillage' (No-Till farming), primary tillage is completely avoided and:","o":["Herbicides are never used","The field is ploughed 4 times with a disc plough","Seed is drilled directly into undisturbed soil/stubble in a single narrow slit (using a Happy Seeder / Zero-Till drill)","Only hand broadcasting is permitted"],"a":2,"e":"Zero tillage (widely adopted for Wheat after Rice in the Indo-Gangetic Plains) cuts fuel/time costs, advances wheat sowing by 10–15 days, and curbs paddy-stubble burning."},{"id":170,"c":"1.4 Tillage & Modern Farming Systems","q":"Who is recognized as the 'Father of Zero Tillage'?","o":["Jethro Tull","Albert Howard","Glubler B. Triplett (and Edward Faulkner's 'Plowman's Folly')","Norman Borlaug"],"a":2,"e":"G. B. Triplett (with W. R. Van Doren) pioneered modern no-till agronomy in the USA, building on Edward Faulkner's 1943 critique 'Plowman's Folly'."},{"id":171,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Stubble Mulch Tillage'?","o":["Leaving crop residues anchored on the soil surface using sweep/blade implements to protect against wind and water erosion","Burning stubbles before monsoon","Deep-inverting stubbles with an MB plough","Removing all straw for paper mills"],"a":0,"e":"Stubble mulch tillage undercuts weeds beneath the surface with V-sweeps/blades while keeping straw anchored on top—ideal for arid/semi-arid wind-erosion zones."},{"id":172,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Minimum Tillage'?","o":["Reducing tillage operations to the minimum necessary for ensuring a good seedbed, rapid germination, and satisfactory crop stand","Tilling only once every 10 years","Ploughing strictly with bullocks","Zero cultivation of any crops"],"a":0,"e":"Minimum tillage eliminates unnecessary passes (e.g., combining tillage and sowing via strip/till-plant) to lower soil compaction, cost, and energy use."},{"id":173,"c":"1.4 Tillage & Modern Farming Systems","q":"In the ICAR/dryland classification, what are the annual rainfall thresholds for Dry Farming, Dryland Farming, and Rainfed Farming respectively?","o":["Dry Farming: >1,500 mm; Rainfed: <500 mm","Dry Farming: <250 mm; Dryland: 250–500 mm; Rainfed: >500 mm","Dry Farming: <750 mm; Dryland Farming: 750–1,150 mm; Rainfed Farming: >1,150 mm","All three occur only below 400 mm"],"a":2,"e":"Standard ICAR classification: Dry Farming (<750 mm, arid, crop failure frequent), Dryland Farming (750–1,150 mm, semi-arid, moisture conservation + drainage), Rainfed Farming (>1,150 mm, humid, drainage focus)."},{"id":174,"c":"1.4 Tillage & Modern Farming Systems","q":"In dryland agriculture, the Growing Season Length (LGP) for 'Dry Farming' (<750 mm rainfall) is typically:","o":["300 days","More than 180 days","Less than 75 days","75–120 days"],"a":2,"e":"Dry farming regions have LGP <75 days; Dryland farming has 75–120 days; Rainfed farming has LGP >120 days."},{"id":175,"c":"1.4 Tillage & Modern Farming Systems","q":"Where is the ICAR-Central Research Institute for Dryland Agriculture (CRIDA) headquartered?","o":["Jhansi, Uttar Pradesh","Hyderabad, Telangana","Nagpur, Maharashtra","Jodhpur, Rajasthan"],"a":1,"e":"ICAR-CRIDA is located in Hyderabad (established 1985), while ICAR-CAZRI (Central Arid Zone Research Institute) is in Jodhpur."},{"id":176,"c":"1.4 Tillage & Modern Farming Systems","q":"Which chemical applied to crop foliage acts as a 'Stomatal-closing type' antitranspirant in dryland farming?","o":["Cycocel (CCC)","Mobileaf / Silicone / Wax","Kaolin (5%)","Phenyl Mercuric Acetate (PMA) / Abscisic Acid (ABA) / Atrazine (low conc.)"],"a":3,"e":"Antitranspirant types: Stomatal-closing (PMA, ABA, low-dose Atrazine), Film-forming (Mobileaf, hexadecanol, wax), Reflecting (Kaolin 5%, Celite), and Growth-retardant (Cycocel/CCC)."},{"id":177,"c":"1.4 Tillage & Modern Farming Systems","q":"Kaolin (5% spray) reduces transpirational water loss in dryland crops by acting as which type of antitranspirant?","o":["Stomatal closing","Reflectant type (increases albedo and lowers leaf temperature)","Growth retardant","Film-forming type"],"a":1,"e":"Kaolin forms a white clay coating on leaves that reflects incoming solar radiation, lowering leaf temperature and vapour pressure gradient without blocking CO₂ uptake."},{"id":178,"c":"1.4 Tillage & Modern Farming Systems","q":"Which antitranspirant acts as a 'Growth Retardant' that reduces shoot growth and increases root-to-shoot ratio to improve drought resistance?","o":["Kaolin","Silicone oil","Paraffin wax","Cycocel (CCC / Chlormequat chloride)"],"a":3,"e":"Cycocel (CCC) inhibits gibberellin biosynthesis, reducing leaf area/shoot elongation while promoting deeper root growth under moisture stress."},{"id":179,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Soil Mulching' (Dust Mulching) in dryland moisture conservation?","o":["Covering soil with black polythene only","Creating a loose 5–8 cm dry soil layer at the surface via shallow inter-cultivation to break capillary continuity and curb evaporation","Compacting the topsoil with a heavy roller","Flooding the field with muddy water"],"a":1,"e":"Dust mulching breaks upward capillary pores in the top few centimetres, reducing direct soil-surface evaporation while also uprooting weeds."},{"id":180,"c":"1.4 Tillage & Modern Farming Systems","q":"Which farming practice collects rainwater runoff from a micro-catchment (e.g., ridges or sloping beds) and concentrates it in the root zone of crops in furrows?","o":["In-situ rainwater harvesting (e.g., Ridge & Furrow / Broad Bed & Furrow)","Sub-surface tile drainage","Flood irrigation","Puddling"],"a":0,"e":"Broad Bed and Furrow (BBF, developed by ICRISAT for Vertisols), tied ridging, and compartmental bunding are premier in-situ moisture conservation techniques."},{"id":181,"c":"1.4 Tillage & Modern Farming Systems","q":"Who is widely regarded as the 'Father of Modern Organic Farming' for his pioneering composting work (Indore Method) in India?","o":["Jethro Tull","Sir Albert Howard","Norman Borlaug","R. A. Fisher"],"a":1,"e":"Sir Albert Howard developed the Indore composting process in India and authored 'An Agricultural Testament' (1940), laying the foundation of modern organic agriculture."},{"id":182,"c":"1.4 Tillage & Modern Farming Systems","q":"Which Indian state became the world's first 100% certified Organic State in January 2016?","o":["Mizoram","Himachal Pradesh","Sikkim","Uttarakhand"],"a":2,"e":"Sikkim transitioned all ~75,000 hectares of its agricultural land to certified organic status in January 2016, later winning the FAO Future Policy Gold Award."},{"id":183,"c":"1.4 Tillage & Modern Farming Systems","q":"In India, which two certification systems govern organic produce for exports and domestic markets respectively?","o":["CACP and FCI","ISI and Hallmark","FPO and BIS only","NPOP (APEDA, third-party for exports) and PGS-India (Participatory Guarantee System for domestic market)"],"a":3,"e":"NPOP (National Programme for Organic Production, under APEDA) certifies export-grade organic products, while PGS-India (under Ministry of Agriculture) is a low-cost peer-certified system for domestic farmers."},{"id":184,"c":"1.4 Tillage & Modern Farming Systems","q":"Zero Budget Natural Farming (ZBNF) in India was popularized by Padma Shri awardee:","o":["M. S. Swaminathan","Subhash Palekar","Hiralal Chaudhuri","Verghese Kurien"],"a":1,"e":"Subhash Palekar developed ZBNF based on indigenous cow-based microbial inputs, avoiding synthetic fertilizers and chemical pesticides."},{"id":185,"c":"1.4 Tillage & Modern Farming Systems","q":"What are the four core pillars (wheels) of Zero Budget Natural Farming (ZBNF)?","o":["Ploughing, Harrowing, Levelling, and Burning","Urea, DAP, MOP, and Glyphosate","Bijamrit, Jiwamrit, Acchadana (Mulching), and Whapasa (Soil aeration/moisture)","Drip, Sprinkler, Flood, and Subsoiling"],"a":2,"e":"The 4 pillars of ZBNF: Bijamrit (seed treatment), Jiwamrit (microbial soil culture), Acchadana (mulching), and Whapasa (balanced air-water vapour in soil pores)."},{"id":186,"c":"1.4 Tillage & Modern Farming Systems","q":"In ZBNF, 'Jiwamrit' is prepared by fermenting dung and urine of an indigenous (Desi) cow with:","o":["Urea, single superphosphate, and potash","Jaggery, pulse flour (besan), a handful of live soil, and water","Neem oil and copper sulphate","Lime, gypsum, and sulphur"],"a":1,"e":"Jiwamrit acts as a catalytic microbial inoculum (not a direct NPK source) that stimulates beneficial soil microbes and earthworms."},{"id":187,"c":"1.4 Tillage & Modern Farming Systems","q":"In Precision Agriculture (Site-Specific Crop Management), what does 'VRT' stand for?","o":["Vertical Root Tillage","Vapour Retention Technique","Vegetative Relay Timing","Variable Rate Technology (applying seeds, fertilizers, or water at spatially varying rates based on field maps)"],"a":3,"e":"Variable Rate Technology (VRT) combines GPS, GIS yield/soil maps, and smart applicators to apply the right input, at the right rate, at the right spot."},{"id":188,"c":"1.4 Tillage & Modern Farming Systems","q":"Which spectral vegetation index derived from satellite or drone imagery (using Near-Infrared and Red bands) is most widely used in Precision Agriculture to assess crop vigour and nitrogen status?","o":["Brix Index","NDVI — Normalized Difference Vegetation Index = (NIR − Red) / (NIR + Red)","SAR — Sodium Adsorption Ratio","pH Index"],"a":1,"e":"NDVI ranges from −1 to +1; healthy dense green canopies strongly reflect NIR and absorb Red light, giving high NDVI values (~0.6–0.9)."},{"id":189,"c":"1.4 Tillage & Modern Farming Systems","q":"Which handheld optical sensor is commonly used in India (promoted by IARI/CIMMYT) for real-time site-specific nitrogen top-dressing in rice and wheat?","o":["Anemometer","Lactometer","Tensiometer","GreenSeeker (and Leaf Colour Chart — LCC)"],"a":3,"e":"The Leaf Colour Chart (LCC) and optical GreenSeeker NDVI sensor guide split nitrogen application precisely when crop leaves indicate need, saving 15–25% urea."},{"id":190,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Hydroponics'?","o":["Growing plants in a soil-less, mineral-nutrient water solution (with or without inert media like perlite/cocopeat)","Raising fish in paddy fields","Irrigating deserts via underground canals","Growing rice in deep standing floodwater"],"a":0,"e":"Hydroponics (coined by W. F. Gericke) cultivates plants without soil using precisely balanced aqueous nutrient solutions (e.g., NFT, Deep Water Culture)."},{"id":191,"c":"1.4 Tillage & Modern Farming Systems","q":"How does 'Aeroponics' differ from standard Hydroponics?","o":["Plants receive no water at all","Plant roots are suspended in air inside a dark chamber and periodically misted with a fine nutrient-rich spray","Plants are grown in pure sand","Only trees can be grown"],"a":1,"e":"Aeroponics mists suspended roots with atomized nutrient droplets, maximizing root oxygenation and saving up to 90–95% water (widely used for virus-free seed potato minitubers)."},{"id":192,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Aquaponics'?","o":["Growing aquatic weeds in oceans","Spraying fish oil on dryland crops","A closed-loop symbiotic system combining aquaculture (fish farming) and hydroponics, where nitrifying bacteria convert fish waste into plant nutrients","Storing rainwater in underground tanks"],"a":2,"e":"In aquaponics, ammonia-rich fish effluent is oxidized by Nitrosomonas/Nitrobacter into nitrates absorbed by hydroponic plants, which in turn purify water returning to the fish tank."},{"id":193,"c":"1.4 Tillage & Modern Farming Systems","q":"Which tractor-mounted implement simultaneously pulverizes soil, chops crop stubbles, and prepares a fine seedbed in a single pass via PTO-driven rotating L-shaped blades?","o":["Disc plough","Rotavator (Rotary tiller)","Seed-cum-fertilizer drill","Subsoiler"],"a":1,"e":"A Rotavator is powered by the tractor's Power Take-Off (PTO) shaft, combining primary and secondary tillage in one pass—saving time and fuel."},{"id":194,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Off-Season Tillage' (Summer Ploughing) practiced in May–June in India?","o":["Ploughing under standing snow","Deep ploughing during hot summer months to expose soil-borne pests/pathogens/weed rhizomes to solar heat and enhance early monsoon rainwater infiltration","Harvesting crops at night","Ploughing flooded fields in October"],"a":1,"e":"Summer ploughing breaks soil crusts, kills hibernating insect pupae and perennial weed rhizomes (like Cynodon/Cyperus) by solarization, and boosts pre-monsoon water intake."},{"id":195,"c":"1.4 Tillage & Modern Farming Systems","q":"In 'Blind Tillage', intercultural operations are carried out:","o":["After sowing/planting but BEFORE the crop seedlings emerge above the soil surface","Strictly at midnight","Only after harvesting the crop","With eyes closed by manual labour"],"a":0,"e":"Blind tillage (common in sugarcane and potato) loosens crusted topsoil and eliminates flush weeds before crop emergence without harming buried setts/tubers."},{"id":196,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Clean Tillage'?","o":["Washing ploughs with soap","Working the entire soil surface so that all plant residues and weeds are completely buried and zero residue remains on top","Growing crops in sterile labs","Tilling without any machinery"],"a":1,"e":"Clean tillage leaves a bare, residue-free soil surface—contrasting sharply with conservation/mulch tillage."},{"id":197,"c":"1.4 Tillage & Modern Farming Systems","q":"What is the primary goal of 'Contingency Crop Planning' in dryland agriculture?","o":["Exporting surplus grain","Building cold storages","Pre-planned adjustments (alternate short-duration crops, mid-season thinning, mulching, life-saving irrigation) to cope with delayed onset or mid-season monsoon breaks","Applying double dose of urea during drought"],"a":2,"e":"CRIDA/ICAR district contingency plans guide farmers on switching varieties/crops when rains are delayed by 2–6 weeks or when dry spells strike mid-season."},{"id":198,"c":"1.4 Tillage & Modern Farming Systems","q":"What is 'Puddling' classified as in terms of tillage categories?","o":["Wet tillage (tillage performed in standing water specifically for lowland rice)","Zero tillage","Subsoiling","Dry conservation tillage"],"a":0,"e":"Wet tillage (puddling) is the only major tillage done in saturated/flooded soil; working dryland soils when overly wet destroys soil structure."},{"id":199,"c":"1.4 Tillage & Modern Farming Systems","q":"In 'Integrated Farming Systems (IFS)' for marginal wetland farmers in Eastern India (like West Bengal), which classic combination maximizes net profit per hectare?","o":["Rice – Fish – Duck (or Rice + Vegetables on bunds + Fishery + Poultry/Dairy)","Only Eucalyptus plantation","Only Wheat fallow","Only Rice monoculture"],"a":0,"e":"Rice–Fish–Duck–Vegetable-on-bunds IFS is highly suited to eastern India's high-rainfall lowlands: ducks control weeds/snails, manure fertilizes rice and fish, and bund vegetables diversify cash flow."},{"id":200,"c":"1.4 Tillage & Modern Farming Systems","q":"Which tractor-mounted machine developed by PAU & CIMMYT allows direct sowing of wheat into heavy standing paddy straw WITHOUT burning the residue?","o":["Disc harrow","Thresher","Mouldboard plough","Happy Seeder (and Super Seeder)"],"a":3,"e":"The Happy Seeder cuts and lifts standing paddy straw, drills wheat seeds directly into bare soil underneath, and deposits chopped straw back as protective surface mulch."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 1?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>

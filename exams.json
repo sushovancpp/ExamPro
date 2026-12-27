@@ -89,13 +89,18 @@
               "type": "html"
             },
             {
-              "title": "Subject Wise Revision",
-              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
+              "title": "Bangla Book",
+              "url": "exams/wb-panchayet/BengaliBook.html",
               "type": "html"
             },
             {
-              "title": "GK / GS (BOOK)",
-              "url": "exams/wb-clerkship/GK%20%26%20GS.html",
+              "title": "English Book",
+              "url": "exams/wb-panchayet/EnglishBook.html",
+              "type": "html"
+            },
+            {
+              "title": "Gk-Gs Book",
+              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
               "type": "html"
             },
             {
@@ -111,7 +116,7 @@
           "resources": [
             {
               "title": "Daily Mock",
-              "url": "exams/wb-clerkship/dmock.html",
+              "url": "exams/wb-panchayet/dmock.html",
               "type": "html"
             },
             {
@@ -222,8 +227,8 @@
               "type": "html"
             },
             {
-              "title": "General Agriculture",
-              "url": "exams/icar-it/GeneralAgriculture.html",
+              "title": "General Agriculture Book ",
+              "url": "exams/icar-it/GeneralAgricultureBook.html",
               "type": "html"
             },
             {
@@ -250,6 +255,11 @@
             {
               "title": "Mains Mock",
               "url": "exams/icar-it/mains-mock.html",
+              "type": "html"
+            },
+            {
+              "title": "General Agriculture Test ",
+              "url": "exams/icar-it/GeneralAgricultureTest.html",
               "type": "html"
             },
             {

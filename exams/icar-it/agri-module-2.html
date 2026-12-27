@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agri-module-2</title>
+<style>
+  :root {
+    --bg-pitch: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-card: #0e0e0e;
+    --bg-elevated: #161616;
+    --bg-hover: #222222;
+    --border-subtle: #222222;
+    --border-mid: #363636;
+    --accent-deep: #1e1e1e;
+    --accent-soft: #d4d4d4;
+    --white-pure: #ffffff;
+    --white-soft: #e5e5e5;
+    --white-muted: #999999;
+    --white-dim: #666666;
+    --green-main: #22c55e;
+    --green-light: #4ade80;
+    --red-main: #ef4444;
+    --red-light: #f87171;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg-pitch);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-pitch);
+    color: var(--white-soft);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Bare Minimalist Filter Icon at Bottom-Right (no border, no circle, no fill) */
+  .filter-fab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 200;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+  }
+
+  .filter-fab:hover {
+    color: var(--white-pure);
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .filter-fab:active {
+    transform: scale(0.92);
+  }
+
+  .filter-fab.has-filter {
+    color: var(--white-pure);
+    opacity: 1;
+  }
+
+  .filter-fab svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Main Quiz Feed (Zero headings, pure quiz stream) */
+  .quiz-container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 14px 72px;
+  }
+
+  .quiz-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-card:hover {
+    border-color: var(--border-mid);
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--white-pure);
+    background: var(--accent-deep);
+    border: 1px solid #333333;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .q-cat {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--white-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .q-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--white-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .card-mini-btn:hover {
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+  }
+
+  .card-mini-btn.active {
+    border-color: var(--white-pure);
+    background: var(--accent-deep);
+    color: var(--white-pure);
+  }
+
+  .card-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .q-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white-pure);
+    line-height: 1.55;
+  }
+
+  /* Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--white-pure);
+    color: var(--white-pure);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-label {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States (Green = correct, Red = wrong) */
+  .opt-btn.is-correct {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+  }
+
+  .opt-btn.is-correct .opt-key {
+    background: var(--green-main);
+    border-color: var(--green-main);
+    color: #000000;
+  }
+
+  .opt-btn.is-correct .opt-mark {
+    color: var(--green-light);
+  }
+
+  .opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--red-main);
+    color: var(--white-pure);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .opt-btn.is-wrong .opt-key {
+    background: var(--red-main);
+    border-color: var(--red-main);
+    color: #ffffff;
+  }
+
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--red-light);
+  }
+
+  .opt-btn.is-dim {
+    opacity: 0.42;
+  }
+
+  /* Post-Answer Explanation */
+  .exp-box {
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--green-main);
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: var(--white-soft);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    margin-right: 6px;
+  }
+
+  /* Infinite Scroll Sentinel / Empty State */
+  .feed-footer {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+
+  .load-more-btn {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    color: var(--white-muted);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+  }
+
+  /* Filter & Controls Slide-Out Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: min(390px, 92vw);
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-mid);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.01em;
+  }
+
+  .drawer-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white-pure);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .icon-close-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--white-muted);
+    margin-bottom: 9px;
+  }
+
+  /* Live 4-tile Progress Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white-pure);
+    line-height: 1.2;
+  }
+
+  .stat-val.green { color: var(--green-light); }
+  .stat-val.red { color: var(--red-light); }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--white-muted);
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg-correct {
+    background: var(--green-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .progress-seg-wrong {
+    background: var(--red-main);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Prominent Analysis Button */
+  .analysis-trigger-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .analysis-trigger-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+  }
+
+  .analysis-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-pure);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder {
+    color: var(--white-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--white-pure);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--white-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear-btn.show {
+    display: inline-flex;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--white-pure);
+  }
+
+  /* Filter Pills */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12.2px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-mid);
+    background: var(--bg-elevated);
+    color: var(--white-pure);
+  }
+
+  .pill-btn.active {
+    background: var(--white-pure);
+    border-color: var(--white-pure);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Compact Stopwatch */
+  .stopwatch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .sw-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-pure);
+    letter-spacing: 0.04em;
+  }
+
+  .sw-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ctrl-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--white-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--white-pure);
+    background: var(--bg-hover);
+    color: var(--white-pure);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--red-light);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: var(--red-main);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--white-pure);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-stack .full {
+    grid-column: 1 / -1;
+  }
+
+  /* Modals (Detailed Subtopic Analysis & Reset Confirm) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-panel.compact {
+    width: min(380px, 100%);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-pitch);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+  }
+
+  .modal-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+
+  .insight-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .insight-tag.strong { color: var(--green-light); }
+  .insight-tag.focus { color: var(--red-light); }
+
+  .insight-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--white-pure);
+    margin-bottom: 3px;
+  }
+
+  .insight-meta {
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+
+  .subtopic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtopic-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .subtopic-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .subtopic-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white-pure);
+  }
+
+  .subtopic-nums {
+    font-size: 12px;
+    color: var(--white-muted);
+    white-space: nowrap;
+  }
+
+  .subtopic-nums .g { color: var(--green-light); font-weight: 600; }
+  .subtopic-nums .r { color: var(--red-light); font-weight: 600; }
+
+  .subtopic-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .subtopic-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .confirm-msg {
+    margin: 0;
+    font-size: 14px;
+    color: var(--white-soft);
+    line-height: 1.5;
+  }
+
+  .confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .insight-grid {
+      grid-template-columns: 1fr;
+    }
+    .quiz-container {
+      padding: 14px 10px 68px;
+    }
+    .q-card {
+      padding: 15px 14px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="quiz-container">
+  <div id="quizFeed" class="quiz-feed"></div>
+  <div id="feedFooter" class="feed-footer"></div>
+</main>
+
+<!-- Bare Minimalist Filter Icon (Bottom-Right) -->
+<button id="filterFab" class="filter-fab" type="button" aria-label="Open Filter and Study Controls" title="Filter & Controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+  </svg>
+</button>
+
+<!-- Filter & Study Controls Slide-Out Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="controlDrawer" class="drawer" aria-label="Filter and Study Controls">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <h2 class="drawer-title">Filter &amp; Controls</h2>
+      <span id="showingCountPill" class="drawer-count-pill">200 / 200</span>
+    </div>
+    <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close Controls">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Live Progress Strip -->
+    <section>
+      <div class="sec-label">
+        <span>Live Progress</span>
+        <span id="drawerProgressPct">0% done</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="statDone" class="stat-val">0/200</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-tile"><div id="statRight" class="stat-val green">0</div><div class="stat-lbl">Right</div></div>
+        <div class="stat-tile"><div id="statWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-tile"><div id="statAcc" class="stat-val">0%</div><div class="stat-lbl">Acc</div></div>
+      </div>
+      <div class="progress-track">
+        <div id="progCorrect" class="progress-seg-correct" style="width:0%"></div>
+        <div id="progWrong" class="progress-seg-wrong" style="width:0%"></div>
+      </div>
+      <button id="openAnalysisBtn" class="analysis-trigger-btn" type="button">
+        <span class="analysis-trigger-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>View Detailed Subtopic Analysis</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Search -->
+    <section>
+      <div class="sec-label"><span>Search Questions</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search soil, nutrient, fertilizer, or Q#..." autocomplete="off">
+        <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+      </div>
+    </section>
+
+    <!-- Subtopic Filter -->
+    <section>
+      <div class="sec-label"><span>Subtopic Filter</span></div>
+      <div id="subtopicPills" class="pill-group"></div>
+    </section>
+
+    <!-- Status Filter -->
+    <section>
+      <div class="sec-label"><span>Status Filter</span></div>
+      <div id="statusPills" class="pill-group"></div>
+    </section>
+
+    <!-- Stopwatch -->
+    <section>
+      <div class="sec-label"><span>Stopwatch</span></div>
+      <div class="stopwatch-card">
+        <div id="swDisplay" class="sw-display">00:00</div>
+        <div class="sw-btns">
+          <button id="swToggleBtn" class="ctrl-btn" type="button">Start</button>
+          <button id="swResetBtn" class="ctrl-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section>
+      <div class="sec-label"><span>Actions</span></div>
+      <div class="action-stack">
+        <button id="clearFiltersBtn" class="ctrl-btn" type="button">Clear Filters</button>
+        <button id="resetViewBtn" class="ctrl-btn danger" type="button">Reset Current View</button>
+        <button id="resetAllBtn" class="ctrl-btn danger full" type="button">Reset Entire Quiz</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Detailed Subtopic Analysis Modal -->
+<div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detailed Subtopic Analysis">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Detailed Subtopic Analysis</h3>
+      <button id="closeAnalysisBtn" class="icon-close-btn" type="button" aria-label="Close Analysis">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="modal-panel compact">
+    <div class="modal-header">
+      <h3 id="confirmTitle" class="modal-title">Confirm Reset</h3>
+      <button id="closeConfirmBtn" class="icon-close-btn" type="button" aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" class="ctrl-btn" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="ctrl-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "icar_agri_module_2_mcq_v1";
+  const BATCH_SIZE = 25;
+  const OPT_KEYS = ["A", "B", "C", "D"];
+  const QUESTIONS = [{"id":1,"c":"2.1 Soil Genesis, Profile & Properties","q":"The study of soil in relation to its origin, classification, and natural distribution is known as:","o":["Pedology","Edaphology","Lithology","Agrogeology"],"a":0,"e":"Pedology studies soil as a natural body (genesis, morphology, classification), whereas edaphology studies soil from the standpoint of higher plant growth."},{"id":2,"c":"2.1 Soil Genesis, Profile & Properties","q":"Who is widely regarded as the 'Father of Soil Science' (Pedology) for formulating the concept of soil as an independent natural body?","o":["Justus von Liebig","Hans Jenny","Jethro Tull","V. V. Dokuchaev"],"a":3,"e":"Russian geologist Vasily V. Dokuchaev (1846–1903) established soil science as a distinct discipline by linking soil formation to climate, organisms, relief, parent material, and time."},{"id":3,"c":"2.1 Soil Genesis, Profile & Properties","q":"In Hans Jenny's (1941) soil-forming factor equation S = f(cl, o, r, p, t), which two factors are classified as 'active' factors?","o":["Relief (r) and Time (t)","Parent material (p) and Relief (r)","Climate (cl) and Organisms/Biosphere (o)","Time (t) and Parent material (p)"],"a":2,"e":"Climate and organisms (biosphere) supply the energy and biochemical agents that drive weathering and profile development, while parent material, relief, and time are passive factors."},{"id":4,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which master horizon in a soil profile is characterized by maximum leaching (eluviation) of clay, iron, and aluminium oxides, leaving a light-colored bleached zone?","o":["C horizon","B horizon","O horizon","E horizon"],"a":3,"e":"The E (eluviation) horizon lies beneath the A horizon in leached soils (such as Podzols) and loses silicate clay, Fe, and Al, leaving behind resistant quartz sand and silt."},{"id":5,"c":"2.1 Soil Genesis, Profile & Properties","q":"The 'Solum' (true soil) in a soil profile consists of which combination of master horizons?","o":["C + R horizons","A + E + B horizons","A + B + C horizons","O + A horizons only"],"a":1,"e":"Solum comprises the genetically developed upper horizons (A, E, and B) shaped by active soil-forming processes; adding the C horizon gives the Regolith."},{"id":6,"c":"2.1 Soil Genesis, Profile & Properties","q":"The zone of accumulation (illuviation) of silicate clays, iron/aluminium oxides, and humus washed down from upper layers is the:","o":["E horizon","R horizon","B horizon","A horizon"],"a":2,"e":"The B horizon (subsoil) is the zone of illuviation where materials leached from A and E horizons accumulate."},{"id":7,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which chemical weathering process is considered the most important in breaking down silicate minerals like feldspars into clay minerals?","o":["Exfoliation","Hydrolysis","Frost wedging","Abrasion"],"a":1,"e":"Hydrolysis involves reaction of H+ and OH- ions from water with silicate minerals (e.g., orthoclase feldspar), transforming them into secondary clay minerals such as kaolinite."},{"id":8,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which primary mineral is the most resistant to chemical weathering and therefore dominates the sand fraction of most soils?","o":["Olivine","Quartz","Plagioclase feldspar","Biotite"],"a":1,"e":"Quartz (SiO2) has a strong three-dimensional Si–O tetrahedral framework with no cleavage planes, making it highly resistant to weathering."},{"id":9,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which clay mineral has a 1:1 non-expanding crystal lattice structure (one silica tetrahedral sheet to one alumina octahedral sheet)?","o":["Vermiculite","Kaolinite","Montmorillonite","Illite"],"a":1,"e":"Kaolinite is a 1:1 non-expanding clay held tightly by hydrogen bonds between layers, resulting in low CEC (3–15 cmol/kg) and minimal shrink-swell behavior."},{"id":10,"c":"2.1 Soil Genesis, Profile & Properties","q":"Montmorillonite, the dominant clay mineral in Indian Black Cotton (Vertisol) soils, belongs to which structural type?","o":["2:1 expanding type","2:1 non-expanding type","2:1:1 non-expanding type","1:1 non-expanding type"],"a":0,"e":"Montmorillonite (smectite group) has a 2:1 expanding lattice with weak interlayer bonds, allowing water entry that causes high swelling, shrinking, and deep cracking."},{"id":11,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which 2:1 clay mineral is non-expanding because potassium ions (K+) fit tightly into the hexagonal cavities between silica sheets?","o":["Halloysite","Illite (hydrous mica)","Montmorillonite","Kaolinite"],"a":1,"e":"In illite, interlayer K+ ions strongly bind adjacent 2:1 layers together, preventing expansion and giving it moderate CEC (15–40 cmol/kg)."},{"id":12,"c":"2.1 Soil Genesis, Profile & Properties","q":"Among the following soil colloids, which one has the highest Cation Exchange Capacity (CEC)?","o":["Illite","Kaolinite","Montmorillonite","Humus (soil organic matter)"],"a":3,"e":"Humus has the highest CEC (150–300 cmol(p+)/kg), followed by vermiculite (100–150), montmorillonite (80–120), illite (15–40), and kaolinite (3–15)."},{"id":13,"c":"2.1 Soil Genesis, Profile & Properties","q":"According to the International Society of Soil Science (ISSS) classification, what is the particle diameter range of silt?","o":["0.002 to 0.05 mm","Less than 0.002 mm","0.02 to 0.2 mm","0.002 to 0.02 mm"],"a":3,"e":"ISSS particle sizes: Clay <0.002 mm, Silt 0.002–0.02 mm, Fine sand 0.02–0.2 mm, Coarse sand 0.2–2.0 mm. (USDA uses 0.002–0.05 mm for silt.)"},{"id":14,"c":"2.1 Soil Genesis, Profile & Properties","q":"In mechanical analysis of soil texture (pipette or Bouyoucos hydrometer method), settling velocity of particles in water is governed by:","o":["Darcy's Law","Fick's Law","Henry's Law","Stokes' Law"],"a":3,"e":"Stokes' Law states that the terminal settling velocity of a spherical particle in a fluid is proportional to the square of its radius (v ∝ r²)."},{"id":15,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which basic soil physical property is considered practically permanent and cannot be easily altered by routine tillage or cultural practices?","o":["Soil structure","Bulk density","Soil texture","Soil porosity"],"a":2,"e":"Soil texture refers to the relative proportion of sand, silt, and clay particles and is an inherent, nearly permanent property of a soil."},{"id":16,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which type of soil structure is considered best for agricultural crop production due to optimal aeration, infiltration, and root penetration?","o":["Platy structure","Crumb (granular) structure","Single-grain structure","Columnar structure"],"a":1,"e":"Porous crumb and granular aggregates in the surface A horizon provide ideal macropore and micropore balance for seed germination and root growth."},{"id":17,"c":"2.1 Soil Genesis, Profile & Properties","q":"Platy soil structure is most commonly associated with which soil condition?","o":["Compacted surface crusts or E horizons that impede downward water movement","High organic matter grasslands","Well-aerated sandy riverbeds","Deep cracking Vertisols"],"a":0,"e":"Platy aggregates lie horizontally like plates, restricting vertical water percolation and root penetration, often forming in compacted tillage pans or E horizons."},{"id":18,"c":"2.1 Soil Genesis, Profile & Properties","q":"The average Particle Density (true density) of most mineral agricultural soils is generally taken as:","o":["2.65 g/cm³","3.10 g/cm³","1.33 g/cm³","1.65 g/cm³"],"a":0,"e":"Because quartz and feldspars (density ~2.65 g/cm³) dominate mineral soils, average particle density is approximately 2.65 g/cm³ (lower if organic matter is high)."},{"id":19,"c":"2.1 Soil Genesis, Profile & Properties","q":"A mineral soil has a Bulk Density (BD) of 1.325 g/cm³ and a Particle Density (PD) of 2.65 g/cm³. What is its total porosity?","o":["25%","50%","40%","60%"],"a":1,"e":"Total porosity (%) = [1 − (BD / PD)] × 100 = [1 − (1.325 / 2.65)] × 100 = 50%."},{"id":20,"c":"2.1 Soil Genesis, Profile & Properties","q":"Between a sandy soil and a well-aggregated clay soil, which typically has a HIGHER Bulk Density?","o":["Sandy soil","Clay soil","Both always have identical bulk density","Organic peat soil"],"a":0,"e":"Sandy soils have fewer total pores (mostly large macropores) and close grain packing, giving higher BD (1.5–1.7 g/cm³) than clay soils (1.1–1.3 g/cm³)."},{"id":21,"c":"2.1 Soil Genesis, Profile & Properties","q":"In the Munsell Soil Color Chart notation '10YR 4/3', what do the three components represent in order?","o":["Value, Hue, and Brightness","Hue, Value, and Chroma","Saturation, Tone, and Hue","Chroma, Hue, and Value"],"a":1,"e":"In Munsell notation, 10YR is Hue (dominant spectral color), 4 is Value (lightness/darkness from 0 black to 10 white), and 3 is Chroma (purity/strength of color)."},{"id":22,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which soil water fraction is held most tightly as a thin vapor film around soil particles at tensions above 31 bars and is unavailable to plants?","o":["Gravitational water","Capillary water","Hygroscopic water","Available water"],"a":2,"e":"Hygroscopic water is held by strong adhesive forces (>31 bar tension) and cannot be absorbed by plant roots; capillary water (0.33 to 15 bar) is the main plant-available fraction."},{"id":23,"c":"2.1 Soil Genesis, Profile & Properties","q":"The pF value of soil water, introduced by Schofield (1935), is defined as the:","o":["Negative logarithm of hydrogen ion concentration","Logarithm (base 10) of soil moisture tension expressed in cm of water column","Percentage of capillary pores filled with water","Ratio of gravitational water to field capacity"],"a":1,"e":"pF = log10(h), where h is the suction head in cm of water; e.g., Field Capacity (~1/3 bar ≈ 346 cm) corresponds to pF ≈ 2.54, and PWP (15 bar) to pF ≈ 4.18."},{"id":24,"c":"2.1 Soil Genesis, Profile & Properties","q":"Soil moisture tension in the wet range (0 to 0.85 bar) is directly measured in the field using a:","o":["Penetrometer","Pycnometer","Anemometer","Tensiometer"],"a":3,"e":"Tensiometers accurately measure matric potential from 0 to ~0.85 bar, making them especially useful for irrigation scheduling in sandy and sandy-loam soils."},{"id":25,"c":"2.1 Soil Genesis, Profile & Properties","q":"Soil pH is mathematically defined as:","o":["+log10[H+] ion activity in soil solution","Ratio of Ca2+ to Na+ ions","−log10[OH−] ion activity in soil solution","−log10[H+] ion activity in soil solution"],"a":3,"e":"Soil pH = −log10(aH+). Each one-unit drop in pH represents a 10-fold increase in hydrogen ion concentration."},{"id":26,"c":"2.1 Soil Genesis, Profile & Properties","q":"What is the optimum soil pH range for the availability of most essential plant nutrients in mineral soils?","o":["5.0 to 5.5","8.5 to 9.5","6.5 to 7.5","4.0 to 5.0"],"a":2,"e":"Between pH 6.5 and 7.5, phosphorus fixation by Fe/Al (acidic) or Ca (alkaline) is minimized and most macro- and micronutrients remain adequately available."},{"id":27,"c":"2.1 Soil Genesis, Profile & Properties","q":"The resistance of a soil to sudden changes in pH upon addition of acid or base is called:","o":["Flocculation potential","Base unsaturation","Buffering capacity","Hydraulic conductivity"],"a":2,"e":"Buffering capacity increases with clay content, CEC, and organic matter; clay and organic soils require more lime than sandy soils to raise pH by the same amount."},{"id":28,"c":"2.1 Soil Genesis, Profile & Properties","q":"Active acidity of a soil is caused by H+ ions present in the:","o":["Crystal lattice of quartz","Exchangeable complex on clay surfaces","Subsoil bedrock","Soil solution"],"a":3,"e":"Active acidity is measured by a pH meter in the soil solution, whereas reserve (exchangeable) acidity is held on clay and humus colloids and determines the lime requirement."},{"id":29,"c":"2.1 Soil Genesis, Profile & Properties","q":"Electrical Conductivity (EC) of a saturated soil paste extract is measured to assess:","o":["Soil organic carbon content","Total soluble salt concentration (soil salinity)","Cation exchange capacity","Exchangeable sodium percentage directly"],"a":1,"e":"EC (expressed in dS/m at 25°C) measures ionic conductance of the soil solution, directly reflecting the concentration of soluble salts."},{"id":30,"c":"2.1 Soil Genesis, Profile & Properties","q":"What is the standard SI unit currently used to express Cation Exchange Capacity (CEC) of soil?","o":["cmol(p+)/kg","g/cm³","kg/ha","dS/m"],"a":0,"e":"cmol(p+)/kg (centimoles of positive charge per kilogram of soil) is numerically identical to the older unit meq/100 g."},{"id":31,"c":"2.1 Soil Genesis, Profile & Properties","q":"What is the typical Carbon-to-Nitrogen (C:N) ratio of well-decomposed humus and normal cultivated arable surface soils?","o":["2:1 to 4:1","80:1 to 100:1","10:1 to 12:1","40:1 to 50:1"],"a":2,"e":"Humus stabilizes around a C:N ratio of ~10:1 (arable soils 10:1–12:1), whereas cereal straws have wide C:N ratios (~80:1) that cause temporary N immobilization."},{"id":32,"c":"2.1 Soil Genesis, Profile & Properties","q":"Incorporating crop residue with a C:N ratio greater than 30:1 (such as wheat straw) into soil initially results in:","o":["Permanent loss of soil phosphorus","Microbial immobilization of soil available nitrogen","Rapid mineralization and nitrate flush","Immediate soil acidification to pH 4"],"a":1,"e":"When C:N >30:1, soil microbes consume available inorganic N from the soil solution to build their own biomass, temporarily starving crops (nitrogen depression period)."},{"id":33,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which laboratory method is most widely used in India to estimate Soil Organic Carbon (SOC)?","o":["Olsen's sodium bicarbonate method","Kjeldahl digestion method","Flame photometer method","Walkley and Black chromic acid wet oxidation method"],"a":3,"e":"The Walkley-Black method oxidizes organic carbon with K2Cr2O7 and H2SO4; multiplying SOC (%) by the Van Bemmelen factor (1.724) estimates Soil Organic Matter (%)."},{"id":34,"c":"2.1 Soil Genesis, Profile & Properties","q":"The Van Bemmelen factor used to convert Soil Organic Carbon (%) to Soil Organic Matter (%) is:","o":["1.724","0.580","6.250","2.290"],"a":0,"e":"Assuming soil organic matter contains ~58% organic carbon, SOM (%) = SOC (%) × (100/58) = SOC (%) × 1.724."},{"id":35,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which group of soil microorganisms is responsible for the characteristic earthy smell ('petrichor') after the first rain on dry soil?","o":["Mycorrhizal fungi","Blue-green algae","Actinomycetes (e.g., Streptomyces producing geosmin)","Rhizobium bacteria"],"a":2,"e":"Actinomycetes, especially Streptomyces species, produce the volatile compound geosmin, which creates the distinct earthy aroma after rain."},{"id":36,"c":"2.1 Soil Genesis, Profile & Properties","q":"In the process of nitrification, which autotrophic bacterium oxidizes ammonium (NH4+) to nitrite (NO2−)?","o":["Pseudomonas","Nitrobacter","Nitrosomonas","Azotobacter"],"a":2,"e":"Nitrosomonas (and Nitrosococcus) converts NH4+ to NO2−, and Nitrobacter subsequently oxidizes NO2− to nitrate (NO3−)."},{"id":37,"c":"2.1 Soil Genesis, Profile & Properties","q":"Denitrification (conversion of NO3− to N2O and N2 gases) is favored under which soil condition?","o":["Highly acidic desert sands","Waterlogged, anaerobic soils with abundant organic matter","Dry, well-aerated sandy soils","Frozen permafrost layers"],"a":1,"e":"Under anaerobic (waterlogged) conditions, facultative anaerobic bacteria like Pseudomonas and Thiobacillus use nitrate as an electron acceptor, causing gaseous N loss."},{"id":38,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which humic fraction of soil organic matter is soluble in both acid and alkali solutions and has the lowest molecular weight?","o":["Humin","Fulvic acid","Humic acid","Lignin"],"a":1,"e":"Fulvic acid is soluble in both acid and alkali; humic acid is soluble in alkali but insoluble in acid; humin is insoluble in both."},{"id":39,"c":"2.1 Soil Genesis, Profile & Properties","q":"The soil-forming process in cool, humid climates where Fe, Al, and humus leach out leaving a silica-rich ash-grey E horizon is called:","o":["Salinization","Podzolization","Laterization","Calcification"],"a":1,"e":"Podzolization dominates in cool humid coniferous forests where acidic organic leachates mobilize sesquioxides (Fe, Al), leaving silica behind."},{"id":40,"c":"2.1 Soil Genesis, Profile & Properties","q":"In contrast to podzolization, Laterization (desilication) in hot humid tropics involves the:","o":["Accumulation of sodium carbonate at the surface","Accumulation of calcium carbonate in the B horizon","Removal of silica and accumulation of Fe and Al sesquioxides","Removal of Fe and Al and accumulation of silica"],"a":2,"e":"Under intense tropical heat and rainfall, silica is leached out while insoluble iron and aluminium oxides (sesquioxides) remain and harden."},{"id":41,"c":"2.1 Soil Genesis, Profile & Properties","q":"Gleization is a pedogenic process characteristic of:","o":["Arid deserts with windblown sand","Poorly drained, waterlogged soils forming bluish-grey reduced iron horizons","Calcareous grasslands","Volcanic ash slopes"],"a":1,"e":"Under prolonged waterlogging and anaerobic conditions, ferric iron (Fe3+) is reduced to ferrous iron (Fe2+), imparting a mottled bluish-grey gley horizon."},{"id":42,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which soil gas has a significantly HIGHER concentration in soil air (0.25–0.5% or more) compared to atmospheric air (~0.04%)?","o":["Argon (Ar)","Nitrogen (N2)","Carbon dioxide (CO2)","Oxygen (O2)"],"a":2,"e":"Root respiration and microbial decomposition release CO2 into soil pores, making soil air 8–10 times richer in CO2 than the atmosphere above."},{"id":43,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which soil physical property directly governs the ease of tillage and resistance of soil to deformation at different moisture levels?","o":["Base saturation","Soil consistency","Redox potential","Soil hue"],"a":1,"e":"Soil consistency (characterized by Atterberg limits: liquid limit, plastic limit, plasticity index) describes adhesion and cohesion across dry, moist, and wet states."},{"id":44,"c":"2.1 Soil Genesis, Profile & Properties","q":"A soil with 40% sand, 40% silt, and 20% clay falls into which textural class on the USDA soil textural triangle?","o":["Silty clay","Sandy clay","Loam","Clay"],"a":2,"e":"Loam represents a balanced mixture (~40% sand, 40% silt, 20% clay) where none of the three separates dominates excessively, making it ideal for agriculture."},{"id":45,"c":"2.1 Soil Genesis, Profile & Properties","q":"The downward movement of water through saturated soil under gravity is described mathematically by:","o":["Darcy's Law","Stokes' Law","Raoult's Law","Beer-Lambert Law"],"a":0,"e":"Darcy's Law states that water flux through a porous medium is proportional to the hydraulic conductivity (K) and the hydraulic gradient (ΔH/L)."},{"id":46,"c":"2.1 Soil Genesis, Profile & Properties","q":"Flocculation of soil clay particles (a prerequisite for good granulation) is strongly promoted by which exchangeable cation?","o":["Sodium (Na+)","Lithium (Li+)","Calcium (Ca2+)","Potassium (K+)"],"a":2,"e":"Divalent Ca2+ (and Mg2+) compresses the diffuse double layer and bridges clay platelets into stable floccules, whereas monovalent Na+ causes dispersion and puddling."},{"id":47,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which instrument is used to measure soil compaction or mechanical resistance to root penetration in the field?","o":["Hydrometer","Pyranometer","Psychrometer","Cone penetrometer"],"a":3,"e":"A cone penetrometer measures penetration resistance (in kPa or MPa); values above ~2 MPa typically restrict crop root elongation."},{"id":48,"c":"2.1 Soil Genesis, Profile & Properties","q":"The 'Base Saturation Percentage' (BSP) of a soil is the proportion of its CEC occupied by:","o":["Exchangeable Ca2+, Mg2+, K+, and Na+ ions","Free calcium carbonate crystals","Exchangeable H+ and Al3+ ions only","Soluble chloride and sulphate anions"],"a":0,"e":"BSP = [(Exchangeable Ca + Mg + K + Na) / CEC] × 100. Acidic soils have low BSP, whereas neutral to alkaline soils have high BSP (80–100%)."},{"id":49,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which soil horizon designation refers to the organic surface layer of undecomposed or partially decomposed leaf litter common in forest soils?","o":["R horizon","O horizon","C horizon","A horizon"],"a":1,"e":"The O horizon consists primarily of organic matter (Oi fibric, Oe hemic, Oa sapric) overlying mineral horizons in undisturbed forest or peat soils."},{"id":50,"c":"2.1 Soil Genesis, Profile & Properties","q":"Which soil thermal property explains why wet soils warm up more slowly in spring than dry sandy soils?","o":["Water reflects 100% of solar radiation","Dry sand has higher latent heat of vaporization","Wet soils have zero thermal conductivity","Water has a much higher specific heat capacity (~1.0 cal/g°C) than dry soil minerals (~0.2 cal/g°C)"],"a":3,"e":"Because water requires roughly five times as much heat energy per gram to raise its temperature by 1°C compared to soil minerals, wet soils warm slowly."},{"id":51,"c":"2.2 Major Soils of India","q":"Which major soil group covers the largest geographical area (approx. 43%) in India?","o":["Alluvial soils","Laterite soils","Black (Regur) soils","Red soils"],"a":0,"e":"Alluvial soils occupy roughly 43% of India's land area, primarily across the Indo-Gangetic-Brahmaputra plains and coastal river deltas."},{"id":52,"c":"2.2 Major Soils of India","q":"In the Indo-Gangetic alluvial plains, newer, more fertile flood-plain alluvium renewed annually by floods is locally called:","o":["Khadar","Regur","Bhangar","Kari"],"a":0,"e":"Khadar is newer, lighter-textured, highly fertile alluvium along active river floodplains; Bhangar is older alluvium on higher terraces often containing calcareous kankar nodules."},{"id":53,"c":"2.2 Major Soils of India","q":"Older alluvial soils (Bhangar) in northern India are commonly characterized by the presence of impure calcium carbonate concretions known as:","o":["Moraine","Laterite","Kankar","Gilgai"],"a":2,"e":"Bhangar terraces frequently contain calcareous nodules called kankar formed by secondary lime precipitation."},{"id":54,"c":"2.2 Major Soils of India","q":"Indian Alluvial soils are generally rich in potash and lime, but are most commonly deficient in:","o":["Silica and aluminium","Potassium and magnesium","Nitrogen, phosphorus, and humus","Calcium and iron"],"a":2,"e":"Most Indian alluvial soils have adequate K and Ca but low organic carbon, N, and available P due to intensive cultivation and warm climate."},{"id":55,"c":"2.2 Major Soils of India","q":"Black Cotton soils (Regur) of the Deccan Plateau belong to which USDA Soil Taxonomy order?","o":["Aridisols","Vertisols","Oxisols","Alfisols"],"a":1,"e":"Vertisols (from Latin vertere, to turn) are deep clay-rich black soils dominated by montmorillonite that exhibit seasonal swelling, shrinking, and self-mulching."},{"id":56,"c":"2.2 Major Soils of India","q":"The characteristic 'self-ploughing' property of Black Cotton (Regur) soils is caused by:","o":["Deep wide cracks during dry summers and swelling upon wetting due to montmorillonite clay","Continuous wind erosion","High sand content >70%","High earthworm activity in winter"],"a":0,"e":"Surface soil crumbles into deep desiccation cracks during dry weather, and when wet the expanding montmorillonite churns the profile naturally."},{"id":57,"c":"2.2 Major Soils of India","q":"Black soils of India are primarily derived from the weathering of which parent rock?","o":["Deccan Trap basalt (igneous rock)","Coastal coral limestone","Himalayan sandstone","Granitic gneiss"],"a":0,"e":"Weathering of Cretaceous-Eocene Deccan Trap volcanic basalt produced the clay-rich black soils across Maharashtra, Madhya Pradesh, Gujarat, and northern Karnataka."},{"id":58,"c":"2.2 Major Soils of India","q":"The dark black color of Indian Regur (Black) soils is primarily attributed to:","o":["Graphite deposits","Titaniferous magnetite and iron-humus complexes","High peat content (>30% OM)","Manganese dioxide crust"],"a":1,"e":"Despite having low organic matter (0.4–0.8%), black soils appear dark due to titaniferous magnetite and finely dispersed clay-humus complexes."},{"id":59,"c":"2.2 Major Soils of India","q":"Which state in India has the largest area under Black (Regur) soils?","o":["Rajasthan","Maharashtra","Punjab","Assam"],"a":1,"e":"Maharashtra holds the largest share of India's Black cotton soils, followed by Madhya Pradesh, Gujarat, Andhra Pradesh, and Karnataka."},{"id":60,"c":"2.2 Major Soils of India","q":"Red soils of India owe their characteristic reddish color to the wide diffusion of:","o":["Ferric oxide (Fe2O3) in crystalline and metamorphic rocks","Calcium carbonate","Organic humus","Ferrous sulphide"],"a":0,"e":"Red soils develop on Archaean granites and gneisses; ferric oxide coatings give the red color, turning yellow when hydrated."},{"id":61,"c":"2.2 Major Soils of India","q":"Which clay mineral is dominant in Indian Red soils (Alfisols)?","o":["Montmorillonite","Vermiculite","Chlorite","Kaolinite"],"a":3,"e":"Kaolinite dominates Red soils, resulting in lower CEC, lower water-holding capacity, and no cracking compared to Vertisols."},{"id":62,"c":"2.2 Major Soils of India","q":"Laterite soils are formed under conditions of high temperature and heavy alternate wet-and-dry rainfall primarily through:","o":["Wind deposition of loess","Capillary rise of sodium salts","Intense leaching (desilication) leaving Fe and Al oxides","Glacial deposition"],"a":2,"e":"Heavy tropical rainfall leaches silica and bases downward, concentrating iron and aluminium oxides that harden irreversibly like bricks when dried."},{"id":63,"c":"2.2 Major Soils of India","q":"Laterite soils of Kerala, Karnataka, and the Western Ghats are especially well suited for which group of crops?","o":["Cotton and chickpea","Sugarbeet and barley","Plantation crops like tea, coffee, rubber, cashew, and tapioca","Irrigated wheat and mustard"],"a":2,"e":"Being acidic (pH 4.5–6.0), well-drained, and located in high-rainfall hilly zones, laterite soils support acid-loving plantation crops."},{"id":64,"c":"2.2 Major Soils of India","q":"Arid (Desert) soils of western Rajasthan are typically characterized by:","o":["High humus and strongly acidic pH (<4.5)","Deep black color and high nitrogen","Sandy texture, low organic matter, high soluble salts, and a subsurface kankar pan","Montmorillonite clay >60% and waterlogging"],"a":2,"e":"Aridisols in Rajasthan have 90–95% sand, very low organic carbon and N, high pH, and calcareous kankar horizons that restrict deep percolation."},{"id":65,"c":"2.2 Major Soils of India","q":"Peaty and marshy soils locally known as 'Kari' soils, which are strongly acidic (pH <4.0) and rich in organic matter and ferrous iron, are found in:","o":["Thar Desert of Rajasthan","Doab region of Punjab","Kottayam and Alappuzha districts of Kerala","Malwa Plateau of Madhya Pradesh"],"a":2,"e":"Kari soils are acid sulphate/peaty soils of Kerala's Kuttanad backwaters, rich in organic matter (10–40%) and pyrite-derived acidity."},{"id":66,"c":"2.2 Major Soils of India","q":"According to USDA criteria, a 'Saline soil' (white alkali) is defined by:","o":["EC > 4 dS/m, ESP < 15%, and pH < 8.5","EC < 4 dS/m, ESP > 15%, and pH > 8.5","EC > 4 dS/m, ESP > 15%, and pH > 8.5","EC < 2 dS/m, ESP < 5%, and pH < 5.5"],"a":0,"e":"Saline soils have excess neutral soluble salts (Cl−, SO42− of Na, Ca, Mg) giving EC >4 dS/m, ESP <15%, and pH <8.5."},{"id":67,"c":"2.2 Major Soils of India","q":"A 'Sodic (Alkali) soil' (locally called Usar or Kallar) is characterized by:","o":["EC < 1 dS/m, ESP < 5%, and pH 6.5","EC > 4 dS/m, ESP < 15%, and pH < 8.5","EC < 4 dS/m, ESP > 15%, and pH > 8.5","EC > 4 dS/m, ESP > 15%, and pH < 6.0"],"a":2,"e":"Sodic soils are dominated by exchangeable Na+ (ESP >15%) and Na2CO3/NaHCO3, pushing pH above 8.5 (often 9.0–10.5) and dispersing clay and humus."},{"id":68,"c":"2.2 Major Soils of India","q":"Why are Sodic (Alkali) soils often called 'Black Alkali' soils?","o":["They contain basaltic magnetite","They have high manganese deposits","They are rich in peat charcoal","High pH and Na2CO3 dissolve soil organic matter, leaving a dark brown/black crust upon evaporation"],"a":3,"e":"Sodium carbonate raises pH >8.5, dissolving humic substances that coat the soil surface as a dark crust when water evaporates."},{"id":69,"c":"2.2 Major Soils of India","q":"What is the primary chemical amendment recommended for reclaiming Sodic (Alkali) soils in India?","o":["Agricultural lime (CaCO3)","Gypsum (CaSO4·2H2O)","Urea","Muriate of Potash"],"a":1,"e":"Gypsum supplies soluble Ca2+ that replaces exchangeable Na+ on clay colloids; the displaced Na2SO4 is then leached out of the root zone."},{"id":70,"c":"2.2 Major Soils of India","q":"For calcareous sodic soils (containing native CaCO3), which acid-forming amendment is also widely used to solubilize native calcium for reclamation?","o":["Iron Pyrite (FeS2) or elemental sulphur","Quicklime (CaO)","Dolomite","Rock phosphate"],"a":0,"e":"Iron pyrite (FeS2) oxidizes in moist soil to form H2SO4, which reacts with native CaCO3 to generate soluble CaSO4 in situ."},{"id":71,"c":"2.2 Major Soils of India","q":"Which method is most effective for reclaiming a purely 'Saline soil' (EC > 4 dS/m, ESP < 15%)?","o":["Applying heavy doses of agricultural lime","Flooding with brackish groundwater","Leaching excess soluble salts below the root zone with good-quality water and providing drainage","Applying gypsum without drainage"],"a":2,"e":"Saline soils already have flocculated structure and low ESP; they do not need gypsum—leaching with good-quality irrigation water plus drainage removes excess salts."},{"id":72,"c":"2.2 Major Soils of India","q":"Why does applying gypsum alone fail to reclaim a purely Saline soil without leaching?","o":["Gypsum increases soil bulk density to 3.0","Gypsum reacts explosively with NaCl","Saline soils suffer from high osmotic pressure of soluble salts, not excess exchangeable sodium","Gypsum turns saline soil acidic to pH 3"],"a":2,"e":"Adding gypsum to a purely saline soil without leaching actually increases total soluble salt concentration (EC)."},{"id":73,"c":"2.2 Major Soils of India","q":"What is the standard amendment used to reclaim strongly Acidic soils (pH < 5.5)?","o":["Liming materials (CaCO3, CaO, Ca(OH)2, Dolomite, or Basic slag)","Ammonium sulphate","Gypsum (CaSO4·2H2O)","Elemental sulphur"],"a":0,"e":"Liming materials neutralize H+ and precipitate toxic Al3+/Mn2+ ions, raising soil pH toward neutrality and improving P and Mo availability."},{"id":74,"c":"2.2 Major Soils of India","q":"Why is Gypsum (CaSO4·2H2O) NOT used as a liming material to raise the pH of acidic soils?","o":["It contains toxic sodium","It depletes soil calcium","It is completely insoluble in acid","It is a neutral salt and does not neutralize soil H+ ions"],"a":3,"e":"Gypsum is a neutral salt; while it can alleviate subsoil Al toxicity, it does not neutralize active H+ acidity like carbonates or hydroxides do."},{"id":75,"c":"2.2 Major Soils of India","q":"Among liming materials, which one has the highest Calcium Carbonate Equivalent (CCE / neutralizing value)?","o":["Dolomitic limestone (~109%)","Burned lime / Quicklime (CaO — ~179%)","Pure Calcite (CaCO3 — 100%)","Slaked lime (Ca(OH)2 — ~136%)"],"a":1,"e":"Because CaO has a lower molecular weight (56) than CaCO3 (100), its CCE is (100/56)×100 ≈ 179%, making it the strongest neutralizer per unit weight."},{"id":76,"c":"2.2 Major Soils of India","q":"If an acidic soil is also deficient in Magnesium, which liming material is best recommended?","o":["Calcite (CaCO3)","Dolomite (CaMg(CO3)2)","Quicklime (CaO)","Gypsum"],"a":1,"e":"Dolomitic limestone supplies both Ca and Mg while neutralizing soil acidity."},{"id":77,"c":"2.2 Major Soils of India","q":"In acidic soils (pH < 5.0), plant root growth is most severely stunted by the toxicity of:","o":["Aluminium (Al3+) and Manganese (Mn2+)","Molybdenum (Mo) and Selenium","Calcium (Ca2+) and Magnesium","Sodium (Na+) and Boron"],"a":0,"e":"Below pH 5.0–5.5, Al3+ and Mn2+ become highly soluble and directly injure plant root tips while fixing phosphate into insoluble Fe/Al-phosphates."},{"id":78,"c":"2.2 Major Soils of India","q":"Which green manure crop is most widely recommended for biological reclamation of sodic (alkali) soils in India?","o":["Mustard","Groundnut","Dhaincha (Sesbania aculeata)","Berseem"],"a":2,"e":"Dhaincha tolerates high pH, alkalinity, and waterlogging; its acidic root exudates and organic acids produced upon incorporation dissolve native CaCO3 and improve permeability."},{"id":79,"c":"2.2 Major Soils of India","q":"Which of the following field crops is rated as MOST salt-tolerant?","o":["Barley (and Sugarbeet)","Green gram (Moong)","Strawberry","French bean"],"a":0,"e":"Barley, sugarbeet, cotton, and date palm have high salt tolerance (EC thresholds 6–8 dS/m), whereas pulses like beans and moong are highly salt-sensitive."},{"id":80,"c":"2.2 Major Soils of India","q":"Which grass is famously grown as a pioneer biological reclaimer on highly sodic soils (pH >10) without chemical amendments?","o":["Para grass","Karnal grass (Diplachne fusca / Leptochloa fusca)","Napier grass","Guinea grass"],"a":1,"e":"Karnal grass thrives in highly alkaline, waterlogged soils, excreting salt through leaf glands and improving soil permeability over 2–3 years."},{"id":81,"c":"2.2 Major Soils of India","q":"The Central Soil Salinity Research Institute (CSSRI) is located at:","o":["Jodhpur, Rajasthan","Nagpur, Maharashtra","Bhopal, Madhya Pradesh","Karnal, Haryana"],"a":3,"e":"ICAR-CSSRI (established 1969) at Karnal, Haryana is India's premier institute for research on salt-affected soils and poor-quality water."},{"id":82,"c":"2.2 Major Soils of India","q":"The National Bureau of Soil Survey and Land Use Planning (NBSS&LUP) is headquartered at:","o":["Dehradun, Uttarakhand","Bhopal, Madhya Pradesh","New Delhi","Nagpur, Maharashtra"],"a":3,"e":"ICAR-NBSS&LUP at Nagpur conducts soil resource mapping, classification, and agro-ecological zoning in India."},{"id":83,"c":"2.2 Major Soils of India","q":"The Indian Institute of Soil Science (IISS) is located at:","o":["Bhopal, Madhya Pradesh","Dehradun, Uttarakhand","Karnal, Haryana","Hyderabad, Telangana"],"a":0,"e":"ICAR-IISS is headquartered in Bhopal, Madhya Pradesh, focusing on soil health, nutrient management, and soil biology."},{"id":84,"c":"2.2 Major Soils of India","q":"In Soil Taxonomy, which soil order accounts for the largest area in India (covering most alluvial and young soils)?","o":["Oxisols","Vertisols","Histosols","Inceptisols"],"a":3,"e":"Inceptisols (~39–40% of India's TGA) are the most extensive soil order in India, followed by Entisols, Alfisols, and Vertisols."},{"id":85,"c":"2.2 Major Soils of India","q":"What is the Sodium Adsorption Ratio (SAR) threshold commonly used to classify sodic soils or high-sodium hazard?","o":["SAR < 4","SAR > 2","SAR = 0","SAR > 13"],"a":3,"e":"USDA defines sodic soils as having ESP >15% or SAR >13, where SAR = Na+ / √[(Ca2+ + Mg2+)/2] (concentrations in meq/L)."},{"id":86,"c":"2.2 Major Soils of India","q":"Residual Sodium Carbonate (RSC) in irrigation water becomes unsafe for crops and causes soil sodicity when it exceeds:","o":["2.5 meq/L","0.25 meq/L","1.0 meq/L","0.5 meq/L"],"a":0,"e":"Water with RSC <1.25 meq/L is safe, 1.25–2.5 meq/L is marginal, and >2.5 meq/L is unsuitable because CO32−/HCO3− precipitates Ca/Mg and increases Na hazard."},{"id":87,"c":"2.2 Major Soils of India","q":"Saline-Sodic soils (EC > 4 dS/m, ESP > 15%) must be reclaimed by:","o":["Applying gypsum first (or during leaching) to prevent clay dispersion when salts are washed out","Applying lime to raise pH","Deep ploughing without water","Leaching with pure rainwater alone first"],"a":0,"e":"If a saline-sodic soil is leached without gypsum, removing soluble salts causes Na+ to disperse the clay, turning it into an impermeable sodic soil."},{"id":88,"c":"2.2 Major Soils of India","q":"Which state in India has the largest total area affected by acidic soils (and also high laterite/red soil extent in the northeast/east)?","o":["Gujarat (Kutch)","Rajasthan and Haryana","Punjab and western Uttar Pradesh","Eastern and Northeastern states (e.g., Odisha, Assam, Kerala, Jharkhand, West Bengal)"],"a":3,"e":"High-rainfall humid regions of Northeast India, Odisha, Jharkhand, West Bengal, and Kerala have the highest concentration of acidic soils (pH <5.5)."},{"id":89,"c":"2.2 Major Soils of India","q":"Slickensides (polished, grooved shear planes in the subsoil) and Gilgai micro-relief are diagnostic morphological features of:","o":["Laterite Oxisols","Desert Aridisols","Alluvial Entisols","Vertisols (Black Cotton soils)"],"a":3,"e":"Repeated shrinking and swelling in Vertisols causes subsoil peds to slide past each other, forming shiny slickensides and undulating gilgai surfaces."},{"id":90,"c":"2.2 Major Soils of India","q":"Which region of India is known for 'Karewa' soils (lacustrine clay/silt deposits) famous for saffron (kesar) cultivation?","o":["Chotanagpur Plateau (Jharkhand)","Malabar Coast (Kerala)","Sundarbans (West Bengal)","Kashmir Valley (Jammu & Kashmir)"],"a":3,"e":"Karewas are fertile Pleistocene lacustrine tablelands in the Kashmir Valley prized for saffron, almond, and apple cultivation."},{"id":91,"c":"2.3 Essential Plant Nutrients","q":"Who proposed the three classic 'Criteria of Essentiality' for plant nutrients in 1939?","o":["Justus von Liebig","Arnon and Stout","Hans Jenny","Mitscherlich"],"a":1,"e":"D. I. Arnon and P. R. Stout (1939) established that an element is essential if: (1) plant cannot complete its life cycle without it, (2) its deficiency is specific and cannot be replaced by another element, and (3) it is directly involved in plant metabolism."},{"id":92,"c":"2.3 Essential Plant Nutrients","q":"How many chemical elements are currently recognized as essential for higher plants?","o":["17","16","20","14"],"a":0,"e":"There are 17 essential plant nutrients: 3 structural (C, H, O), 6 macronutrients (N, P, K, Ca, Mg, S), and 8 micronutrients (Fe, Mn, Zn, Cu, B, Mo, Cl, Ni)."},{"id":93,"c":"2.3 Essential Plant Nutrients","q":"Which element was the 17th and most recently recognized essential plant nutrient (confirmed by Brown et al., 1987)?","o":["Cobalt (Co)","Silicon (Si)","Nickel (Ni)","Sodium (Na)"],"a":2,"e":"Nickel was established as the 17th essential element because it is an indispensable metallic component of the enzyme urease."},{"id":94,"c":"2.3 Essential Plant Nutrients","q":"Which three essential elements are classified as 'Secondary Macronutrients'?","o":["Carbon (C), Hydrogen (H), and Oxygen (O)","Nitrogen (N), Phosphorus (P), and Potassium (K)","Iron (Fe), Zinc (Zn), and Boron (B)","Calcium (Ca), Magnesium (Mg), and Sulphur (S)"],"a":3,"e":"N, P, K are primary macronutrients; Ca, Mg, S are secondary macronutrients; C, H, O are basic/structural elements obtained from air and water."},{"id":95,"c":"2.3 Essential Plant Nutrients","q":"Which of the following is a 'Beneficial element' (not strictly essential for all plants, but essential for N-fixing Rhizobium in legumes)?","o":["Molybdenum (Mo)","Boron (B)","Cobalt (Co)","Magnesium (Mg)"],"a":2,"e":"Cobalt is required for vitamin B12 (cobalamin) synthesis in Rhizobium bacteria for symbiotic N2 fixation; beneficial elements include Na, Si, Co, V, and Se."},{"id":96,"c":"2.3 Essential Plant Nutrients","q":"Silicon (Si) is considered a highly beneficial element especially for which crop, strengthening stems and reducing lodging and blast disease?","o":["Mustard","Rice (and sugarcane)","Chickpea","Groundnut"],"a":1,"e":"Rice is a strong silicon accumulator; Si deposits in epidermal cell walls, improving upright leaf posture, lodging resistance, and tolerance to blast and stem borer."},{"id":97,"c":"2.3 Essential Plant Nutrients","q":"In what ionic forms do most upland crop plants absorb Nitrogen from the soil?","o":["Elemental N2 gas directly through roots","Nitrate (NO3−) and Ammonium (NH4+)","Nitrite (NO2−) only","Ammonia gas (NH3) only"],"a":1,"e":"Plants absorb N mainly as NO3− (preferred by most upland crops) and NH4+ (preferred by lowland rice and young seedlings)."},{"id":98,"c":"2.3 Essential Plant Nutrients","q":"Phosphorus is absorbed by plant roots primarily in which ionic forms?","o":["H2PO4− (acidic soils) and HPO4²− (neutral/alkaline soils)","Elemental P4","PH3 gas","PO4³− only"],"a":0,"e":"Below pH 7.2, orthophosphate exists mainly as H2PO4− (absorbed fastest); above pH 7.2, HPO4²− predominates."},{"id":99,"c":"2.3 Essential Plant Nutrients","q":"Which essential nutrient is called the 'Energy Currency' or 'Key of Life' in plants because it is a core constituent of ATP, ADP, DNA, and RNA?","o":["Sulphur (S)","Calcium (Ca)","Phosphorus (P)","Potassium (K)"],"a":2,"e":"Phosphorus forms the high-energy phosphate bonds of ATP/ADP, drives photosynthesis and respiration, and stimulates early root development."},{"id":100,"c":"2.3 Essential Plant Nutrients","q":"Which nutrient is NOT a structural constituent of any organic molecule in plants, yet activates over 60 enzymes and regulates stomatal opening?","o":["Magnesium (Mg)","Sulphur (S)","Potassium (K)","Nitrogen (N)"],"a":2,"e":"Potassium remains in ionic form (K+) inside plant cells, controlling osmotic turgor, stomatal guard-cell movement, water balance, and sugar translocation."},{"id":101,"c":"2.3 Essential Plant Nutrients","q":"The phenomenon in which plants absorb more Potassium than needed for maximum yield without any further increase in crop production is called:","o":["Hidden hunger","Antagonism","Luxury consumption","Synergism"],"a":2,"e":"When soil K is abundant, plants take up excess K ('luxury consumption'), which is a waste of fertilizer if crop residues are removed from the field."},{"id":102,"c":"2.3 Essential Plant Nutrients","q":"Deficiency symptoms of highly mobile nutrients (N, P, K, Mg, Mo) appear FIRST on which part of the plant?","o":["Terminal apical buds","Root tips only","Older (lower) leaves","Youngest emerging leaves"],"a":2,"e":"Mobile nutrients are translocated via phloem from older leaves to actively growing young tissues, so deficiency shows up first on lower/older leaves."},{"id":103,"c":"2.3 Essential Plant Nutrients","q":"Deficiency symptoms of immobile nutrients Calcium (Ca) and Boron (B) appear FIRST on:","o":["Oldest lower leaves","Stem base","Mature seeds only","Terminal buds and youngest growing tips"],"a":3,"e":"Because Ca and B cannot be retranslocated via phloem from older leaves, their deficiency causes death/distortion of apical meristems and young buds."},{"id":104,"c":"2.3 Essential Plant Nutrients","q":"Deficiency symptoms of relatively immobile micronutrients like Iron (Fe), Manganese (Mn), Copper (Cu), and Sulphur (S) appear first on:","o":["Oldest basal leaves","Root nodules","Lower stems","Young (upper) leaves"],"a":3,"e":"S, Fe, Mn, and Cu have low phloem mobility, so chlorosis or necrosis first appears on newly emerging upper leaves."},{"id":105,"c":"2.3 Essential Plant Nutrients","q":"Which element forms the central metallic atom of the Chlorophyll molecule?","o":["Iron (Fe)","Zinc (Zn)","Magnesium (Mg)","Manganese (Mn)"],"a":2,"e":"Magnesium sits at the center of the porphyrin ring of chlorophyll a and b; its deficiency causes interveinal chlorosis on older leaves."},{"id":106,"c":"2.3 Essential Plant Nutrients","q":"Calcium (Ca) plays a critical structural role in plant cell walls as a component of:","o":["Calcium pectate in the middle lamella","Cysteine","Chlorophyll","ATP"],"a":0,"e":"Calcium pectate cements adjacent plant cell walls together in the middle lamella and maintains membrane integrity."},{"id":107,"c":"2.3 Essential Plant Nutrients","q":"Sulphur (S) is an essential constituent of which pair of amino acids and is vital for oil synthesis in oilseed crops?","o":["Cysteine and Methionine","Lysine and Leucine","Proline and Valine","Glycine and Alanine"],"a":0,"e":"Sulphur is required for S-containing amino acids (cysteine, cystine, methionine), vitamins (biotin, thiamine), and allyl-isothiocyanate/pungency in mustard and onion."},{"id":108,"c":"2.3 Essential Plant Nutrients","q":"Which micronutrient is essential for the biosynthesis of tryptophan, the precursor of the growth hormone Auxin (IAA)?","o":["Chlorine (Cl)","Zinc (Zn)","Molybdenum (Mo)","Boron (B)"],"a":1,"e":"Zinc is required for tryptophan synthesis (precursor of Indole-3-Acetic Acid/IAA); Zn deficiency causes shortened internodes and 'little leaf' rosetting."},{"id":109,"c":"2.3 Essential Plant Nutrients","q":"'Khaira disease' of rice, characterized by dusty-brown rusty spots on leaves, is caused by the deficiency of:","o":["Boron (B)","Iron (Fe)","Zinc (Zn)","Manganese (Mn)"],"a":2,"e":"First reported by Y. L. Nene at Pantnagar (1966), Khaira disease of rice is caused by Zn deficiency and corrected by spraying 0.5% ZnSO4 + 0.25% lime."},{"id":110,"c":"2.3 Essential Plant Nutrients","q":"'White bud' of maize (white chlorotic stripes on emerging young leaves) is caused by the deficiency of:","o":["Molybdenum (Mo)","Copper (Cu)","Magnesium (Mg)","Zinc (Zn)"],"a":3,"e":"Zinc deficiency in maize impairs chlorophyll development in emerging leaves, producing pale white to yellow bands ('white bud')."},{"id":111,"c":"2.3 Essential Plant Nutrients","q":"'Whiptail' disorder of cauliflower (where leaf laminae fail to develop, leaving only the bare midrib) is caused by the deficiency of:","o":["Molybdenum (Mo)","Calcium (Ca)","Zinc (Zn)","Boron (B)"],"a":0,"e":"Mo deficiency in acidic soils inhibits nitrate reductase, causing malformed strap-like cauliflower leaves ('whiptail')."},{"id":112,"c":"2.3 Essential Plant Nutrients","q":"Molybdenum (Mo) is a critical cofactor of which two key nitrogen-metabolism enzymes?","o":["Amylase and Invertase","Urease and Catalase","Carbonic anhydrase and Rubisco","Nitrogenase and Nitrate reductase"],"a":3,"e":"Mo is part of the FeMo-cofactor of nitrogenase (biological N2 fixation) and nitrate reductase (converting NO3− to NO2− in plants)."},{"id":113,"c":"2.3 Essential Plant Nutrients","q":"Unlike most other micronutrients (Fe, Mn, Zn, Cu), the availability of Molybdenum (Mo) in soil:","o":["Increases as soil pH increases (more available in alkaline soils)","Drops to zero above pH 6.5","Increases strongly below pH 4.5","Is completely independent of soil pH"],"a":0,"e":"Mo exists as the molybdate anion (MoO4²−), which is strongly adsorbed by Fe/Al oxides in acid soils and becomes more soluble upon liming."},{"id":114,"c":"2.3 Essential Plant Nutrients","q":"'Marsh spot' of pea, 'Grey speck' of oats, and 'Pahala blight' of sugarcane are all caused by the deficiency of:","o":["Manganese (Mn)","Boron (B)","Copper (Cu)","Iron (Fe)"],"a":0,"e":"Mn deficiency produces brown necrotic centers inside pea seeds (marsh spot), grey-brown lesions on oat leaves (grey speck), and chlorotic stripes in sugarcane (Pahala blight)."},{"id":115,"c":"2.3 Essential Plant Nutrients","q":"Which micronutrient is directly required for the photolysis (splitting) of water and oxygen evolution in Photosystem II?","o":["Molybdenum (Mo)","Boron (B)","Nickel (Ni)","Manganese (Mn) (along with Cl−)"],"a":3,"e":"The oxygen-evolving complex (OEC) of Photosystem II contains a Mn4CaO5 cluster essential for splitting H2O during photosynthesis."},{"id":116,"c":"2.3 Essential Plant Nutrients","q":"'Blossom-end rot' of tomato and 'Bitter pit' of apple are physiological disorders caused by localized deficiency of:","o":["Potassium (K)","Calcium (Ca)","Magnesium (Mg)","Boron (B)"],"a":1,"e":"Irregular moisture supply limits xylem transport of Ca to developing fruits, causing cell-wall collapse at the blossom end of tomatoes and sunken pits in apples."},{"id":117,"c":"2.3 Essential Plant Nutrients","q":"'Hollow stem' and browning of cauliflower curds, 'Heart rot' of sugarbeet, and 'Hen and chicken' disorder of grapes are caused by the deficiency of:","o":["Molybdenum (Mo)","Zinc (Zn)","Boron (B)","Calcium (Ca)"],"a":2,"e":"Boron is essential for cell division, pollen tube elongation, sugar translocation, and fruit setting; its deficiency causes hollow stem, heart rot, and cracked/uneven berries."},{"id":118,"c":"2.3 Essential Plant Nutrients","q":"Which micronutrient is most critical for pollen germination and pollen tube growth during flowering?","o":["Iron (Fe)","Nickel (Ni)","Boron (B)","Chlorine (Cl)"],"a":2,"e":"Boron promotes pollen viability, germination, and tube elongation; B deficiency causes severe flower drop and sterile florets (e.g., wheat sterility)."},{"id":119,"c":"2.3 Essential Plant Nutrients","q":"'Dieback' (Exanthema) of citrus and 'Reclamation disease' of cereals on newly reclaimed peat soils are caused by the deficiency of:","o":["Zinc (Zn)","Manganese (Mn)","Iron (Fe)","Copper (Cu)"],"a":3,"e":"Cu is strongly bound by organic matter in peat soils, causing tip dieback in citrus and white, twisted, empty-eared cereal heads ('reclamation disease')."},{"id":120,"c":"2.3 Essential Plant Nutrients","q":"'Tea yellows' disorder in tea plantations is caused by the deficiency of:","o":["Potassium (K)","Sulphur (S)","Iron (Fe)","Nitrogen (N)"],"a":1,"e":"Sulphur deficiency in tea produces uniform yellowing, stunted leaves, and brittle shoots known as 'tea yellows'."},{"id":121,"c":"2.3 Essential Plant Nutrients","q":"Characteristic 'inverted V-shaped' yellowing starting from the leaf tip along the midrib of older maize leaves indicates deficiency of:","o":["Nitrogen (N)","Potassium (K)","Phosphorus (P)","Magnesium (Mg)"],"a":0,"e":"N deficiency causes uniform yellowing progressing in an inverted 'V' along the midrib of lower maize leaves, whereas K deficiency causes marginal leaf scorching."},{"id":122,"c":"2.3 Essential Plant Nutrients","q":"Reddish-purple discoloration (anthocyanin accumulation) on the underside and margins of older leaves is a classic symptom of:","o":["Boron (B) deficiency","Iron (Fe) deficiency","Phosphorus (P) deficiency","Nitrogen (N) deficiency"],"a":2,"e":"P deficiency impairs sugar export and energy transfer, leading to anthocyanin pigment buildup (purpling) in older leaves, especially in maize and brassicas."},{"id":123,"c":"2.3 Essential Plant Nutrients","q":"Scorching and necrosis along the outer margins ('firing') of older leaves is the hallmark deficiency symptom of:","o":["Sulphur (S)","Calcium (Ca)","Iron (Fe)","Potassium (K)"],"a":3,"e":"K deficiency impairs stomatal water control and turgor in older leaves, causing chlorosis followed by brown marginal scorching."},{"id":124,"c":"2.3 Essential Plant Nutrients","q":"'Sand drown' disease of tobacco (interveinal chlorosis of lower leaves on leached sandy soils) is caused by the deficiency of:","o":["Boron (B)","Magnesium (Mg)","Zinc (Zn)","Iron (Fe)"],"a":1,"e":"Heavy rain leaches Mg2+ from sandy tobacco soils, producing interveinal chlorosis on older leaves termed 'sand drown'."},{"id":125,"c":"2.3 Essential Plant Nutrients","q":"Interveinal chlorosis on YOUNG leaves while veins remain sharply green ('lime-induced chlorosis') on calcareous soils is classically caused by:","o":["Nitrogen (N) deficiency","Potassium (K) deficiency","Magnesium (Mg) deficiency","Iron (Fe) deficiency"],"a":3,"e":"High bicarbonate and pH in calcareous soils precipitate Fe as insoluble Fe(OH)3; because Fe is immobile in plants, young leaves turn pale yellow with green veins."},{"id":126,"c":"2.3 Essential Plant Nutrients","q":"Which micronutrient is an essential component of the enzyme Urease, preventing toxic urea buildup in leaf tips?","o":["Manganese (Mn)","Nickel (Ni)","Copper (Cu)","Zinc (Zn)"],"a":1,"e":"Nickel is the metallic cofactor of urease, which hydrolyzes urea into NH3 and CO2; Ni deficiency causes necrotic leaf tips due to urea accumulation."},{"id":127,"c":"2.3 Essential Plant Nutrients","q":"Which essential nutrient is taken up primarily as an uncharged molecule, boric acid (H3BO3), at normal soil pH?","o":["Potassium (K)","Phosphorus (P)","Boron (B)","Sulphur (S)"],"a":2,"e":"Below pH 8.5, boron exists predominantly as neutral undissociated boric acid (H3BO3), making it easily leached in sandy soils."},{"id":128,"c":"2.3 Essential Plant Nutrients","q":"'Hidden hunger' in crop nutrition refers to a condition where:","o":["Plants absorb excess potassium without yield gain","A crop suffers yield loss from nutrient deficiency without showing visible external symptoms","Plants show severe toxicity despite low soil fertility","Weeds outcompete crops for sunlight"],"a":1,"e":"Hidden hunger occurs in the marginal deficiency zone where growth and yield are already reduced before visual chlorosis or necrosis appears; leaf tissue analysis detects it."},{"id":129,"c":"2.3 Essential Plant Nutrients","q":"The 'Law of the Minimum', stating that crop yield is limited by the essential nutrient present in the smallest relative amount, was formulated by:","o":["E. A. Mitscherlich","Justus von Liebig (1840)","D. I. Arnon","R. H. Bray"],"a":1,"e":"Liebig's barrel analogy illustrates that yield cannot exceed the level permitted by the most limiting growth factor."},{"id":130,"c":"2.3 Essential Plant Nutrients","q":"Which law states that as successive equal increments of a limiting nutrient are added, each increment produces a progressively smaller increase in yield?","o":["Darcy's Law","Stokes' Law","Liebig's Law of Minimum","Mitscherlich's Law of Diminishing Returns"],"a":3,"e":"Mitscherlich (1909) expressed yield response mathematically as dy/dx = (A − y)c, showing diminishing marginal returns as yield approaches maximum A."},{"id":131,"c":"2.3 Essential Plant Nutrients","q":"Which soil nutrient moves to plant roots primarily by 'Mass Flow' with the transpiration stream?","o":["Copper (Cu2+)","Nitrate (NO3−) and Sulphate (SO4²−)","Zinc (Zn2+)","Phosphate (H2PO4−)"],"a":1,"e":"Soluble mobile anions like NO3−, SO4²−, Cl−, and Ca2+/Mg2+ travel mainly by mass flow, whereas immobile P and K move mostly by diffusion."},{"id":132,"c":"2.3 Essential Plant Nutrients","q":"Phosphorus (H2PO4−) and Potassium (K+) reach the plant root surface predominantly through which mechanism?","o":["Diffusion","Mass flow","Volatilization","Root interception alone"],"a":0,"e":"Because soil solution concentrations of P and K are low, concentration gradients created by root uptake drive >80–90% of P and K movement via diffusion."},{"id":133,"c":"2.3 Essential Plant Nutrients","q":"'Akiochi' disease of lowland rice in degraded iron-deficient paddy soils is caused by the toxicity of:","o":["Boron toxicity","Excess nitrate","Calcium toxicity","Hydrogen sulphide (H2S)"],"a":3,"e":"In flooded soils lacking free iron to precipitate sulphide as FeS, H2S gas accumulates and poisons rice roots, causing Akiochi (autumn decline)."},{"id":134,"c":"2.3 Essential Plant Nutrients","q":"'Bronzing' of rice leaves in strongly acidic, poorly drained lowland soils is caused by:","o":["Nitrogen excess","Zinc toxicity","Iron (Fe2+) toxicity","Boron deficiency"],"a":2,"e":"Under anaerobic acidic conditions, Fe3+ reduces to excessive soluble Fe2+, causing tiny brown-orange bronzing spots on rice leaves."},{"id":135,"c":"2.3 Essential Plant Nutrients","q":"Excessive application of Phosphorus fertilizer frequently induces the deficiency of which micronutrient (antagonism)?","o":["Sulphur (S)","Zinc (Zn)","Chlorine (Cl)","Molybdenum (Mo)"],"a":1,"e":"High P levels inhibit Zn uptake, mycorrhizal colonization, and translocation within the plant, triggering P-induced Zn deficiency."},{"id":136,"c":"2.3 Essential Plant Nutrients","q":"Which nutrient is known as the 'Quality Nutrient' because it improves fruit color, sugar/starch content, shelf life, and drought/disease resistance?","o":["Potassium (K)","Sodium (Na)","Chlorine (Cl)","Nitrogen (N)"],"a":0,"e":"Potassium enhances carbohydrate synthesis, grain filling, fruit sweetness, stalk strength, and tolerance to drought, frost, and diseases."},{"id":137,"c":"2.3 Essential Plant Nutrients","q":"Which Indian soil nutrient is the MOST widespread micronutrient deficiency across Indian agricultural soils (~36–40% of samples)?","o":["Chlorine (Cl)","Nickel (Ni)","Zinc (Zn)","Copper (Cu)"],"a":2,"e":"Zinc is the single most widespread micronutrient deficiency in Indian soils, followed by Boron, Iron, and Manganese."},{"id":138,"c":"2.3 Essential Plant Nutrients","q":"Which soil test method is standard in India for estimating available Phosphorus in neutral to alkaline soils (pH > 6.5)?","o":["Subbiah and Asija method","Olsen's method (0.5 M NaHCO3 at pH 8.5)","DTPA extraction","Bray and Kurtz No. 1 method"],"a":1,"e":"Olsen's NaHCO3 extractant is used for neutral/alkaline/calcareous soils, while Bray & Kurtz No. 1 (NH4F + HCl) is used for acidic soils."},{"id":139,"c":"2.3 Essential Plant Nutrients","q":"Available Nitrogen in Indian soil testing laboratories is routinely estimated by which method?","o":["Hot water extraction","Olsen's method","Neutral normal ammonium acetate method","Alkaline potassium permanganate method (Subbiah & Asija, 1956)"],"a":3,"e":"Subbiah and Asija's alkaline KMnO4 distillation estimates mineralizable/available soil N; neutral 1 N NH4OAc estimates available K."},{"id":140,"c":"2.3 Essential Plant Nutrients","q":"Available cationic micronutrients (Zn, Fe, Mn, Cu) in soil are commonly extracted simultaneously using:","o":["Hot water","0.5 M NaHCO3","1 N KCl","DTPA extractant (Lindsay & Norvell, 1978)"],"a":3,"e":"DTPA (diethylenetriaminepentaacetic acid) buffered at pH 7.3 chelates plant-available Zn, Fe, Mn, and Cu for atomic absorption/ICP measurement; hot water extracts Boron."},{"id":141,"c":"2.3 Essential Plant Nutrients","q":"Which essential element is a structural component of Plastocyanin (photosynthetic electron transport) and polyphenol oxidase?","o":["Molybdenum (Mo)","Boron (B)","Copper (Cu)","Chlorine (Cl)"],"a":2,"e":"Copper serves as a redox cofactor in plastocyanin (chloroplasts), cytochrome oxidase, and lignin-forming polyphenol oxidase."},{"id":142,"c":"2.3 Essential Plant Nutrients","q":"Which plant nutrient is required for chlorophyll synthesis (forming ALA/protochlorophyllide) even though it is NOT part of the chlorophyll molecule itself?","o":["Iron (Fe)","Boron (B)","Potassium (K)","Calcium (Ca)"],"a":0,"e":"Iron catalyzes key enzymatic steps in chlorophyll biosynthesis and occurs in ferredoxin and cytochromes, though Mg—not Fe—is the central atom of chlorophyll."},{"id":143,"c":"2.3 Essential Plant Nutrients","q":"In oilseed crops like mustard and groundnut, 'Pops' (empty pods/unfilled kernels) in groundnut is classically caused by the deficiency of:","o":["Molybdenum","Nitrogen","Iron","Calcium (Ca) in the pegging/fruiting zone"],"a":3,"e":"Developing groundnut pods absorb Ca directly from the surrounding soil solution; Ca deficiency in the pegging zone causes empty shells ('pops'), corrected by gypsum application at flowering."},{"id":144,"c":"2.3 Essential Plant Nutrients","q":"According to Bray's Nutrient Mobility Concept, fertilizer recommendations for immobile nutrients like P and K follow:","o":["Atmospheric deposition rate","Mass balance only","The Percentage Sufficiency concept (depends on soil test level rather than yield target alone)","Zero soil test calibration"],"a":2,"e":"Bray (1954) noted that mobile nutrients (NO3−) are exploited from the entire root volume (Liebig-type), whereas immobile nutrients (P, K) are drawn only from the immediate root surface zone."},{"id":145,"c":"2.3 Essential Plant Nutrients","q":"'Internal necrosis' of aonla and mango fruits is a physiological disorder prevented by foliar spraying of:","o":["Ferrous sulphate","Borax (Boron)","Urea","Ammonium molybdate"],"a":1,"e":"Boron deficiency causes corky brown internal necrosis in aonla and mango fruits; spraying 0.5–0.6% borax prevents the disorder."},{"id":146,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the Nitrogen content of Urea (CO(NH2)2)?","o":["20.6% N","25% N","18% N","46% N"],"a":3,"e":"Urea is the most concentrated solid nitrogenous fertilizer (46% N) in amide form."},{"id":147,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Under India's Fertilizer Control Order (FCO), what is the maximum permissible Biuret content in Urea for soil application?","o":["10.0% by weight","1.5% by weight (and <0.5% for foliar spray)","5.0% by weight","0.01% by weight"],"a":1,"e":"Biuret forms when urea is overheated during prilling and is phytotoxic to germinating seeds and citrus/pineapple foliage; FCO caps it at 1.5%."},{"id":148,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the primary agronomic benefit of Neem-Coated Urea (NCU) mandated in India?","o":["Eliminates the need for phosphorus","Slows down nitrification (urease/nitrification inhibition), reducing leaching and volatilization losses","Turns urea into a potassium fertilizer","Increases N content from 46% to 60%"],"a":1,"e":"Neem oil triterpenes inhibit nitrifying bacteria (Nitrosomonas), slowing conversion of NH4+ to leachable NO3− and improving Nitrogen Use Efficiency (NUE) by 5–10%."},{"id":149,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the nutrient composition of Di-Ammonium Phosphate (DAP)?","o":["16% N and 20% P2O5","12% N and 32% P2O5","18% N and 46% P2O5","20% N and 20% P2O5"],"a":2,"e":"DAP ((NH4)2HPO4) is the most popular complex phosphatic fertilizer in India, containing 18% ammoniacal N and 46% water-soluble P2O5."},{"id":150,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Single Super Phosphate (SSP) contains 16% water-soluble P2O5 along with which two important secondary nutrients?","o":["12% Sulphur and ~19–21% Calcium","12% Magnesium and 10% Potassium","20% Boron and 10% Iron","18% Nitrogen and 5% Zinc"],"a":0,"e":"SSP is manufactured by treating rock phosphate with H2SO4, yielding monocalcium phosphate + gypsum, making it ideal for oilseeds and pulses needing P, S, and Ca."},{"id":151,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which nitrogenous fertilizer is known as 'Kisan Khad' and is nearly neutral in its residual effect on soil pH?","o":["Calcium Ammonium Nitrate (CAN — 25–26% N)","Anhydrous Ammonia (82% N)","Urea (46% N)","Ammonium Sulphate (20.6% N)"],"a":0,"e":"CAN contains half ammoniacal N and half nitrate N along with dolomitic limestone, making it neutral in soil reaction."},{"id":152,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the Potassium (K2O) content of Muriate of Potash (MOP / KCl)?","o":["16% K2O","60% K2O","48% K2O","25% K2O"],"a":1,"e":"MOP (potassium chloride) contains 60% water-soluble K2O and is the cheapest and most widely used potassic fertilizer."},{"id":153,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"For chloride-sensitive quality crops like flue-cured tobacco, potato, and grapes, which potassic fertilizer is preferred over MOP?","o":["Muriate of Potash (KCl)","Calcium Cyanamide","Sulphate of Potash (SOP / K2SO4 — 48–50% K2O, 17–18% S)","Rock Phosphate"],"a":2,"e":"Excess Cl− from MOP degrades burning quality of tobacco and reduces starch content in potatoes; SOP avoids chloride injury while supplying sulphur."},{"id":154,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"How much Urea (46% N) is required to supply 120 kg N per hectare?","o":["325.0 kg/ha","120.0 kg/ha","180.5 kg/ha","260.9 kg/ha (approx. 261 kg/ha)"],"a":3,"e":"Urea required = (120 / 46) × 100 = 260.87 kg/ha ≈ 261 kg/ha."},{"id":155,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"How much DAP (18% N, 46% P2O5) is required to supply 60 kg P2O5 per hectare, and how much N does that DAP also provide?","o":["130.4 kg DAP/ha, which also supplies 23.5 kg N/ha","60 kg DAP/ha, supplying 18 kg N/ha","260 kg DAP/ha, supplying 46 kg N/ha","100 kg DAP/ha, supplying 10 kg N/ha"],"a":0,"e":"DAP needed = (60 / 46) × 100 = 130.43 kg/ha; N supplied by 130.43 kg DAP = 130.43 × 0.18 = 23.48 kg N/ha."},{"id":156,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"How much Single Super Phosphate (16% P2O5) is needed to apply 40 kg P2O5 per hectare?","o":["160 kg/ha","125 kg/ha","250 kg/ha","400 kg/ha"],"a":2,"e":"SSP required = (40 / 16) × 100 = 250 kg/ha."},{"id":157,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"How much Muriate of Potash (60% K2O) is needed to supply 60 kg K2O per hectare?","o":["60 kg/ha","100 kg/ha","150 kg/ha","120 kg/ha"],"a":1,"e":"MOP required = (60 / 60) × 100 = 100 kg/ha."},{"id":158,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"To convert elemental Phosphorus (P) into Phosphate (P2O5), multiply P by:","o":["0.83","1.20","2.29","0.436"],"a":2,"e":"P2O5 = P × 2.29 (and P = P2O5 × 0.436). For potassium, K2O = K × 1.20 (and K = K2O × 0.83)."},{"id":159,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which phosphatic fertilizer is citrate-insoluble and is recommended ONLY for strongly acidic soils (pH < 5.5) and long-duration plantation crops?","o":["Single Super Phosphate (SSP)","Di-Ammonium Phosphate (DAP)","Rock Phosphate (20–40% P2O5)","Triple Super Phosphate (TSP)"],"a":2,"e":"Rock phosphate dissolves slowly in acidic soils where H+ ions solubilize tricalcium phosphate; it is ineffective in neutral or alkaline soils."},{"id":160,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which nitrogenous fertilizer has the HIGHEST equivalent acidity (110 kg CaCO3 per 100 kg fertilizer) among common solid fertilizers?","o":["Sodium Nitrate","Ammonium Sulphate (20.6% N, 24% S)","Calcium Ammonium Nitrate (CAN)","Urea (46% N)"],"a":1,"e":"Ammonium sulphate has an equivalent acidity of 110 (highest among common solid fertilizers; anhydrous ammonia is 148), making it ideal for alkaline soils and tea."},{"id":161,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Why is Ammonium Sulphate (or ammoniacal fertilizers) preferred over Nitrate fertilizers in flooded lowland rice?","o":["Nitrate turns floodwater strongly alkaline","Ammonium sulphate is 80% nitrogen","Rice roots cannot absorb NH4+","NH4+ is retained on clay colloids in the reduced zone, whereas NO3− is rapidly lost by leaching and denitrification"],"a":3,"e":"Placing ammoniacal fertilizers in the anaerobic reduced zone of paddy fields minimizes nitrification-denitrification losses."},{"id":162,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Deep placement of Urea Super Granules (USG) in the reduced soil layer of transplanted rice reduces N loss primarily by curbing:","o":["Phosphorus leaching","Ammonia volatilization and denitrification","Potassium fixation","Wind erosion"],"a":1,"e":"Point placement of USG 7–10 cm deep keeps urea below the oxidized floodwater-soil interface, raising rice N recovery from ~30–35% to >55%."},{"id":163,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the approximate average N–P2O5–K2O content of well-rotted Farm Yard Manure (FYM)?","o":["0.5% N, 0.2% P2O5, 0.5% K2O","5.0% N, 2.0% P2O5, 5.0% K2O","10% N, 5% P2O5, 5% K2O","2.5% N, 1.5% P2O5, 2.0% K2O"],"a":0,"e":"Well-decomposed FYM is a bulky organic manure averaging ~0.5% N, 0.2% P2O5, and 0.5% K2O while improving soil structure and microbial life."},{"id":164,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"The 'Bangalore method' of composting, developed by C. N. Acharya (1939), is primarily an:","o":["Liquid biogas slurry method","Earthworm-based vermicomposting method","Strictly open-heap aerobic method requiring frequent turning","Anaerobic pit method (covered with mud plaster after initial aerobic phase) suited for urban/town wastes"],"a":3,"e":"The Bangalore method seals alternate refuse and night-soil layers under mud to decompose anaerobically with minimal N loss and odor, whereas the Indore method (Howard & Wad) is aerobic with periodic turning."},{"id":165,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which epigeic (surface-dwelling) earthworm species is most widely used in India for commercial Vermicomposting?","o":["Pheretima posthuma","Lumbricus terrestris","Eisenia fetida (Red wiggler)","Hirudinaria granulosa"],"a":2,"e":"Eisenia fetida (and Eudrilus eugeniae / Perionyx excavatus) rapidly converts organic waste into nutrient-rich vermicompost (~1.5–2.5% N, 1–1.5% P2O5, 1.5% K2O)."},{"id":166,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which stem-nodulating green manure species fixes nitrogen in both root and stem nodules and tolerates waterlogging in rice fields?","o":["Cyamopsis tetragonoloba (Cluster bean)","Crotalaria juncea (Sunhemp)","Vigna unguiculata (Cowpea)","Sesbania rostrata"],"a":3,"e":"Sesbania rostrata forms N-fixing nodules on both roots and stems (with Azorhizobium caulinodans), fixing 100–150 kg N/ha in ~45–50 days."},{"id":167,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"At what growth stage should an in-situ green manure crop like Sunhemp or Dhaincha be incorporated into the soil for maximum N benefit?","o":["At 50% flowering / pre-flowering succulent stage (45–55 days after sowing)","After complete seed maturity and drying","After harvesting the pods","15 days after sowing"],"a":0,"e":"At ~45–55 DAS (flowering), biomass is high and the C:N ratio is narrow (~15–20:1), ensuring rapid decomposition and N release."},{"id":168,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Application of tender green twigs and leaves collected from trees/shrubs like Gliricidia, Pongamia, or Subabul grown outside the field is called:","o":["In-situ green manuring","Mulching","Green leaf manuring","Top dressing"],"a":2,"e":"Green leaf manuring brings lopped foliage from bunds or wastelands into the field, whereas in-situ green manuring grows and ploughs the crop in the same field."},{"id":169,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which of the following is classified as a 'Concentrated organic manure' rather than a bulky organic manure?","o":["Farm Yard Manure (FYM)","Oilcakes (e.g., Neem cake, Groundnut cake, Castor cake) and Bone meal","Green manure","Rural compost"],"a":1,"e":"Concentrated organic manures (oilcakes 3–8% N, blood meal 10–12% N, fish meal, bone meal) have higher nutrient percentages than bulky manures (FYM, compost)."},{"id":170,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which species of Rhizobium specifically nodulates Soybean?","o":["Rhizobium meliloti","Rhizobium leguminosarum","Rhizobium trifolii","Bradyrhizobium japonicum"],"a":3,"e":"Rhizobium-legume cross-inoculation is specific: B. japonicum (soybean), R. meliloti (alfalfa/lucerne), R. trifolii (berseem/clovers), R. leguminosarum (pea/lentil)."},{"id":171,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which free-living, aerobic nitrogen-fixing bacterium is recommended as a biofertilizer for non-leguminous upland crops like wheat, cotton, and vegetables?","o":["Anabaena azollae","Frankia","Azotobacter chroococcum","Rhizobium leguminosarum"],"a":2,"e":"Azotobacter is a free-living aerobic N-fixer in neutral-to-alkaline soils that fixes 20–30 kg N/ha and secretes growth-promoting hormones."},{"id":172,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which associative symbiotic N-fixing bacterium is most widely used as a biofertilizer for C4 cereals like sorghum, pearl millet, maize, and sugarcane?","o":["Nitrobacter","Rhizobium phaseoli","Thiobacillus","Azospirillum brasilense / A. lipoferum"],"a":3,"e":"Azospirillum colonizes the rhizosphere and root cortex of grasses/millets/sugarcane, fixing 20–40 kg N/ha and promoting root proliferation."},{"id":173,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"In flooded rice cultivation, the water fern Azolla pinnata fixes atmospheric nitrogen through a symbiotic association with which cyanobacterium?","o":["Anabaena azollae","Nostoc punctiforme","Clostridium","Azotobacter"],"a":0,"e":"Anabaena azollae resides inside dorsal leaf cavities of Azolla, fixing 40–60 kg N/ha per rice crop while suppressing aquatic weeds."},{"id":174,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Blue-Green Algae (BGA / Cyanobacteria such as Nostoc, Anabaena, Aulosira, Tolypothrix) are recommended as biofertilizers specifically for:","o":["Arid pearl millet","Lowland flooded rice","Temperate apple orchards","Dryland chickpea"],"a":1,"e":"Standing water and warm sunlight in paddy fields allow photosynthetic BGA to fix 20–30 kg N/ha and add organic matter."},{"id":175,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which group of biofertilizers secretes organic acids (citric, gluconic, oxalic) to convert insoluble soil tricalcium/Fe/Al phosphates into plant-available P?","o":["Nitrosomonas spp.","Rhizobium spp.","Phosphate Solubilizing Bacteria/Fungi (PSB/PSF — e.g., Bacillus megaterium, Pseudomonas striata, Aspergillus awamori)","Azotobacter spp."],"a":2,"e":"PSB/PSF solubilize fixed native soil phosphorus and rock phosphate, improving P availability by 15–20%."},{"id":176,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Vesicular Arbuscular Mycorrhiza (VAM / Arbuscular Mycorrhizal Fungi like Glomus spp.) are classified as:","o":["Phosphorus (and Zinc/water) mobilizing biofertilizers","Symbiotic nitrogen fixers","Potassium solubilizing algae","Chemical nitrification inhibitors"],"a":0,"e":"VAM fungi extend fine extraradical hyphae far beyond the root depletion zone, mobilizing immobile P, Zn, and Cu directly into host roots."},{"id":177,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What are the '4R' principles of 4R Nutrient Stewardship in precision nutrient management?","o":["Right Soil, Right Slope, Right Season, and Right Spray","Right Source, Right Rate, Right Time, and Right Place","Reduce, Reuse, Recycle, and Reclaim","Right Seed, Right Rain, Right Row, and Right Root"],"a":1,"e":"4R Nutrient Stewardship maximizes nutrient use efficiency and minimizes environmental loss by matching Source, Rate, Time, and Place to crop demand."},{"id":178,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"The Leaf Colour Chart (LCC) and SPAD chlorophyll meter are field diagnostic tools used for real-time management of which nutrient in rice and wheat?","o":["Nitrogen (N)","Phosphorus (P)","Potassium (K)","Boron (B)"],"a":0,"e":"LCC (typically threshold 4 for transplanted rice) and SPAD meters gauge leaf greenness/chlorophyll to guide need-based split N top-dressing."},{"id":179,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Application of water-soluble fertilizers directly through a drip irrigation system is known as:","o":["Fertigation","Broadcasting","Top dressing","Foliar feeding"],"a":0,"e":"Fertigation delivers nutrients directly to the active wetted root zone in small frequent splits, boosting fertilizer use efficiency to 80–90%."},{"id":180,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Why should phosphatic fertilizers (like DAP or SSP) be placed in bands near the root zone rather than broadcast on the surface?","o":["Phosphorus evaporates quickly as gas","Surface P kills earthworms","Phosphorus leaches below 2 meters in one day","Phosphorus is immobile in soil and gets rapidly fixed when mixed thoroughly with a large soil volume"],"a":3,"e":"Band placement minimizes soil-fertilizer contact (reducing P fixation) while concentrating available P close to young seedling roots."},{"id":181,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the correct chronological progression of water erosion stages on sloping agricultural land?","o":["Sheet → Splash → Gully → Rill → Ravine","Gully → Rill → Sheet → Splash","Splash → Sheet → Rill → Gully → Ravine","Rill → Splash → Sheet → Gully → Ravine"],"a":2,"e":"Raindrop impact (splash) detaches soil; thin overland flow removes uniform layers (sheet); concentrated flow cuts small channels (rill), which deepen into gullies and ravines."},{"id":182,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which stage of water erosion is called the 'silent death of the farmer' because it removes fertile topsoil uniformly without leaving noticeable channels?","o":["Ravine erosion","Streambank erosion","Gully erosion","Sheet erosion"],"a":3,"e":"Sheet erosion strips away thin, nutrient-rich topsoil layers almost imperceptibly over years, causing severe fertility loss before farmers notice."},{"id":183,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Rill erosion differs from Gully erosion primarily in that:","o":["Rills are caused strictly by wind","Rills can be obliterated by normal tillage implements, whereas gullies cannot be crossed or smoothed by ordinary tillage","Gullies are shallower than 2 cm","Rills occur only in deserts"],"a":1,"e":"Rills are small finger-like channels easily erased by ploughing; once channels deepen and widen beyond tillage smoothing, they become gullies."},{"id":184,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"In wind erosion, which transport mechanism accounts for the largest share (50–75%) of total soil movement?","o":["Saltation (bouncing of 0.1–0.5 mm fine sand particles)","Surface creep (>0.5 mm coarse sand)","Dissolution","Suspension (<0.1 mm dust)"],"a":0,"e":"Saltation (short bouncing jumps near the ground) moves 50–75% of wind-eroded soil and also triggers both suspension and surface creep upon impact."},{"id":185,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Very fine soil particles (<0.1 mm) lifted high into the atmosphere and carried hundreds of kilometers as dust storms move by:","o":["Surface creep","Saltation","Slippage","Suspension"],"a":3,"e":"Suspension transports fine silt and clay (<0.1 mm) in the air stream; surface creep rolls coarse particles (>0.5 mm) along the ground."},{"id":186,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"In the Universal Soil Loss Equation (USLE), A = R × K × L × S × C × P, what do 'C' and 'P' represent?","o":["Crop/cover management factor (C) and Support/conservation practice factor (P)","Carbon (C) and Phosphorus (P)","Clay content (C) and Porosity (P)","Climate (C) and Parent material (P)"],"a":0,"e":"USLE (Wischmeier & Smith) estimates annual sheet-and-rill soil loss (A) from Rainfall erosivity (R), Soil erodibility (K), Slope length (L), Slope steepness (S), Crop management (C), and Conservation practices (P)."},{"id":187,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Contour bunding is most effectively recommended for agricultural lands with:","o":["Flat irrigated paddy fields only","Slope up to 6%, permeable soils, and annual rainfall less than 600 mm","Steep slopes >25% and rainfall >2000 mm","Heavy waterlogged clay with >1500 mm rain"],"a":1,"e":"Contour bunds impound runoff to conserve moisture in low-rainfall (<600 mm) permeable soils up to 6% slope; in >600 mm rainfall or clayey soils, graded bunds are used."},{"id":188,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"In high-rainfall areas (>600–800 mm) or poorly permeable soils with 2–6% slope, which mechanical conservation structure safely disposes of excess runoff?","o":["Graded bunding (with a gentle longitudinal grade of 0.2–0.4%)","Level contour bunding","Check basin","Sand dune mulching"],"a":0,"e":"Graded bunds channel excess water slowly at non-erosive velocity into grassed waterways, preventing waterlogging and bund breaching."},{"id":189,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"On steep hilly slopes ranging from 16% to 33%, which soil conservation practice converts the slope into a series of level steps for cultivation?","o":["Bench terracing","Contour bunding","Subsoiling","Strip cropping"],"a":0,"e":"Bench terracing breaks steep hillsides (16–33% slope) into flat step-like benches, drastically reducing slope length and runoff velocity."},{"id":190,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Growing alternate strips of erosion-permitting row crops (e.g., maize, sorghum) and erosion-resisting close-growing cover crops (e.g., cowpea, groundnut) across the slope is called:","o":["Contour strip cropping","Monocropping","Relay cropping","Ratooning"],"a":0,"e":"Close-growing legume strips trap sediment and slow runoff coming from adjacent row-crop strips."},{"id":191,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Rows of tall trees and shrubs planted perpendicular to the prevailing wind direction to reduce wind velocity and soil erosion are called:","o":["Contour trenches","Grassed waterways","Gabion check dams","Shelterbelts (or Windbreaks)"],"a":3,"e":"Permeable shelterbelts protect a leeward distance of roughly 15–20 times the height of the tallest trees (and 2–5 times on the windward side)."},{"id":192,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which of the following is classified as an 'Erosion-Resisting' crop due to its dense canopy and fibrous/spreading root cover?","o":["Maize","Castor","Cotton","Cowpea, Black gram, and Groundnut"],"a":3,"e":"Dense, prostrate legumes like cowpea, moong, urad, and groundnut intercept raindrop impact and bind topsoil, unlike wide-spaced maize or cotton."},{"id":193,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"The Indian Institute of Soil and Water Conservation (IISWC, formerly CSWCRTI) is headquartered at:","o":["Dehradun, Uttarakhand","Nagpur, Maharashtra","Bhopal, Madhya Pradesh","Jodhpur, Rajasthan"],"a":0,"e":"ICAR-IISWC at Dehradun is the national nodal institute for soil and water conservation and watershed management research."},{"id":194,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which region of India is most notorious for severe Ravine (deep gully) erosion along the Chambal and Yamuna river basins?","o":["Kerala coastal plains","Ladakh plateau","Assam tea gardens","Madhya Pradesh, Rajasthan, and Uttar Pradesh (Chambal-Yamuna belt)"],"a":3,"e":"Deep alluvial banks along the Chambal, Yamuna, and Mahi rivers suffer India's worst ravine erosion."},{"id":195,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"The 'Soil Health Card' (SHC) scheme launched by the Government of India in 2015 evaluates how many soil health parameters?","o":["20 parameters","3 parameters (N, P, K only)","6 parameters (pH, N, P, K, Ca, Mg)","12 parameters (pH, EC, OC, N, P, K, S, Zn, Fe, Cu, Mn, B)"],"a":3,"e":"SHC tests 12 parameters: 3 physical/chemical (pH, EC, Organic Carbon), 3 macro (N, P, K), 1 secondary (S), and 5 micronutrients (Zn, Fe, Cu, Mn, B)."},{"id":196,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the recommended ideal NPK consumption ratio for Indian agriculture as a general benchmark?","o":["4 : 2 : 1 (N : P2O5 : K2O)","1 : 1 : 1","10 : 5 : 1","2 : 4 : 1"],"a":0,"e":"A 4:2:1 N:P2O5:K2O ratio is the benchmark for balanced fertilization in India; skewed excess urea use degrades soil health and lowers crop response."},{"id":197,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which fertilizer is a 'Complex fertilizer' containing two or more primary nutrients chemically combined in every granule?","o":["Muriate of Potash (0-0-60)","DAP (18-46-0) and Nitrophosphate (20-20-0)","Single Super Phosphate (0-16-0)","Urea (46-0-0)"],"a":1,"e":"Straight fertilizers supply only one primary nutrient (Urea, SSP, MOP), whereas complex fertilizers (DAP, 12-32-16, 10-26-26) chemically combine two or three primary nutrients."},{"id":198,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Integrated Nutrient Management (INM) aims to sustain soil fertility and crop productivity by:","o":["Stopping all fertilizer use completely","Replacing all organic matter with synthetic urea","Applying only micronutrients","Combining chemical fertilizers, organic manures, green manures, crop residues, and biofertilizers"],"a":3,"e":"INM integrates inorganic, organic, and biological nutrient sources to optimize nutrient efficiency, organic carbon, and long-term soil health."},{"id":199,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"Which soil conservation practice involves leaving at least 30% of the previous crop's residue on the soil surface after planting?","o":["Clean conventional mouldboard ploughing","Deep summer inversion","Conservation tillage (stubble-mulch / zero tillage)","Residue burning"],"a":2,"e":"Conservation tillage maintains ≥30% surface residue cover, shielding soil from raindrop splash, wind erosion, and moisture evaporation."},{"id":200,"c":"2.4 Fertilizers, Manures & Soil Conservation","q":"What is the approximate Nitrogen content of anhydrous ammonia, the highest-analysis nitrogenous fertilizer?","o":["82% N","21% N","46% N","33% N"],"a":0,"e":"Anhydrous ammonia (NH3, stored as liquefied gas under pressure) contains 82% N, the highest N concentration of any fertilizer."}];
+
+  const SUBTOPICS = [];
+  const subtopicSet = new Set();
+  for (const item of QUESTIONS) {
+    if (!subtopicSet.has(item.c)) {
+      subtopicSet.add(item.c);
+      SUBTOPICS.push(item.c);
+    }
+  }
+
+  const state = {
+    answers: {},
+    bookmarks: {},
+    subtopic: "ALL",
+    status: "ALL",
+    search: "",
+    renderedCount: 0,
+    filtered: QUESTIONS.slice(),
+    swSeconds: 0,
+    swRunning: false,
+    swTimer: null,
+    pendingConfirm: null
+  };
+
+  // Elements
+  const quizFeed = document.getElementById("quizFeed");
+  const feedFooter = document.getElementById("feedFooter");
+  const filterFab = document.getElementById("filterFab");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const controlDrawer = document.getElementById("controlDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const showingCountPill = document.getElementById("showingCountPill");
+  const drawerProgressPct = document.getElementById("drawerProgressPct");
+  const statDone = document.getElementById("statDone");
+  const statRight = document.getElementById("statRight");
+  const statWrong = document.getElementById("statWrong");
+  const statAcc = document.getElementById("statAcc");
+  const progCorrect = document.getElementById("progCorrect");
+  const progWrong = document.getElementById("progWrong");
+  const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const subtopicPills = document.getElementById("subtopicPills");
+  const statusPills = document.getElementById("statusPills");
+  const swDisplay = document.getElementById("swDisplay");
+  const swToggleBtn = document.getElementById("swToggleBtn");
+  const swResetBtn = document.getElementById("swResetBtn");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+  const analysisModal = document.getElementById("analysisModal");
+  const analysisBody = document.getElementById("analysisBody");
+  const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmTitle = document.getElementById("confirmTitle");
+  const confirmMsg = document.getElementById("confirmMsg");
+  const closeConfirmBtn = document.getElementById("closeConfirmBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+        if (parsed.bookmarks && typeof parsed.bookmarks === "object") state.bookmarks = parsed.bookmarks;
+        if (typeof parsed.swSeconds === "number" && parsed.swSeconds >= 0) state.swSeconds = parsed.swSeconds;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        swSeconds: state.swSeconds
+      }));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeFiltered() {
+    const qLower = state.search.trim().toLowerCase();
+    state.filtered = QUESTIONS.filter((item) => {
+      if (state.subtopic !== "ALL" && item.c !== state.subtopic) return false;
+      const ans = state.answers[item.id];
+      const isAnswered = ans !== undefined;
+      if (state.status === "UNANSWERED" && isAnswered) return false;
+      if (state.status === "CORRECT" && (!isAnswered || ans !== item.a)) return false;
+      if (state.status === "WRONG" && (!isAnswered || ans === item.a)) return false;
+      if (state.status === "BOOKMARKED" && !state.bookmarks[item.id]) return false;
+      if (qLower) {
+        const hay = ("q" + item.id + " " + item.id + " " + item.c + " " + item.q + " " + item.o.join(" ") + " " + item.e).toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.qid = String(item.id);
+    renderCardInner(card, item);
+    return card;
+  }
+
+  function renderCardInner(card, item) {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+    const isSaved = Boolean(state.bookmarks[item.id]);
+
+    let optsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (i === item.a) {
+          cls += " is-correct";
+          mark = "&#10003;";
+        } else if (i === chosen) {
+          cls += " is-wrong";
+          mark = "&#10007;";
+        } else {
+          cls += " is-dim";
+        }
+      }
+      optsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+          '<span class="opt-key">' + OPT_KEYS[i] + '</span>' +
+          '<span class="opt-label">' + escapeHtml(item.o[i]) + '</span>' +
+          (mark ? '<span class="opt-mark">' + mark + '</span>' : '') +
+        '</button>';
+    }
+
+    const bmFill = isSaved ? "currentColor" : "none";
+    const expHtml = answered
+      ? '<div class="exp-box"><span class="exp-tag">Explanation</span>' + escapeHtml(item.e) + '</div>'
+      : "";
+
+    card.innerHTML =
+      '<div class="q-meta">' +
+        '<div class="q-meta-left">' +
+          '<span class="q-num">Q' + item.id + '</span>' +
+          '<span class="q-cat">' + escapeHtml(item.c) + '</span>' +
+        '</div>' +
+        '<div class="q-meta-right">' +
+          '<button type="button" class="card-mini-btn' + (isSaved ? ' active' : '') + '" data-action="bookmark" aria-label="Bookmark question">' +
+            '<svg viewBox="0 0 24 24" fill="' + bmFill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '<span>' + (isSaved ? 'Saved' : 'Save') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="q-text">' + escapeHtml(item.q) + '</p>' +
+      '<div class="options-grid">' + optsHtml + '</div>' +
+      expHtml;
+  }
+
+  let observer = null;
+  function setupObserver(sentinel) {
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        renderNextBatch();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinel);
+  }
+
+  function renderFooter() {
+    feedFooter.innerHTML = "";
+    if (state.renderedCount < state.filtered.length) {
+      const rem = state.filtered.length - state.renderedCount;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "load-more-btn";
+      btn.textContent = "Load More (" + rem + " remaining)";
+      btn.addEventListener("click", renderNextBatch);
+      feedFooter.appendChild(btn);
+      setupObserver(btn);
+    } else if (observer) {
+      observer.disconnect();
+    }
+  }
+
+  function renderNextBatch() {
+    if (state.renderedCount >= state.filtered.length) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(state.renderedCount + BATCH_SIZE, state.filtered.length);
+    for (let i = state.renderedCount; i < end; i++) {
+      frag.appendChild(buildCard(state.filtered[i]));
+    }
+    quizFeed.appendChild(frag);
+    state.renderedCount = end;
+    renderFooter();
+  }
+
+  function renderFeed(resetScroll) {
+    computeFiltered();
+    quizFeed.innerHTML = "";
+    state.renderedCount = 0;
+    if (state.filtered.length === 0) {
+      feedFooter.innerHTML = "";
+      quizFeed.innerHTML =
+        '<div class="empty-state">' +
+          '<p>No questions match the current filter.</p>' +
+          '<button type="button" class="load-more-btn" id="emptyResetBtn">Clear Filters</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById("emptyResetBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", clearAllFilters);
+    } else {
+      renderNextBatch();
+    }
+    updateControlsUI();
+    if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateControlsUI() {
+    let done = 0;
+    let right = 0;
+    let wrong = 0;
+    let bookmarked = 0;
+    const total = QUESTIONS.length;
+
+    for (const item of QUESTIONS) {
+      if (state.bookmarks[item.id]) bookmarked++;
+      const ans = state.answers[item.id];
+      if (ans !== undefined) {
+        done++;
+        if (ans === item.a) right++;
+        else wrong++;
+      }
+    }
+
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    const pctDone = Math.round((done / total) * 100);
+
+    statDone.textContent = done + "/" + total;
+    statRight.textContent = String(right);
+    statWrong.textContent = String(wrong);
+    statAcc.textContent = acc + "%";
+    drawerProgressPct.textContent = pctDone + "% done";
+    progCorrect.style.width = ((right / total) * 100).toFixed(2) + "%";
+    progWrong.style.width = ((wrong / total) * 100).toFixed(2) + "%";
+    showingCountPill.textContent = state.filtered.length + " / " + total;
+
+    const isFiltered = state.subtopic !== "ALL" || state.status !== "ALL" || state.search.trim() !== "";
+    filterFab.classList.toggle("has-filter", isFiltered);
+    clearSearchBtn.classList.toggle("show", state.search.length > 0);
+
+    // Subtopic Pills
+    const subCounts = {};
+    for (const s of SUBTOPICS) subCounts[s] = 0;
+    for (const item of QUESTIONS) subCounts[item.c]++;
+
+    subtopicPills.innerHTML = "";
+    const allSubBtn = document.createElement("button");
+    allSubBtn.type = "button";
+    allSubBtn.className = "pill-btn" + (state.subtopic === "ALL" ? " active" : "");
+    allSubBtn.innerHTML = '<span>All</span><span class="pill-count">' + total + '</span>';
+    allSubBtn.addEventListener("click", () => { state.subtopic = "ALL"; renderFeed(true); });
+    subtopicPills.appendChild(allSubBtn);
+
+    for (const s of SUBTOPICS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.subtopic === s ? " active" : "");
+      b.innerHTML = '<span>' + escapeHtml(s) + '</span><span class="pill-count">' + subCounts[s] + '</span>';
+      b.addEventListener("click", () => { state.subtopic = s; renderFeed(true); });
+      subtopicPills.appendChild(b);
+    }
+
+    // Status Pills
+    const statuses = [
+      { id: "ALL", label: "All", count: total },
+      { id: "UNANSWERED", label: "Unanswered", count: total - done },
+      { id: "CORRECT", label: "Correct", count: right },
+      { id: "WRONG", label: "Wrong Only", count: wrong },
+      { id: "BOOKMARKED", label: "Bookmarked", count: bookmarked }
+    ];
+    statusPills.innerHTML = "";
+    for (const st of statuses) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-btn" + (state.status === st.id ? " active" : "");
+      b.innerHTML = '<span>' + st.label + '</span><span class="pill-count">' + st.count + '</span>';
+      b.addEventListener("click", () => { state.status = st.id; renderFeed(true); });
+      statusPills.appendChild(b);
+    }
+  }
+
+  function renderAnalysisModal() {
+    const stats = SUBTOPICS.map((name) => {
+      const items = QUESTIONS.filter((q) => q.c === name);
+      let right = 0;
+      let wrong = 0;
+      for (const it of items) {
+        const ans = state.answers[it.id];
+        if (ans !== undefined) {
+          if (ans === it.a) right++;
+          else wrong++;
+        }
+      }
+      const done = right + wrong;
+      const acc = done ? Math.round((right / done) * 100) : null;
+      return { name, total: items.length, done, right, wrong, acc };
+    });
+
+    const attempted = stats.filter((s) => s.done > 0);
+    let strongest = null;
+    let weakest = null;
+    if (attempted.length > 0) {
+      strongest = attempted.slice().sort((a, b) => (b.acc - a.acc) || (b.right - a.right))[0];
+      weakest = attempted.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+    }
+
+    let html = '<div class="insight-grid">';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag strong">Strongest Area</div>' +
+        '<div class="insight-name">' + (strongest ? escapeHtml(strongest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (strongest ? (strongest.acc + '% accuracy (' + strongest.right + '/' + strongest.done + ')') : 'Answer questions to unlock insights') + '</div>' +
+      '</div>';
+    html +=
+      '<div class="insight-card">' +
+        '<div class="insight-tag focus">Needs Focus</div>' +
+        '<div class="insight-name">' + (weakest ? escapeHtml(weakest.name) : 'Not attempted yet') + '</div>' +
+        '<div class="insight-meta">' + (weakest ? (weakest.acc + '% accuracy (' + weakest.wrong + ' wrong)') : 'Answer questions to track weak areas') + '</div>' +
+      '</div>';
+    html += '</div><div class="subtopic-list">';
+
+    for (const s of stats) {
+      const rPct = ((s.right / s.total) * 100).toFixed(2);
+      const wPct = ((s.wrong / s.total) * 100).toFixed(2);
+      html +=
+        '<div class="subtopic-row">' +
+          '<div class="subtopic-top">' +
+            '<div class="subtopic-name">' + escapeHtml(s.name) + '</div>' +
+            '<div class="subtopic-nums">' +
+              s.done + '/' + s.total + ' &middot; ' +
+              '<span class="g">' + s.right + '&#10003;</span> ' +
+              '<span class="r">' + s.wrong + '&#10007;</span>' +
+              (s.acc !== null ? ' &middot; ' + s.acc + '%' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="subtopic-bar">' +
+            '<div class="progress-seg-correct" style="width:' + rPct + '%"></div>' +
+            '<div class="progress-seg-wrong" style="width:' + wPct + '%"></div>' +
+          '</div>' +
+          '<div class="subtopic-actions">' +
+            '<button type="button" class="ctrl-btn" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="ALL">Practice Subtopic</button>' +
+            (s.wrong > 0 ? '<button type="button" class="ctrl-btn danger" data-jump-sub="' + escapeHtml(s.name) + '" data-jump-status="WRONG">Review Wrong (' + s.wrong + ')</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    analysisBody.innerHTML = html;
+  }
+
+  function openDrawer() {
+    drawerBackdrop.classList.add("open");
+    controlDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    controlDrawer.classList.remove("open");
+  }
+
+  function openAnalysis() {
+    renderAnalysisModal();
+    analysisModal.classList.add("open");
+  }
+
+  function closeAnalysis() {
+    analysisModal.classList.remove("open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = message;
+    state.pendingConfirm = onConfirm;
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    confirmModal.classList.remove("open");
+    state.pendingConfirm = null;
+  }
+
+  function clearAllFilters() {
+    state.subtopic = "ALL";
+    state.status = "ALL";
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
+
+  function renderStopwatch() {
+    swDisplay.textContent = formatTime(state.swSeconds);
+    swToggleBtn.textContent = state.swRunning ? "Pause" : "Start";
+  }
+
+  function toggleStopwatch() {
+    if (state.swRunning) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+      state.swRunning = false;
+      saveState();
+    } else {
+      state.swRunning = true;
+      state.swTimer = setInterval(() => {
+        state.swSeconds++;
+        renderStopwatch();
+        if (state.swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+    renderStopwatch();
+  }
+
+  function resetStopwatch() {
+    if (state.swTimer) {
+      clearInterval(state.swTimer);
+      state.swTimer = null;
+    }
+    state.swRunning = false;
+    state.swSeconds = 0;
+    saveState();
+    renderStopwatch();
+  }
+
+  // Event Delegation on Quiz Feed
+  quizFeed.addEventListener("click", (e) => {
+    const card = e.target.closest(".q-card");
+    if (!card) return;
+    const qid = Number(card.dataset.qid);
+    const item = QUESTIONS[qid - 1];
+    if (!item) return;
+
+    const bmBtn = e.target.closest('[data-action="bookmark"]');
+    if (bmBtn) {
+      if (state.bookmarks[qid]) delete state.bookmarks[qid];
+      else state.bookmarks[qid] = true;
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+      return;
+    }
+
+    const optBtn = e.target.closest(".opt-btn");
+    if (optBtn && !optBtn.disabled && state.answers[qid] === undefined) {
+      state.answers[qid] = Number(optBtn.dataset.opt);
+      saveState();
+      renderCardInner(card, item);
+      updateControlsUI();
+    }
+  });
+
+  // Analysis jump buttons
+  analysisBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-sub]");
+    if (!btn) return;
+    state.subtopic = btn.dataset.jumpSub;
+    state.status = btn.dataset.jumpStatus || "ALL";
+    closeAnalysis();
+    closeDrawer();
+    renderFeed(true);
+  });
+
+  // Controls listeners
+  filterFab.addEventListener("click", openDrawer);
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  openAnalysisBtn.addEventListener("click", openAnalysis);
+  closeAnalysisBtn.addEventListener("click", closeAnalysis);
+  analysisModal.addEventListener("click", (e) => { if (e.target === analysisModal) closeAnalysis(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderFeed(true), 120);
+  });
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    renderFeed(true);
+    searchInput.focus();
+  });
+
+  swToggleBtn.addEventListener("click", toggleStopwatch);
+  swResetBtn.addEventListener("click", resetStopwatch);
+  clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+  resetViewBtn.addEventListener("click", () => {
+    const ids = state.filtered.map((q) => q.id);
+    if (ids.length === 0) return;
+    openConfirm(
+      "Reset Current View",
+      "Clear recorded answers for the " + ids.length + " question(s) in the current filtered view?",
+      () => {
+        for (const id of ids) delete state.answers[id];
+        saveState();
+        renderFeed(false);
+      }
+    );
+  });
+
+  resetAllBtn.addEventListener("click", () => {
+    openConfirm(
+      "Reset Entire Quiz",
+      "Clear all recorded answers, bookmarks, and stopwatch time for Module 2?",
+      () => {
+        state.answers = {};
+        state.bookmarks = {};
+        resetStopwatch();
+        saveState();
+        renderFeed(true);
+      }
+    );
+  });
+
+  closeConfirmBtn.addEventListener("click", closeConfirm);
+  confirmCancelBtn.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(); });
+  confirmOkBtn.addEventListener("click", () => {
+    const fn = state.pendingConfirm;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal.classList.contains("open")) closeConfirm();
+      else if (analysisModal.classList.contains("open")) closeAnalysis();
+      else if (controlDrawer.classList.contains("open")) closeDrawer();
+    }
+  });
+
+  loadState();
+  renderStopwatch();
+  renderFeed(false);
+})();
+</script>
+</body>
+</html>
