@@ -36,7 +36,7 @@ object LocalContent {
         return try {
             val inside = downloaded.canonicalPath.startsWith(root.canonicalPath + File.separator)
             val data = if (inside && downloaded.isFile) downloaded.inputStream()
-                       else context.assets.open("web/$path")
+            else context.assets.open("web/$path")
             response(mimeOf(path), data)
         } catch (_: IOException) {
             val page = try {
@@ -56,21 +56,49 @@ object LocalContent {
         val dir = File(context.filesDir, "cdn").apply { mkdirs() }
         val body = File(dir, key)
         val type = File(dir, "$key.type")
-        try {
+        var tempBody: File? = null
+        var tempType: File? = null
+        var connection: HttpURLConnection? = null
+        return try {
             if (!body.exists() || !type.exists()) {
-                val connection = URL(url).openConnection() as HttpURLConnection
-                connection.connectTimeout = 10_000
-                connection.readTimeout = 15_000
-                request.requestHeaders["User-Agent"]?.let { connection.setRequestProperty("User-Agent", it) }
-                if (connection.responseCode != 200) return null
-                val temp = File.createTempFile("dl", null, dir)
-                connection.inputStream.use { input -> temp.outputStream().use { input.copyTo(it) } }
-                type.writeText(connection.contentType?.substringBefore(';') ?: "text/plain")
-                temp.renameTo(body)
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000
+                    readTimeout = 15_000
+                    request.requestHeaders["User-Agent"]?.let { setRequestProperty("User-Agent", it) }
+                }
+                connection = conn
+                if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
+
+                val tmpBody = File.createTempFile("cdn_", ".tmp", dir)
+                tempBody = tmpBody
+                conn.inputStream.use { input ->
+                    tmpBody.outputStream().use { input.copyTo(it) }
+                }
+                if (!tmpBody.renameTo(body)) {
+                    tmpBody.copyTo(body, overwrite = true)
+                    tmpBody.delete()
+                }
+                tempBody = null
+
+                val mime = conn.contentType?.substringBefore(';')?.trim()
+                    ?.ifEmpty { null } ?: "text/plain"
+                val tmpType = File.createTempFile("typ_", ".tmp", dir)
+                tempType = tmpType
+                tmpType.writeText(mime)
+                if (!tmpType.renameTo(type)) {
+                    tmpType.copyTo(type, overwrite = true)
+                    tmpType.delete()
+                }
+                tempType = null
             }
-            return response(type.readText(), body.inputStream())
-        } catch (_: IOException) {
-            return null
+            val cachedMime = type.readText().trim().ifEmpty { "text/plain" }
+            response(cachedMime, body.inputStream())
+        } catch (_: Exception) {
+            tempBody?.delete()
+            tempType?.delete()
+            null
+        } finally {
+            connection?.disconnect()
         }
     }
 
