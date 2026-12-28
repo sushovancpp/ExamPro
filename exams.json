@@ -21,12 +21,12 @@
             },
             {
               "title": "Subject Wise Revision",
-              "url": "exams/wb-clerkship/SubjectWiseRevision.html",
+              "url": "exams/wb-panchayet/SubjectWiseRevision.html",
               "type": "html"
             },
             {
               "title": "Current Affairs",
-              "url": "exams/wb-clerkship/Current%20Affairs.html",
+              "url": "exams/wb-panchayet/CurrentAffairs.html",
               "type": "html"
             }
           ]
@@ -100,7 +100,7 @@
             },
             {
               "title": "Current Affairs",
-              "url": "exams/wb-clerkship/Current%20Affairs.html",
+              "url": "exams/wb-clerkship/CurrentAffairs.html",
               "type": "html"
             }
           ]
