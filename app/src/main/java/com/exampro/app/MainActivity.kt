@@ -174,7 +174,6 @@ class MainActivity : AppCompatActivity() {
         setupBackNavigation()
 
         ContentSync.prepare(applicationContext)
-        WebView.setWebContentsDebuggingEnabled(true)
         webView.loadUrl(HOME_URL)
         ContentSync.start(applicationContext) {
             runOnUiThread {
