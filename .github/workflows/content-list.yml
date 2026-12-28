@@ -1,0 +1,37 @@
+name: Update content list
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-list
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build files.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          paths = [pathlib.Path(p) for p in ("index.html", "exams.json", "404.html", "manifest.json")]
+          paths += pathlib.Path("exams").rglob("*")
+          files = {p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in sorted(paths) if p.is_file()}
+          pathlib.Path("files.json").write_text(json.dumps({"files": files}, indent=1) + "\n")
+          PY
+      - name: Commit if changed
+        run: |
+          git add files.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update content list"
+            git push
+          fi

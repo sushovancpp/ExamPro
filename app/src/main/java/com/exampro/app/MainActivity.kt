@@ -36,6 +36,7 @@ import android.view.animation.OvershootInterpolator
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -61,7 +62,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        private const val HOME_URL = "https://exampromax.vercel.app/"
+        private const val HOME_URL = "https://${LocalContent.HOST}/index.html"
         private const val VERSION_JSON_URL =
             "https://raw.githubusercontent.com/sushovancpp/ExamPro/main/version.json"
 
@@ -172,7 +173,17 @@ class MainActivity : AppCompatActivity() {
         applySavedPreferences()
         setupBackNavigation()
 
+        ContentSync.prepare(applicationContext)
+        WebView.setWebContentsDebuggingEnabled(true)
         webView.loadUrl(HOME_URL)
+        ContentSync.start(applicationContext) {
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                // Don't interrupt a test: only the home page reloads by itself
+                if (webView.url?.substringBefore('#') == HOME_URL) webView.reload()
+                android.widget.Toast.makeText(this, "New content available", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
 
         if (!hasPlayedLaunchAnimation) {
             hasPlayedLaunchAnimation = true
@@ -357,7 +368,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val watermark = TextView(this).apply {
-            text = "Build by Sushovan"
+            text = "Built in BLR with ❤️"
             setTextColor(Color.parseColor(C_DIM))
             textSize = 11.5f
             letterSpacing = 0.1f
@@ -541,6 +552,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         wv.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? =
+                request?.let { LocalContent.intercept(applicationContext, it) }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?
@@ -550,14 +567,14 @@ class MainActivity : AppCompatActivity() {
                 val mainFrame = request?.isForMainFrame ?: true
 
                 if (url.lowercase(Locale.ROOT).endsWith(".pdf")) {
-                    val viewerUrl = "https://docs.google.com/gview?embedded=true&url=${Uri.encode(url)}"
+                    val viewerUrl = "https://docs.google.com/gview?embedded=true&url=${Uri.encode(publicPdfUrl(uri))}"
                     applyPageSettings(viewerUrl, allowReload = false)
                     view?.loadUrl(viewerUrl)
                     return true
                 }
 
                 val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
-                if (host.contains("exampromax.vercel.app") ||
+                if (host == LocalContent.HOST ||
                     host.contains("docs.google.com") ||
                     host.contains("translate.google.com") ||
                     host.contains("translate.googleapis.com")
@@ -745,6 +762,14 @@ class MainActivity : AppCompatActivity() {
         view?.evaluateJavascript(js, null)
     }
 
+    // Google's PDF viewer cannot read files inside the app, so give it the copy on GitHub
+    private fun publicPdfUrl(uri: Uri): String =
+        if (uri.host == LocalContent.HOST) {
+            "https://raw.githubusercontent.com/sushovancpp/ExamPro/main" + uri.encodedPath
+        } else {
+            uri.toString()
+        }
+
     private fun setBengaliCookie(enabled: Boolean) {
         val cm = CookieManager.getInstance()
         val cookieValue = if (enabled) {
@@ -752,7 +777,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
         }
-        cm.setCookie("https://exampromax.vercel.app", cookieValue)
+        cm.setCookie("https://${LocalContent.HOST}", cookieValue)
         cm.flush()
     }
 
