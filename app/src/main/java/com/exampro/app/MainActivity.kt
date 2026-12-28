@@ -367,7 +367,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val watermark = TextView(this).apply {
-            text = "Built in BLR withH 🤍"
+            text = "Built in BLR with ♡ "
             setTextColor(Color.parseColor(C_DIM))
             textSize = 11.5f
             letterSpacing = 0.1f
