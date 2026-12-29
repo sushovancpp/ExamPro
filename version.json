@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "5.0.1",
+  "versionCode": 22,
+  "versionName": "5.1.0",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "ExamPro 5.0.1 - The offline update\n\nNEW\n- Study offline: exam pages now come inside the app\n- Auto sync: new mocks and notes download without an app update\n- New content alert when fresh material arrives\n\nIMPROVED\n- Back returns you to the same exam, tab and position\n- No website needed to open your exams\n- New custom 'page not found' screen\n\nSTUDY TOOLS\n- Bengali translation (needs internet)\n- Desktop mode\n- Keep screen on\n- Adjustable text size\n\nGOOD TO KNOW\n- Open the app online once to save styles and fonts\n- PDFs need internet"
+  "changelog": "ExamPro 5.1.0 - Daily quiz & cleaner UI\n\nNEW\n- Daily quiz section added across practice tracks\n- Modular Android architecture (MainActivity split into UiKit, PageSettings, LaunchSplash, SettingsSheet, and AppUpdater)\n\nIMPROVED\n- Seamless pitch-black (#000000) sub-page top bar with no gray strip or elevation seam\n- Monospace download progress readout and framed progress bar in the update popup\n\nSTUDY TOOLS\n- Bengali translation (needs internet)\n- Desktop mode\n- Keep screen on\n- Adjustable text size\n\nGOOD TO KNOW\n- Open the app online once to save styles and fonts\n- PDFs need internet"
 }
