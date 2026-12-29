@@ -4,6 +4,7 @@
       "id": "wb-clerkship",
       "title": "WB Clerkship",
       "subtitle": "Study Hub & Resources",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -12,22 +13,26 @@
             {
               "title": "Articles & Prepositions",
               "url": "exams/wb-clerkship/Articles_Prepositions.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Synonym & Antonyms",
               "url": "exams/wb-clerkship/Synonyms_Antonyms.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Subject Wise Revision",
               "url": "exams/wb-panchayet/SubjectWiseRevision.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Current Affairs",
               "url": "exams/wb-panchayet/CurrentAffairs.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -38,27 +43,32 @@
             {
               "title": "Daily Mock",
               "url": "exams/wb-clerkship/dmock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "CA Marathon 1",
               "url": "exams/wb-clerkship/CaQuiz.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "GK Marathon 1",
               "url": "exams/wb-clerkship/Quiz.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "GK Marathon 2",
               "url": "exams/wb-clerkship/gk2.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Subject Wise Test",
               "url": "exams/wb-clerkship/SubjectWiseTest.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
@@ -68,6 +78,7 @@
       "id": "wb-panchayet",
       "title": "WB Panchayet",
       "subtitle": "WB Panchayet Exam Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -76,32 +87,38 @@
             {
               "title": "Articles & Prepositions",
               "url": "exams/wb-clerkship/Articles_Prepositions.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Synonym & Antonyms",
               "url": "exams/wb-clerkship/Synonyms_Antonyms.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Bengali Book",
               "url": "exams/wb-panchayet/BengaliBook.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "English Book",
               "url": "exams/wb-panchayet/EnglishBook.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Gk-Gs Book",
               "url": "exams/wb-panchayet/SubjectWiseRevision.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Current Affairs",
               "url": "exams/wb-panchayet/CurrentAffairs.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -112,28 +129,40 @@
             {
               "title": "Daily Mock",
               "url": "exams/wb-panchayet/dmock.html",
-              "type": "html"
+              "type": "html",
+              "tag": "live"
             },
             {
               "title": "CA Marathon 1",
               "url": "exams/wb-clerkship/CaQuiz.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "GK Marathon 1",
               "url": "exams/wb-clerkship/Quiz.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "GK Marathon 2",
               "url": "exams/wb-clerkship/gk2.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Subject Wise Test",
               "url": "exams/wb-clerkship/SubjectWiseTest.html",
-              "type": "html"
-            }          
+              "type": "html",
+              "tag": ""
+            }
+            ,
+            {
+              "title": "Daily Quiz",
+              "url": "exams/wb-panchayet/DailyQuiz.html",
+              "type": "html",
+              "tag": "new"
+            }
           ]
         }
       ]
@@ -142,6 +171,7 @@
       "id": "ibps-so-it",
       "title": "IBPS SO IT",
       "subtitle": "IBPS SO IT Officer Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -150,22 +180,26 @@
             {
               "title": "IT BOOK",
               "url": "exams/ibps-so-it/BOOK_SO_IT.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Mock Essay",
               "url": "exams/ibps-so-it/Essay.pdf",
-              "type": "pdf"
+              "type": "pdf",
+              "tag": ""
             },
             {
               "title": "Mock Essay 1",
               "url": "exams/ibps-so-it/Essay1.pdf",
-              "type": "pdf"
+              "type": "pdf",
+              "tag": ""
             },
             {
               "title": "IT YT",
               "url": "https://www.youtube.com/feed/playlists",
-              "type": "external"
+              "type": "external",
+              "tag": ""
             }
           ]
         },
@@ -176,27 +210,32 @@
             {
               "title": "IT 30",
               "url": "exams/ibps-so-it/IBPS_SO_IT.HTML",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "English 30",
               "url": "exams/ibps-so-it/English_Mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "English Hard Quiz",
               "url": "exams/ibps-so-it/english_hard_quiz.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Mock By Claude",
               "url": "exams/ibps-so-it/IBPS_SO_IT_Claude.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Mock By ChatGPT",
               "url": "exams/ibps-so-it/IBPS_SO_IT_ChatGPT.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
@@ -206,6 +245,7 @@
       "id": "icar-it",
       "title": "ICAR IT",
       "subtitle": "ICAR IT Officer Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -214,27 +254,26 @@
             {
               "title": "English",
               "url": "exams/icar-it/english.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "GK / GS (BOOK)",
               "url": "exams/wb-clerkship/GK%20%26%20GS.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "General Agriculture Book ",
               "url": "exams/icar-it/GeneralAgricultureBook.html",
-              "type": "html"
-            },
-            {
-              "title": "Quant Book ",
-              "url": "exams/icar-it/QuantBook.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "IT BOOK",
               "url": "exams/ibps-so-it/BOOK_SO_IT.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -245,32 +284,38 @@
             {
               "title": "Daily Mock",
               "url": "exams/icar-it/dmock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Pre Mock",
               "url": "exams/icar-it/pre-mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Mains Mock",
               "url": "exams/icar-it/mains-mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "General Agriculture Test ",
               "url": "exams/icar-it/GeneralAgricultureTest.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "IT Test",
               "url": "exams/ibps-so-it/IBPS_SO_IT.HTML",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Subject Wise Test",
               "url": "",
-              "type": "exams/icar-it/GeneralAgricultureTest.html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
@@ -280,6 +325,7 @@
       "id": "bank-po",
       "title": "BANK PO",
       "subtitle": "Bank PO Exam Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -288,17 +334,20 @@
             {
               "title": "English",
               "url": "exams/bank-po/english.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Quant",
               "url": "exams/bank-po/quant.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Reasoning",
               "url": "exams/bank-po/reasoning.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -309,7 +358,8 @@
             {
               "title": "Mock",
               "url": "exams/bank-po/mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
@@ -319,6 +369,7 @@
       "id": "bank-clerk",
       "title": "BANK CLERK",
       "subtitle": "Bank Clerk Exam Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -327,17 +378,20 @@
             {
               "title": "English",
               "url": "exams/bank-clerk/english.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Quant",
               "url": "exams/bank-clerk/quant.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Reasoning",
               "url": "exams/bank-clerk/reasoning.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -348,7 +402,8 @@
             {
               "title": "Mock",
               "url": "exams/bank-clerk/mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
@@ -358,6 +413,7 @@
       "id": "tcs-nqt",
       "title": "TCS NQT",
       "subtitle": "TCS NQT Placement Prep",
+      "tag": "",
       "sections": [
         {
           "key": "read",
@@ -366,22 +422,26 @@
             {
               "title": "English",
               "url": "exams/tcs-nqt/english.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Quant",
               "url": "exams/tcs-nqt/quant.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Reasoning",
               "url": "exams/tcs-nqt/reasoning.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             },
             {
               "title": "Coding",
               "url": "exams/tcs-nqt/coding.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         },
@@ -392,7 +452,8 @@
             {
               "title": "Mock",
               "url": "exams/tcs-nqt/mock.html",
-              "type": "html"
+              "type": "html",
+              "tag": ""
             }
           ]
         }
