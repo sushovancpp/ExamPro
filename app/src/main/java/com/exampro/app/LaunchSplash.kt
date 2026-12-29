@@ -79,7 +79,7 @@ internal object LaunchSplash {
         }
 
         val watermark = TextView(context).apply {
-            text = "Built in BLR with ♡ "
+            text = "Built by Suhsovan with ♡ "
             setTextColor(Color.parseColor(UiColors.DIM))
             textSize = 11.5f
             letterSpacing = 0.1f
