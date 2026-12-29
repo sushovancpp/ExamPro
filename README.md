@@ -1,4 +1,4 @@
-# ExamPro (`EP`)
+# ExamPro 
 
 A minimalist black-and-white study hub for government and bank exam preparation, plus a lightweight native Android app that wraps it.
 
