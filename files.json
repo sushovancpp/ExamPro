@@ -12,6 +12,7 @@
   "exams/ibps-so-it/english_hard_quiz.html": "4b6c379412079b4412c021e376e838c982d112beacd3479f7a721c4d8561f416",
   "exams/icar-it/GeneralAgricultureBook.html": "c2cb9a3d0978ad7a2af9cd714b542ba033a968c49d836a149e402e28dfa03af5",
   "exams/icar-it/GeneralAgricultureTest.html": "e8a4f50521f8a3a7fb83fdb72239e19ab150ba91773b6b5ae49923d81e4c8dd1",
+  "exams/icar-it/ICAR_01_JAN.HTML": "549fab8991eb6cdba7d7ee6632f5def8399010dc842868307a17690aceed5eba",
   "exams/icar-it/QuantBook.html": "66f0724867cdb249af6ff7b8ce5044c9f5b0551ccc7c943d6371010d0815df6d",
   "exams/icar-it/agri-module-1.html": "a4c3fe8779ffba47c2a6ff4657c740424a2df14983fd11518181d99513dd889a",
   "exams/icar-it/agri-module-2.html": "3ee9c79a3e027b00eeba59268ded720e8ccbee73bbbe8d8585cad038133f9edd",
@@ -79,13 +80,14 @@
   "exams/wb-panchayet/DailyQuiz.html": "55149ac60a2a6f07a5f8a3292418226c2340ab3961291be34a8ae701fc4fcac3",
   "exams/wb-panchayet/EnglishBook.html": "7ccc9cfaf5323be2c74cc6018230547df65d9ef5936ca9b5381027f04df3634f",
   "exams/wb-panchayet/SubjectWiseRevision.html": "4032381a25b26b211fb28ce7e295620c97724b5d553985e4942047bddb531c66",
+  "exams/wb-panchayet/WBGP_01_JAN.HTML": "938910b15efb326a01a7324cdb932740d613fed1bf91706faa70dcbb34740a8b",
   "exams/wb-panchayet/WBGP_29_DEC.HTML": "e36e330eecf106e4796830fc7fe1187bf2ef30ecbe03fb315dfa8cee02a358ea",
   "exams/wb-panchayet/WBGP_29_JAN.HTML": "b51a7cb1d4048b7d11b373a57882e9b7c2e4aacdf0a92c0d6d732b88411fd961",
   "exams/wb-panchayet/WBGP_30_DEC.HTML": "f8c15555d9680665ff8d048bb5d9178035e661ab9db6a36ba9bcf2ac0006785c",
   "exams/wb-panchayet/WBGP_31_DEC.HTML": "f0de125a6a1d2c2d83cc4947b3a50f912544bc68c12219c15c485974db9e711c",
   "exams/wb-panchayet/dmock.html": "b493a75b942ef21b1740d237d167b9b2d482115e6279b42bd7e9a43ddefa786f",
   "exams.json": "1ba9ac822e7aeace8f8f1a644356be6a2fc62ed45131198dd4480669fd133d3b",
-  "index.html": "35df7203d175dee1f6d1b3830fc1bf7f9a76ab8dafeb970283c1a18b240c0b2d",
+  "index.html": "94f8e4b4da80ff30d3c34109ed9a5b5a175aad439a479101cce98e4c1da49139",
   "manifest.json": "2fd82911047410e2258463f8f4a44f311544052fedffebff7fbe4d664869bea8"
  }
 }
