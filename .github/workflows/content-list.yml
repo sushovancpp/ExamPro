@@ -22,6 +22,7 @@ jobs:
           import hashlib, json, pathlib
           paths = [pathlib.Path(p) for p in ("index.html", "exams.json", "404.html", "manifest.json")]
           paths += pathlib.Path("exams").rglob("*")
+          paths += pathlib.Path("Game").rglob("*")
           files = {p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in sorted(paths) if p.is_file()}
           pathlib.Path("files.json").write_text(json.dumps({"files": files}, indent=1) + "\n")
