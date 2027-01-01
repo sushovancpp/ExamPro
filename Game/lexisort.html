@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>LexiSort</title>
+<style>
+:root {
+  --bg: #000000;
+  --surface: rgba(20, 20, 22, 0.88);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-hi: rgba(255, 255, 255, 0.34);
+  --t: #f5f5f7;
+  --t2: #8e8e93;
+  --t3: #515154;
+  --green: #30d158;
+  --green-bg: rgba(48, 209, 88, 0.14);
+  --green-bd: rgba(48, 209, 88, 0.45);
+  --red: #ff453a;
+  --red-bg: rgba(255, 69, 58, 0.14);
+  --red-bd: rgba(255, 69, 58, 0.5);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--t);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.app {
+  width: 100%;
+  max-width: 600px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Top HUD: Left = Score, Center = Level, Right = Sound */
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  flex-shrink: 0;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.hud-center {
+  text-align: center;
+}
+.hud-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.stat-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+.stat-val {
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--t);
+  font-variant-numeric: tabular-nums;
+}
+.stat-val.pass { color: var(--green); }
+.stat-val.warn { color: var(--red); }
+
+.level-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--t2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover { color: var(--t); border-color: var(--border-hi); background: rgba(255, 255, 255, 0.09); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 16px; height: 16px; }
+
+/* Upper Board: 2 Connected Pairs = 4 Compact Styled Drop Containers */
+.board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pair-row {
+  flex: 1 1 0;
+  min-height: 106px;
+  max-height: 180px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.drop-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 9px 8px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(28, 28, 32, 0.78), rgba(16, 16, 18, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px rgba(0, 0, 0, 0.45);
+  overflow-y: auto;
+  scrollbar-width: none;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s var(--spring), box-shadow 0.18s ease;
+  cursor: pointer;
+}
+.drop-box::-webkit-scrollbar { display: none; }
+
+.drop-box.drag-over {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: linear-gradient(180deg, rgba(46, 46, 52, 0.86), rgba(24, 24, 28, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transform: scale(1.018);
+}
+.drop-box.flash-ok {
+  border-color: var(--green-bd);
+  background: var(--green-bg);
+}
+.drop-box.flash-bad {
+  border-color: var(--red-bd);
+  background: var(--red-bg);
+  animation: shake 0.34s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  85% { transform: translateX(3px); }
+}
+
+.box-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+}
+.box-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.box-dot.ant { background: rgba(255, 69, 58, 0.72); }
+.box-dot.syn { background: rgba(48, 209, 88, 0.72); }
+
+.box-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+
+.dropped-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px;
+  flex: 1;
+}
+
+.placed-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3.5px 7px;
+  border-radius: 7px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-bd);
+  color: #e9ffe9;
+  animation: popIn 0.24s var(--spring) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.84); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Center Connector Bridge + Target Word */
+.bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0 7px;
+}
+.bridge::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.22), rgba(255,255,255,0.36), rgba(255,255,255,0.22));
+  z-index: 0;
+}
+.target-pill {
+  position: relative;
+  z-index: 1;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #121214;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-align: center;
+  min-width: 88px;
+  max-width: 122px;
+}
+.target-word {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  word-break: break-word;
+  line-height: 1.15;
+}
+
+/* Bottom Word Bank Container (16 Draggable Words) */
+.bank-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 24, 28, 0.86), rgba(14, 14, 16, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.bank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.bank-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+.bank-hint {
+  font-size: 10.5px;
+  color: var(--t3);
+}
+
+.bank-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6.5px;
+  min-height: 148px;
+  align-content: flex-start;
+}
+
+.word-chip {
+  padding: 7.5px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.18s var(--spring), background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.word-chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.word-chip.selected {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: scale(1.04);
+}
+.word-chip.dragging-src {
+  opacity: 0.24;
+  transform: scale(0.95);
+}
+
+/* Floating Drag Ghost */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  pointer-events: none;
+  padding: 7.5px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.35);
+  will-change: transform;
+}
+
+/* Floating Score Delta (+1 / -0.5) */
+.delta-toast {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  animation: floatUp 0.7s var(--spring) forwards;
+}
+.delta-toast.ok {
+  color: var(--green);
+  background: rgba(10, 28, 16, 0.92);
+  border: 1px solid var(--green-bd);
+}
+.delta-toast.bad {
+  color: var(--red);
+  background: rgba(34, 10, 10, 0.92);
+  border: 1px solid var(--red-bd);
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+  20% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -38px) scale(0.96); }
+}
+
+/* Modal Overlay */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 22px 20px 20px;
+  border-radius: 20px;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  text-align: center;
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.26s var(--spring);
+}
+.modal-backdrop.open .modal-card {
+  transform: none;
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+.modal-badge.pass { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-bd); }
+.modal-badge.fail { color: var(--red); background: var(--red-bg); border: 1px solid var(--red-bd); }
+
+.modal-title {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.modal-sub {
+  font-size: 13px;
+  color: var(--t2);
+  margin-bottom: 16px;
+}
+
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.m-stat {
+  padding: 11px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.m-stat b {
+  display: block;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.m-stat span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 13px;
+  border: 0;
+  background: #f5f5f7;
+  color: #000000;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.btn-primary:active { transform: scale(0.98); }
+
+@media (max-width: 420px) {
+  .app { padding: 8px 9px max(12px, env(safe-area-inset-bottom)); gap: 8px; }
+  .pair-row { min-height: 98px; max-height: 156px; }
+  .bridge { padding: 0 5px; }
+  .target-pill { min-width: 72px; padding: 6px 7px; }
+  .target-word { font-size: 10.5px; }
+  .word-chip { padding: 6.5px 9px; font-size: 11.5px; }
+  .placed-pill { font-size: 10.5px; padding: 3px 6px; }
+  .bank-grid { min-height: 136px; gap: 5.5px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <div class="hud-left">
+      <span class="stat-label">SCORE</span>
+      <span class="stat-val" id="scoreVal">0.0 / 16</span>
+    </div>
+
+    <div class="hud-center">
+      <span class="level-pill" id="levelLabel">LEVEL 1</span>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" class="icon-btn" id="btnSound" aria-label="Toggle sound" title="Toggle sound">
+        <svg id="soundIconOn" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="soundIconOff" style="display:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="board" id="board" aria-label="Antonym and Synonym Drop Zones"></main>
+
+  <section class="bank-wrap" aria-label="Word Bank">
+    <div class="bank-head">
+      <span class="bank-title">WORD BANK</span>
+      <span class="bank-hint">Drag or tap to place</span>
+    </div>
+    <div class="bank-grid" id="bankGrid"></div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-badge" id="modalBadge">PASSED</div>
+    <h2 class="modal-title" id="modalTitle">Level 1 Complete</h2>
+    <p class="modal-sub" id="modalSub"></p>
+    <div class="modal-stats">
+      <div class="m-stat"><b id="mScore">0.0</b><span>Score</span></div>
+      <div class="m-stat"><b id="mMistakes">0</b><span>Mistakes</span></div>
+    </div>
+    <button type="button" class="btn-primary" id="modalBtn">Next Level</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOTAL_LEVELS = 20;
+  const PASS_SCORE = 8; // At least 8.0 / 16 to pass
+
+  // 25 non-repeating rounds (20 levels + 5 fresh retry sets) = 400 words
+  const ROUND_POOL = [{"id": "set-1", "pairs": [{"id": "p1a", "word": "ABUNDANT", "antonyms": ["Scarce", "Meager", "Sparse", "Scant"], "synonyms": ["Plentiful", "Ample", "Copious", "Profuse"]}, {"id": "p1b", "word": "CONCEAL", "antonyms": ["Reveal", "Expose", "Disclose", "Unveil"], "synonyms": ["Hide", "Mask", "Shroud", "Cloak"]}]}, {"id": "set-2", "pairs": [{"id": "p2a", "word": "DILIGENT", "antonyms": ["Lazy", "Idle", "Slothful", "Lethargic"], "synonyms": ["Assiduous", "Industrious", "Sedulous", "Tireless"]}, {"id": "p2b", "word": "FRAGILE", "antonyms": ["Sturdy", "Durable", "Robust", "Tough"], "synonyms": ["Brittle", "Delicate", "Frail", "Flimsy"]}]}, {"id": "set-3", "pairs": [{"id": "p3a", "word": "BENEVOLENT", "antonyms": ["Cruel", "Malicious", "Callous", "Ruthless"], "synonyms": ["Kind", "Generous", "Humane", "Altruistic"]}, {"id": "p3b", "word": "BRIEF", "antonyms": ["Lengthy", "Prolonged", "Verbose", "Wordy"], "synonyms": ["Concise", "Terse", "Succinct", "Short"]}]}, {"id": "set-4", "pairs": [{"id": "p4a", "word": "COURAGEOUS", "antonyms": ["Timid", "Cowardly", "Fearful", "Craven"], "synonyms": ["Valiant", "Audacious", "Gallant", "Intrepid"]}, {"id": "p4b", "word": "TRANSPARENT", "antonyms": ["Opaque", "Cloudy", "Murky", "Hazy"], "synonyms": ["Lucid", "Clear", "Pellucid", "Limpid"]}]}, {"id": "set-5", "pairs": [{"id": "p5a", "word": "OBSTINATE", "antonyms": ["Flexible", "Docile", "Pliant", "Yielding"], "synonyms": ["Stubborn", "Adamant", "Rigid", "Dogged"]}, {"id": "p5b", "word": "PROSPER", "antonyms": ["Decline", "Wither", "Fail", "Languish"], "synonyms": ["Thrive", "Flourish", "Boom", "Succeed"]}]}, {"id": "set-6", "pairs": [{"id": "p6a", "word": "HOSTILE", "antonyms": ["Friendly", "Amicable", "Cordial", "Affable"], "synonyms": ["Antagonistic", "Adverse", "Belligerent", "Unfriendly"]}, {"id": "p6b", "word": "CANDID", "antonyms": ["Deceitful", "Evasive", "Sly", "Guarded"], "synonyms": ["Frank", "Blunt", "Outspoken", "Forthright"]}]}, {"id": "set-7", "pairs": [{"id": "p7a", "word": "ANCIENT", "antonyms": ["Modern", "Recent", "Current", "Novel"], "synonyms": ["Archaic", "Antique", "Old", "Primeval"]}, {"id": "p7b", "word": "GLOOMY", "antonyms": ["Cheerful", "Radiant", "Bright", "Joyful"], "synonyms": ["Dismal", "Bleak", "Dreary", "Somber"]}]}, {"id": "set-8", "pairs": [{"id": "p8a", "word": "ARROGANT", "antonyms": ["Humble", "Modest", "Meek", "Unassuming"], "synonyms": ["Haughty", "Pompous", "Conceited", "Vain"]}, {"id": "p8b", "word": "CHAOS", "antonyms": ["Order", "Harmony", "Calm", "System"], "synonyms": ["Turmoil", "Anarchy", "Mayhem", "Disorder"]}]}, {"id": "set-9", "pairs": [{"id": "p9a", "word": "FRUGAL", "antonyms": ["Lavish", "Wasteful", "Extravagant", "Prodigal"], "synonyms": ["Thrifty", "Sparing", "Economical", "Prudent"]}, {"id": "p9b", "word": "VIVID", "antonyms": ["Dull", "Faded", "Blurry", "Vague"], "synonyms": ["Graphic", "Vibrant", "Crisp", "Lively"]}]}, {"id": "set-10", "pairs": [{"id": "p10a", "word": "PERMANENT", "antonyms": ["Temporary", "Fleeting", "Transient", "Ephemeral"], "synonyms": ["Lasting", "Enduring", "Perpetual", "Eternal"]}, {"id": "p10b", "word": "PERIL", "antonyms": ["Safety", "Security", "Shelter", "Refuge"], "synonyms": ["Danger", "Hazard", "Jeopardy", "Risk"]}]}, {"id": "set-11", "pairs": [{"id": "p11a", "word": "EXPAND", "antonyms": ["Shrink", "Contract", "Dwindle", "Condense"], "synonyms": ["Enlarge", "Widen", "Broaden", "Swell"]}, {"id": "p11b", "word": "APPLAUD", "antonyms": ["Condemn", "Censure", "Rebuke", "Criticize"], "synonyms": ["Praise", "Acclaim", "Commend", "Laud"]}]}, {"id": "set-12", "pairs": [{"id": "p12a", "word": "GENUINE", "antonyms": ["Fake", "Bogus", "Spurious", "Counterfeit"], "synonyms": ["Authentic", "Real", "Sincere", "Legitimate"]}, {"id": "p12b", "word": "SWIFT", "antonyms": ["Sluggish", "Tardy", "Slow", "Gradual"], "synonyms": ["Rapid", "Brisk", "Fleet", "Speedy"]}]}, {"id": "set-13", "pairs": [{"id": "p13a", "word": "ABOLISH", "antonyms": ["Establish", "Enact", "Retain", "Institute"], "synonyms": ["Repeal", "Annul", "Revoke", "Eradicate"]}, {"id": "p13b", "word": "SERENE", "antonyms": ["Agitated", "Turbulent", "Frantic", "Stormy"], "synonyms": ["Placid", "Tranquil", "Peaceful", "Still"]}]}, {"id": "set-14", "pairs": [{"id": "p14a", "word": "AMBIGUOUS", "antonyms": ["Explicit", "Definite", "Certain", "Unmistakable"], "synonyms": ["Obscure", "Unclear", "Cryptic", "Equivocal"]}, {"id": "p14b", "word": "MITIGATE", "antonyms": ["Aggravate", "Worsen", "Intensify", "Exacerbate"], "synonyms": ["Alleviate", "Ease", "Lessen", "Assuage"]}]}, {"id": "set-15", "pairs": [{"id": "p15a", "word": "BARREN", "antonyms": ["Fertile", "Fruitful", "Lush", "Productive"], "synonyms": ["Arid", "Sterile", "Desolate", "Infertile"]}, {"id": "p15b", "word": "COMPLY", "antonyms": ["Defy", "Resist", "Disobey", "Refuse"], "synonyms": ["Obey", "Conform", "Submit", "Abide"]}]}, {"id": "set-16", "pairs": [{"id": "p16a", "word": "NOVICE", "antonyms": ["Veteran", "Expert", "Master", "Adept"], "synonyms": ["Beginner", "Amateur", "Rookie", "Tyro"]}, {"id": "p16b", "word": "LOFTY", "antonyms": ["Lowly", "Base", "Inferior", "Mean"], "synonyms": ["Elevated", "Towering", "Sublime", "Exalted"]}]}, {"id": "set-17", "pairs": [{"id": "p17a", "word": "TANGIBLE", "antonyms": ["Abstract", "Intangible", "Ethereal", "Unreal"], "synonyms": ["Concrete", "Palpable", "Solid", "Actual"]}, {"id": "p17b", "word": "SQUANDER", "antonyms": ["Save", "Hoard", "Conserve", "Preserve"], "synonyms": ["Waste", "Dissipate", "Fritter", "Misspend"]}]}, {"id": "set-18", "pairs": [{"id": "p18a", "word": "VIGOROUS", "antonyms": ["Feeble", "Weak", "Frail", "Limp"], "synonyms": ["Energetic", "Strenuous", "Vital", "Dynamic"]}, {"id": "p18b", "word": "DETEST", "antonyms": ["Adore", "Cherish", "Admire", "Love"], "synonyms": ["Loathe", "Abhor", "Despise", "Hate"]}]}, {"id": "set-19", "pairs": [{"id": "p19a", "word": "SOLITARY", "antonyms": ["Crowded", "Social", "Gregarious", "Accompanied"], "synonyms": ["Lonely", "Isolated", "Secluded", "Alone"]}, {"id": "p19b", "word": "IMPECCABLE", "antonyms": ["Flawed", "Faulty", "Imperfect", "Defective"], "synonyms": ["Flawless", "Faultless", "Spotless", "Pristine"]}]}, {"id": "set-20", "pairs": [{"id": "p20a", "word": "LENIENT", "antonyms": ["Strict", "Harsh", "Severe", "Stern"], "synonyms": ["Merciful", "Tolerant", "Mild", "Indulgent"]}, {"id": "p20b", "word": "MAGNIFY", "antonyms": ["Minimize", "Reduce", "Diminish", "Belittle"], "synonyms": ["Amplify", "Boost", "Augment", "Expand"]}]}, {"id": "set-21", "pairs": [{"id": "p21a", "word": "ZEALOUS", "antonyms": ["Apathetic", "Indifferent", "Lukewarm", "Listless"], "synonyms": ["Ardent", "Fervent", "Eager", "Passionate"]}, {"id": "p21b", "word": "SCANTY", "antonyms": ["Abundant", "Plentiful", "Bountiful", "Lavish"], "synonyms": ["Meager", "Spare", "Limited", "Slight"]}]}, {"id": "set-22", "pairs": [{"id": "p22a", "word": "PRUDENT", "antonyms": ["Reckless", "Rash", "Foolish", "Imprudent"], "synonyms": ["Wise", "Cautious", "Sensible", "Discreet"]}, {"id": "p22b", "word": "TURBULENT", "antonyms": ["Calm", "Quiet", "Still", "Peaceful"], "synonyms": ["Violent", "Rowdy", "Chaotic", "Wild"]}]}, {"id": "set-23", "pairs": [{"id": "p23a", "word": "ELOQUENT", "antonyms": ["Inarticulate", "Halting", "Tongue-tied", "Mumbling"], "synonyms": ["Fluent", "Articulate", "Expressive", "Persuasive"]}, {"id": "p23b", "word": "STAGNANT", "antonyms": ["Flowing", "Active", "Vibrant", "Moving"], "synonyms": ["Motionless", "Static", "Stale", "Dormant"]}]}, {"id": "set-24", "pairs": [{"id": "p24a", "word": "MALEVOLENT", "antonyms": ["Kind", "Benevolent", "Charitable", "Gracious"], "synonyms": ["Spiteful", "Wicked", "Vicious", "Hostile"]}, {"id": "p24b", "word": "CREDIBLE", "antonyms": ["Doubtful", "Implausible", "Absurd", "Unlikely"], "synonyms": ["Believable", "Plausible", "Reliable", "Trustworthy"]}]}, {"id": "set-25", "pairs": [{"id": "p25a", "word": "ACQUIRE", "antonyms": ["Forfeit", "Lose", "Surrender", "Relinquish"], "synonyms": ["Obtain", "Gain", "Attain", "Procure"]}, {"id": "p25b", "word": "MODEST", "antonyms": ["Boastful", "Arrogant", "Proud", "Showy"], "synonyms": ["Humble", "Reserved", "Simple", "Unpretentious"]}]}];
+
+  // State
+  let level = 1;
+  let usedSetIds = new Set();
+  let currentRound = null;
+  let bankChips = [];
+  let placedMap = {};
+  let score = 0;
+  let mistakes = 0;
+  let totalWords = 16;
+  let selectedChipId = null;
+  let totalScoreAll = 0;
+  let totalPossibleAll = 0;
+  let totalMistakesAll = 0;
+  let soundOn = true;
+  let audioCtx = null;
+  let dragState = null;
+
+  // DOM refs
+  const boardEl = document.getElementById('board');
+  const bankGridEl = document.getElementById('bankGrid');
+  const levelLabelEl = document.getElementById('levelLabel');
+  const scoreValEl = document.getElementById('scoreVal');
+  const modalEl = document.getElementById('resultModal');
+  const modalBadgeEl = document.getElementById('modalBadge');
+  const modalTitleEl = document.getElementById('modalTitle');
+  const modalSubEl = document.getElementById('modalSub');
+  const mScoreEl = document.getElementById('mScore');
+  const mMistakesEl = document.getElementById('mMistakes');
+  const modalBtnEl = document.getElementById('modalBtn');
+  const btnSoundEl = document.getElementById('btnSound');
+  const soundIconOnEl = document.getElementById('soundIconOn');
+  const soundIconOffEl = document.getElementById('soundIconOff');
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(type) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'bad') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.frequency.setValueAtTime(freq, now + i * 0.08);
+        g.gain.setValueAtTime(0.07, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+        o.start(now + i * 0.08);
+        o.stop(now + i * 0.08 + 0.24);
+      });
+    }
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickFreshRound() {
+    let available = ROUND_POOL.filter(r => !usedSetIds.has(r.id));
+    if (available.length === 0) {
+      usedSetIds.clear();
+      available = ROUND_POOL.slice();
+    }
+    const chosen = available[0];
+    usedSetIds.add(chosen.id);
+    return chosen;
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    currentRound = pickFreshRound();
+    score = 0;
+    mistakes = 0;
+    selectedChipId = null;
+    placedMap = {};
+
+    const chips = [];
+    let cid = 1;
+    currentRound.pairs.forEach(pair => {
+      placedMap[`${pair.id}:antonym`] = [];
+      placedMap[`${pair.id}:synonym`] = [];
+      pair.antonyms.forEach(w => chips.push({ id: `c${cid++}`, text: w, pairId: pair.id, type: 'antonym' }));
+      pair.synonyms.forEach(w => chips.push({ id: `c${cid++}`, text: w, pairId: pair.id, type: 'synonym' }));
+    });
+    totalWords = chips.length;
+    bankChips = shuffle(chips);
+
+    modalEl.classList.remove('open');
+    renderAll();
+  }
+
+  function renderHUD() {
+    levelLabelEl.textContent = `LEVEL ${level}`;
+    scoreValEl.textContent = `${score.toFixed(1)} / ${totalWords}`;
+    scoreValEl.className = 'stat-val' + (score >= PASS_SCORE ? ' pass' : score < 0 ? ' warn' : '');
+  }
+
+  function renderBoard() {
+    boardEl.innerHTML = currentRound.pairs.map(pair => {
+      const antList = placedMap[`${pair.id}:antonym`] || [];
+      const synList = placedMap[`${pair.id}:synonym`] || [];
+
+      return `
+        <div class="pair-row">
+          <div class="drop-box" data-pair="${pair.id}" data-type="antonym">
+            <div class="box-head">
+              <span class="box-dot ant" aria-hidden="true"></span>
+              <span class="box-title">Antonyms</span>
+            </div>
+            <div class="dropped-list">
+              ${antList.map(w => `<span class="placed-pill">${w}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="bridge">
+            <div class="target-pill">
+              <div class="target-word">${pair.word}</div>
+            </div>
+          </div>
+
+          <div class="drop-box" data-pair="${pair.id}" data-type="synonym">
+            <div class="box-head">
+              <span class="box-dot syn" aria-hidden="true"></span>
+              <span class="box-title">Synonyms</span>
+            </div>
+            <div class="dropped-list">
+              ${synList.map(w => `<span class="placed-pill">${w}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    boardEl.querySelectorAll('.drop-box').forEach(box => {
+      box.addEventListener('click', () => {
+        if (!selectedChipId) return;
+        const chip = bankChips.find(c => c.id === selectedChipId);
+        if (!chip) return;
+        const rect = box.getBoundingClientRect();
+        attemptDrop(chip, box, rect.left + rect.width / 2, rect.top + 24);
+      });
+    });
+  }
+
+  function renderBank() {
+    bankGridEl.innerHTML = bankChips.map(chip => {
+      const sel = chip.id === selectedChipId ? ' selected' : '';
+      return `<div class="word-chip${sel}" data-chip-id="${chip.id}">${chip.text}</div>`;
+    }).join('');
+
+    bankGridEl.querySelectorAll('.word-chip').forEach(el => {
+      el.addEventListener('pointerdown', onChipPointerDown);
+    });
+  }
+
+  function renderAll() {
+    renderHUD();
+    renderBoard();
+    renderBank();
+  }
+
+  function showDelta(text, isOk, x, y) {
+    const t = document.createElement('div');
+    t.className = `delta-toast ${isOk ? 'ok' : 'bad'}`;
+    t.textContent = text;
+    t.style.left = `${x}px`;
+    t.style.top = `${y}px`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 720);
+  }
+
+  function flashBox(pairId, type, cls) {
+    const box = boardEl.querySelector(`.drop-box[data-pair="${pairId}"][data-type="${type}"]`);
+    if (!box) return;
+    box.classList.remove('flash-ok', 'flash-bad');
+    void box.offsetWidth;
+    box.classList.add(cls);
+    setTimeout(() => box.classList.remove(cls), 380);
+  }
+
+  function attemptDrop(chip, boxEl, clientX, clientY) {
+    const targetPair = boxEl.dataset.pair;
+    const targetType = boxEl.dataset.type;
+
+    if (chip.pairId === targetPair && chip.type === targetType) {
+      score += 1;
+      placedMap[`${targetPair}:${targetType}`].push(chip.text);
+      bankChips = bankChips.filter(c => c.id !== chip.id);
+      selectedChipId = null;
+
+      playTone('ok');
+      showDelta('+1', true, clientX, clientY);
+      renderAll();
+      flashBox(targetPair, targetType, 'flash-ok');
+
+      if (bankChips.length === 0) {
+        setTimeout(showLevelResult, 340);
+      }
+    } else {
+      score -= 0.5;
+      mistakes += 1;
+      selectedChipId = null;
+
+      playTone('bad');
+      showDelta('-0.5', false, clientX, clientY);
+      renderHUD();
+      renderBank();
+      flashBox(targetPair, targetType, 'flash-bad');
+    }
+  }
+
+  function findDropBoxAt(x, y) {
+    const boxes = boardEl.querySelectorAll('.drop-box');
+    for (const box of boxes) {
+      const r = box.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        return box;
+      }
+    }
+    return null;
+  }
+
+  function clearDragHighlights() {
+    boardEl.querySelectorAll('.drop-box.drag-over').forEach(b => b.classList.remove('drag-over'));
+  }
+
+  function onChipPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    ensureAudio();
+
+    const chipEl = e.currentTarget;
+    const chipId = chipEl.dataset.chipId;
+    const chip = bankChips.find(c => c.id === chipId);
+    if (!chip) return;
+
+    const rect = chipEl.getBoundingClientRect();
+    dragState = {
+      chip,
+      chipEl,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      moved: false,
+      ghost: null
+    };
+
+    chipEl.setPointerCapture(e.pointerId);
+    chipEl.addEventListener('pointermove', onChipPointerMove);
+    chipEl.addEventListener('pointerup', onChipPointerUp);
+    chipEl.addEventListener('pointercancel', onChipPointerCancel);
+  }
+
+  function onChipPointerMove(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+
+    if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+      dragState.moved = true;
+      selectedChipId = null;
+      dragState.chipEl.classList.add('dragging-src');
+
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.textContent = dragState.chip.text;
+      document.body.appendChild(ghost);
+      dragState.ghost = ghost;
+    }
+
+    if (dragState.moved && dragState.ghost) {
+      const gx = e.clientX - dragState.offsetX;
+      const gy = e.clientY - dragState.offsetY;
+      dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.05)`;
+
+      clearDragHighlights();
+      const hit = findDropBoxAt(e.clientX, e.clientY);
+      if (hit) hit.classList.add('drag-over');
+    }
+  }
+
+  function cleanupDrag() {
+    if (!dragState) return;
+    const { chipEl, ghost, pointerId } = dragState;
+    chipEl.removeEventListener('pointermove', onChipPointerMove);
+    chipEl.removeEventListener('pointerup', onChipPointerUp);
+    chipEl.removeEventListener('pointercancel', onChipPointerCancel);
+    try { chipEl.releasePointerCapture(pointerId); } catch (_) {}
+    chipEl.classList.remove('dragging-src');
+    if (ghost) ghost.remove();
+    clearDragHighlights();
+    dragState = null;
+  }
+
+  function onChipPointerUp(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const { chip, moved } = dragState;
+    cleanupDrag();
+
+    if (!moved) {
+      selectedChipId = selectedChipId === chip.id ? null : chip.id;
+      renderBank();
+      return;
+    }
+
+    const hit = findDropBoxAt(e.clientX, e.clientY);
+    if (hit) {
+      attemptDrop(chip, hit, e.clientX, e.clientY);
+    }
+  }
+
+  function onChipPointerCancel() {
+    cleanupDrag();
+  }
+
+  function showLevelResult() {
+    const passed = score >= PASS_SCORE;
+
+    mScoreEl.textContent = `${score.toFixed(1)}/${totalWords}`;
+    mMistakesEl.textContent = String(mistakes);
+
+    if (passed) {
+      totalScoreAll += score;
+      totalPossibleAll += totalWords;
+      totalMistakesAll += mistakes;
+      playTone('win');
+
+      if (level >= TOTAL_LEVELS) {
+        modalBadgeEl.textContent = 'ALL LEVELS CLEARED';
+        modalBadgeEl.className = 'modal-badge pass';
+        modalTitleEl.textContent = 'Congratulations!';
+        modalSubEl.textContent = `Total Score: ${totalScoreAll.toFixed(1)} / ${totalPossibleAll}`;
+        modalBtnEl.textContent = 'Play Again';
+        modalBtnEl.onclick = () => {
+          totalScoreAll = 0;
+          totalPossibleAll = 0;
+          totalMistakesAll = 0;
+          usedSetIds.clear();
+          startLevel(1);
+        };
+      } else {
+        modalBadgeEl.textContent = 'PASSED';
+        modalBadgeEl.className = 'modal-badge pass';
+        modalTitleEl.textContent = `Level ${level} Passed`;
+        modalSubEl.textContent = `Ready for Level ${level + 1}.`;
+        modalBtnEl.textContent = `Continue to Level ${level + 1} →`;
+        modalBtnEl.onclick = () => startLevel(level + 1);
+      }
+    } else {
+      modalBadgeEl.textContent = 'TRY AGAIN';
+      modalBadgeEl.className = 'modal-badge fail';
+      modalTitleEl.textContent = `Level ${level} Failed`;
+      modalSubEl.textContent = `Score at least ${PASS_SCORE} to pass. Retry with a fresh set.`;
+      modalBtnEl.textContent = 'Retry with New Words';
+      modalBtnEl.onclick = () => startLevel(level);
+    }
+
+    modalEl.classList.add('open');
+  }
+
+  btnSoundEl.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundIconOnEl.style.display = soundOn ? '' : 'none';
+    soundIconOffEl.style.display = soundOn ? 'none' : '';
+  });
+
+  startLevel(1);
+})();
+</script>
+</body>
+</html>
