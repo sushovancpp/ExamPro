@@ -64,7 +64,6 @@ class MainActivity : AppCompatActivity() {
 
         pageSettings = PageSettings(this, HOME_URL)
         updater = AppUpdater(this)
-        updater.cleanupStaleUpdateFiles()
         defaultUserAgent = WebSettings.getDefaultUserAgent(this)
 
         rootContainer = FrameLayout(this).apply {
@@ -155,7 +154,6 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyKeepScreenOn(webView.url)
-        updater.resumePendingInstall()
     }
 
     override fun onDestroy() {
@@ -438,7 +436,6 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (updater.isDownloading) return
 
                 val rootView = findViewById<ViewGroup>(android.R.id.content)
                 (rootView.findViewWithTag<View>(AppUpdater.TAG_UPDATE) as? ViewGroup)?.let {
