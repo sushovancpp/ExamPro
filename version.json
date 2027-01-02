@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "5.1.2",
+  "versionCode": 25,
+  "versionName": "5.1.3",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "ExamPro 5.1.2 - Daily quiz & cleaner UI\n\nNEW\n- Daily quiz section added across practice tracks\n- Modular Android architecture (MainActivity split into UiKit, PageSettings, LaunchSplash, SettingsSheet, and AppUpdater)\n\nIMPROVED\n- Seamless pitch-black (#000000) sub-page top bar with no gray strip or elevation seam\n- Monospace download progress readout and framed progress bar in the update popup\n\nSTUDY TOOLS\n- Bengali translation (needs internet)\n- Desktop mode\n- Keep screen on\n- Adjustable text size\n\nGOOD TO KNOW\n- Open the app online once to save styles and fonts\n- PDFs need internet"
+  "changelog": "ExamPro 5.1.3\n\nNEW\n- WBP Constable exam added\n\nIMPROVED\n- Future updates download through your browser\n- The app no longer needs permission to install packages\n- LexiSort now saves your level"
 }
