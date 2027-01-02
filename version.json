@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "5.1.4",
+  "versionCode": 27,
+  "versionName": "5.1.5",
   "apkUrl": "https://github.com/sushovancpp/ExamPro/releases/latest/download/ExamPro.apk",
-  "changelog": "ExamPro 5.1.4\n\nNEW\n• WBP Constable exam added\n\nIMPROVED\n• New loading spinner instead of the top progress bar\n• No more edge glow or scrollbars\n• Smoother, more app-like feel\n• Future updates download through your browser\n• The app no longer needs permission to install packages\n• LexiSort now saves your level"
+  "changelog": "ExamPro 5.1.5\n\nNEW\n• WBP Constable exam added\n• Custom in-app update page with live download progress\n\nIMPROVED\n• New loading spinner instead of the top progress bar\n• No more edge glow or scrollbars\n• Smoother, more app-like feel\n• Future updates download through your browser\n• Updates now download straight to your Downloads folder without leaving the app\n• One-tap Open Downloads button once the update finishes\n• The app no longer needs permission to install packages\n• LexiSort now saves your level"
 }
