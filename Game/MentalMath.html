@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Mental Math — ExamPro</title>
+<title>Mental Math</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 :root { --s: #121213; --line: rgba(255,255,255,.11); --text: #f5f5f7; --muted: #8e8e93; --green: #22c55e; --red: #ef4444; }
@@ -644,15 +644,10 @@ button:active { transform: scale(.96); }
         if (state.drops.length === 0) state.spawnCooldown = Math.min(state.spawnCooldown, 320);
         updateHud();
       } else {
-        // Wrong answer vanishes the lowest active falling number
-        const target = sorted[0];
+        // Wrong answer: keep all falling drops active
         state.streak = 0;
-        state.mistakes.push({ eq: target.q.text, given: val, ans: target.q.answer });
-        spawnParticles(target.x, target.y, '#ef4444', 14);
-        state.drops = state.drops.filter(d => d.id !== target.id);
         sfx.bad();
         flashAnswerBar('bad');
-        if (state.drops.length === 0) state.spawnCooldown = Math.min(state.spawnCooldown, 450);
         updateHud();
       }
     }
