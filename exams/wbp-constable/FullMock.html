@@ -68,9 +68,13 @@
   <main id="list" class="w-full max-w-sm sm:max-w-md flex flex-col gap-3.5 relative z-10"></main>
 
   <script>
-    // tag: '' = open, 'lock' = locked, 'new' or 'hot' = badge
+    // Mock 1 is open at START_DATE; each next mock unlocks 48 hours later
+    const START_DATE = new Date('2027-01-02T16:30:00+05:30').getTime();
+    const UNLOCK_INTERVAL = 48 * 60 * 60 * 1000; // 48 hours in ms
+
+    // tag: '' = open, 'lock' = auto-unlocks every 48h, 'new' or 'hot' = badge
     const ITEMS = [
-      { title: 'Full Length Mock 1', url: 'FullMock-1.html', tag: ' ' },
+      { title: 'Full Length Mock 1', url: 'FullMock-1.html', tag: '' },
       { title: 'Full Length Mock 2', url: 'FullMock-2.html', tag: 'lock' },
       { title: 'Full Length Mock 3', url: 'FullMock-3.html', tag: 'lock' },
       { title: 'Full Length Mock 4', url: 'FullMock-4.html', tag: 'lock' },
@@ -87,8 +91,11 @@
     const BADGE = 'text-[9px] font-semibold uppercase tracking-wider text-zinc-400 border border-zinc-700 rounded-full px-1.5 py-0.5';
     const BADGES = { new: 'NEW', hot: '🔥' };
 
+    const now = Date.now();
+
     document.getElementById('list').innerHTML = ITEMS.map((item, i) => {
-      const locked = item.tag === 'lock';
+      const unlockAt = START_DATE + i * UNLOCK_INTERVAL;
+      const locked = item.tag === 'lock' && now < unlockAt;
       const badge = BADGES[item.tag] ? `<span class="${BADGE}">${BADGES[item.tag]}</span>` : '';
       const inner = `
         <span class="flex items-center gap-2 text-sm font-medium tracking-tight text-zinc-200">${item.title}${badge}</span>
