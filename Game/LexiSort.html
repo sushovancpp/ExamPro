@@ -670,6 +670,29 @@ body {
     return chosen;
   }
 
+  // Progress is saved after every finished level, so the game resumes where it stopped
+  const SAVE_KEY = 'lexiSortProgress';
+
+  function saveProgress(nextLevel) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        level: nextLevel, used: [...usedSetIds], totalScoreAll, totalPossibleAll, totalMistakesAll
+      }));
+    } catch (e) {}
+  }
+
+  function loadProgress() {
+    try {
+      const p = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (!p || !Number.isInteger(p.level) || p.level < 1 || p.level > TOTAL_LEVELS) return 1;
+      usedSetIds = new Set(p.used);
+      totalScoreAll = Number(p.totalScoreAll) || 0;
+      totalPossibleAll = Number(p.totalPossibleAll) || 0;
+      totalMistakesAll = Number(p.totalMistakesAll) || 0;
+      return p.level;
+    } catch (e) { return 1; }
+  }
+
   function startLevel(lvl) {
     level = lvl;
     currentRound = pickFreshRound();
@@ -931,6 +954,7 @@ body {
       playTone('win');
 
       if (level >= TOTAL_LEVELS) {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
         modalBadgeEl.textContent = 'ALL LEVELS CLEARED';
         modalBadgeEl.className = 'modal-badge pass';
         modalTitleEl.textContent = 'Congratulations!';
@@ -944,6 +968,7 @@ body {
           startLevel(1);
         };
       } else {
+        saveProgress(level + 1);
         modalBadgeEl.textContent = 'PASSED';
         modalBadgeEl.className = 'modal-badge pass';
         modalTitleEl.textContent = `Level ${level} Passed`;
@@ -952,6 +977,7 @@ body {
         modalBtnEl.onclick = () => startLevel(level + 1);
       }
     } else {
+      saveProgress(level);
       modalBadgeEl.textContent = 'TRY AGAIN';
       modalBadgeEl.className = 'modal-badge fail';
       modalTitleEl.textContent = `Level ${level} Failed`;
@@ -969,7 +995,7 @@ body {
     soundIconOffEl.style.display = soundOn ? 'none' : '';
   });
 
-  startLevel(1);
+  startLevel(loadProgress());
 })();
 </script>
 </body>
