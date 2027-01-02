@@ -70,16 +70,16 @@
   <script>
     // tag: '' = open, 'lock' = locked, 'new' or 'hot' = badge
     const ITEMS = [
-      { title: 'Full Length Mock 1', url: 'FullMock-1.html', tag: '' },
-      { title: 'Full Length Mock 2', url: 'FullMock-2.html', tag: '' },
-      { title: 'Full Length Mock 3', url: 'FullMock-3.html', tag: '' },
-      { title: 'Full Length Mock 4', url: 'FullMock-4.html', tag: '' },
-      { title: 'Full Length Mock 5', url: 'FullMock-5.html', tag: '' },
-      { title: 'Full Length Mock 6', url: 'FullMock-6.html', tag: '' },
-      { title: 'Full Length Mock 7', url: 'FullMock-7.html', tag: '' },
-      { title: 'Full Length Mock 8', url: 'FullMock-8.html', tag: '' },
-      { title: 'Full Length Mock 9', url: 'FullMock-9.html', tag: '' },
-      { title: 'Full Length Mock 10', url: 'FullMock-10.html', tag: '' },
+      { title: 'Full Length Mock 1', url: 'FullMock-1.html', tag: ' ' },
+      { title: 'Full Length Mock 2', url: 'FullMock-2.html', tag: 'lock' },
+      { title: 'Full Length Mock 3', url: 'FullMock-3.html', tag: 'lock' },
+      { title: 'Full Length Mock 4', url: 'FullMock-4.html', tag: 'lock' },
+      { title: 'Full Length Mock 5', url: 'FullMock-5.html', tag: 'lock' },
+      { title: 'Full Length Mock 6', url: 'FullMock-6.html', tag: 'lock' },
+      { title: 'Full Length Mock 7', url: 'FullMock-7.html', tag: 'lock' },
+      { title: 'Full Length Mock 8', url: 'FullMock-8.html', tag: 'lock' },
+      { title: 'Full Length Mock 9', url: 'FullMock-9.html', tag: 'lock' },
+      { title: 'Full Length Mock 10', url: 'FullMock-10.html', tag: 'lock' },
     ];
 
     const ARROW = '<svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"/></svg>';
@@ -95,7 +95,7 @@
         <span class="flex items-center gap-2"><span class="text-[11px] font-mono-accent text-zinc-600">${String(i + 1).padStart(2, '0')}</span>${locked ? LOCK : ARROW}</span>`;
       const box = 'flex items-center justify-between w-full px-5 py-4 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-md';
       return locked
-        ? `<div class="${box} opacity-50" aria-disabled="true">${inner}</div>`
+        ? `<div class="${box} opacity-50 pointer-events-none" aria-disabled="true">${inner}</div>`
         : `<a href="${item.url}" class="sturdy-btn group ${box}">${inner}</a>`;
     }).join('');
   </script>
