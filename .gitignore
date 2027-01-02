@@ -23,6 +23,9 @@ exampro-release.jks
 # Temporary & leftover files
 tree.txt
 ComitMap.txt
+index1.html
+index2.html
+index3.html
 package-lock.json
 node_modules/
 
