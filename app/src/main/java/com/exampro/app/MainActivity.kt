@@ -17,6 +17,7 @@ import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -32,6 +33,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 import java.util.Locale
 
 @SuppressLint("ClickableViewAccessibility")
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val HOME_URL = "https://${LocalContent.HOST}/index.html"
+        private const val UPDATE_URL = "https://${LocalContent.HOST}/Download%20Manager/update.html"
     }
 
     private lateinit var rootContainer: FrameLayout
@@ -64,7 +67,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         pageSettings = PageSettings(this, HOME_URL)
-        updater = AppUpdater(this)
+        updater = AppUpdater(this) {
+            webView.loadUrl("$UPDATE_URL?from=${updater.getCurrentVersionName()}")
+        }
         defaultUserAgent = WebSettings.getDefaultUserAgent(this)
 
         rootContainer = FrameLayout(this).apply {
@@ -152,10 +157,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (::updater.isInitialized) updater.stopDownloadPolling()
         spinner.removeCallbacks(showSpinner)
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()
+    }
+
+    // ───────────────────────────── Update JS Bridge ─────────────────────────────
+
+    private inner class UpdateBridge {
+        @JavascriptInterface
+        fun startDownload(url: String, fileName: String) {
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (webView.url.orEmpty().startsWith(UPDATE_URL)) {
+                    updater.startApkDownload(url, fileName) { stateJson ->
+                        if (!isDestroyed) {
+                            val payload = JSONObject.quote(stateJson.toString())
+                            webView.evaluateJavascript(
+                                "window.onExamProDownloadState && window.onExamProDownloadState($payload);",
+                                null
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openDownloads() {
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (webView.url.orEmpty().startsWith(UPDATE_URL)) {
+                    updater.openDownloads()
+                }
+            }
+        }
     }
 
     // ───────────────────────────── Window / WebView ─────────────────────────────
@@ -197,6 +235,8 @@ class MainActivity : AppCompatActivity() {
         wv.isHorizontalScrollBarEnabled = false
         wv.setOnLongClickListener { chromeIsHome == true }
         wv.isHapticFeedbackEnabled = false
+
+        wv.addJavascriptInterface(UpdateBridge(), "ExamProUpdater")
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)

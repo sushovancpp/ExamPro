@@ -1,5 +1,6 @@
 package com.exampro.app
 
+import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -7,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -23,17 +25,27 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-internal class AppUpdater(private val activity: AppCompatActivity) {
+internal class AppUpdater(
+    private val activity: AppCompatActivity,
+    private val openUpdatePage: () -> Unit
+) {
 
     companion object {
         const val TAG_UPDATE = "centered_update_popup"
         private const val VERSION_JSON_URL =
             "https://raw.githubusercontent.com/sushovancpp/ExamPro/main/version.json"
+        private const val ALLOWED_APK_PREFIX =
+            "https://github.com/sushovancpp/ExamPro/"
         private const val PREFS_NAME = "exampro_prefs"
         private const val KEY_IGNORED_VERSION = "ignored_version_code"
     }
 
     private val prefs by lazy { activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+
+    @Volatile
+    private var isPolling = false
+    private var pollThread: Thread? = null
+
     fun getCurrentVersionName(): String {
         return try {
             val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -97,7 +109,6 @@ internal class AppUpdater(private val activity: AppCompatActivity) {
                 val json = JSONObject(body)
                 val remoteVersionCode = json.optLong("versionCode", -1L)
                 val remoteVersionName = json.optString("versionName", "latest")
-                val apkUrl = json.optString("apkUrl", "")
                 val changelog = json.optString("changelog", "New improvements and fixes available.")
 
                 val localVersionCode = getCurrentVersionCode()
@@ -111,8 +122,7 @@ internal class AppUpdater(private val activity: AppCompatActivity) {
                         showCenteredUpdatePopup(
                             remoteVersionCode = remoteVersionCode,
                             remoteVersionName = remoteVersionName,
-                            changelog = changelog,
-                            apkUrl = apkUrl
+                            changelog = changelog
                         )
                     } else if (manualCheck) {
                         val msg = SpannableString("EP  ExamPro is up to date (v${getCurrentVersionName()})").apply {
@@ -135,11 +145,210 @@ internal class AppUpdater(private val activity: AppCompatActivity) {
         }.start()
     }
 
+    fun startApkDownload(
+        url: String,
+        fileName: String,
+        onState: (JSONObject) -> Unit
+    ) {
+        if (!url.startsWith(ALLOWED_APK_PREFIX, ignoreCase = true)) {
+            onState(JSONObject().put("state", "error").put("message", "Invalid download URL."))
+            return
+        }
+        if (isPolling) return
+
+        val safeName = fileName
+            .substringAfterLast('/')
+            .substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .ifBlank { "ExamPro.apk" }
+            .let { if (it.endsWith(".apk", ignoreCase = true)) it else "$it.apk" }
+
+        val dm = activity.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+        if (dm == null) {
+            openInBrowserFallback(url, onState)
+            return
+        }
+
+        val downloadId = try {
+            val request = DownloadManager.Request(Uri.parse(url)).apply {
+                setTitle("ExamPro Update")
+                setDescription("Downloading $safeName")
+                setMimeType("application/vnd.android.package-archive")
+                setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
+            }
+            dm.enqueue(request)
+        } catch (_: SecurityException) {
+            // Android 8–9 without WRITE_EXTERNAL_STORAGE: fall back cleanly to browser
+            openInBrowserFallback(url, onState)
+            return
+        } catch (e: Exception) {
+            onState(
+                JSONObject()
+                    .put("state", "error")
+                    .put("message", e.localizedMessage ?: "Could not start download.")
+            )
+            return
+        }
+
+        onState(
+            JSONObject()
+                .put("state", "pending")
+                .put("progress", -1)
+                .put("downloaded", 0L)
+                .put("total", -1L)
+                .put("fileName", safeName)
+        )
+
+        startDownloadPolling(dm, downloadId, safeName, onState)
+    }
+
+    private fun openInBrowserFallback(url: String, onState: (JSONObject) -> Unit) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            onState(JSONObject().put("state", "browser"))
+        } catch (_: Exception) {
+            onState(JSONObject().put("state", "error").put("message", "Could not start download."))
+        }
+    }
+
+    private fun startDownloadPolling(
+        dm: DownloadManager,
+        downloadId: Long,
+        fileName: String,
+        onState: (JSONObject) -> Unit
+    ) {
+        stopDownloadPolling()
+        isPolling = true
+        val query = DownloadManager.Query().setFilterById(downloadId)
+
+        pollThread = Thread {
+            try {
+                while (isPolling && !activity.isDestroyed) {
+                    var finished = false
+                    dm.query(query)?.use { cursor ->
+                        if (!cursor.moveToFirst()) {
+                            finished = true
+                            postState(
+                                onState,
+                                JSONObject()
+                                    .put("state", "error")
+                                    .put("message", "Download was cancelled.")
+                            )
+                        } else {
+                            val statusIdx = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                            val downIdx = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                            val totalIdx = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+
+                            val status = if (statusIdx >= 0) cursor.getInt(statusIdx) else -1
+                            val downloaded = if (downIdx >= 0) cursor.getLong(downIdx) else 0L
+                            val total = if (totalIdx >= 0) cursor.getLong(totalIdx) else -1L
+                            val progress = if (total > 0L) {
+                                ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+                            } else {
+                                -1
+                            }
+
+                            when (status) {
+                                DownloadManager.STATUS_PENDING -> postState(
+                                    onState,
+                                    JSONObject()
+                                        .put("state", "pending")
+                                        .put("progress", -1)
+                                        .put("downloaded", downloaded)
+                                        .put("total", total)
+                                        .put("fileName", fileName)
+                                )
+                                DownloadManager.STATUS_RUNNING -> postState(
+                                    onState,
+                                    JSONObject()
+                                        .put("state", "running")
+                                        .put("progress", progress)
+                                        .put("downloaded", downloaded)
+                                        .put("total", total)
+                                        .put("fileName", fileName)
+                                )
+                                DownloadManager.STATUS_PAUSED -> postState(
+                                    onState,
+                                    JSONObject()
+                                        .put("state", "paused")
+                                        .put("progress", progress)
+                                        .put("downloaded", downloaded)
+                                        .put("total", total)
+                                        .put("fileName", fileName)
+                                )
+                                DownloadManager.STATUS_SUCCESSFUL -> {
+                                    finished = true
+                                    postState(
+                                        onState,
+                                        JSONObject()
+                                            .put("state", "done")
+                                            .put("progress", 100)
+                                            .put("downloaded", if (total > 0L) total else downloaded)
+                                            .put("total", total)
+                                            .put("fileName", fileName)
+                                    )
+                                }
+                                DownloadManager.STATUS_FAILED -> {
+                                    finished = true
+                                    postState(
+                                        onState,
+                                        JSONObject()
+                                            .put("state", "error")
+                                            .put("message", "Download failed. Check your connection and try again.")
+                                    )
+                                }
+                            }
+                        }
+                    } ?: run {
+                        finished = true
+                    }
+
+                    if (finished) break
+                    Thread.sleep(350L)
+                }
+            } catch (_: InterruptedException) {
+                // Stopped cleanly
+            } finally {
+                isPolling = false
+            }
+        }.also { it.start() }
+    }
+
+    private fun postState(onState: (JSONObject) -> Unit, payload: JSONObject) {
+        if (activity.isDestroyed) return
+        activity.runOnUiThread {
+            if (!activity.isDestroyed) onState(payload)
+        }
+    }
+
+    fun stopDownloadPolling() {
+        isPolling = false
+        pollThread?.interrupt()
+        pollThread = null
+    }
+
+    fun openDownloads() {
+        try {
+            val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            activity.startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(
+                activity,
+                "Open your Downloads folder and tap the APK to install",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private fun showCenteredUpdatePopup(
         remoteVersionCode: Long,
         remoteVersionName: String,
-        changelog: String,
-        apkUrl: String
+        changelog: String
     ) {
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         rootView.findViewWithTag<View>(TAG_UPDATE)?.let { rootView.removeView(it) }
@@ -259,12 +468,8 @@ internal class AppUpdater(private val activity: AppCompatActivity) {
             ).apply { marginStart = activity.dp(8) }
             pressable(0.93f)
             setOnClickListener {
-                if (apkUrl.isBlank()) {
-                    Toast.makeText(activity, "Update APK URL missing", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
                 activity.dismissOverlay(backdrop, slideDown = false)
-                openDownload(apkUrl)
+                openUpdatePage()
             }
         }
 
@@ -283,14 +488,5 @@ internal class AppUpdater(private val activity: AppCompatActivity) {
 
         activity.showOverlayIn(backdrop, slideUp = false)
         activity.staggerIn(listOf(badge, titleView, versionPill, changelogView, actions), baseDelay = 120L, step = 40L)
-    }
-
-    // The browser downloads the APK, so the app needs no permission to install packages
-    private fun openDownload(apkUrl: String) {
-        try {
-            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)))
-        } catch (_: Exception) {
-            Toast.makeText(activity, "No browser found to download the update", Toast.LENGTH_LONG).show()
-        }
     }
 }

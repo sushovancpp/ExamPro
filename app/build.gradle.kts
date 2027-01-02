@@ -12,8 +12,8 @@ android {
         applicationId = "com.exampro.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "5.1.4"
+        versionCode = 27
+        versionName = "5.1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
