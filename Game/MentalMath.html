@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mental Math — ExamPro</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+:root { --s: #121213; --line: rgba(255,255,255,.11); --text: #f5f5f7; --muted: #8e8e93; --green: #22c55e; --red: #ef4444; }
+html, body { height: 100%; overflow: hidden; color: var(--text); font-family: system-ui, sans-serif;
+  background: #000 radial-gradient(rgba(255,255,255,.085) 1px, transparent 1.35px) 0 0 / 28px 28px; }
+.app { height: 100vh; height: 100dvh; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 14px; }
+button { font: inherit; color: var(--text); background: var(--s); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; font-weight: 700; }
+button:active { transform: scale(.96); }
+.hidden { display: none !important; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; min-height: 38px; }
+.brand { visibility: hidden; }
+.brand.hidden { display: none !important; }
+.hud-pill { display: flex; gap: 16px; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dim { color: var(--muted); }
+.danger { color: var(--red); }
+.icon-group { display: flex; gap: 8px; margin-left: auto; }
+.icon-btn { width: 38px; height: 38px; display: grid; place-items: center; }
+
+/* Every screen scrolls; nothing is allowed to squeeze into its neighbour */
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.menu-scroll, .result-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.menu-scroll > *, .result-scroll > * { flex-shrink: 0; }
+
+.menu-scroll h1 { margin: auto 0; padding: 12px 0; text-align: center; font-size: clamp(34px, 11vw, 46px); line-height: 1.05; letter-spacing: -.04em; }
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode-card { padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 18px; }
+.mode-title { font-size: 22px; font-weight: 800; }
+.mode-best { font-size: 12px; color: var(--muted); }
+.mode-card.active { background: var(--text); color: #000; border-color: var(--text); }
+.mode-card.active .mode-best { color: #555; }
+.chip-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.chip { height: 46px; font-size: 20px; color: var(--muted); }
+.chip.sm { font-size: 14px; }
+.chip.active { color: var(--text); border-color: var(--text); background: #222226; }
+.primary-btn, .secondary-btn { width: 100%; padding: 15px; font-size: 16px; border-radius: 16px; }
+.primary-btn { background: var(--text); color: #000; border-color: var(--text); font-weight: 800; }
+
+.play-stage { flex: 1; min-height: 120px; position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #09090a; }
+.timer-track { height: 4px; background: #1d1d20; flex-shrink: 0; }
+.timer-fill { height: 100%; width: 100%; background: var(--text); transition: width .12s linear; }
+.timer-fill.low { background: var(--red); }
+.sprint-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.streak-badge, .sprint-feedback { min-height: 20px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.sprint-eq { font-size: clamp(36px, 12vw, 56px); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sprint-eq.ok, .sprint-feedback.ok { color: var(--green); }
+.sprint-eq.bad, .sprint-feedback.bad { color: var(--red); }
+.sprint-eq.bad { animation: shake .24s ease; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.rapid-wrap { flex: 1; min-height: 0; position: relative; }
+#rapidCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rapid-status-bar { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); pointer-events: none; }
+.lives-dots { display: flex; gap: 5px; }
+.life-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text); }
+.life-dot.lost { background: #303036; }
+.overlay { position: absolute; inset: 0; z-index: 10; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; padding: 14px 24px; background: rgba(0,0,0,.92); text-align: center; }
+.overlay > * { flex-shrink: 0; }
+
+.answer-bar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; height: 52px; padding: 0 8px 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--s); }
+.answer-bar.ok { border-color: var(--green); }
+.answer-bar.bad { border-color: var(--red); }
+.answer-val { flex: 1; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.answer-val.placeholder { color: #55555c; }
+.skip-btn { padding: 8px 14px; font-size: 13px; color: var(--muted); }
+.numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex-shrink: 0; }
+.key { height: clamp(38px, 7.6vh, 58px); font-size: 22px; }
+.key.action { color: var(--muted); }
+.key.enter { background: var(--text); color: #000; }
+
+.score-hero { text-align: center; padding: 18px 0 6px; }
+.score-big { font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.score-label, .score-sub, .stat-lbl { font-size: 13px; color: var(--muted); }
+.new-best { color: var(--green); font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-box { padding: 12px 4px; text-align: center; border-radius: 14px; background: var(--s); }
+.stat-val { font-size: 20px; font-weight: 800; }
+.review-list { display: flex; flex-direction: column; gap: 6px; }
+.review-item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--s); font-size: 14px; }
+.ans-bad { color: var(--red); text-decoration: line-through; margin-right: 10px; }
+.ans-ok { color: var(--green); font-weight: 700; }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand" id="brandTitle">MENTAL MATH</div>
+    <div class="hud-pill hidden" id="hudPill">
+      <span><span id="hudScore">0</span></span>
+      
+      <span class="dim" id="hudRight">60s</span>
+    </div>
+    <div class="icon-group">
+      <button class="icon-btn hidden" id="pauseBtn" aria-label="Pause" title="Pause">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound"></button>
+    </div>
+  </header>
+
+  <!-- Menu View -->
+  <section class="view" id="menuView">
+    <div class="menu-scroll">
+      <h1>Mental<br>Math</h1>
+      <div class="mode-grid">
+        <button class="mode-card active" id="modeSprintBtn" type="button"><span class="mode-title">60s</span><span class="mode-best" id="bestSprintLabel">Best 0</span></button>
+        <button class="mode-card" id="modeRapidBtn" type="button"><span class="mode-title">Rapid</span><span class="mode-best" id="bestRapidLabel">Best 0</span></button>
+      </div>
+      <div class="chip-row" id="opsRow">
+        <button class="chip active" data-op="+" type="button" aria-label="Add">+</button>
+        <button class="chip active" data-op="-" type="button" aria-label="Subtract">−</button>
+        <button class="chip active" data-op="*" type="button" aria-label="Multiply">×</button>
+        <button class="chip active" data-op="/" type="button" aria-label="Divide">÷</button>
+      </div>
+      <div id="speedRow">
+        <div class="chip-row" id="speedChips">
+          <button class="chip sm" data-speed="slow" type="button">Slow</button>
+          <button class="chip sm active" data-speed="normal" type="button">Normal</button>
+          <button class="chip sm" data-speed="fast" type="button">Fast</button>
+        </div>
+      </div>
+      <button class="primary-btn" id="startBtn" type="button">Start</button>
+    </div>
+  </section>
+
+  <!-- Play View -->
+  <section class="view hidden" id="playView">
+    <div class="play-stage">
+      <div class="timer-track" id="timerTrack">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <!-- 1-Minute Sprint Body -->
+      <div class="sprint-body" id="sprintBody">
+        <div class="streak-badge" id="sprintStreak">Streak 0</div>
+        <div class="sprint-eq" id="sprintEq">24 × 18</div>
+        <div class="sprint-feedback" id="sprintFeedback"></div>
+      </div>
+
+      <!-- Rapid Falling Canvas Body -->
+      <div class="rapid-wrap hidden" id="rapidWrap">
+        <canvas id="rapidCanvas"></canvas>
+        <div class="rapid-status-bar">
+          <span id="rapidLevel">Speed 1.0× · Streak 0</span>
+          <div class="lives-dots" id="livesDots">
+            <span class="life-dot"></span>
+            <span class="life-dot"></span>
+            <span class="life-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <h2>Paused</h2>
+          <button class="primary-btn" id="resumeBtn" type="button">Resume</button>
+          <button class="secondary-btn" id="quitBtn" type="button">Menu</button>
+      </div>
+    </div>
+
+    <div class="answer-bar" id="answerBar">
+      <div class="answer-val placeholder" id="answerVal">?</div>
+      <button class="skip-btn" id="skipBtn" type="button">Skip</button>
+    </div>
+
+    <div class="numpad" id="numpad">
+      <button class="key" data-k="1" type="button">1</button>
+      <button class="key" data-k="2" type="button">2</button>
+      <button class="key" data-k="3" type="button">3</button>
+      <button class="key" data-k="4" type="button">4</button>
+      <button class="key" data-k="5" type="button">5</button>
+      <button class="key" data-k="6" type="button">6</button>
+      <button class="key" data-k="7" type="button">7</button>
+      <button class="key" data-k="8" type="button">8</button>
+      <button class="key" data-k="9" type="button">9</button>
+      <button class="key action" data-k="back" type="button">⌫</button>
+      <button class="key" data-k="0" type="button">0</button>
+      <button class="key enter" data-k="enter" type="button">↵</button>
+    </div>
+  </section>
+
+  <!-- Result View -->
+  <section class="view hidden" id="resultView">
+    <div class="result-scroll">
+      <div class="score-hero">
+        <div class="score-label" id="resModeLabel">1-Minute Test</div>
+        <div class="score-big" id="resScore">0</div>
+        <div class="score-sub" id="resSub">Best: 0</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="resAcc">0%</div>
+          <div class="stat-lbl">Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resStreak">0</div>
+          <div class="stat-lbl">Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resRate">0/m</div>
+          <div class="stat-lbl" id="resRateLbl">Pace</div>
+        </div>
+      </div>
+
+      <div class="review-card" id="reviewCard">
+        <div class="hidden" id="reviewTitle"></div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="secondary-btn" id="menuBtn" type="button">Menu</button>
+      <button class="primary-btn" id="againBtn" type="button">Again</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // ── Storage helper ──
+  const STORE_KEY = 'exampro_mentalmath_v1';
+  function loadStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || { bestSprint: 0, bestRapid: 0, sound: true };
+    } catch {
+      return { bestSprint: 0, bestRapid: 0, sound: true };
+    }
+  }
+  function saveStore(data) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {}
+  }
+
+  const store = loadStore();
+
+  // Saved the moment a record is beaten, so closing or quitting mid-game keeps it
+  function saveBest() {
+    const key = state.mode === 'sprint' ? 'bestSprint' : 'bestRapid';
+    if (state.score > (store[key] || 0)) { store[key] = state.score; saveStore(store); }
+  }
+
+  // Remember the chosen mode, operations and speed
+  function saveSettings() {
+    store.mode = state.mode;
+    store.ops = [...state.ops];
+    store.speed = state.speedPreset;
+    saveStore(store);
+  }
+
+  function restoreSettings() {
+    if (store.mode === 'rapid') state.mode = 'rapid';
+    const ops = Array.isArray(store.ops) ? store.ops.filter(op => ['+', '-', '*', '/'].includes(op)) : [];
+    if (ops.length) state.ops = new Set(ops);
+    if (['slow', 'normal', 'fast'].includes(store.speed)) state.speedPreset = store.speed;
+    els.opsRow.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', state.ops.has(c.dataset.op)));
+    els.speedChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.speed === state.speedPreset));
+  }
+
+  // ── Web Audio Synthesizer ──
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!store.sound) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', gainVal = 0.08, endFreq = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    g.gain.setValueAtTime(gainVal, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  const sfx = {
+    tap: () => playTone(420, 0.035, 'triangle', 0.04),
+    ok: () => {
+      playTone(620, 0.08, 'sine', 0.08, 880);
+      setTimeout(() => playTone(880, 0.1, 'sine', 0.06), 55);
+    },
+    bad: () => playTone(210, 0.16, 'sawtooth', 0.07, 120),
+    end: () => {
+      playTone(520, 0.11, 'sine', 0.08);
+      setTimeout(() => playTone(660, 0.16, 'sine', 0.08), 110);
+    }
+  };
+
+  // ── DOM References ──
+  const els = {
+    brandTitle: document.getElementById('brandTitle'),
+    hudPill: document.getElementById('hudPill'),
+    hudScore: document.getElementById('hudScore'),
+    hudRight: document.getElementById('hudRight'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    soundBtn: document.getElementById('soundBtn'),
+
+    menuView: document.getElementById('menuView'),
+    playView: document.getElementById('playView'),
+    resultView: document.getElementById('resultView'),
+
+    modeSprintBtn: document.getElementById('modeSprintBtn'),
+    modeRapidBtn: document.getElementById('modeRapidBtn'),
+    bestSprintLabel: document.getElementById('bestSprintLabel'),
+    bestRapidLabel: document.getElementById('bestRapidLabel'),
+    opsRow: document.getElementById('opsRow'),
+    speedRow: document.getElementById('speedRow'),
+    speedChips: document.getElementById('speedChips'),
+    startBtn: document.getElementById('startBtn'),
+
+    timerTrack: document.getElementById('timerTrack'),
+    timerFill: document.getElementById('timerFill'),
+    sprintBody: document.getElementById('sprintBody'),
+    sprintStreak: document.getElementById('sprintStreak'),
+    sprintEq: document.getElementById('sprintEq'),
+    sprintFeedback: document.getElementById('sprintFeedback'),
+
+    rapidWrap: document.getElementById('rapidWrap'),
+    rapidCanvas: document.getElementById('rapidCanvas'),
+    rapidLevel: document.getElementById('rapidLevel'),
+    livesDots: document.getElementById('livesDots'),
+
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    quitBtn: document.getElementById('quitBtn'),
+
+    answerBar: document.getElementById('answerBar'),
+    answerVal: document.getElementById('answerVal'),
+    skipBtn: document.getElementById('skipBtn'),
+    numpad: document.getElementById('numpad'),
+
+    resModeLabel: document.getElementById('resModeLabel'),
+    resScore: document.getElementById('resScore'),
+    resSub: document.getElementById('resSub'),
+    resAcc: document.getElementById('resAcc'),
+    resStreak: document.getElementById('resStreak'),
+    resRate: document.getElementById('resRate'),
+    resRateLbl: document.getElementById('resRateLbl'),
+    reviewCard: document.getElementById('reviewCard'),
+    reviewTitle: document.getElementById('reviewTitle'),
+    reviewList: document.getElementById('reviewList'),
+    menuBtn: document.getElementById('menuBtn'),
+    againBtn: document.getElementById('againBtn')
+  };
+
+  // ── Game State ──
+  const state = {
+    mode: 'sprint',        // 'sprint' | 'rapid'
+    ops: new Set(['+', '-', '*', '/']),
+    speedPreset: 'normal', // 'slow' | 'normal' | 'fast'
+    phase: 'menu',         // 'menu' | 'playing' | 'paused' | 'result'
+    input: '',
+    score: 0,
+    attempts: 0,
+    streak: 0,
+    bestStreak: 0,
+    mistakes: [],
+    startedAt: 0,
+    elapsedMs: 0,
+
+    // Sprint
+    timeLeftMs: 60000,
+    currentQ: null,
+    sprintTimer: null,
+    lastTick: 0,
+
+    // Rapid
+    lives: 3,
+    drops: [],
+    particles: [],
+    nextDropId: 1,
+    spawnCooldown: 0,
+    rafId: null,
+    lastFrame: 0,
+    canvasW: 0,
+    canvasH: 0
+  };
+
+  const SPEED_CONFIG = {
+    slow:   { baseVy: 28, spawnMs: 4200, maxDrops: 3 },
+    normal: { baseVy: 40, spawnMs: 3300, maxDrops: 3 },
+    fast:   { baseVy: 56, spawnMs: 2500, maxDrops: 4 }
+  };
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateQuestion() {
+    const opsList = Array.from(state.ops);
+    const op = opsList[randInt(0, opsList.length - 1)];
+    let a, b, answer, text;
+
+    if (op === '+') {
+      a = randInt(12, 99);
+      b = randInt(11, 89);
+      answer = a + b;
+      text = `${a} + ${b}`;
+    } else if (op === '-') {
+      a = randInt(25, 140);
+      b = randInt(11, a - 2);
+      answer = a - b;
+      text = `${a} − ${b}`;
+    } else if (op === '*') {
+      // Strictly two-digit factors, maximum value 50 (10..50)
+      a = randInt(10, 50);
+      b = randInt(10, 50);
+      answer = a * b;
+      text = `${a} × ${b}`;
+    } else {
+      // Clean integer division
+      b = randInt(2, 19);
+      answer = randInt(3, 35);
+      a = b * answer;
+      text = `${a} ÷ ${b}`;
+    }
+
+    return { text, answer, op };
+  }
+
+  // ── UI Updates ──
+  const SVG_SOUND_ON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SVG_SOUND_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+  function updateSoundBtn() {
+    els.soundBtn.innerHTML = store.sound ? SVG_SOUND_ON : SVG_SOUND_OFF;
+    els.soundBtn.style.opacity = store.sound ? '1' : '0.45';
+  }
+
+  function updateMenuUI() {
+    els.bestSprintLabel.textContent = `Best ${store.bestSprint}`;
+    els.bestRapidLabel.textContent = `Best ${store.bestRapid}`;
+    els.modeSprintBtn.classList.toggle('active', state.mode === 'sprint');
+    els.modeRapidBtn.classList.toggle('active', state.mode === 'rapid');
+    els.speedRow.classList.toggle('hidden', state.mode !== 'rapid');
+  }
+
+  function setView(viewName) {
+    els.menuView.classList.toggle('hidden', viewName !== 'menu');
+    els.playView.classList.toggle('hidden', viewName !== 'play');
+    els.resultView.classList.toggle('hidden', viewName !== 'result');
+
+    const playing = viewName === 'play';
+    els.hudPill.classList.toggle('hidden', !playing);
+    els.pauseBtn.classList.toggle('hidden', !playing);
+    els.brandTitle.classList.toggle('hidden', playing);
+  }
+
+  function renderInput() {
+    if (!state.input) {
+      els.answerVal.textContent = '?';
+      els.answerVal.classList.add('placeholder');
+    } else {
+      els.answerVal.textContent = state.input;
+      els.answerVal.classList.remove('placeholder');
+    }
+  }
+
+  function flashAnswerBar(cls) {
+    els.answerBar.classList.remove('ok', 'bad');
+    void els.answerBar.offsetWidth;
+    els.answerBar.classList.add(cls);
+    setTimeout(() => els.answerBar.classList.remove(cls), 220);
+  }
+
+  function renderLives() {
+    const dots = els.livesDots.children;
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('lost', i >= state.lives);
+    }
+  }
+
+  function updateHud() {
+    els.hudScore.textContent = String(state.score);
+    if (state.mode === 'sprint') {
+      const secs = Math.ceil(state.timeLeftMs / 1000);
+      els.hudRight.textContent = `${secs}s`;
+      els.hudRight.classList.toggle('danger', secs <= 10);
+      els.timerFill.style.width = `${Math.max(0, (state.timeLeftMs / 60000) * 100)}%`;
+      els.timerFill.classList.toggle('low', secs <= 10);
+    } else {
+      els.hudRight.textContent = '';
+      els.hudRight.classList.toggle('danger', state.lives <= 1);
+      const mult = (1 + Math.min(state.score * 0.035, 1.4)).toFixed(1);
+      els.rapidLevel.textContent = `${mult}×`;
+      renderLives();
+    }
+  }
+
+  // ── Game Lifecycle ──
+  function stopLoops() {
+    if (state.sprintTimer) {
+      clearInterval(state.sprintTimer);
+      state.sprintTimer = null;
+    }
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  }
+
+  function startGame() {
+    stopLoops();
+    ensureAudio();
+
+    state.phase = 'playing';
+    state.input = '';
+    state.score = 0;
+    state.attempts = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.mistakes = [];
+    state.bestBefore = (state.mode === 'sprint' ? store.bestSprint : store.bestRapid) || 0;
+    state.startedAt = performance.now();
+    state.elapsedMs = 0;
+
+    els.pauseOverlay.classList.add('hidden');
+    setView('play');
+    renderInput();
+
+    if (state.mode === 'sprint') {
+      state.timeLeftMs = 60000;
+      els.timerTrack.classList.remove('hidden');
+      els.sprintBody.classList.remove('hidden');
+      els.rapidWrap.classList.add('hidden');
+      els.skipBtn.classList.remove('hidden');
+      els.sprintFeedback.textContent = '';
+      els.sprintFeedback.className = 'sprint-feedback';
+      nextSprintQuestion();
+      updateHud();
+
+      state.lastTick = performance.now();
+      state.sprintTimer = setInterval(() => {
+        if (state.phase !== 'playing') return;
+        const now = performance.now();
+        const dt = now - state.lastTick;
+        state.lastTick = now;
+        state.timeLeftMs -= dt;
+        state.elapsedMs += dt;
+        if (state.timeLeftMs <= 0) {
+          state.timeLeftMs = 0;
+          updateHud();
+          endGame();
+        } else {
+          updateHud();
+        }
+      }, 100);
+    } else {
+      state.lives = 3;
+      state.drops = [];
+      state.particles = [];
+      state.spawnCooldown = 300;
+      els.timerTrack.classList.add('hidden');
+      els.sprintBody.classList.add('hidden');
+      els.rapidWrap.classList.remove('hidden');
+      els.skipBtn.classList.add('hidden');
+      resizeCanvas();
+      spawnDrop();
+      updateHud();
+
+      state.lastFrame = performance.now();
+      state.rafId = requestAnimationFrame(rapidLoop);
+    }
+  }
+
+  function nextSprintQuestion() {
+    state.currentQ = generateQuestion();
+    els.sprintEq.textContent = state.currentQ.text;
+    els.sprintEq.classList.remove('ok', 'bad');
+    els.sprintStreak.textContent = state.streak > 1 ? `🔥 ${state.streak}` : '';
+  }
+
+  function submitAnswer() {
+    if (state.phase !== 'playing' || !state.input) return;
+    const val = parseInt(state.input, 10);
+    state.input = '';
+    renderInput();
+
+    if (state.mode === 'sprint') {
+      state.attempts++;
+      if (val === state.currentQ.answer) {
+        state.score++;
+        saveBest();
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        sfx.ok();
+        flashAnswerBar('ok');
+        els.sprintEq.classList.add('ok');
+        els.sprintFeedback.textContent = '';
+        els.sprintFeedback.className = 'sprint-feedback ok';
+        updateHud();
+        setTimeout(() => {
+          if (state.phase === 'playing') nextSprintQuestion();
+        }, 120);
+      } else {
+        state.streak = 0;
+        state.mistakes.push({ eq: state.currentQ.text, given: val, ans: state.currentQ.answer });
+        sfx.bad();
+        flashAnswerBar('bad');
+        els.sprintEq.classList.remove('bad');
+        void els.sprintEq.offsetWidth;
+        els.sprintEq.classList.add('bad');
+        els.sprintFeedback.textContent = `${state.currentQ.text} = ${state.currentQ.answer}`;
+        els.sprintFeedback.className = 'sprint-feedback bad';
+        updateHud();
+        setTimeout(() => {
+          if (state.phase === 'playing') nextSprintQuestion();
+        }, 320);
+      }
+    } else {
+      // Rapid mode: check against active falling drops (lowest first)
+      if (state.drops.length === 0) return;
+      state.attempts++;
+      const sorted = [...state.drops].sort((a, b) => b.y - a.y);
+      const match = sorted.find(d => d.q.answer === val);
+
+      if (match) {
+        state.score++;
+        saveBest();
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        spawnParticles(match.x, match.y, '#22c55e', 14);
+        state.drops = state.drops.filter(d => d.id !== match.id);
+        sfx.ok();
+        flashAnswerBar('ok');
+        if (state.drops.length === 0) state.spawnCooldown = Math.min(state.spawnCooldown, 320);
+        updateHud();
+      } else {
+        // Wrong answer vanishes the lowest active falling number
+        const target = sorted[0];
+        state.streak = 0;
+        state.mistakes.push({ eq: target.q.text, given: val, ans: target.q.answer });
+        spawnParticles(target.x, target.y, '#ef4444', 14);
+        state.drops = state.drops.filter(d => d.id !== target.id);
+        sfx.bad();
+        flashAnswerBar('bad');
+        if (state.drops.length === 0) state.spawnCooldown = Math.min(state.spawnCooldown, 450);
+        updateHud();
+      }
+    }
+  }
+
+  function skipSprint() {
+    if (state.phase !== 'playing' || state.mode !== 'sprint') return;
+    state.attempts++;
+    state.streak = 0;
+    state.mistakes.push({ eq: state.currentQ.text, given: 'Skipped', ans: state.currentQ.answer });
+    state.input = '';
+    renderInput();
+    sfx.bad();
+    els.sprintFeedback.textContent = `${state.currentQ.text} = ${state.currentQ.answer}`;
+    els.sprintFeedback.className = 'sprint-feedback bad';
+    nextSprintQuestion();
+    updateHud();
+  }
+
+  function pauseGame() {
+    if (state.phase !== 'playing') return;
+    state.phase = 'paused';
+    els.pauseOverlay.classList.remove('hidden');
+  }
+
+  function resumeGame() {
+    if (state.phase !== 'paused') return;
+    state.phase = 'playing';
+    els.pauseOverlay.classList.add('hidden');
+    state.lastTick = performance.now();
+    state.lastFrame = performance.now();
+  }
+
+  function endGame() {
+    stopLoops();
+    state.phase = 'result';
+    sfx.end();
+
+    saveBest();
+    const isNewBest = state.score > state.bestBefore;
+
+    const bestVal = state.mode === 'sprint' ? store.bestSprint : store.bestRapid;
+    const acc = state.attempts > 0 ? Math.round((state.score / state.attempts) * 100) : 0;
+    const mins = Math.max(state.elapsedMs / 60000, 1 / 60);
+    const rate = Math.round(state.score / mins);
+
+    els.resModeLabel.textContent = state.mode === 'sprint' ? '60s' : 'Rapid';
+    els.resScore.textContent = String(state.score);
+    els.resSub.innerHTML = isNewBest
+      ? `<span class="new-best">New best</span>`
+      : `Best ${bestVal}`;
+    els.resAcc.textContent = `${acc}%`;
+    els.resStreak.textContent = String(state.bestStreak);
+    els.resRate.textContent = `${rate}/m`;
+    els.resRateLbl.textContent = state.mode === 'sprint' ? 'Per min' : 'Per min';
+
+    els.reviewList.innerHTML = '';
+    els.reviewCard.classList.toggle('hidden', state.mistakes.length === 0);
+    state.mistakes.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'review-item';
+      row.innerHTML = `<span>${m.eq}</span><span><span class="ans-bad">${m.given}</span><span class="ans-ok">${m.ans}</span></span>`;
+      els.reviewList.appendChild(row);
+    });
+
+    updateMenuUI();
+    setView('result');
+  }
+
+  // ── Rapid Canvas Engine ──
+  const ctx = els.rapidCanvas.getContext('2d');
+
+  function resizeCanvas() {
+    const rect = els.rapidWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.canvasW = Math.max(rect.width, 280);
+    state.canvasH = Math.max(rect.height, 200);
+    els.rapidCanvas.width = Math.round(state.canvasW * dpr);
+    els.rapidCanvas.height = Math.round(state.canvasH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state.mode === 'rapid' && (state.phase === 'playing' || state.phase === 'paused')) {
+      drawRapid();
+    }
+  }
+
+  function spawnDrop() {
+    const cfg = SPEED_CONFIG[state.speedPreset];
+    const q = generateQuestion();
+    ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    const textW = ctx.measureText(q.text).width;
+    const pillW = Math.max(108, Math.ceil(textW + 34));
+    const pillH = 44;
+    const spawnY = 52;
+    const padX = 14;
+    const padY = 18;
+    const minX = Math.min(pillW / 2 + 12, state.canvasW / 2);
+    const maxX = Math.max(minX, state.canvasW - pillW / 2 - 12);
+
+    // Find a non-overlapping X position against any pill near the top
+    let chosenX = null;
+    for (let tries = 0; tries < 24; tries++) {
+      const candX = minX === maxX ? minX : randInt(Math.round(minX), Math.round(maxX));
+      const collides = state.drops.some(d => {
+        const horizOverlap = Math.abs(candX - d.x) < (pillW + d.w) / 2 + padX;
+        const vertClose = Math.abs(spawnY - d.y) < (pillH + d.h) / 2 + padY;
+        return horizOverlap && vertClose;
+      });
+      if (!collides) {
+        chosenX = candX;
+        break;
+      }
+    }
+
+    // If top area is temporarily crowded, retry shortly instead of overlapping
+    if (chosenX === null) {
+      state.spawnCooldown = 380;
+      return false;
+    }
+
+    const mult = 1 + Math.min(state.score * 0.035, 1.4);
+    const vy = cfg.baseVy * mult;
+
+    state.drops.push({
+      id: state.nextDropId++,
+      q,
+      x: chosenX,
+      y: spawnY,
+      w: pillW,
+      h: pillH,
+      vy
+    });
+    return true;
+  }
+
+  function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 65 + Math.random() * 130;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.42,
+        maxLife: 0.42,
+        color,
+        r: 2.2 + Math.random() * 1.8
+      });
+    }
+  }
+
+  function drawRoundedRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawRapid() {
+    const w = state.canvasW;
+    const h = state.canvasH;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle danger zone line near bottom
+    const floorY = h - 18;
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(14, floorY);
+    ctx.lineTo(w - 14, floorY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Identify lowest drop (active target)
+    let lowestId = -1;
+    let maxY = -Infinity;
+    for (const d of state.drops) {
+      if (d.y > maxY) {
+        maxY = d.y;
+        lowestId = d.id;
+      }
+    }
+
+    // Draw falling pills
+    for (const d of state.drops) {
+      const isTarget = d.id === lowestId;
+      const danger = d.y > floorY - 70;
+      const rx = d.x - d.w / 2;
+      const ry = d.y - d.h / 2;
+
+      drawRoundedRect(ctx, rx, ry, d.w, d.h, 14);
+      ctx.fillStyle = isTarget ? '#1b1b1f' : '#111114';
+      ctx.fill();
+      ctx.lineWidth = isTarget ? 1.8 : 1;
+      ctx.strokeStyle = danger ? '#ef4444' : (isTarget ? '#f5f5f7' : 'rgba(255,255,255,0.16)');
+      ctx.stroke();
+
+      ctx.fillStyle = danger ? '#fca5a5' : '#f5f5f7';
+      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(d.q.text, d.x, d.y + 0.5);
+    }
+
+    // Draw particles
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function rapidLoop(now) {
+    state.rafId = requestAnimationFrame(rapidLoop);
+    if (state.phase !== 'playing') {
+      state.lastFrame = now;
+      drawRapid();
+      return;
+    }
+
+    const dtMs = Math.min(now - state.lastFrame, 60);
+    state.lastFrame = now;
+    const dt = dtMs / 1000;
+    state.elapsedMs += dtMs;
+
+    const cfg = SPEED_CONFIG[state.speedPreset];
+    const mult = 1 + Math.min(state.score * 0.035, 1.4);
+    const dynamicSpawn = Math.max(1250, cfg.spawnMs / mult);
+
+    state.spawnCooldown -= dtMs;
+    if (state.spawnCooldown <= 0 && state.drops.length < cfg.maxDrops) {
+      if (spawnDrop()) {
+        state.spawnCooldown = dynamicSpawn;
+      }
+    }
+
+    const floorY = state.canvasH - 18;
+    const remaining = [];
+    let lostLife = false;
+
+    // Move drops from bottom-most upward so upper pills never overtake lower overlapping pills
+    const byLowest = [...state.drops].sort((a, b) => b.y - a.y);
+    for (const d of byLowest) {
+      let nextY = d.y + d.vy * dt;
+      for (const lower of remaining) {
+        const horizOverlap = Math.abs(d.x - lower.x) < (d.w + lower.w) / 2 + 12;
+        if (horizOverlap) {
+          const maxAllowedY = lower.y - (d.h + lower.h) / 2 - 14;
+          if (nextY > maxAllowedY) nextY = maxAllowedY;
+        }
+      }
+      d.y = nextY;
+      if (d.y + d.h / 2 >= floorY) {
+        state.lives--;
+        state.attempts++;
+        state.streak = 0;
+        state.mistakes.push({ eq: d.q.text, given: 'Missed', ans: d.q.answer });
+        spawnParticles(d.x, floorY - 6, '#ef4444', 14);
+        lostLife = true;
+      } else {
+        remaining.push(d);
+      }
+    }
+    state.drops = remaining;
+
+    // Update particles
+    state.particles = state.particles.filter(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      return p.life > 0;
+    });
+
+    if (lostLife) {
+      sfx.bad();
+      updateHud();
+      if (state.lives <= 0) {
+        drawRapid();
+        endGame();
+        return;
+      }
+    }
+
+    drawRapid();
+  }
+
+  // ── Input Handlers ──
+  function handleKeyInput(k) {
+    if (state.phase !== 'playing') return;
+    if (k === 'back') {
+      state.input = state.input.slice(0, -1);
+      sfx.tap();
+      renderInput();
+      return;
+    }
+    if (k === 'enter') {
+      submitAnswer();
+      return;
+    }
+    if (/^[0-9]$/.test(k) && state.input.length < 5) {
+      state.input += k;
+      sfx.tap();
+      renderInput();
+    }
+  }
+
+  // ── Event Listeners ──
+  els.modeSprintBtn.addEventListener('click', () => {
+    state.mode = 'sprint';
+    saveSettings();
+    sfx.tap();
+    updateMenuUI();
+  });
+
+  els.modeRapidBtn.addEventListener('click', () => {
+    state.mode = 'rapid';
+    saveSettings();
+    sfx.tap();
+    updateMenuUI();
+  });
+
+  els.opsRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    const op = btn.dataset.op;
+    if (state.ops.has(op)) {
+      if (state.ops.size === 1) return; // Keep at least one operation active
+      state.ops.delete(op);
+      btn.classList.remove('active');
+    } else {
+      state.ops.add(op);
+      btn.classList.add('active');
+    }
+    saveSettings();
+    sfx.tap();
+  });
+
+  els.speedChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.speedPreset = btn.dataset.speed;
+    saveSettings();
+    els.speedChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+    sfx.tap();
+  });
+
+  els.startBtn.addEventListener('click', startGame);
+  els.againBtn.addEventListener('click', startGame);
+  els.menuBtn.addEventListener('click', () => {
+    stopLoops();
+    state.phase = 'menu';
+    updateMenuUI();
+    setView('menu');
+  });
+
+  els.pauseBtn.addEventListener('click', () => {
+    if (state.phase === 'playing') pauseGame();
+    else if (state.phase === 'paused') resumeGame();
+  });
+
+  els.resumeBtn.addEventListener('click', resumeGame);
+  els.quitBtn.addEventListener('click', () => {
+    stopLoops();
+    state.phase = 'menu';
+    updateMenuUI();
+    setView('menu');
+  });
+
+  els.soundBtn.addEventListener('click', () => {
+    store.sound = !store.sound;
+    saveStore(store);
+    updateSoundBtn();
+    if (store.sound) sfx.tap();
+  });
+
+  els.skipBtn.addEventListener('click', skipSprint);
+
+  els.numpad.addEventListener('click', (e) => {
+    const key = e.target.closest('.key');
+    if (!key) return;
+    handleKeyInput(key.dataset.k);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'playing') {
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        handleKeyInput(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleKeyInput('back');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleKeyInput('enter');
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        pauseGame();
+      }
+    } else if (state.phase === 'paused' && e.key === 'Escape') {
+      e.preventDefault();
+      resumeGame();
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('load', () => {
+    restoreSettings();
+    updateSoundBtn();
+    updateMenuUI();
+    setView('menu');
+  });
+})();
+</script>
+</body>
+</html>

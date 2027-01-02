@@ -40,6 +40,7 @@ jobs:
           paths += pathlib.Path("exams").rglob("*")
           paths += pathlib.Path("Game").rglob("*")
           paths += pathlib.Path("Download Manager").rglob("*")
+          paths += pathlib.Path(".").glob("mental_math*.html")  # in case it sits in the main folder
           files = {p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in sorted(paths) if p.is_file() and not p.name.startswith(".")}
           pathlib.Path("files.json").write_text(json.dumps({"files": files}, indent=1) + "\n")
