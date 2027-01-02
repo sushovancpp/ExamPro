@@ -2,6 +2,7 @@
  "files": {
   "404.html": "05410ab7d75883035da6789d0d728c512f6b64a809f0ca2c7031a274881986da",
   "Download Manager/update.html": "5337787116f1754157a0242e361a649a601685c23253fde9a38b4873fd2e757a",
+  "Game/Game.html": "e51032fad88fe2c530bcd8772682b504fc2661759823d9d0a044f58a39c58dde",
   "Game/LexiSort.html": "aed407d1a4db7eb9323645b63c5e07dab8c17cfada2941462bc03eeae72c18ad",
   "Game/MentalMath.html": "28a6c9949e477fe74e056f4f85abb0fbfe07306cf3d29f8aa9a07996e5fb1461",
   "Game/snake.html": "3fc16edae1d74ccf32c7f3f304834402e7660f1a99e57ce11501da7963a94cc0",
@@ -120,7 +121,7 @@
   "exams/wbp-constable/WBP-Reasoning-Set-7.html": "9c198007778294fa18a9f2b4a756c854c7901ba1ed758197da94019b56b56025",
   "exams/wbp-constable/WBP-Reasoning-Set-8.html": "37552f30b92cd1bfda3487f4e8806b666119ca74a93a5288a5dbd200c0deddf6",
   "exams.json": "56a3f0fa57fe8c6189ced7dc8b49feafcfcdee883af4e82f23c70f9c9dc545c1",
-  "index.html": "9628dbafcde7863097fc52d5ee89e254a83905e911fe2a9f45d3791d5578372d",
+  "index.html": "0e373612b60c3e647417ef88e8aac76f7c1360b595d168b7167fdcf322fe432b",
   "manifest.json": "2fd82911047410e2258463f8f4a44f311544052fedffebff7fbe4d664869bea8"
  }
 }
