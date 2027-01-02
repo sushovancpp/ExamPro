@@ -19,12 +19,28 @@ jobs:
       - name: Build files.json
         run: |
           python3 - <<'PY'
-          import hashlib, json, pathlib
+          import hashlib, json, pathlib, urllib.parse
+
+          # Stops here if exams.json is broken, so a bad list is never published
+          data = json.loads(pathlib.Path("exams.json").read_text(encoding="utf-8"))
+
+          # Warn about buttons whose file is not added yet (names are case sensitive)
+          missing = set()
+          for exam in data["exams"]:
+              for section in exam.get("sections", []):
+                  for entry in section.get("resources", []):
+                      for r in entry.get("items", [entry]):
+                          url = r.get("url", "")
+                          if url and "://" not in url and not pathlib.Path(urllib.parse.unquote(url)).is_file():
+                              missing.add(url)
+          for url in sorted(missing):
+              print(f"::warning file=exams.json::Missing file: {url}")
+
           paths = [pathlib.Path(p) for p in ("index.html", "exams.json", "404.html", "manifest.json")]
           paths += pathlib.Path("exams").rglob("*")
           paths += pathlib.Path("Game").rglob("*")
           files = {p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                   for p in sorted(paths) if p.is_file()}
+                   for p in sorted(paths) if p.is_file() and not p.name.startswith(".")}
           pathlib.Path("files.json").write_text(json.dumps({"files": files}, indent=1) + "\n")
           PY
       - name: Commit if changed

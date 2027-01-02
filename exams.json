@@ -85,18 +85,6 @@
           "label": "To Read",
           "resources": [
             {
-              "title": "Articles & Prepositions",
-              "url": "exams/wb-clerkship/Articles_Prepositions.html",
-              "type": "html",
-              "tag": ""
-            },
-            {
-              "title": "Synonym & Antonyms",
-              "url": "exams/wb-clerkship/Synonyms_Antonyms.html",
-              "type": "html",
-              "tag": ""
-            },
-            {
               "title": "Bengali Book",
               "url": "exams/wb-panchayet/BengaliBook.html",
               "type": "html",
@@ -133,20 +121,8 @@
               "tag": "live"
             },
             {
-              "title": "CA Marathon 1",
-              "url": "exams/wb-clerkship/CaQuiz.html",
-              "type": "html",
-              "tag": ""
-            },
-            {
-              "title": "GK Marathon 1",
-              "url": "exams/wb-clerkship/Quiz.html",
-              "type": "html",
-              "tag": ""
-            },
-            {
-              "title": "GK Marathon 2",
-              "url": "exams/wb-clerkship/gk2.html",
+              "title": "Marathon",
+              "url": "exams/wbp-constable/Marathon.html",
               "type": "html",
               "tag": ""
             },
@@ -157,6 +133,80 @@
               "tag": ""
             }
             ,
+            {
+              "title": "Daily Quiz",
+              "url": "exams/wb-panchayet/DailyQuiz.html",
+              "type": "html",
+              "tag": "new"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wbp-constable",
+      "title": "WBP Constable",
+      "subtitle": "WBP Constable Exam Prep",
+      "tag": "new",
+      "sections": [
+        {
+          "key": "read",
+          "label": "To Read",
+          "resources": [
+            {
+              "title": "English Book",
+              "url": "exams/wb-panchayet/EnglishBook.html",
+              "type": "html",
+              "tag": ""
+            },
+            {
+              "title": "Gk-Gs Book",
+              "url": "exams/wb-panchayet/SubjectWiseRevision.html",
+              "type": "html",
+              "tag": ""
+            },
+            {
+              "title": "Current Affairs",
+              "url": "exams/wb-panchayet/CurrentAffairs.html",
+              "type": "html",
+              "tag": ""
+            }
+          ]
+        },
+        {
+          "key": "test",
+          "label": "To Test",
+          "resources": [
+              {
+              "title": "Full Length Mock",
+              "url": "exams/wbp-constable/FullMock.html",
+              "type": "html",
+              "tag": ""
+            },
+            {
+              "title": "Reasoning",
+              "url": "exams/wbp-constable/Reasoning.html",
+              "type": "html",
+              "tag": ""
+            },
+            {
+              "title": "Elementary Mathematics",
+              "url": "exams/wbp-constable/ElementaryMathematics.html",
+              "type": "html",
+              "tag": "Lock"
+            },
+            {
+              "title": "Marathon",
+              "url": "exams/wbp-constable/Marathon.html",
+              "type": "html",
+              "tag": ""
+            },
+            {
+              "title": "Subject Wise Test",
+              "url": "exams/wb-clerkship/SubjectWiseTest.html",
+              "type": "html",
+              "tag": ""
+            },
             {
               "title": "Daily Quiz",
               "url": "exams/wb-panchayet/DailyQuiz.html",
@@ -258,7 +308,7 @@
               "tag": ""
             },
             {
-              "title": "GK / GS (BOOK)",
+              "title": "GK-GS Book)",
               "url": "exams/wb-clerkship/GK%20%26%20GS.html",
               "type": "html",
               "tag": ""

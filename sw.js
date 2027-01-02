@@ -1,6 +1,6 @@
 /* ExamPro service worker: offline cache for the hub and all HTML study pages.
    Bump CACHE_VERSION to force every device to re-download everything. */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE = 'exampro-' + CACHE_VERSION;
 
 const CORE = ['./', 'index.html', 'exams.json', 'manifest.json'];
@@ -29,7 +29,7 @@ async function precache() {
         // routine slots may also carry links in future
       });
       lists.push(exam.resources || []);
-      lists.flat().forEach(r => {
+      lists.flat().flatMap(r => (r && r.items) || [r]).forEach(r => {
         if (r && r.type === 'html' && r.url) urls.add(r.url);
       });
     });
