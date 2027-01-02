@@ -1,9 +1,11 @@
 package com.exampro.app
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -31,6 +33,8 @@ internal class SettingsSheet(
 ) {
     companion object {
         const val TAG = "settings_sheet_overlay"
+        private const val REPO_URL = "https://github.com/sushovancpp/ExamPro"
+        private const val PORTFOLIO_URL = "https://sushovancpp.github.io"
     }
 
     fun show() {
@@ -119,17 +123,55 @@ internal class SettingsSheet(
                 textSize = 22f
                 setTypeface(typeface, Typeface.BOLD)
             })
-            addView(TextView(activity).apply {
-                text = "ExamPro  ·  v${versionName()}"
-                setTextColor(Color.parseColor(UiColors.DIM))
-                textSize = 12.5f
+            addView(LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, activity.dp(2), 0, 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                addView(TextView(activity).apply {
+                    text = "ExamPro"
+                    setTextColor(Color.parseColor("#E4E4E7"))
+                    textSize = 12.5f
+                    setTypeface(typeface, Typeface.BOLD)
+                    pressable(0.92f)
+                    setOnClickListener { openExternalUrl(REPO_URL) }
+                })
+                addView(TextView(activity).apply {
+                    text = "  ·  v${versionName()}"
+                    setTextColor(Color.parseColor(UiColors.DIM))
+                    textSize = 12.5f
+                })
             })
-            addView(TextView(activity).apply {
-                text = "Display settings apply to this page only"
-                setTextColor(Color.parseColor(UiColors.MUTED))
-                textSize = 12.5f
-                setPadding(0, activity.dp(4), 0, activity.dp(6))
+            addView(LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, activity.dp(5), 0, activity.dp(6))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                pressable(0.94f)
+                setOnClickListener { openExternalUrl(PORTFOLIO_URL) }
+                addView(TextView(activity).apply {
+                    text = "Built by "
+                    setTextColor(Color.parseColor("#8E8E93"))
+                    textSize = 12.5f
+                })
+                addView(TextView(activity).apply {
+                    text = "Sushovan Masanta"
+                    setTextColor(Color.parseColor("#F5F5F7"))
+                    textSize = 13.5f
+                    setTypeface(Typeface.SERIF, Typeface.BOLD_ITALIC)
+                    letterSpacing = 0.03f
+                })
+                addView(TextView(activity).apply {
+                    text = " ↗"
+                    setTextColor(Color.parseColor("#A1A1AA"))
+                    textSize = 11.5f
+                })
             })
         }
 
@@ -208,6 +250,14 @@ internal class SettingsSheet(
 
         activity.showOverlayIn(overlay, slideUp = true)
         activity.staggerIn(listOf(header, groupToggles, groupDisplay, groupSystem), baseDelay = 140L)
+    }
+
+    private fun openExternalUrl(url: String) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            Toast.makeText(activity, "Could not open link", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun buildToggle(initial: Boolean, onChange: (Boolean) -> Unit): FrameLayout {
