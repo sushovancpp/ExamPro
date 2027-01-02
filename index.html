@@ -532,6 +532,8 @@ body {
 }
 .clk svg { display: block; margin-left: auto; }
 .clk small { display: block; margin-top: 4px; text-align: right; font-size: 10px; letter-spacing: 0.12em; }
+.ny { display: block; margin: 0 auto; pointer-events: none; }
+.ny-wave { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 0; }
 </style>
 </head>
 <body>
@@ -1075,6 +1077,410 @@ init();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+</script>
+<script>
+// Happy New Year in dots under the cards. Shown all the time.
+(function () {
+  // 5 x 7 letters, one base-32 character per row
+  const F = { H:'hhhvhhh', A:'ehhvhhh', P:'uhhuggg', Y:'hha4444', N:'hhpljhh', E:'vgguggv', W:'hhhllla', R:'uhhukih' };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = 4;                      // compact dot spacing (7 sub-steps per 28px background dot)
+  const BG_STEP = 28;               // matches body background-size: 28px 28px
+  const pager = document.getElementById('pager');
+
+  const cv = document.createElement('canvas');
+  cv.className = 'ny';
+  cv.setAttribute('role', 'img');
+  cv.setAttribute('aria-label', 'Happy New Year');
+  const g = cv.getContext('2d');
+
+  // Full-screen background canvas that lights up only the existing 28px background pixels
+  const wv = document.createElement('canvas');
+  wv.className = 'ny-wave';
+  wv.setAttribute('aria-hidden', 'true');
+  const wg = wv.getContext('2d');
+  document.body.insertBefore(wv, document.body.firstChild);
+
+  let W = 0, H = 0, vw = 0, vh = 0, ox = 0, oy = 0;
+  let host = null, cols = 0, letters = [], goal = null, paths = [];
+  let letterBox = null;
+
+  // Triple-tap shatter & reform state
+  let mode = 'idle'; // 'idle' | 'falling' | 'pause' | 'reforming'
+  let particles = [];
+  let stateStart = 0;
+  let lastFrame = 0;
+  let maxReformEnd = 0;
+  let cycleOrigin = performance.now();
+  let tapCount = 0;
+  let lastTapTime = 0;
+
+  const TAP_WINDOW = 900;
+  const GRAVITY = 1480;
+  const PAUSE_MS = 220;
+  const REFORM_TOTAL = 5000;
+  const REFORM_DOT_DUR = 380;
+  const MAX_FALL_MS = 1400;
+
+  // Subtle dot-only sparks at the collision point (no circles or glow rings)
+  const sparks = Array.from({ length: 14 }, (_, k) => ({
+    a: (k / 14) * Math.PI * 2 + (k % 2 ? 0.1 : -0.06),
+    speed: 18 + (k % 3) * 8,
+    size: k % 2 ? 1.35 : 1.0
+  }));
+
+  function resizeWave() {
+    const nw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const nh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!nw || !nh || (nw === vw && nh === vh)) return;
+    vw = nw; vh = nh;
+    const r = Math.min(devicePixelRatio || 1, 2);
+    wv.width = vw * r; wv.height = vh * r;
+    wg.setTransform(r, 0, 0, r, 0, 0);
+  }
+
+  function build(width, height) {
+    W = width; H = height;
+    const r = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * r; cv.height = H * r;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    g.setTransform(r, 0, 0, r, 0, 0);
+    cols = Math.floor(W / S);
+    const rows = Math.floor(H / S), mid = Math.floor(cols / 2);
+
+    // HAPPY on top, NEW in middle, YEAR at bottom (ordered for one-by-one rebuild)
+    letters = [];
+    let minI = Infinity, maxI = -Infinity, minJ = Infinity, maxJ = -Infinity;
+    ['HAPPY', 'NEW', 'YEAR'].forEach((word, n) => {
+      const left = mid - Math.floor((word.length * 6 - 1) / 2);
+      const top = rows - 8 - (2 - n) * 9;
+      [...word].forEach((ch, c) => [...F[ch]].forEach((v, y) => {
+        for (let x = 0; x < 5; x++) {
+          if (parseInt(v, 32) & (16 >> x)) {
+            const li = left + c * 6 + x, lj = top + y;
+            letters.push({ i: li, j: lj });
+            if (li < minI) minI = li;
+            if (li > maxI) maxI = li;
+            if (lj < minJ) minJ = lj;
+            if (lj > maxJ) maxJ = lj;
+          }
+        }
+      }));
+    });
+    letterBox = letters.length ? { minI, maxI, minJ, maxJ } : null;
+
+    // Small dots climb from both sides to a point above HAPPY
+    goal = { i: mid, j: rows - 29 };
+    paths = [[0, rows - 3], [cols, rows - 3]].map(([i, j]) => {
+      const path = [{ i, j }];
+      while (i !== goal.i || j !== goal.j) {
+        i += Math.sign(goal.i - i);
+        j += Math.sign(goal.j - j);
+        path.push({ i, j });
+      }
+      return path;
+    });
+  }
+
+  function dot(i, j, alpha, radius) {
+    g.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+    g.beginPath(); g.arc(i * S + ox, j * S + oy, radius, 0, Math.PI * 2); g.fill();
+  }
+
+  function triggerShatter(tapX, tapY, now) {
+    const at = cv.getBoundingClientRect();
+    particles = letters.map(d => {
+      const x = at.left + d.i * S + ox;
+      const y = at.top + d.j * S + oy;
+      const dx = x - tapX;
+      const dy = y - tapY;
+      const dist = Math.hypot(dx, dy) || 1;
+      const push = Math.max(0, 1 - dist / 140) * 90;
+      return {
+        home: d,
+        x, y,
+        vx: (dx / dist) * push + (Math.random() - 0.5) * 130,
+        vy: (dy / dist) * push * 0.6 - (35 + Math.random() * 85),
+        bounce: 0.25 + Math.random() * 0.22,
+        floorY: Math.max(y, vh - 3 - Math.random() * 4),
+        settled: false,
+        sx: x, sy: y,
+        delay: 0
+      };
+    });
+    mode = 'falling';
+    stateStart = now;
+    lastFrame = now;
+  }
+
+  document.addEventListener('pointerdown', e => {
+    if (!letterBox || !cv.isConnected || pager.classList.contains('hidden')) return;
+    if (e.target && e.target.closest && e.target.closest('a, button, input, .exam-opt, .tabs')) return;
+
+    const at = cv.getBoundingClientRect();
+    const pad = 14;
+    const minX = at.left + letterBox.minI * S + ox - pad;
+    const maxX = at.left + letterBox.maxI * S + ox + pad;
+    const minY = at.top + letterBox.minJ * S + oy - pad;
+    const maxY = at.top + letterBox.maxJ * S + oy + pad;
+
+    if (e.clientX < minX || e.clientX > maxX || e.clientY < minY || e.clientY > maxY) return;
+
+    const now = performance.now();
+    if (now - lastTapTime > TAP_WINDOW) tapCount = 0;
+    tapCount++;
+    lastTapTime = now;
+
+    if (tapCount >= 2 && !still && mode === 'idle') {
+      tapCount = 0;
+      triggerShatter(e.clientX, e.clientY, now);
+    }
+  }, { passive: true });
+
+  // Move the board to the exam on screen and fill the space left under its cards
+  function place() {
+    resizeWave();
+    if (pager.classList.contains('hidden') || !pager.clientWidth) {
+      wg.clearRect(0, 0, vw, vh);
+      if (mode !== 'idle') { mode = 'idle'; particles = []; }
+      return;
+    }
+    const page = pager.querySelectorAll('.page')[Math.round(pager.scrollLeft / pager.clientWidth)];
+    if (!page) return;
+    const content = page.querySelector('.w');
+    // The hidden tab's list takes no space, so skip it
+    const last = [...content.children].filter(el => el !== cv && el.getClientRects().length).pop();
+    const pad = parseFloat(getComputedStyle(content).paddingBottom) || 0;
+    const pagePad = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+    const free = Math.floor(page.clientHeight - page.scrollTop
+      - (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top));
+    // Compact words need ~112px; extra height for the collision point sits cleanly above
+    const space = Math.max(124, free);
+    const height = Math.max(144, space);
+    const width = Math.min(content.clientWidth - 36, 260);
+    Object.assign(cv.style, { position: 'relative', zIndex: '-1', marginTop: (space - height) + 'px', marginBottom: -(pad + pagePad) + 'px' });
+    if (host !== content || width !== W || height !== H) {
+      if (host !== content && mode !== 'idle') {
+        mode = 'idle';
+        particles = [];
+        cycleOrigin = performance.now();
+      }
+      host = content;
+      build(width, height);
+      content.appendChild(cv);
+      paint(performance.now());
+    }
+    // Keep every letter dot on the same lattice as the background dots
+    const at = cv.getBoundingClientRect();
+    ox = ((-at.left % S) + S) % S;
+    oy = ((-at.top % S) + S) % S;
+  }
+
+  function paintWave(cx, cy, after, maxR) {
+    wg.clearRect(0, 0, vw, vh);
+    if (still || after < 0 || pager.classList.contains('hidden')) return;
+
+    // 1. Subtle dot-only fireworks sparks right at the collision point
+    if (after < 350) {
+      const sp = after / 350;
+      const se = 1 - Math.pow(1 - sp, 3);
+      const sa = (1 - sp) * 0.55;
+      sparks.forEach(s => {
+        const d = se * s.speed;
+        wg.fillStyle = `rgba(255,255,255,${sa.toFixed(3)})`;
+        wg.beginPath();
+        wg.arc(cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d, s.size * (0.5 + 0.5 * (1 - sp)), 0, Math.PI * 2);
+        wg.fill();
+      });
+    }
+
+    // 2. Light up only the existing 28px background pixels as the wave sweeps from bottom to top,
+    //    holding each pixel softly lit for ~2 seconds before fading back down (no circles)
+    const TRAVEL = 850;
+    const RISE = 60;
+    const HOLD_FADE = 500;
+    if (after >= TRAVEL + HOLD_FADE) return;
+
+    const speed = maxR / TRAVEL;
+    const reachR = after * speed;
+    const minDist = Math.max(0, (after - HOLD_FADE) * speed);
+
+    const minX = Math.max(0, Math.floor((cx - reachR - 14) / BG_STEP));
+    const maxX = Math.min(Math.ceil(vw / BG_STEP), Math.ceil((cx + reachR - 14) / BG_STEP));
+    const minY = Math.max(0, Math.floor((cy - reachR - 14) / BG_STEP));
+    const maxY = Math.min(Math.ceil(vh / BG_STEP), Math.ceil((cy + reachR - 14) / BG_STEP));
+
+    for (let gx = minX; gx <= maxX; gx++) {
+      const px = gx * BG_STEP + 14;
+      const dx = px - cx;
+      for (let gy = minY; gy <= maxY; gy++) {
+        const py = gy * BG_STEP + 14;
+        const dist = Math.hypot(dx, py - cy);
+        if (dist > reachR || dist < minDist) continue;
+        const age = after - dist / speed;
+        if (age < 0 || age >= HOLD_FADE) continue;
+        const level = age < RISE
+          ? age / RISE
+          : Math.pow(1 - (age - RISE) / (HOLD_FADE - RISE), 1.6);
+        const alpha = 0.25 * level;
+        if (alpha > 0.01) {
+          wg.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+          wg.beginPath();
+          wg.arc(px, py, 1.0 + 0.35 * level, 0, Math.PI * 2);
+          wg.fill();
+        }
+      }
+    }
+  }
+
+  function paintBroken(time) {
+    g.clearRect(0, 0, W, H);
+    wg.clearRect(0, 0, vw, vh);
+
+    const dt = Math.min(Math.max((time - lastFrame) / 1000, 0), 0.05);
+    lastFrame = time;
+
+    if (mode === 'falling') {
+      let allSettled = true;
+      for (const p of particles) {
+        if (!p.settled) {
+          p.vy += GRAVITY * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          if (p.x < 4) { p.x = 4; p.vx = Math.abs(p.vx) * 0.4; }
+          else if (p.x > vw - 4) { p.x = vw - 4; p.vx = -Math.abs(p.vx) * 0.4; }
+
+          if (p.y >= p.floorY) {
+            p.y = p.floorY;
+            if (Math.abs(p.vy) > 38) {
+              p.vy = -p.vy * p.bounce;
+              p.vx *= 0.72;
+            } else {
+              p.vy = 0;
+              p.vx *= 0.82;
+              if (Math.abs(p.vx) < 8) {
+                p.vx = 0;
+                p.settled = true;
+              }
+            }
+          }
+        }
+        if (!p.settled) allSettled = false;
+
+        wg.fillStyle = 'rgba(255,255,255,0.62)';
+        wg.beginPath();
+        wg.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+        wg.fill();
+      }
+
+      if (allSettled || time - stateStart >= MAX_FALL_MS) {
+        mode = 'pause';
+        stateStart = time;
+      }
+      return;
+    }
+
+    if (mode === 'pause') {
+      for (const p of particles) {
+        wg.fillStyle = 'rgba(255,255,255,0.62)';
+        wg.beginPath();
+        wg.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+        wg.fill();
+      }
+      if (time - stateStart >= PAUSE_MS) {
+        mode = 'reforming';
+        stateStart = time;
+        const span = REFORM_TOTAL - REFORM_DOT_DUR;
+        const lastIdx = Math.max(1, particles.length - 1);
+        particles.forEach((p, idx) => {
+          p.sx = p.x;
+          p.sy = p.y;
+          p.delay = (idx / lastIdx) * span;
+        });
+        maxReformEnd = REFORM_TOTAL;
+      }
+      return;
+    }
+
+    if (mode === 'reforming') {
+      const elapsed = time - stateStart;
+      const at = cv.getBoundingClientRect();
+      for (const p of particles) {
+        const tx = at.left + p.home.i * S + ox;
+        const ty = at.top + p.home.j * S + oy;
+        const u = Math.min(1, Math.max(0, (elapsed - p.delay) / REFORM_DOT_DUR));
+        const ease = 1 - Math.pow(1 - u, 3);
+        const cx = p.sx + (tx - p.sx) * ease;
+        const cy = p.sy + (ty - p.sy) * ease;
+        wg.fillStyle = 'rgba(255,255,255,0.62)';
+        wg.beginPath();
+        wg.arc(cx, cy, 1.2, 0, Math.PI * 2);
+        wg.fill();
+      }
+
+      if (elapsed >= maxReformEnd) {
+        mode = 'idle';
+        particles = [];
+        cycleOrigin = time;
+        wg.clearRect(0, 0, vw, vh);
+        paint(time);
+      }
+    }
+  }
+
+  function paint(time) {
+    if (!goal) return;
+    if (mode !== 'idle') {
+      paintBroken(time);
+      return;
+    }
+
+    g.clearRect(0, 0, W, H);
+    const CYCLE = 10000;
+    const COLLIDE = 2400;
+    const t = still ? 9000 : ((time - cycleOrigin) % CYCLE + CYCLE) % CYCLE;
+
+    if (t < COLLIDE) {
+      paths.forEach(path => {
+        const head = Math.floor(t / COLLIDE * path.length);
+        for (let back = 0; back < 4; back++) {
+          const p = path[head - back];
+          if (p) dot(p.i, p.j, 0.85 - back * 0.22, back ? 0.9 : 1.4);
+        }
+      });
+    }
+
+    const after = t - COLLIDE;
+    const at = cv.getBoundingClientRect();
+    const cx = at.left + goal.i * S + ox;
+    const cy = at.top + goal.j * S + oy;
+    const maxR = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 40;
+
+    paintWave(cx, cy, after, maxR);
+
+    // Sync the compact HAPPY NEW YEAR letter dots with the same pixel wave
+    const speed = maxR / 850;
+    letters.forEach(d => {
+      const distPx = Math.hypot((d.i - goal.i) * S, (d.j - goal.j) * S);
+      const age = after - distPx / speed;
+      const glow = !still && after >= 0 && age >= 0 && age < 450
+        ? (age < 50 ? age / 50 : Math.pow(1 - (age - 50) / 400, 1.5))
+        : 0;
+      dot(d.i, d.j, 0.62 + 0.35 * glow, 1.2 + 0.4 * glow);
+    });
+  }
+
+  function loop(time) {
+    if (!document.hidden && cv.isConnected) paint(time);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resizeWave, { passive: true });
+  resizeWave();
+  setInterval(place, 300);
+  requestAnimationFrame(loop);
+})();
 </script>
 <script src="exams/announcement/announcement.js"></script>
 </body>
