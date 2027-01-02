@@ -1,0 +1,4435 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Marathon 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #000000;
+    --surface-1: #0a0a0a;
+    --surface-2: #0e0e0e;
+    --surface-3: #161616;
+    --surface-4: #222222;
+    --border: #1e1e1e;
+    --border-strong: #2e2e2e;
+    --text-primary: #ffffff;
+    --text-secondary: #e5e5e5;
+    --text-muted: #999999;
+    --text-dim: #666666;
+    --correct-bg: rgba(34, 197, 94, 0.15);
+    --correct-border: #22c55e;
+    --correct-text: #4ade80;
+    --wrong-bg: rgba(239, 68, 68, 0.12);
+    --wrong-border: #ef4444;
+    --wrong-text: #f87171;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Main Quiz Container — Zero Headings, Infinite Scroll */
+  .quiz-stream {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .q-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.2s ease;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .q-num-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    background: var(--surface-4);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .q-orig {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .q-pattern-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+
+  .q-text {
+    color: var(--text-secondary);
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin-bottom: 16px;
+    white-space: pre-line;
+  }
+
+  /* Options */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 14.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--surface-4);
+    border-color: #444444;
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--surface-4);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .opt-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .opt-mark {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* Answer States */
+  .opt-btn.is-correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+  }
+  .opt-btn.is-correct .opt-key {
+    background: var(--correct-border);
+    color: #000000;
+  }
+  .opt-btn.is-correct .opt-mark {
+    color: var(--correct-text);
+  }
+
+  .opt-btn.is-wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+  }
+  .opt-btn.is-wrong .opt-key {
+    background: var(--wrong-border);
+    color: #ffffff;
+  }
+  .opt-btn.is-wrong .opt-label {
+    color: var(--wrong-border);
+    text-decoration: line-through;
+  }
+  .opt-btn.is-wrong .opt-mark {
+    color: var(--wrong-text);
+  }
+
+  /* Explanation Box */
+  .exp-box {
+    margin-top: 14px;
+    background: var(--surface-1);
+    border-left: 3px solid var(--correct-border);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    display: none;
+  }
+  .exp-box.visible {
+    display: block;
+  }
+  .exp-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--correct-text);
+    margin-bottom: 4px;
+  }
+  .exp-body {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--text-muted);
+    font-size: 14.5px;
+  }
+  .empty-reset-btn {
+    margin-top: 14px;
+    background: var(--surface-3);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .empty-reset-btn:hover { background: var(--surface-4); }
+
+  /* Bare Bottom-Right Settings Gear Icon */
+  .settings-gear-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 90;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    padding: 6px;
+    cursor: pointer;
+    color: #999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, transform 0.25s ease;
+  }
+  .settings-gear-btn:hover {
+    color: #ffffff;
+    transform: rotate(35deg);
+  }
+
+  /* Drawer Backdrop & Slide-Over Panel */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    background: var(--surface-1);
+    border-left: 1px solid var(--border-strong);
+    z-index: 110;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+  }
+  .icon-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+  }
+  .icon-close-btn:hover { color: var(--text-primary); background: var(--surface-3); }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .d-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  /* Stats Grid in Drawer */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  .stat-val.green { color: var(--correct-text); }
+  .stat-val.red { color: var(--wrong-text); }
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .full-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-3);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .full-btn:hover { background: var(--surface-4); border-color: #444444; }
+  .full-btn.primary {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+  }
+  .full-btn.primary:hover { background: #e5e5e5; }
+  .full-btn.danger {
+    color: var(--wrong-text);
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .full-btn.danger:hover { background: rgba(239, 68, 68, 0.16); }
+
+  /* Segmented Control */
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .pill-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .pill-btn:hover { color: var(--text-primary); border-color: #444444; }
+  .pill-btn.active {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .topic-pills .pill-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .search-input:focus { border-color: #666666; }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  /* Stopwatch */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .timer-display {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+  }
+  .timer-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .timer-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-3);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .timer-btn:hover { background: var(--surface-4); color: #ffffff; }
+
+  .confirm-inline {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .confirm-inline.open { display: block; }
+  .confirm-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Detailed Chapter-Wise Analysis Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.84);
+    z-index: 130;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-card {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    background: var(--surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .highlights-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 500px) {
+    .highlights-row { grid-template-columns: 1fr; }
+  }
+  .hl-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .hl-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .hl-topic {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .hl-sub {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .hl-sub.green { color: var(--correct-text); }
+  .hl-sub.red { color: var(--wrong-text); }
+
+  .chapter-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ch-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ch-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .ch-nums {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-4);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-green { background: #22c55e; height: 100%; }
+  .bar-red { background: #ef4444; height: 100%; }
+
+  .ch-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ch-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-3);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .ch-btn:hover { background: var(--surface-4); color: #ffffff; }
+  .ch-btn.wrong-jump {
+    border-color: rgba(239, 68, 68, 0.4);
+    color: var(--wrong-text);
+  }
+</style>
+</head>
+<body>
+
+<main id="quizStream" class="quiz-stream" aria-label="Quiz Questions"></main>
+
+<button id="gearBtn" class="settings-gear-btn" aria-label="Settings" title="Settings">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </svg>
+</button>
+
+<div id="drawerBackdrop" class="backdrop"></div>
+<aside id="settingsDrawer" class="drawer" aria-label="Settings">
+  <div class="drawer-head">
+    <span class="drawer-title">CA Marathon 2</span>
+    <button id="closeDrawerBtn" class="icon-close-btn" aria-label="Close Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <div>
+      <div class="d-section-label">Progress</div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div id="stAttempted" class="stat-val">0/0</div><div class="stat-lbl">Attempted</div></div>
+        <div class="stat-tile"><div id="stAccuracy" class="stat-val">0%</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat-tile"><div id="stCorrect" class="stat-val green">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-tile"><div id="stWrong" class="stat-val red">0</div><div class="stat-lbl">Wrong (−0.25)</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        <button id="openAnalysisBtn" class="full-btn primary">Detailed Chapter-Wise Analysis</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="d-section-label">Search</div>
+      <input id="searchInput" class="search-input" type="text" placeholder="প্রশ্ন, টপিক বা মাস খুঁজুন...">
+    </div>
+
+    <div>
+      <div class="d-section-label">Topic Filter</div>
+      <div id="topicPills" class="topic-pills"></div>
+    </div>
+
+    <div>
+      <div class="d-section-label">Status Filter</div>
+      <div id="statusPills" class="seg-row">
+        <button class="pill-btn active" data-status="all">All</button>
+        <button class="pill-btn" data-status="unattempted">Unattempted</button>
+        <button class="pill-btn" data-status="correct">Correct</button>
+        <button class="pill-btn" data-status="wrong">Wrong</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="d-section-label">Stopwatch</div>
+      <div class="timer-box">
+        <div id="timerDisplay" class="timer-display">00:00</div>
+        <div class="timer-actions">
+          <button id="timerToggleBtn" class="timer-btn">Start</button>
+          <button id="timerResetBtn" class="timer-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <button id="resetReqBtn" class="full-btn danger">Reset All Progress</button>
+      <div id="resetConfirmBox" class="confirm-inline">
+        সব উত্তর এবং টাইমার মুছে ফেলবেন?
+        <div class="confirm-actions">
+          <button id="resetYesBtn" class="timer-btn" style="color:#f87171;border-color:rgba(239,68,68,0.5);">Confirm</button>
+          <button id="resetNoBtn" class="timer-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div id="analysisModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detailed Chapter-Wise Analysis">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="modal-title">Detailed Chapter-Wise Analysis</span>
+      <button id="closeAnalysisBtn" class="icon-close-btn" aria-label="Close Analysis">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="analysisBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    "id": 1,
+    "orig": "মে 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "মে 2026-এ কেরালার মুখ্যমন্ত্রী হিসেবে কে শপথ নিয়েছেন?",
+    "opts": [
+      "ভি ডি সতীশন",
+      "পিনারাই বিজয়ন",
+      "রমেশ চেন্নিথালা",
+      "শশী থারুর"
+    ],
+    "ans": 0,
+    "exp": "মে 2026-এ ভি ডি সতীশন কেরালার মুখ্যমন্ত্রী হিসেবে শপথ নিয়েছেন।"
+  },
+  {
+    "id": 2,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "2026-27 অর্থবর্ষের দ্বিতীয় ত্রৈমাসিকে (জুলাই–সেপ্টেম্বর) ভারতের প্রকৃত GDP বৃদ্ধি কত হয়েছে?",
+    "opts": [
+      "8.2%",
+      "7.1%",
+      "7.9%",
+      "6.8%"
+    ],
+    "ans": 2,
+    "exp": "2026-27 অর্থবর্ষের দ্বিতীয় ত্রৈমাসিকে (Q2) ভারতের প্রকৃত GDP বৃদ্ধির হার 7.9%।"
+  },
+  {
+    "id": 3,
+    "orig": "মার্চ 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Global Terrorism Index (GTI) 2026 অনুযায়ী সন্ত্রাসে সবচেয়ে বেশি প্রভাবিত দেশ কোনটি?",
+    "opts": [
+      "পাকিস্তান",
+      "আফগানিস্তান",
+      "বুরকিনা ফাসো",
+      "সিরিয়া"
+    ],
+    "ans": 0,
+    "exp": "GTI 2026 অনুযায়ী সন্ত্রাসবাদে সবচেয়ে বেশি প্রভাবিত দেশ হলো পাকিস্তান।"
+  },
+  {
+    "id": 4,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "খেলাধুলা",
+    "q": "WPL 2026 (Women's Premier League)-এর চ্যাম্পিয়ন দল কোনটি?",
+    "opts": [
+      "Gujarat Giants",
+      "Delhi Capitals",
+      "Mumbai Indians",
+      "Royal Challengers Bengaluru (RCB)"
+    ],
+    "ans": 3,
+    "exp": "ফাইনালে স্মৃতি মান্ধানার 41 বলে 87 রানের ইনিংসের সুবাদে RCB WPL 2026 চ্যাম্পিয়ন হয়েছে।"
+  },
+  {
+    "id": 5,
+    "orig": "মে 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "International Booker Prize 2026 কোন বই পেয়েছে?",
+    "opts": [
+      "Taiwan Travelogue",
+      "Kairos",
+      "Heart Lamp",
+      "Time Shelter"
+    ],
+    "ans": 0,
+    "exp": "ইয়াং শুয়াং-জি রচিত এবং লিন কিং অনূদিত 'Taiwan Travelogue' বইটি 2026 সালের ইন্টারন্যাশনাল বুকার প্রাইজ জিতেছে।"
+  },
+  {
+    "id": 6,
+    "orig": "জুলাই 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "প্রধানমন্ত্রী নরেন্দ্র মোদিকে 'গার্ডিয়ান অফ দ্য ব্লু হরাইজন' সম্মান দিয়েছে কোন দেশ?",
+    "opts": [
+      "মরিশাস",
+      "সেশেলস",
+      "ফিজি",
+      "মালদ্বীপ"
+    ],
+    "ans": 1,
+    "exp": "সেশেলস প্রথম প্রাপক হিসেবে প্রধানমন্ত্রী নরেন্দ্র মোদিকে 'Guardian of the Blue Horizon' সম্মান দিয়েছে।"
+  },
+  {
+    "id": 7,
+    "orig": "জানুয়ারি 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "রাষ্ট্রসংঘ (UN) 2026 সালকে কোন আন্তর্জাতিক বর্ষ হিসেবে ঘোষণা করেছে?",
+    "opts": [
+      "হিমবাহ সংরক্ষণ বর্ষ",
+      "তৃণভূমি ও পশুপালক বর্ষ",
+      "সমবায় বর্ষ",
+      "কোয়ান্টাম বিজ্ঞান বর্ষ"
+    ],
+    "ans": 1,
+    "exp": "UN 2026 সালকে International Year of Rangelands and Pastoralists (তৃণভূমি ও পশুপালক বর্ষ) ঘোষণা করেছে।"
+  },
+  {
+    "id": 8,
+    "orig": "মার্চ 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম রিং মেট্রো করিডর (Ring Metro Corridor) কোন শহরে চালু হয়েছে?",
+    "opts": [
+      "কলকাতা",
+      "মুম্বাই",
+      "বেঙ্গালুরু",
+      "দিল্লি"
+    ],
+    "ans": 3,
+    "exp": "দিল্লিতে ভারতের প্রথম রিং মেট্রো করিডর চালু হয়েছে।"
+  },
+  {
+    "id": 9,
+    "orig": "মার্চ 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালে ইরানের নতুন সর্বোচ্চ নেতা হিসেবে কে নিযুক্ত হয়েছেন?",
+    "opts": [
+      "মোজতবা খামেনি",
+      "মহম্মদ বাকের কালিবাফ",
+      "মাসুদ পেজেশকিয়ান",
+      "আলি লারিজানি"
+    ],
+    "ans": 0,
+    "exp": "2026 সালে ইরানের নতুন সর্বোচ্চ নেতা হিসেবে মোজতবা খামেনি নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 10,
+    "orig": "মে 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "গঙ্গা এক্সপ্রেসওয়ের (Ganga Expressway) দৈর্ঘ্য কত?",
+    "opts": [
+      "640 কিমি",
+      "494 কিমি",
+      "520 কিমি",
+      "594 কিমি"
+    ],
+    "ans": 3,
+    "exp": "উত্তরপ্রদেশের মিরাট থেকে প্রয়াগরাজ পর্যন্ত বিস্তৃত গঙ্গা এক্সপ্রেসওয়ের দৈর্ঘ্য 594 কিলোমিটার।"
+  },
+  {
+    "id": 11,
+    "orig": "অক্টোবর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Global Hunger Index (GHI) 2026-এর থিম কী রাখা হয়েছে?",
+    "opts": [
+      "No Security Without Food Security",
+      "Food for All",
+      "Zero Hunger by 2030",
+      "Leave No One Behind"
+    ],
+    "ans": 0,
+    "exp": "Global Hunger Index 2026-এর থিম হলো 'No Security Without Food Security'।"
+  },
+  {
+    "id": 12,
+    "orig": "আগস্ট 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "বিকশিত ভারত 2047-এর 'সপ্তধারা'-য় কয়টি ধারা রয়েছে?",
+    "opts": [
+      "8টি",
+      "5টি",
+      "9টি",
+      "7টি"
+    ],
+    "ans": 3,
+    "exp": "প্রধানমন্ত্রী নরেন্দ্র মোদি ঘোষিত বিকশিত ভারত 2047-এর সপ্তধারায় মোট 7টি ধারা রয়েছে।"
+  },
+  {
+    "id": 13,
+    "orig": "এপ্রিল 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "অন্ধ্রপ্রদেশের একমাত্র রাজধানী হিসেবে কোন শহরকে ঘোষণা করা হয়েছে?",
+    "opts": [
+      "কুর্নুল",
+      "বিজয়ওয়াড়া",
+      "অমরাবতী",
+      "বিশাখাপত্তনম"
+    ],
+    "ans": 2,
+    "exp": "অমরাবতীকে অন্ধ্রপ্রদেশের একমাত্র রাজধানী হিসেবে ঘোষণা করা হয়েছে।"
+  },
+  {
+    "id": 14,
+    "orig": "নভেম্বর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "জাতীয় শিক্ষা দিবস (11 নভেম্বর) কার জন্মবার্ষিকীতে পালিত হয়?",
+    "opts": [
+      "ড. এ পি জে আব্দুল কালাম",
+      "স্বামী বিবেকানন্দ",
+      "ড. সর্বপল্লী রাধাকৃষ্ণণ",
+      "মৌলানা আবুল কালাম আজাদ"
+    ],
+    "ans": 3,
+    "exp": "ভারতের প্রথম শিক্ষামন্ত্রী মৌলানা আবুল কালাম আজাদের জন্মবার্ষিকীতে 2008 সাল থেকে 11 নভেম্বর জাতীয় শিক্ষা দিবস পালিত হয়।"
+  },
+  {
+    "id": 15,
+    "orig": "অক্টোবর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালে নোবেল শান্তি পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "নার্গেস মোহাম্মদি",
+      "নিহন হিদানকিও",
+      "ভোলকার তুর্ক",
+      "নবনীতম পিল্লাই"
+    ],
+    "ans": 3,
+    "exp": "শান্তি, মানবাধিকার ও আন্তর্জাতিক আইনে অবদানের জন্য নবনীতম পিল্লাই 2026 সালের নোবেল শান্তি পুরস্কার পেয়েছেন।"
+  },
+  {
+    "id": 16,
+    "orig": "জুলাই 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "'সমুদ্র মন্থন' (Samudra Manthan) প্রকল্প কিসের সঙ্গে যুক্ত?",
+    "opts": [
+      "মৎস্য চাষ",
+      "অফশোর তেল ও গ্যাস অনুসন্ধান",
+      "সমুদ্র পর্যটন",
+      "বন্দর নির্মাণ"
+    ],
+    "ans": 1,
+    "exp": "সমুদ্র মন্থন প্রকল্প অফশোর তেল ও গ্যাস অনুসন্ধানের সঙ্গে যুক্ত, যার জন্য 8,484 কোটি টাকা বরাদ্দ করা হয়েছে।"
+  },
+  {
+    "id": 17,
+    "orig": "মার্চ 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "হিন্দি ভাষায় সাহিত্য অকাদেমি পুরস্কার 2025 কে পেয়েছেন?",
+    "opts": [
+      "সঞ্জীব",
+      "বদ্রী নারায়ণ",
+      "গগন গিল",
+      "মমতা কালিয়া"
+    ],
+    "ans": 3,
+    "exp": "'জিতে জি ইলাহাবাদ' স্মৃতিকথার জন্য মমতা কালিয়া হিন্দি ভাষায় সাহিত্য অকাদেমি পুরস্কার 2025 পেয়েছেন।"
+  },
+  {
+    "id": 18,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2030 সালের কমনওয়েলথ গেমস (CWG) কোথায় অনুষ্ঠিত হবে?",
+    "opts": [
+      "নয়াদিল্লি",
+      "মেলবোর্ন, অস্ট্রেলিয়া",
+      "আহমেদাবাদ, গুজরাট",
+      "গ্লাসগো, স্কটল্যান্ড"
+    ],
+    "ans": 2,
+    "exp": "2026 সালে স্কটল্যান্ডের গ্লাসগোতে অনুষ্ঠিত হওয়ার পর 2030 সালের CWG হবে গুজরাটের আহমেদাবাদে।"
+  },
+  {
+    "id": 19,
+    "orig": "মার্চ 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "এক ঘণ্টায় 2,51,446টি চারা রোপণ করে কোন শহর গিনেস ওয়ার্ল্ড রেকর্ড করেছে?",
+    "opts": [
+      "বারাণসী",
+      "অযোধ্যা",
+      "প্রয়াগরাজ",
+      "ইন্দোর"
+    ],
+    "ans": 0,
+    "exp": "মিয়াওয়াকি পদ্ধতিতে এক ঘণ্টায় 2,51,446টি চারা রোপণ করে বারাণসী গিনেস ওয়ার্ল্ড রেকর্ড করেছে।"
+  },
+  {
+    "id": 20,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "রাষ্ট্রসংঘ (UN) কাকে 'Global Champion for Road Safety' মনোনীত করেছে?",
+    "opts": [
+      "বিরাট কোহলি",
+      "নীরজ চোপড়া",
+      "শচীন তেন্ডুলকর",
+      "অক্ষয় কুমার"
+    ],
+    "ans": 2,
+    "exp": "'Make a Safety Statement' প্রচারে অংশগ্রহণকারী শচীন তেন্ডুলকরকে UN পথনিরাপত্তায় বিশ্ব চ্যাম্পিয়ন মনোনীত করেছে।"
+  },
+  {
+    "id": 21,
+    "orig": "জুন 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "81তম UN General Assembly (UNGA)-র সভাপতি কে নির্বাচিত হয়েছেন?",
+    "opts": [
+      "অ্যানালেনা বেয়ারবক",
+      "ডেনিস ফ্রান্সিস",
+      "ফিলেমন ইয়াং",
+      "খলিলুর রহমান"
+    ],
+    "ans": 3,
+    "exp": "81তম রাষ্ট্রসংঘের সাধারণ পরিষদের সভাপতি নির্বাচিত হয়েছেন খলিলুর রহমান।"
+  },
+  {
+    "id": 22,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "আন্তর্জাতিক ফুটবল থেকে অবসরের সময় লিওনেল মেসির আন্তর্জাতিক গোল সংখ্যা কত ছিল?",
+    "opts": [
+      "118টি",
+      "112টি",
+      "125টি",
+      "130টি"
+    ],
+    "ans": 2,
+    "exp": "2026 FIFA বিশ্বকাপের পর আন্তর্জাতিক ফুটবল থেকে অবসর নেওয়া মেসি 207টি ম্যাচে 125টি গোল করেছেন।"
+  },
+  {
+    "id": 23,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "ডিসেম্বর 2026 অনুযায়ী দাবার নতুন বিশ্ব চ্যাম্পিয়ন কে হয়েছেন?",
+    "opts": [
+      "আর প্রজ্ঞানন্দা",
+      "ম্যাগনাস কার্লসেন",
+      "গুকেশ ডোম্মারাজু",
+      "জাভোখির সিন্দারভ"
+    ],
+    "ans": 3,
+    "exp": "গুকেশ ডোম্মারাজুকে হারিয়ে উজবেকিস্তানের প্রথম বিশ্ব চ্যাম্পিয়ন হিসেবে নতুন বিশ্ব দাবা চ্যাম্পিয়ন হয়েছেন জাভোখির সিন্দারভ।"
+  },
+  {
+    "id": 24,
+    "orig": "এপ্রিল 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "WTO-র তথ্য অনুযায়ী 2025 সালে পণ্য রপ্তানিতে ভারতের স্থান কত?",
+    "opts": [
+      "21তম",
+      "19তম",
+      "15তম",
+      "17তম"
+    ],
+    "ans": 1,
+    "exp": "বিশ্ব পণ্য রপ্তানিতে ভারতের অংশ 1.7% এবং স্থান 19তম (শীর্ষে চীন)।"
+  },
+  {
+    "id": 25,
+    "orig": "জুন 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "ভারতের 100তম রামসার সাইটের (Ramsar Site) নাম কী?",
+    "opts": [
+      "সৌধ ঝিল",
+      "সুরহা তাল (Suraha Tal)",
+      "সুখনা লেক",
+      "শেখা ঝিল"
+    ],
+    "ans": 1,
+    "exp": "উত্তরপ্রদেশের জয়প্রকাশ নারায়ণ বার্ড স্যাংচুয়ারিতে অবস্থিত সুরহা তাল ভারতের 100তম রামসার সাইট।"
+  },
+  {
+    "id": 26,
+    "orig": "নভেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের পুরুষদের এশিয়ান চ্যাম্পিয়ন্স ট্রফি হকির ফাইনালে ভারত কাকে হারিয়েছে?",
+    "opts": [
+      "মালয়েশিয়া",
+      "চীন",
+      "জাপান",
+      "পাকিস্তান"
+    ],
+    "ans": 2,
+    "exp": "মোহালিতে জাপানকে 4-1 গোলে হারিয়ে ভারত রেকর্ড 6ষ্ঠ বার চ্যাম্পিয়ন হয়েছে।"
+  },
+  {
+    "id": 27,
+    "orig": "অক্টোবর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের এশিয়ান গেমসের পদক তালিকায় শীর্ষে রয়েছে কোন দেশ?",
+    "opts": [
+      "দক্ষিণ কোরিয়া",
+      "জাপান",
+      "চীন",
+      "উজবেকিস্তান"
+    ],
+    "ans": 2,
+    "exp": "চীন 169টি সোনা সহ মোট 341টি পদক জিতে 2026 এশিয়ান গেমসের পদক তালিকায় শীর্ষে রয়েছে।"
+  },
+  {
+    "id": 28,
+    "orig": "জুন 2026",
+    "topic": "খেলাধুলা",
+    "q": "প্রথম Indian Athletics Awards-এ সেরা পুরুষ অ্যাথলিট কে হয়েছেন?",
+    "opts": [
+      "মুরলী শ্রীশঙ্কর",
+      "নীরজ চোপড়া",
+      "প্রবীণ চিত্রাভেল",
+      "অবিনাশ সাবলে"
+    ],
+    "ans": 1,
+    "exp": "প্রথম ইন্ডিয়ান অ্যাথলেটিক্স অ্যাওয়ার্ডসে সেরা পুরুষ অ্যাথলিট হয়েছেন নীরজ চোপড়া।"
+  },
+  {
+    "id": 29,
+    "orig": "জুলাই 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ইউনিফর্ম সিভিল কোড (UCC) অনুমোদনকারী ভারতের চতুর্থ রাজ্য কোনটি?",
+    "opts": [
+      "উত্তরাখণ্ড",
+      "মধ্যপ্রদেশ",
+      "আসাম",
+      "গুজরাট"
+    ],
+    "ans": 1,
+    "exp": "উত্তরাখণ্ড, গুজরাট ও আসামের পর মধ্যপ্রদেশ 4র্থ রাজ্য হিসেবে UCC অনুমোদন করেছে।"
+  },
+  {
+    "id": 30,
+    "orig": "জুলাই 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "PM-KISAN প্রকল্পে যোগ্য কৃষক পরিবার বছরে কত টাকা পান?",
+    "opts": [
+      "6,000 টাকা",
+      "12,000 টাকা",
+      "4,000 টাকা",
+      "8,000 টাকা"
+    ],
+    "ans": 0,
+    "exp": "PM-KISAN প্রকল্পে DBT-র মাধ্যমে 3টি কিস্তিতে (2,000 টাকা করে) বছরে মোট 6,000 টাকা দেওয়া হয়।"
+  },
+  {
+    "id": 31,
+    "orig": "এপ্রিল 2026",
+    "topic": "খেলাধুলা",
+    "q": "Laureus World Sports Awards 2026-এ বর্ষসেরা পুরুষ ক্রীড়াবিদ কে হয়েছেন?",
+    "opts": [
+      "কার্লোস আলকারাজ",
+      "নোভাক জোকোভিচ",
+      "জানিক সিনার",
+      "মন্দো ডুপ্লান্টিস"
+    ],
+    "ans": 0,
+    "exp": "স্প্যানিশ টেনিস তারকা কার্লোস আলকারাজ লরিয়াস 2026 বর্ষসেরা পুরুষ ক্রীড়াবিদ হয়েছেন।"
+  },
+  {
+    "id": 32,
+    "orig": "জুলাই 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "48তম UNESCO World Heritage Committee-র অধিবেশন কোথায় হয়েছে?",
+    "opts": [
+      "প্যারিস, ফ্রান্স",
+      "টোকিও, জাপান",
+      "বুসান, দক্ষিণ কোরিয়া",
+      "নয়াদিল্লি, ভারত"
+    ],
+    "ans": 2,
+    "exp": "দক্ষিণ কোরিয়ার বুসান শহরে 48তম ওয়ার্ল্ড হেরিটেজ কমিটির অধিবেশন অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 33,
+    "orig": "জুন 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "প্রধানমন্ত্রী নরেন্দ্র মোদিকে দেওয়া স্লোভাকিয়ার সর্বোচ্চ সম্মান কোনটি?",
+    "opts": [
+      "Grand Cross of Merit",
+      "Order of the Star",
+      "Order of the Golden Eagle",
+      "Order of the White Double Cross"
+    ],
+    "ans": 3,
+    "exp": "15 জুন 2026-এ ব্রাতিস্লাভায় রাষ্ট্রপতি পিটার পেলেগ্রিনি প্রধানমন্ত্রী মোদিকে এই সম্মান প্রদান করেন।"
+  },
+  {
+    "id": 34,
+    "orig": "জুন 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "CPGRAMS-এর সঙ্গে যুক্ত AI ভয়েস চ্যাটবটের নাম কী?",
+    "opts": [
+      "জন বন্ধু",
+      "সেবা মিত্র",
+      "সমাধান দিদি",
+      "সহায়ক AI"
+    ],
+    "ans": 2,
+    "exp": "CPGRAMS পোর্টালের সঙ্গে যুক্ত AI ভয়েস চ্যাটবটের নাম সমাধান দিদি।"
+  },
+  {
+    "id": 35,
+    "orig": "জানুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "IndusInd Bank-এর নতুন পার্ট-টাইম চেয়ারম্যান কে হয়েছেন?",
+    "opts": [
+      "সুনীল মেহতা",
+      "অতনু চক্রবর্তী",
+      "সুমন্ত কাঠপালিয়া",
+      "অরিজিৎ বসু"
+    ],
+    "ans": 3,
+    "exp": "অরিজিৎ বসু IndusInd Bank-এর নতুন পার্ট-টাইম চেয়ারম্যান নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 36,
+    "orig": "মে 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "অন্ধ্রপ্রদেশ হাইকোর্টের প্রথম মহিলা প্রধান বিচারপতি কে হয়েছেন?",
+    "opts": [
+      "বিচারপতি সুনীতা আগরওয়াল",
+      "বিচারপতি ঋতু বাহরি",
+      "বিচারপতি লিসা গিল",
+      "বিচারপতি হিমা কোহলি"
+    ],
+    "ans": 2,
+    "exp": "বিচারপতি লিসা গিল অন্ধ্রপ্রদেশ হাইকোর্টের প্রথম মহিলা প্রধান বিচারপতি নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 37,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালে বাংলাদেশের প্রধানমন্ত্রী পদে কে শপথ নিয়েছেন?",
+    "opts": [
+      "মির্জা ফখরুল ইসলাম",
+      "তারেক রহমান",
+      "মহম্মদ ইউনূস",
+      "খালেদা জিয়া"
+    ],
+    "ans": 1,
+    "exp": "2026 সালে তারেক রহমান বাংলাদেশের প্রধানমন্ত্রী হিসেবে শপথ নিয়েছেন।"
+  },
+  {
+    "id": 38,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "DRDO-এর নতুন চেয়ারম্যান কে নিযুক্ত হয়েছেন?",
+    "opts": [
+      "সমীর ভি কামাত",
+      "ভি নারায়ণন",
+      "জগন্নাথ নায়েক",
+      "জি সতীশ রেড্ডি"
+    ],
+    "ans": 2,
+    "exp": "সমীর ভি কামাতের পর DRDO (প্রতিষ্ঠা 1958)-এর নতুন চেয়ারম্যান হয়েছেন জগন্নাথ নায়েক।"
+  },
+  {
+    "id": 39,
+    "orig": "জুন 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "আয়ুষ্মান ভারত PM-JAY চালু করা 36তম রাজ্য বা কেন্দ্রশাসিত অঞ্চল কোনটি?",
+    "opts": [
+      "ওড়িশা",
+      "পশ্চিমবঙ্গ",
+      "পাঞ্জাব",
+      "দিল্লি"
+    ],
+    "ans": 1,
+    "exp": "পশ্চিমবঙ্গ 36তম রাজ্য/UT হিসেবে PM-JAY চালু করেছে, যেখানে প্রতি পরিবার বছরে 5 লক্ষ টাকা পর্যন্ত স্বাস্থ্য বীমা পায়।"
+  },
+  {
+    "id": 40,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের শীতকালীন অলিম্পিকে রেকর্ড 17টি সোনা কোন দেশ জিতেছে?",
+    "opts": [
+      "জার্মানি",
+      "আমেরিকা",
+      "কানাডা",
+      "নরওয়ে"
+    ],
+    "ans": 3,
+    "exp": "2026 শীতকালীন অলিম্পিকে নরওয়ে রেকর্ড 17টি সোনার পদক জিতেছে।"
+  },
+  {
+    "id": 41,
+    "orig": "নভেম্বর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "QS Asia University Rankings 2027-এ ভারতের শীর্ষ প্রতিষ্ঠান কোনটি?",
+    "opts": [
+      "IIT Delhi",
+      "IIT Bombay",
+      "IISc Bengaluru",
+      "IIT Madras"
+    ],
+    "ans": 0,
+    "exp": "QS Asia University Rankings 2027-এ IIT Delhi এশিয়ায় 66তম এবং ভারতে প্রথম স্থানে রয়েছে।"
+  },
+  {
+    "id": 42,
+    "orig": "জানুয়ারি 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "কোন ব্যাংক ভারতের প্রথম সৌরচালিত ATM ভ্যান (Solar-powered ATM Van) চালু করেছে?",
+    "opts": [
+      "বঙ্গীয় গ্রামীণ বিকাশ ব্যাংক",
+      "SBI",
+      "আসাম গ্রামীণ বিকাশ ব্যাংক",
+      "ত্রিপুরা গ্রামীণ ব্যাংক"
+    ],
+    "ans": 3,
+    "exp": "ত্রিপুরা গ্রামীণ ব্যাংক ভারতের প্রথম সৌরচালিত ATM ভ্যান চালু করেছে।"
+  },
+  {
+    "id": 43,
+    "orig": "জুন 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "International Big Cat Alliance (IBCA)-র 27তম সদস্য দেশ কোনটি?",
+    "opts": [
+      "নেপাল",
+      "সৌদি আরব",
+      "বাংলাদেশ",
+      "ভুটান"
+    ],
+    "ans": 2,
+    "exp": "সাতটি বড় বিড়াল প্রজাতির সংরক্ষণে গঠিত IBCA-র 27তম সদস্য হয়েছে বাংলাদেশ।"
+  },
+  {
+    "id": 44,
+    "orig": "আগস্ট 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "2026 সালে প্রথম 'ব্ল্যাক-নেকড ক্রেন ফেস্টিভ্যাল' কোথায় হয়েছে?",
+    "opts": [
+      "লাদাখ",
+      "আসাম",
+      "সিকিম",
+      "মণিপুর"
+    ],
+    "ans": 0,
+    "exp": "11 থেকে 14 আগস্ট 2026 পর্যন্ত কেন্দ্রশাসিত অঞ্চল লাদাখে প্রথম ব্ল্যাক-নেকড ক্রেন ফেস্টিভ্যাল অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 45,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "রাষ্ট্রসংঘের (UN) নেতৃত্বে আসা প্রথম মহিলা কে?",
+    "opts": [
+      "মিচেল ব্যাচেলেট",
+      "ক্যাথরিন পোলার্ড",
+      "উরসুলা ভন ডার লেয়েন",
+      "আমিনা জে মহম্মদ"
+    ],
+    "ans": 1,
+    "exp": "ক্যাথরিন পোলার্ড 2 মাসের জন্য রাষ্ট্রসংঘের (UN) নেতৃত্ব দেওয়া প্রথম মহিলা।"
+  },
+  {
+    "id": 46,
+    "orig": "জানুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "কোন রাজ্য জার্মান সংস্থা XeedQ-র সঙ্গে কোয়ান্টাম কম্পিউটিং কর্মসূচি চালু করছে?",
+    "opts": [
+      "তামিলনাড়ু",
+      "তেলেঙ্গানা",
+      "কর্ণাটক",
+      "অন্ধ্রপ্রদেশ"
+    ],
+    "ans": 0,
+    "exp": "তামিলনাড়ু রাজ্য জার্মান সংস্থা XeedQ-র সঙ্গে কোয়ান্টাম কম্পিউটিং কর্মসূচি চালু করছে।"
+  },
+  {
+    "id": 47,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "BAFTA-জয়ী কোন ভারতীয় ছবি মণিপুরি ভাষায় তৈরি হয়েছে?",
+    "opts": [
+      "All We Imagine as Light",
+      "Boong (বুং)",
+      "Rima",
+      "Loktak Lairembee"
+    ],
+    "ans": 1,
+    "exp": "মণিপুরি ভাষায় নির্মিত ভারতীয় ছবি 'Boong' BAFTA পুরস্কার জিতেছে।"
+  },
+  {
+    "id": 48,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালের কোন রমন ম্যাগসেসে পুরস্কার প্রাপক 'ফ্রেন্ডশিপ' (Friendship) সংস্থা প্রতিষ্ঠা করেছেন?",
+    "opts": [
+      "ফিরদৌসি কাদরী",
+      "রুনা খান",
+      "রবি কান্নান",
+      "করভি রাকসান্দ"
+    ],
+    "ans": 1,
+    "exp": "এশিয়ার নোবেল খ্যাত 2026 সালের রমন ম্যাগসেসে পুরস্কার প্রাপক রুনা খান 'ফ্রেন্ডশিপ' প্রতিষ্ঠা করেছেন।"
+  },
+  {
+    "id": 49,
+    "orig": "এপ্রিল 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "'গ্রিন নোবেল' খ্যাত Goldman Environmental Prize 2026-এ এশিয়া থেকে কে বিজয়ী হয়েছেন?",
+    "opts": [
+      "বোরিম কিম",
+      "চম্পা দেবী",
+      "অলোক শুক্লা",
+      "মি ইউ"
+    ],
+    "ans": 0,
+    "exp": "দক্ষিণ কোরিয়ার বোরিম কিম এশিয়া থেকে বিজয়ী হয়েছেন; প্রথমবার 6 জন বিজয়ীই মহিলা।"
+  },
+  {
+    "id": 50,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "আগস্ট 2026 পর্যন্ত e-Shram পোর্টালে কতজন নথিভুক্ত হয়েছেন?",
+    "opts": [
+      "31 কোটি 89 লক্ষ",
+      "25 কোটি 40 লক্ষ",
+      "28 কোটি 50 লক্ষ",
+      "35 কোটি 10 লক্ষ"
+    ],
+    "ans": 0,
+    "exp": "আগস্ট 2026 পর্যন্ত ভারতের e-Shram পোর্টালে 31 কোটি 89 লক্ষ অসংগঠিত শ্রমিক নথিভুক্ত হয়েছেন।"
+  },
+  {
+    "id": 51,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "2025 সালে মরণোত্তর অঙ্গদানে ভারতের প্রথম রাজ্য কোনটি?",
+    "opts": [
+      "তেলেঙ্গানা",
+      "তামিলনাড়ু",
+      "কেরালা",
+      "মহারাষ্ট্র"
+    ],
+    "ans": 1,
+    "exp": "2025 সালে মরণোত্তর অঙ্গদানে শীর্ষস্থানে রয়েছে তামিলনাড়ু।"
+  },
+  {
+    "id": 52,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "ভারত এবং ইউরোপীয় ইউনিয়নের (EU) মধ্যে মুক্ত বাণিজ্য চুক্তি (FTA) কোথায় স্বাক্ষরিত হয়েছে?",
+    "opts": [
+      "বার্লিন, জার্মানি",
+      "জেনেভা, সুইজারল্যান্ড",
+      "ব্রাসেলস, বেলজিয়াম",
+      "প্যারিস, ফ্রান্স"
+    ],
+    "ans": 2,
+    "exp": "বেলজিয়ামের ব্রাসেলসে ভারত ও EU-এর মধ্যে মুক্ত বাণিজ্য চুক্তি স্বাক্ষরিত হয়েছে, যা প্রায় 200 কোটি মানুষের বাজার তৈরি করবে।"
+  },
+  {
+    "id": 53,
+    "orig": "আগস্ট 2026",
+    "topic": "খেলাধুলা",
+    "q": "কোন রাজ্য প্রথম রাজ্যস্তরে 'স্পোর্টস জেনোমিক্স প্রোগ্রাম' চালু করতে চলেছে?",
+    "opts": [
+      "মহারাষ্ট্র",
+      "ওড়িশা",
+      "গুজরাট",
+      "হরিয়ানা"
+    ],
+    "ans": 2,
+    "exp": "গুজরাট প্রথম রাজ্য হিসেবে রাজ্যস্তরে স্পোর্টস জেনোমিক্স প্রোগ্রাম চালু করছে।"
+  },
+  {
+    "id": 54,
+    "orig": "নভেম্বর 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "নভেম্বর 2026-এ কোন সংস্থা দেশীয় 'প্রলয়' (Pralay) ব্যালিস্টিক ক্ষেপণাস্ত্রের পরীক্ষা চালিয়েছে?",
+    "opts": [
+      "HAL",
+      "BEL",
+      "DRDO",
+      "ISRO"
+    ],
+    "ans": 2,
+    "exp": "3 নভেম্বর 2026-এ ওড়িশার চাঁদিপুর থেকে DRDO প্রলয় ব্যালিস্টিক ক্ষেপণাস্ত্রের পরীক্ষা চালায়।"
+  },
+  {
+    "id": 55,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "কোন রাজ্য সাপের কামড়কে 'নোটিফিয়েবল ডিজিজ' (Notifiable Disease) ঘোষণা করেছে?",
+    "opts": [
+      "তামিলনাড়ু",
+      "পশ্চিমবঙ্গ",
+      "কেরালা",
+      "মহারাষ্ট্র"
+    ],
+    "ans": 3,
+    "exp": "মহারাষ্ট্র সরকার সাপের কামড়কে নোটিফিয়েবল ডিজিজ হিসেবে ঘোষণা করেছে।"
+  },
+  {
+    "id": 56,
+    "orig": "জুলাই 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম আরবান নাইট সাফারি (Urban Night Safari) কোথায় হবে?",
+    "opts": [
+      "জয়পুর",
+      "লখনউ",
+      "ভোপাল",
+      "নাগপুর"
+    ],
+    "ans": 1,
+    "exp": "উত্তরপ্রদেশের লখনউয়ের কুক্রাইল রিজার্ভ ফরেস্টে 1,510 কোটি টাকা ব্যয়ে ভারতের প্রথম আরবান নাইট সাফারি তৈরি হচ্ছে।"
+  },
+  {
+    "id": 57,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "'দ্য শান্তি অ্যাক্ট 2025' (SHANTI Act 2025) কোন ক্ষেত্রের সঙ্গে যুক্ত?",
+    "opts": [
+      "পারমাণবিক শক্তি (Nuclear Energy)",
+      "প্রতিরক্ষা উৎপাদন",
+      "সৌরশক্তি",
+      "মহাকাশ গবেষণা"
+    ],
+    "ans": 0,
+    "exp": "শান্তি আইন 2025 পারমাণবিক শক্তি (Nuclear Energy) ক্ষেত্রের সঙ্গে যুক্ত।"
+  },
+  {
+    "id": 58,
+    "orig": "মার্চ 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালে চিলির রাষ্ট্রপতি পদে কে শপথ নিয়েছেন?",
+    "opts": [
+      "গ্যাব্রিয়েল বোরিক",
+      "ইভেলিন মাথেই",
+      "সেবাস্তিয়ান পিনেরা",
+      "হোসে আন্তোনিও কাস্ত"
+    ],
+    "ans": 3,
+    "exp": "2026 সালে হোসে আন্তোনিও কাস্ত চিলির রাষ্ট্রপতি পদে শপথ নিয়েছেন।"
+  },
+  {
+    "id": 59,
+    "orig": "অক্টোবর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "ভারতের 102তম রামসার সাইট 'সৌধ ঝিল' কোন রাজ্যে অবস্থিত?",
+    "opts": [
+      "উত্তরপ্রদেশ",
+      "বিহার",
+      "তামিলনাড়ু",
+      "মধ্যপ্রদেশ"
+    ],
+    "ans": 0,
+    "exp": "ভারতের 102তম রামসার সাইট সৌধ ঝিল উত্তরপ্রদেশ রাজ্যে অবস্থিত।"
+  },
+  {
+    "id": 60,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "Berkshire Hathaway-র নতুন চেয়ারম্যান কে হয়েছেন?",
+    "opts": [
+      "হাওয়ার্ড বাফেট",
+      "গ্রেগ অ্যাবেল",
+      "অজিত জৈন",
+      "ওয়ারেন বাফেট"
+    ],
+    "ans": 0,
+    "exp": "Berkshire Hathaway-র নতুন চেয়ারম্যান হয়েছেন হাওয়ার্ড বাফেট।"
+  },
+  {
+    "id": 61,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "36তম Ig Nobel পুরস্কার অনুষ্ঠান কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "বস্টন",
+      "লন্ডন",
+      "স্টকহোম",
+      "জুরিখ"
+    ],
+    "ans": 3,
+    "exp": "3 সেপ্টেম্বর 2026-এ সুইজারল্যান্ডের জুরিখে 36তম Ig Nobel পুরস্কার অনুষ্ঠান অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 62,
+    "orig": "নভেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালে সর্বপ্রবীণ লেখক হিসেবে বুকার পুরস্কার (Booker Prize) কে জিতেছেন?",
+    "opts": [
+      "পল লিঞ্চ",
+      "সালমান রুশদি",
+      "এম জন হ্যারিসন",
+      "স্যামান্তা হার্ভে"
+    ],
+    "ans": 2,
+    "exp": "81 বছর বয়সী ব্রিটিশ লেখক এম জন হ্যারিসন 'The End of Everything'-এর জন্য 2026 সালের বুকার পুরস্কার জিতেছেন।"
+  },
+  {
+    "id": 63,
+    "orig": "জানুয়ারি 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "জানুয়ারি 2026-এ আমেরিকা কতগুলি আন্তর্জাতিক সংস্থার চুক্তি থেকে সরে আসার ঘোষণা করেছে?",
+    "opts": [
+      "45টি",
+      "78টি",
+      "66টি",
+      "52টি"
+    ],
+    "ans": 2,
+    "exp": "জানুয়ারি 2026-এ আমেরিকা মোট 66টি আন্তর্জাতিক সংস্থা ও চুক্তি থেকে সরে আসার ঘোষণা করেছে।"
+  },
+  {
+    "id": 64,
+    "orig": "অক্টোবর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "অক্টোবর 2026 অনুযায়ী FY 2026-27-এ RBI-এর GDP বৃদ্ধির পূর্বাভাস কত?",
+    "opts": [
+      "7.1%",
+      "7.4%",
+      "6.6%",
+      "6.8%"
+    ],
+    "ans": 0,
+    "exp": "অক্টোবর 2026-এর বৈঠকে RBI 2026-27 অর্থবর্ষে GDP বৃদ্ধির পূর্বাভাস 7.1% রেখেছে।"
+  },
+  {
+    "id": 65,
+    "orig": "জুলাই 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "EPF-এর নতুন নিয়মে অটো-সেটেলমেন্টের (Auto-settlement) সীমা কত করা হয়েছে?",
+    "opts": [
+      "1 লক্ষ টাকা",
+      "2 লক্ষ টাকা",
+      "10 লক্ষ টাকা",
+      "5 লক্ষ টাকা"
+    ],
+    "ans": 3,
+    "exp": "আগে সীমা ছিল 1 লক্ষ টাকা, নতুন নিয়মে EPF অটো-সেটেলমেন্টের সীমা বাড়িয়ে 5 লক্ষ টাকা করা হয়েছে।"
+  },
+  {
+    "id": 66,
+    "orig": "মে 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "2026-27 মরশুমে আখের FRP প্রতি কুইন্টাল কত নির্ধারণ করা হয়েছে?",
+    "opts": [
+      "380 টাকা",
+      "365 টাকা",
+      "340 টাকা",
+      "355 টাকা"
+    ],
+    "ans": 1,
+    "exp": "2026-27 মরশুমে আখের FRP প্রতি কুইন্টাল 365 টাকা নির্ধারণ করা হয়েছে।"
+  },
+  {
+    "id": 67,
+    "orig": "অক্টোবর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতীয় সংবিধানের কোন ধারায় রাষ্ট্রপতি রাজ্যপালকে নিয়োগ করেন?",
+    "opts": [
+      "Article 161",
+      "Article 155",
+      "Article 153",
+      "Article 154"
+    ],
+    "ans": 1,
+    "exp": "সংবিধানের Article 155 অনুযায়ী রাষ্ট্রপতি রাজ্যের রাজ্যপালকে নিয়োগ করেন।"
+  },
+  {
+    "id": 68,
+    "orig": "জুন 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "দীর্ঘতম নির্বাচিত প্রধানমন্ত্রী হিসেবে নরেন্দ্র মোদি কার রেকর্ড ভেঙেছেন?",
+    "opts": [
+      "ইন্দিরা গান্ধী",
+      "মনমোহন সিং",
+      "জওহরলাল নেহরু",
+      "অটল বিহারী বাজপেয়ী"
+    ],
+    "ans": 2,
+    "exp": "10 জুন 2026-এ টানা 4,399 দিন পূর্ণ করে তিনি জওহরলাল নেহরুর রেকর্ড ভেঙেছেন।"
+  },
+  {
+    "id": 69,
+    "orig": "নভেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালে কে Formula 1 (F1)-এর সর্বকনিষ্ঠ বিশ্ব চ্যাম্পিয়ন চালক হয়েছেন?",
+    "opts": [
+      "চার্লস লেক্লার্ক",
+      "কিমি আন্তোনেল্লি",
+      "ম্যাক্স ভার্স্টাপেন",
+      "লান্ডো নরিস"
+    ],
+    "ans": 1,
+    "exp": "2026 সালে কিমি আন্তোনেল্লি F1-এর সর্বকনিষ্ঠ বিশ্ব চ্যাম্পিয়ন চালক হয়েছেন।"
+  },
+  {
+    "id": 70,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম জলের নিচের সড়ক-তথা-রেল সুড়ঙ্গ (Underwater Road-cum-Rail Tunnel) কোন নদীর নিচে তৈরি হবে?",
+    "opts": [
+      "ব্রহ্মপুত্র",
+      "গোদাবরী",
+      "গঙ্গা",
+      "হুগলি"
+    ],
+    "ans": 0,
+    "exp": "ব্রহ্মপুত্র নদের নিচে ভারতের প্রথম আন্ডারওয়াটার রোড-কাম-রেল টানেল নির্মিত হবে।"
+  },
+  {
+    "id": 71,
+    "orig": "অক্টোবর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালে চিকিৎসাবিদ্যায় (Medicine) নোবেল পুরস্কার কোন বিষয়ের সঙ্গে যুক্ত?",
+    "opts": [
+      "mRNA ভ্যাকসিন",
+      "মাইক্রো-RNA",
+      "CRISPR জিন এডিটিং",
+      "অপটোজেনেটিক্স (Optogenetics)"
+    ],
+    "ans": 3,
+    "exp": "2026 সালে চিকিৎসাবিদ্যায় নোবেল পুরস্কার অপটোজেনেটিক্স গবেষণার জন্য 3 জন বিজ্ঞানীকে দেওয়া হয়েছে।"
+  },
+  {
+    "id": 72,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "ফেব্রুয়ারি 2026-এর মুদ্রানীতিতে RBI রেপো রেট কত রেখেছে?",
+    "opts": [
+      "5.50%",
+      "6.00%",
+      "5.75%",
+      "5.25%"
+    ],
+    "ans": 3,
+    "exp": "ফেব্রুয়ারি 2026-এর মুদ্রানীতিতে RBI রেপো রেট 5.25% রেখেছে।"
+  },
+  {
+    "id": 73,
+    "orig": "জুন 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "University of Liverpool ভারতের কোন শহরে ক্যাম্পাস খুলবে?",
+    "opts": [
+      "হায়দ্রাবাদ",
+      "নয়াদিল্লি",
+      "বেঙ্গালুরু",
+      "মুম্বাই"
+    ],
+    "ans": 2,
+    "exp": "University of Liverpool ভারতের বেঙ্গালুরু শহরে তাদের ক্যাম্পাস খুলবে।"
+  },
+  {
+    "id": 74,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "EOS-05 উপগ্রহটি কোন রকেটে উৎক্ষেপণ করা হয়েছে?",
+    "opts": [
+      "PSLV-C62",
+      "GSLV-F7",
+      "SSLV-D3",
+      "LVM3-M5"
+    ],
+    "ans": 1,
+    "exp": "EOS-05 উপগ্রহটি GSLV-F7 রকেটের মাধ্যমে উৎক্ষেপণ করা হয়েছে।"
+  },
+  {
+    "id": 75,
+    "orig": "এপ্রিল 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "এপ্রিল 2026-এ বিহারের প্রথম BJP মুখ্যমন্ত্রী কে হয়েছেন?",
+    "opts": [
+      "সম্রাট চৌধুরী",
+      "নীতীশ কুমার",
+      "বিজয় কুমার সিনহা",
+      "গিরিরাজ সিং"
+    ],
+    "ans": 0,
+    "exp": "নীতীশ কুমারের পদত্যাগের পর সম্রাট চৌধুরী বিহারের প্রথম BJP মুখ্যমন্ত্রী হয়েছেন।"
+  },
+  {
+    "id": 76,
+    "orig": "নভেম্বর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "স্বচ্ছ সর্বেক্ষণ 2025-26-এর 'সুপার স্বচ্ছ লিগ'-এ প্রথম কোন শহর রয়েছে?",
+    "opts": [
+      "সুরাট",
+      "ইন্দোর",
+      "নভি মুম্বাই",
+      "বিজয়ওয়াড়া"
+    ],
+    "ans": 2,
+    "exp": "সুপার স্বচ্ছ লিগে প্রথম নভি মুম্বাই, দ্বিতীয় সুরাট এবং তৃতীয় বিজয়ওয়াড়া।"
+  },
+  {
+    "id": 77,
+    "orig": "নভেম্বর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "ভারতের কোন রাজ্য প্রথম 'রাজ্য উভচর প্রাণী' (State Amphibian) ঘোষণা করেছে?",
+    "opts": [
+      "মহারাষ্ট্র",
+      "কেরালা",
+      "তামিলনাড়ু",
+      "কর্ণাটক"
+    ],
+    "ans": 3,
+    "exp": "কর্ণাটক প্রথম রাজ্য হিসেবে 'মালাবার ট্রি টোড'-কে রাজ্য উভচর প্রাণী ঘোষণা করেছে।"
+  },
+  {
+    "id": 78,
+    "orig": "এপ্রিল 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "ভারতের 99তম রামসার সাইট (Ramsar Site) কোনটি?",
+    "opts": [
+      "সুরহা তাল",
+      "সৌধ ঝিল",
+      "শেখা ঝিল",
+      "চিল্কা হ্রদ"
+    ],
+    "ans": 2,
+    "exp": "উত্তরপ্রদেশে অবস্থিত শেখা ঝিল ভারতের 99তম রামসার সাইট।"
+  },
+  {
+    "id": 79,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "কোন দেশে উড়তে না পারা নিশাচর টিয়া পাখি 'কাকাপো' (Kakapo)-র সংখ্যা 325 হয়েছে?",
+    "opts": [
+      "মাদাগাস্কার",
+      "নিউজিল্যান্ড",
+      "ফিজি",
+      "অস্ট্রেলিয়া"
+    ],
+    "ans": 1,
+    "exp": "নিউজিল্যান্ডে বিপন্ন প্রজাতির নিশাচর টিয়া পাখি কাকাপোর সংখ্যা 325 হয়েছে।"
+  },
+  {
+    "id": 80,
+    "orig": "জুলাই 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "Global Tiger Day 2026-এর তথ্য অনুযায়ী ভারতে বাঘের সংখ্যা কত?",
+    "opts": [
+      "4,002",
+      "2,967",
+      "3,682",
+      "3,167"
+    ],
+    "ans": 2,
+    "exp": "29 জুলাই আন্তর্জাতিক ব্যাঘ্র দিবসের তথ্য অনুযায়ী ভারতে বাঘের সংখ্যা 3,682 এবং টাইগার রিজার্ভের সংখ্যা 58টি।"
+  },
+  {
+    "id": 81,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "ফেব্রুয়ারি 2026-এ NITI Aayog-এর CEO-র অতিরিক্ত দায়িত্ব কে পেয়েছেন?",
+    "opts": [
+      "বি ভি আর সুব্রহ্মণ্যম",
+      "পরমেশ্বরন আইয়ার",
+      "নিধি ছিব্বর",
+      "সুমন বেরি"
+    ],
+    "ans": 2,
+    "exp": "ফেব্রুয়ারি 2026-এ নিধি ছিব্বর NITI Aayog-এর CEO হিসেবে অতিরিক্ত দায়িত্ব পেয়েছেন।"
+  },
+  {
+    "id": 82,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "2027 সালে BRICS-এর সভাপতিত্ব করবে কোন দেশ?",
+    "opts": [
+      "রাশিয়া",
+      "দক্ষিণ আফ্রিকা",
+      "চীন",
+      "ব্রাজিল"
+    ],
+    "ans": 2,
+    "exp": "2026 সালে ভারতের পর 2027 সালে 19তম BRICS শীর্ষ সম্মেলনের সভাপতিত্ব করবে চীন।"
+  },
+  {
+    "id": 83,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "কেন্দ্রীয় বাজেট 2026-27-এ রাজকোষ ঘাটতির (Fiscal Deficit) লক্ষ্যমাত্রা GDP-র কত শতাংশ?",
+    "opts": [
+      "4.3%",
+      "4.5%",
+      "4.1%",
+      "4.4%"
+    ],
+    "ans": 0,
+    "exp": "অর্থমন্ত্রী নির্মলা সীতারামন পেশ করা 2026-27 কেন্দ্রীয় বাজেটে রাজকোষ ঘাটতির লক্ষ্যমাত্রা GDP-র 4.3%।"
+  },
+  {
+    "id": 84,
+    "orig": "জুলাই 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "NITI Aayog-এর প্রথম Investment Friendliness Index-এ বড় রাজ্যগুলির মধ্যে শীর্ষে কোন রাজ্য?",
+    "opts": [
+      "কর্ণাটক",
+      "মহারাষ্ট্র",
+      "গুজরাট",
+      "তামিলনাড়ু"
+    ],
+    "ans": 2,
+    "exp": "NITI Aayog-এর প্রথম Investment Friendliness Index-এ বড় রাজ্যগুলির মধ্যে শীর্ষে রয়েছে গুজরাট।"
+  },
+  {
+    "id": 85,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "Emmy Awards 2026-এ সেরা ড্রামা সিরিজ (Best Drama Series) কোনটি?",
+    "opts": [
+      "Severance",
+      "Shogun",
+      "The Bear",
+      "The Pitt"
+    ],
+    "ans": 3,
+    "exp": "Emmy Awards 2026-এ 'The Pitt' সেরা ড্রামা সিরিজের পুরস্কার জিতেছে।"
+  },
+  {
+    "id": 86,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "India AI Impact Summit 2026 কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "হায়দ্রাবাদ",
+      "বেঙ্গালুরু",
+      "ভারত মণ্ডপম, নিউ দিল্লি",
+      "মুম্বাই"
+    ],
+    "ans": 2,
+    "exp": "নিউ দিল্লির ভারত মণ্ডপমে অনুষ্ঠিত India AI Impact Summit 2026-এর থিম ছিল 'সর্বজন হিতায়, সর্বজন সুখায়'।"
+  },
+  {
+    "id": 87,
+    "orig": "মার্চ 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "Bharat Electricity Summit 2026 কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "ভারত মণ্ডপম, নিউ দিল্লি",
+      "যশোভূমি, নিউ দিল্লি",
+      "গান্ধীনগর, গুজরাট",
+      "মুম্বাই, মহারাষ্ট্র"
+    ],
+    "ans": 1,
+    "exp": "নিউ দিল্লির যশোভূমিতে Bharat Electricity Summit 2026 অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 88,
+    "orig": "জুন 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম 'মডেল বর্ডার ভিলেজ' কোথায় চালু হয়েছে?",
+    "opts": [
+      "মানা, উত্তরাখণ্ড",
+      "নাথু লা, সিকিম",
+      "চুমুর, লাদাখ",
+      "কিবিথু, অরুণাচল প্রদেশ"
+    ],
+    "ans": 2,
+    "exp": "লাদাখের চুমুরে ভারতের প্রথম মডেল বর্ডার ভিলেজ চালু হয়েছে।"
+  },
+  {
+    "id": 89,
+    "orig": "এপ্রিল 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম সম্পূর্ণ ডিজিটাল জনগণনা 'Census 2027'-এর প্রথম পর্যায় কবে শুরু হয়েছে?",
+    "opts": [
+      "1 মে 2026",
+      "1 মার্চ 2026",
+      "1 এপ্রিল 2026",
+      "1 জানুয়ারি 2026"
+    ],
+    "ans": 2,
+    "exp": "ভারতের প্রথম সম্পূর্ণ ডিজিটাল জনগণনা Census 2027-এর প্রথম পর্যায় 1 এপ্রিল 2026 থেকে শুরু হয়েছে।"
+  },
+  {
+    "id": 90,
+    "orig": "আগস্ট 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "গোবর্ধন (GOBARdhan) প্রকল্পের মোট বরাদ্দ কত রাখা হয়েছে?",
+    "opts": [
+      "15,500 কোটি টাকা",
+      "18,420 কোটি টাকা",
+      "28,900 কোটি টাকা",
+      "23,731 কোটি টাকা"
+    ],
+    "ans": 3,
+    "exp": "কম্প্রেসড বায়োগ্যাস (CBG) উৎপাদনের লক্ষ্যে গোবর্ধন প্রকল্পে মোট 23,731 কোটি টাকা বরাদ্দ করা হয়েছে।"
+  },
+  {
+    "id": 91,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "BioAsia 2026 সম্মেলন কোন শহরে অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "হায়দ্রাবাদ",
+      "পুনে",
+      "চেন্নাই",
+      "বেঙ্গালুরু"
+    ],
+    "ans": 0,
+    "exp": "তেলেঙ্গানার হায়দ্রাবাদে BioAsia 2026 সম্মেলন অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 92,
+    "orig": "মার্চ 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "98তম অস্কারে (Oscars 2026) সেরা ছবি (Best Picture) কোনটি?",
+    "opts": [
+      "Sinners",
+      "Anora",
+      "Hamnet",
+      "One Battle After Another"
+    ],
+    "ans": 3,
+    "exp": "98তম অস্কারে সেরা ছবির পুরস্কার জিতেছে 'One Battle After Another'।"
+  },
+  {
+    "id": 93,
+    "orig": "নভেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "NSE (National Stock Exchange) বিশ্বের কততম বৃহত্তম তালিকাভুক্ত স্টক এক্সচেঞ্জ অপারেটর হয়েছে?",
+    "opts": [
+      "4র্থ",
+      "5ম",
+      "6ষ্ঠ",
+      "3য়"
+    ],
+    "ans": 1,
+    "exp": "প্রায় 59.3 বিলিয়ন মার্কিন ডলার বাজার মূলধন নিয়ে NSE বিশ্বের 5ম বৃহত্তম তালিকাভুক্ত স্টক এক্সচেঞ্জ অপারেটর হয়েছে।"
+  },
+  {
+    "id": 94,
+    "orig": "এপ্রিল 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "F404 ইঞ্জিন তৈরিতে HAL কোন সংস্থার সঙ্গে চুক্তি করেছে?",
+    "opts": [
+      "GE Aerospace",
+      "Rolls-Royce",
+      "Safran",
+      "Pratt & Whitney"
+    ],
+    "ans": 0,
+    "exp": "F404 ইঞ্জিন তৈরিতে হিন্দুস্তান অ্যারোনটিক্স লিমিটেড (HAL) GE Aerospace-এর সঙ্গে চুক্তি করেছে।"
+  },
+  {
+    "id": 95,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "16তম অর্থ কমিশন (16th Finance Commission) করের বিভাজ্য ভান্ডারে রাজ্যগুলির অংশ কত শতাংশ রেখেছে?",
+    "opts": [
+      "42%",
+      "40%",
+      "41%",
+      "45%"
+    ],
+    "ans": 2,
+    "exp": "16তম অর্থ কমিশন করের বিভাজ্য ভান্ডারে রাজ্যগুলির অংশ 41% রেখেছে।"
+  },
+  {
+    "id": 96,
+    "orig": "জানুয়ারি 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "বিশ্বের প্রাচীনতম প্রবহমান নদী হিসেবে স্বীকৃত 'ফিঙ্কে রিভার' (Finke River) কোন দেশে অবস্থিত?",
+    "opts": [
+      "অস্ট্রেলিয়া",
+      "ব্রাজিল",
+      "দক্ষিণ আফ্রিকা",
+      "মিশর"
+    ],
+    "ans": 0,
+    "exp": "বিশ্বের প্রাচীনতম প্রবহমান নদী হিসেবে স্বীকৃত ফিঙ্কে রিভার অস্ট্রেলিয়ায় অবস্থিত।"
+  },
+  {
+    "id": 97,
+    "orig": "নভেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "বাড়িতে গিয়ে KYC যাচাইয়ের জন্য India Post কোন মিউচুয়াল ফান্ডের সঙ্গে MoU স্বাক্ষর করেছে?",
+    "opts": [
+      "SBI Mutual Fund",
+      "UTI Mutual Fund",
+      "ICICI Prudential",
+      "HDFC Mutual Fund"
+    ],
+    "ans": 1,
+    "exp": "গ্রাম ও প্রত্যন্ত এলাকার বিনিয়োগকারীদের সুবিধার্থে India Post ও UTI Mutual Fund এই MoU স্বাক্ষর করেছে।"
+  },
+  {
+    "id": 98,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "Miss World 2026 খেতাব কে জিতেছেন?",
+    "opts": [
+      "জহেরি মোল্লা",
+      "নন্দিনী গুপ্তা",
+      "ক্রিস্টিনা পিসকোভা",
+      "ইয়াসমিনা জাইতুন"
+    ],
+    "ans": 0,
+    "exp": "ডোমিনিকান রিপাবলিকের প্রতিনিধি জহেরি মোল্লা Miss World 2026 খেতাব জিতেছেন।"
+  },
+  {
+    "id": 99,
+    "orig": "এপ্রিল 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "এপ্রিল 2026-এ Bloomberg Billionaires Index অনুযায়ী এশিয়ার সবচেয়ে ধনী ব্যক্তি কে ছিলেন?",
+    "opts": [
+      "ঝাং ইমিং",
+      "গৌতম আদানি",
+      "ঝং শানশান",
+      "মুকেশ আম্বানি"
+    ],
+    "ans": 1,
+    "exp": "92.6 বিলিয়ন ডলার সম্পদ নিয়ে এপ্রিল 2026-এ গৌতম আদানি এশিয়ার ধনীতম ব্যক্তি ছিলেন।"
+  },
+  {
+    "id": 100,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "মহারাষ্ট্রের প্রথম মহিলা উপমুখ্যমন্ত্রীর নাম কী?",
+    "opts": [
+      "সুনেত্রা পাওয়ার",
+      "অদিতি তটকরে",
+      "পঙ্কজা মুন্ডে",
+      "সুপ্রিয়া সুলে"
+    ],
+    "ans": 0,
+    "exp": "সুনেত্রা পাওয়ার মহারাষ্ট্রের প্রথম মহিলা উপমুখ্যমন্ত্রী হয়েছেন।"
+  },
+  {
+    "id": 101,
+    "orig": "অক্টোবর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "ফ্রান্সিস হ্যালজেন কোন বিভাগে 2026 সালের নোবেল পুরস্কার পেয়েছেন?",
+    "opts": [
+      "পদার্থবিদ্যা (Physics)",
+      "রসায়ন (Chemistry)",
+      "চিকিৎসাবিদ্যা (Medicine)",
+      "অর্থনীতি (Economics)"
+    ],
+    "ans": 0,
+    "exp": "ফ্রান্সিস হ্যালজেন পদার্থবিদ্যায় 2026 সালের নোবেল পুরস্কার পেয়েছেন।"
+  },
+  {
+    "id": 102,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "অটল পেনশন যোজনার (APY) নিয়ন্ত্রক সংস্থা কোনটি?",
+    "opts": [
+      "IRDAI",
+      "RBI",
+      "SEBI",
+      "PFRDA"
+    ],
+    "ans": 3,
+    "exp": "অটল পেনশন যোজনার নিয়ন্ত্রক সংস্থা PFRDA (Pension Fund Regulatory and Development Authority)। এই প্রকল্পের সদস্য সংখ্যা 10 কোটি ছাড়িয়েছে।"
+  },
+  {
+    "id": 103,
+    "orig": "মার্চ 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "World Happiness Report 2026-এ ভারতের স্থান কত?",
+    "opts": [
+      "112তম",
+      "126তম",
+      "118তম",
+      "116তম"
+    ],
+    "ans": 3,
+    "exp": "World Happiness Report 2026-এ ভারতের স্থান 116তম; ফিনল্যান্ড টানা 9ম বার শীর্ষে রয়েছে।"
+  },
+  {
+    "id": 104,
+    "orig": "মে 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "3য় India-Nordic Summit কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "হেলসিঙ্কি",
+      "অসলো",
+      "স্টকহোম",
+      "কোপেনহেগেন"
+    ],
+    "ans": 1,
+    "exp": "তৃতীয় ইন্ডিয়া-নর্ডিক সামিট নরওয়ের অসলোতে অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 105,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "কোন সংস্থা ভারতের 15তম মহারত্ন (Maharatna) সংস্থা হয়ে উঠেছে?",
+    "opts": [
+      "IRFC",
+      "SJVN",
+      "RVNL",
+      "NHPC"
+    ],
+    "ans": 0,
+    "exp": "IRFC (প্রতিষ্ঠা 1986, সদর দপ্তর নিউ দিল্লি, রেল মন্ত্রকের অধীন) ভারতের 15তম মহারত্ন সংস্থার মর্যাদা পেয়েছে।"
+  },
+  {
+    "id": 106,
+    "orig": "নভেম্বর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "প্রধানমন্ত্রী নরেন্দ্র মোদি উদ্বোধিত ভারতের বৃহত্তম ভূগর্ভস্থ LPG ভান্ডার কোথায় অবস্থিত?",
+    "opts": [
+      "জামনগর, গুজরাট",
+      "বেঙ্গালুরু, কর্ণাটক",
+      "বিশাখাপত্তনম, অন্ধ্রপ্রদেশ",
+      "কোচি, কেরালা"
+    ],
+    "ans": 1,
+    "exp": "কর্ণাটকের বেঙ্গালুরুতে অবস্থিত ভারতের বৃহত্তম ভূগর্ভস্থ LPG ভান্ডারের ধারণক্ষমতা 80,000 মেট্রিক টন।"
+  },
+  {
+    "id": 107,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "কোন রাজ্যের পুলিশ 18টি জরুরি পরিষেবার জন্য 'NextGen Dial 112' চালু করেছে?",
+    "opts": [
+      "কর্ণাটক",
+      "তেলেঙ্গানা",
+      "উত্তরপ্রদেশ",
+      "অন্ধ্রপ্রদেশ"
+    ],
+    "ans": 1,
+    "exp": "তেলেঙ্গানা পুলিশ 18টি জরুরি পরিষেবা দেওয়ার জন্য NextGen Dial 112 চালু করেছে।"
+  },
+  {
+    "id": 108,
+    "orig": "অক্টোবর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালে সাহিত্যে নোবেল পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "অ্যান কারসন",
+      "হান কাং",
+      "মার্গারেট অ্যাটউড",
+      "জন ফসে"
+    ],
+    "ans": 0,
+    "exp": "কানাডিয়ান লেখিকা অ্যান কারসন 2026 সালে সাহিত্যে নোবেল পুরস্কার পেয়েছেন।"
+  },
+  {
+    "id": 109,
+    "orig": "আগস্ট 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "e-Shram পোর্টাল কোন মন্ত্রক চালু করেছে?",
+    "opts": [
+      "অর্থ মন্ত্রক",
+      "শ্রম ও কর্মসংস্থান মন্ত্রক",
+      "গ্রামীণ উন্নয়ন মন্ত্রক",
+      "স্বরাষ্ট্র মন্ত্রক"
+    ],
+    "ans": 1,
+    "exp": "শ্রম ও কর্মসংস্থান মন্ত্রক 26 আগস্ট 2021-এ e-Shram পোর্টাল চালু করে, যা 2026 সালে 5 বছর পূর্ণ করেছে।"
+  },
+  {
+    "id": 110,
+    "orig": "জানুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "PSLV-C62 মিশনের প্রধান পেলোড (Primary Payload) কোনটি?",
+    "opts": [
+      "EOS-N1",
+      "INSAT-3DS",
+      "Aditya-L1",
+      "EOS-08"
+    ],
+    "ans": 0,
+    "exp": "12 জানুয়ারি 2026-এ শ্রীহরিকোটা থেকে উৎক্ষেপিত PSLV-C62 মিশনের প্রধান পেলোড ছিল EOS-N1 (তৃতীয় পর্যায়ে ত্রুটি দেখা দেয়)।"
+  },
+  {
+    "id": 111,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "2026 সালের 15 আগস্ট ভারত কততম স্বাধীনতা দিবস পালন করেছে?",
+    "opts": [
+      "80তম",
+      "81তম",
+      "78তম",
+      "79তম"
+    ],
+    "ans": 0,
+    "exp": "2026 সালের 15 আগস্ট ভারত 80তম স্বাধীনতা দিবস পালন করেছে।"
+  },
+  {
+    "id": 112,
+    "orig": "নভেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "Earthshot Prize 2026-এর 'Clean Our Air' বিভাগে কোন ভারতীয় সংস্থা পুরস্কার জিতেছে?",
+    "opts": [
+      "Tata Motors EV",
+      "Ola Electric",
+      "Mahindra Last Mile Mobility",
+      "Ather Energy"
+    ],
+    "ans": 2,
+    "exp": "শহরে দূষণ কমাতে বৈদ্যুতিক তিন চাকার গাড়ি তৈরির জন্য Mahindra Last Mile Mobility এই পুরস্কার (10 লক্ষ পাউন্ড) জিতেছে।"
+  },
+  {
+    "id": 113,
+    "orig": "জুন 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "NDB (New Development Bank)-তে যোগ দেওয়া প্রথম মধ্য এশীয় দেশ কোনটি?",
+    "opts": [
+      "কাজাখস্তান",
+      "তাজিকিস্তান",
+      "কিরগিজস্তান",
+      "উজবেকিস্তান"
+    ],
+    "ans": 3,
+    "exp": "নিউ ডেভেলপমেন্ট ব্যাংকে (NDB) যোগদানকারী প্রথম মধ্য এশীয় দেশ উজবেকিস্তান।"
+  },
+  {
+    "id": 114,
+    "orig": "নভেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "কোন দেশ রূপপুর পারমাণবিক বিদ্যুৎ কেন্দ্রের 1 নম্বর ইউনিট গ্রিডে যুক্ত করেছে?",
+    "opts": [
+      "বাংলাদেশ",
+      "নেপাল",
+      "ভুটান",
+      "শ্রীলঙ্কা"
+    ],
+    "ans": 0,
+    "exp": "রাশিয়ার সহযোগিতায় নির্মিত 2,400 মেগাওয়াটের রূপপুর কেন্দ্রের মাধ্যমে বাংলাদেশ 33তম পরমাণু বিদ্যুৎ উৎপাদনকারী দেশ হয়েছে।"
+  },
+  {
+    "id": 115,
+    "orig": "জুন 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "52তম G7 সম্মেলন কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "আপুলিয়া, ইতালি",
+      "হিরোশিমা, জাপান",
+      "এভিয়ান-লে-বাঁ, ফ্রান্স",
+      "কানানাস্কিস, কানাডা"
+    ],
+    "ans": 2,
+    "exp": "52তম G7 শীর্ষ সম্মেলন ফ্রান্সের এভিয়ান-লে-বাঁ শহরে অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 116,
+    "orig": "এপ্রিল 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "PMMY (প্রধানমন্ত্রী মুদ্রা যোজনা)-র 'তরুণ প্লাস' বিভাগে সর্বোচ্চ ঋণের পরিমাণ কত?",
+    "opts": [
+      "25 লক্ষ টাকা",
+      "20 লক্ষ টাকা",
+      "10 লক্ষ টাকা",
+      "15 লক্ষ টাকা"
+    ],
+    "ans": 1,
+    "exp": "8 এপ্রিল 2015-এ শুরু হওয়া PMMY 2026 সালে 11 বছর পূর্ণ করেছে; এর তরুণ প্লাস বিভাগে সর্বোচ্চ 20 লক্ষ টাকা ঋণ দেওয়া হয়।"
+  },
+  {
+    "id": 117,
+    "orig": "মার্চ 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালের নির্বাচনের পর নেপালের প্রধানমন্ত্রী পদে কার নাম উঠে এসেছে?",
+    "opts": [
+      "পুষ্প কমল দহল",
+      "কে পি শর্মা ওলি",
+      "বালেন শাহ",
+      "শের বাহাদুর দেউবা"
+    ],
+    "ans": 2,
+    "exp": "2026 সালের নির্বাচনের পর বালেন শাহ নেপালের প্রধানমন্ত্রী হয়েছেন।"
+  },
+  {
+    "id": 118,
+    "orig": "অক্টোবর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "15 অক্টোবর 2026-এর আপডেট অনুযায়ী ভারতে মোট রামসার সাইটের (Ramsar Sites) সংখ্যা কত?",
+    "opts": [
+      "98টি",
+      "100টি",
+      "105টি",
+      "103টি"
+    ],
+    "ans": 3,
+    "exp": "15 অক্টোবর 2026 অনুযায়ী ভারতে মোট 103টি রামসার সাইট রয়েছে। প্রতি বছর 2 ফেব্রুয়ারি বিশ্ব জলাভূমি দিবস পালিত হয়।"
+  },
+  {
+    "id": 119,
+    "orig": "আগস্ট 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Hurun India Women Leaders List 2026-এর শীর্ষে কে রয়েছেন?",
+    "opts": [
+      "ফাল্গুনী নায়ার",
+      "মীনা বিন্দ্রা",
+      "কিরণ মজুমদার-শ",
+      "রশ্মি নাদার"
+    ],
+    "ans": 1,
+    "exp": "Hurun India Women Leaders List 2026-এর শীর্ষস্থানে রয়েছেন মীনা বিন্দ্রা।"
+  },
+  {
+    "id": 120,
+    "orig": "এপ্রিল 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "নতুন সম্রাট সম্প্রতি মিউজিয়াম কোথায় অবস্থিত?",
+    "opts": [
+      "কোবা, গান্ধীনগর",
+      "নয়াদিল্লি",
+      "পাটনা, বিহার",
+      "ভাদোদরা, গুজরাট"
+    ],
+    "ans": 0,
+    "exp": "নতুন সম্রাট সম্প্রতি মিউজিয়াম গুজরাটের গান্ধীনগরের কোবাতে অবস্থিত।"
+  },
+  {
+    "id": 121,
+    "orig": "অক্টোবর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "হেনরি বি কাগানের সঙ্গে রসায়নে (Chemistry) 2026 সালের নোবেল পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "আকিরা ইয়োশিনো",
+      "কেনসো সোয়াই",
+      "ডেভিড বেকার",
+      "বেঞ্জামিন লিস্ট"
+    ],
+    "ans": 1,
+    "exp": "হেনরি বি কাগানের সঙ্গে রসায়নে 2026 সালের নোবেল পুরস্কার পেয়েছেন কেনসো সোয়াই।"
+  },
+  {
+    "id": 122,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম কোয়ান্টাম ও AI ইউনিভার্সিটি ক্যাম্পাস কোথায় তৈরি করা হচ্ছে?",
+    "opts": [
+      "অমরাবতী, অন্ধ্রপ্রদেশ",
+      "হায়দ্রাবাদ, তেলেঙ্গানা",
+      "পুনে, মহারাষ্ট্র",
+      "বেঙ্গালুরু, কর্ণাটক"
+    ],
+    "ans": 0,
+    "exp": "অন্ধ্রপ্রদেশের রাজধানী অমরাবতীতে ভারতের প্রথম কোয়ান্টাম ও AI ইউনিভার্সিটি ক্যাম্পাস তৈরি করা হচ্ছে।"
+  },
+  {
+    "id": 123,
+    "orig": "অক্টোবর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "RBI-এর Monetary Policy Committee (MPC)-তে মোট কতজন সদস্য থাকেন?",
+    "opts": [
+      "7 জন",
+      "5 জন",
+      "8 জন",
+      "6 জন"
+    ],
+    "ans": 3,
+    "exp": "RBI-এর MPC-তে মোট 6 জন সদস্য থাকেন — RBI থেকে 3 জন এবং ভারত সরকারের পক্ষ থেকে 3 জন।"
+  },
+  {
+    "id": 124,
+    "orig": "এপ্রিল 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "INS আরিধামান (INS Aridhaman) কোন শ্রেণীর সাবমেরিন?",
+    "opts": [
+      "কলবরী শ্রেণী",
+      "আরিহন্ত (Arihant) শ্রেণী",
+      "শিশুমার শ্রেণী",
+      "সিন্ধুঘোষ শ্রেণী"
+    ],
+    "ans": 1,
+    "exp": "INS আরিধামান হলো আরিহন্ত শ্রেণীর এবং ভারতের তৃতীয় পারমাণবিক ব্যালিস্টিক মিসাইল সাবমেরিন।"
+  },
+  {
+    "id": 125,
+    "orig": "জানুয়ারি 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম স্লিপার বন্দে ভারত এক্সপ্রেস ট্রেন কোন রুটে চলাচল করবে?",
+    "opts": [
+      "মুম্বাই – নিউ দিল্লি",
+      "চেন্নাই – বেঙ্গালুরু",
+      "হাওড়া – গুয়াহাটি",
+      "হাওড়া – নিউ দিল্লি"
+    ],
+    "ans": 2,
+    "exp": "মালদা স্টেশন থেকে সূচিত ভারতের প্রথম স্লিপার বন্দে ভারত এক্সপ্রেস হাওড়া থেকে গুয়াহাটি রুটে চলাচল করবে।"
+  },
+  {
+    "id": 126,
+    "orig": "জানুয়ারি 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "জানুয়ারি 2026 অনুযায়ী Henley Passport Index 2026-এ ভারতের স্থান কত?",
+    "opts": [
+      "85তম",
+      "82তম",
+      "80তম",
+      "77তম"
+    ],
+    "ans": 2,
+    "exp": "জানুয়ারি 2026-এর Henley Passport Index-এ ভারতের স্থান 80তম।"
+  },
+  {
+    "id": 127,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "BRICS New Delhi Declaration 2026-এ মোট কয়টি পয়েন্ট আছে?",
+    "opts": [
+      "125টি",
+      "112টি",
+      "140টি",
+      "45টি"
+    ],
+    "ans": 2,
+    "exp": "BRICS New Delhi Declaration 2026-এ 45টি পাতায় মোট 140টি পয়েন্ট রয়েছে।"
+  },
+  {
+    "id": 128,
+    "orig": "জুলাই 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "ভারতের প্রথম ট্রাইবাল ডিজিটাল লার্নিং প্ল্যাটফর্ম কোনটি?",
+    "opts": [
+      "AdivasiNet",
+      "TribeX",
+      "VanLearn",
+      "EklavyaX"
+    ],
+    "ans": 1,
+    "exp": "জনজাতি বিষয়ক মন্ত্রক ভারতের প্রথম ট্রাইবাল ডিজিটাল লার্নিং প্ল্যাটফর্ম TribeX চালু করেছে।"
+  },
+  {
+    "id": 129,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "1 মার্চ 2026 থেকে GAIL-এর CMD হিসেবে কে নিযুক্ত হয়েছেন?",
+    "opts": [
+      "অশ্বিনী কুমার",
+      "সন্দীপ কুমার গুপ্তা",
+      "দীপক গুপ্তা",
+      "অরুণ কুমার সিং"
+    ],
+    "ans": 2,
+    "exp": "দীপক গুপ্তা 1 মার্চ 2026 থেকে GAIL-এর চেয়ারম্যান ও ম্যানেজিং ডিরেক্টর (CMD) নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 130,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "এশিয়ার প্রথম ডেজার্ট থিমড নাইট সাফারি কোথায় চালু হচ্ছে?",
+    "opts": [
+      "দিশা, গুজরাট",
+      "জোধপুর, রাজস্থান",
+      "জয়সলমীর, রাজস্থান",
+      "ভুজ, গুজরাট"
+    ],
+    "ans": 0,
+    "exp": "গুজরাটের দিশাতে এশিয়ার প্রথম ডেজার্ট থিমড নাইট সাফারি চালু হচ্ছে।"
+  },
+  {
+    "id": 131,
+    "orig": "জানুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "কোন বাহিনী 2026 সালকে 'Year of Networking & Data Centricity' ঘোষণা করেছে?",
+    "opts": [
+      "ভারতীয় নৌবাহিনী",
+      "CRPF",
+      "ভারতীয় সেনাবাহিনী (Indian Army)",
+      "ভারতীয় বায়ুসেনা"
+    ],
+    "ans": 2,
+    "exp": "ভারতীয় সেনাবাহিনী 2026 সালকে 'Year of Networking & Data Centricity' ঘোষণা করেছে।"
+  },
+  {
+    "id": 132,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "RBI-এর 64তম MPC বৈঠকে রেপো রেট 50 বেসিস পয়েন্ট বাড়ানোর পর ডিসেম্বর 2026 অনুযায়ী বর্তমান রেপো রেট কত?",
+    "opts": [
+      "6.25%",
+      "5.75%",
+      "5.50%",
+      "6.00%"
+    ],
+    "ans": 3,
+    "exp": "RBI-এর 64তম MPC বৈঠকে রেপো রেট 50 বেসিস পয়েন্ট বৃদ্ধি করে 6.00% নির্ধারণ করা হয়েছে।"
+  },
+  {
+    "id": 133,
+    "orig": "জুলাই 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "2026 সালে ভারতের 45তম UNESCO World Heritage Site কোনটি হয়েছে?",
+    "opts": [
+      "ধোলাভিরা",
+      "সারনাথ",
+      "হাম্পি",
+      "বোধগয়া"
+    ],
+    "ans": 1,
+    "exp": "বুসানের 48তম অধিবেশনে সারনাথ (যেখানে গৌতম বুদ্ধ প্রথম উপদেশ দিয়েছিলেন) ভারতের 45তম UNESCO ওয়ার্ল্ড হেরিটেজ সাইটের স্বীকৃতি পেয়েছে।"
+  },
+  {
+    "id": 134,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "SEBI নথিভুক্ত ভারতের নবম ক্রেডিট রেটিং এজেন্সির নাম কী?",
+    "opts": [
+      "CARE Ratings",
+      "CRIA Ratings",
+      "ICRA",
+      "CRISIL"
+    ],
+    "ans": 1,
+    "exp": "SEBI দ্বারা নথিভুক্ত ভারতের নবম ক্রেডিট রেটিং এজেন্সি হলো CRIA Ratings।"
+  },
+  {
+    "id": 135,
+    "orig": "অক্টোবর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Global Hunger Index (GHI) 2026-এ ভারতের স্থান কত?",
+    "opts": [
+      "111তম",
+      "100তম",
+      "95তম",
+      "105তম"
+    ],
+    "ans": 1,
+    "exp": "122টি দেশের মধ্যে 24.1 স্কোর নিয়ে GHI 2026-এ ভারতের স্থান 100তম।"
+  },
+  {
+    "id": 136,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "পশ্চিমবঙ্গ বিধানসভা রাজ্যের নতুন নাম হিসেবে কোন নামটি অনুমোদন করেছে?",
+    "opts": [
+      "গৌড়বঙ্গ",
+      "বাংলা",
+      "পশ্চিমবঙ্গ",
+      "বঙ্গভূমি"
+    ],
+    "ans": 2,
+    "exp": "বাংলা, ইংরেজি ও হিন্দি — তিনটি ভাষাতেই রাজ্যের নাম 'পশ্চিমবঙ্গ' রাখার প্রস্তাব বিধানসভায় অনুমোদিত হয়েছে।"
+  },
+  {
+    "id": 137,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "ভারতীয় সেনাবাহিনীর নতুন সদর দপ্তরের নাম কী?",
+    "opts": [
+      "শৌর্য ভবন",
+      "প্রতিরক্ষা ভবন",
+      "সেনা ভবন",
+      "বিজয় ভবন"
+    ],
+    "ans": 0,
+    "exp": "সাউথ ব্লক থেকে দিল্লি ক্যান্টনমেন্টে স্থানান্তরিত ভারতীয় সেনার নতুন সদর দপ্তরের নাম শৌর্য ভবন। প্রতি বছর 15 জানুয়ারি Indian Army Day পালিত হয়।"
+  },
+  {
+    "id": 138,
+    "orig": "মে 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "কোন দেশ 1 মে 2026 থেকে OPEC ছাড়ার ঘোষণা করেছে?",
+    "opts": [
+      "কাতার",
+      "ইরাক",
+      "UAE",
+      "কুয়েত"
+    ],
+    "ans": 2,
+    "exp": "সংযুক্ত আরব আমিরশাহী (UAE) 1 মে 2026 থেকে OPEC ছাড়ার ঘোষণা করেছে।"
+  },
+  {
+    "id": 139,
+    "orig": "জুন 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "জুন 2026-এ RBI 2026-27 অর্থবর্ষের GDP বৃদ্ধি কত শতাংশ ধরেছে?",
+    "opts": [
+      "6.3%",
+      "7.1%",
+      "6.9%",
+      "6.6%"
+    ],
+    "ans": 3,
+    "exp": "জুন 2026-এ RBI 2026-27 অর্থবর্ষের GDP বৃদ্ধির পূর্বাভাস 6.6% ধরেছে।"
+  },
+  {
+    "id": 140,
+    "orig": "অক্টোবর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "অক্টোবর 2026-এ কর্ণাটকের রাজ্যপাল হিসেবে কাকে নিযুক্ত করা হয়েছে?",
+    "opts": [
+      "আরিফ মহম্মদ খান",
+      "ড. সুধা যাদব",
+      "সি ভি আনন্দ বোস",
+      "থাওয়ার চাঁদ গেহলট"
+    ],
+    "ans": 1,
+    "exp": "অক্টোবর 2026-এ ড. সুধা যাদব কর্ণাটকের নতুন রাজ্যপাল হিসেবে নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 141,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "ভারত কততম Women's Asia Cup খেতাব জিতেছে?",
+    "opts": [
+      "6ষ্ঠ",
+      "8ম",
+      "9ম",
+      "7ম"
+    ],
+    "ans": 1,
+    "exp": "ভারত তাদের 8ম Women's Asia Cup খেতাব জিতেছে।"
+  },
+  {
+    "id": 142,
+    "orig": "জুলাই 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "কমার্শিয়াল মাচা চা (Commercial Matcha Tea) উৎপাদনকারী ভারতের প্রথম রাজ্য কোনটি?",
+    "opts": [
+      "পশ্চিমবঙ্গ",
+      "সিকিম",
+      "কেরালা",
+      "আসাম"
+    ],
+    "ans": 3,
+    "exp": "কমার্শিয়াল মাচা চা উৎপাদনকারী ভারতের প্রথম রাজ্য হলো আসাম।"
+  },
+  {
+    "id": 143,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "স্বাধীনতা দিবসে প্রধানমন্ত্রীর ঘোষণা অনুযায়ী কত যুবক AI প্রশিক্ষণ পাবেন?",
+    "opts": [
+      "2 কোটি",
+      "1 কোটি",
+      "10 লক্ষ",
+      "50 লক্ষ"
+    ],
+    "ans": 1,
+    "exp": "15 আগস্ট 2026-এ লালকেল্লা থেকে প্রধানমন্ত্রীর ঘোষণা অনুযায়ী 1 কোটি যুবককে AI প্রশিক্ষণ দেওয়া হবে।"
+  },
+  {
+    "id": 144,
+    "orig": "জুন 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Hurun India 500 Report 2026-এ শীর্ষে কোন সংস্থা রয়েছে?",
+    "opts": [
+      "TCS",
+      "Bharti Airtel",
+      "HDFC Bank",
+      "Reliance Industries"
+    ],
+    "ans": 3,
+    "exp": "Hurun India 500 Report 2026-এ শীর্ষস্থানে রয়েছে Reliance Industries।"
+  },
+  {
+    "id": 145,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "AI বিষয়ক 'MANAV' কাঠামোয় 'N' বলতে কী বোঝায়?",
+    "opts": [
+      "জাতীয় সার্বভৌমত্ব (National Sovereignty)",
+      "নিউরাল আর্কিটেকচার",
+      "নেটওয়ার্ক নিরাপত্তা",
+      "জাতীয় উদ্ভাবন"
+    ],
+    "ans": 0,
+    "exp": "প্রধানমন্ত্রী নরেন্দ্র মোদি প্রকাশিত AI বিষয়ক MANAV কাঠামোয় 'N' বলতে জাতীয় সার্বভৌমত্ব বোঝায়।"
+  },
+  {
+    "id": 146,
+    "orig": "মার্চ 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Fiscal Health Index 2026-এ কোন রাজ্য শীর্ষস্থানে রয়েছে?",
+    "opts": [
+      "ছত্তিশগড়",
+      "ওড়িশা",
+      "মহারাষ্ট্র",
+      "গুজরাট"
+    ],
+    "ans": 1,
+    "exp": "Fiscal Health Index 2026-এ শীর্ষস্থানে রয়েছে ওড়িশা।"
+  },
+  {
+    "id": 147,
+    "orig": "মার্চ 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "জনগণনা 2027 (Census 2027)-এর দুটি মাসকটের নাম কী?",
+    "opts": [
+      "আশা ও দিশা",
+      "জ্ঞান ও শক্তি",
+      "প্রগতি ও বিকাশ",
+      "উন্নতি ও প্রগতি"
+    ],
+    "ans": 2,
+    "exp": "ভারতের প্রথম সম্পূর্ণ ডিজিটাল জনগণনা 2027-এর দুটি মাসকট হলো প্রগতি ও বিকাশ।"
+  },
+  {
+    "id": 148,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "স্বচ্ছ বায়ু সর্বেক্ষণ 2026-এ 10 লক্ষের বেশি জনসংখ্যার শহরের বিভাগে প্রথম কোন শহর?",
+    "opts": [
+      "লখনউ",
+      "ইন্দোর",
+      "সুরাট",
+      "জবলপুর"
+    ],
+    "ans": 0,
+    "exp": "স্বচ্ছ বায়ু সর্বেক্ষণ 2026-এ 10 লক্ষের বেশি জনসংখ্যার শহরে প্রথম স্থানে রয়েছে লখনউ।"
+  },
+  {
+    "id": 149,
+    "orig": "নভেম্বর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Climate Change Performance Index (CCPI) 2027-এ ভারতের স্থান কত?",
+    "opts": [
+      "18তম",
+      "23তম",
+      "32তম",
+      "28তম"
+    ],
+    "ans": 3,
+    "exp": "CCPI 2027-এ ভারত 60.85 পয়েন্ট পেয়ে 23তম থেকে পিছিয়ে 28তম স্থানে রয়েছে।"
+  },
+  {
+    "id": 150,
+    "orig": "জানুয়ারি 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতীয় সেনা রাজৌরিতে যে কমিউনিটি রেডিও স্টেশন চালু করেছে তার নাম কী?",
+    "opts": [
+      "রেডিও শৌর্য",
+      "রেডিও পাহাড়",
+      "রেডিও সঙ্গম",
+      "রেডিও চিনার"
+    ],
+    "ans": 2,
+    "exp": "ভারতীয় সেনাবাহিনী জম্মু ও কাশ্মীরের রাজৌরিতে 'রেডিও সঙ্গম' নামে কমিউনিটি রেডিও স্টেশন চালু করেছে।"
+  },
+  {
+    "id": 151,
+    "orig": "জানুয়ারি 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "83তম Golden Globes-এ সেরা ছবি (Best Film) কোনটি হয়েছে?",
+    "opts": [
+      "Conclave",
+      "Emilia Pérez",
+      "Hamnet",
+      "The Brutalist"
+    ],
+    "ans": 2,
+    "exp": "83তম গোল্ডেন গ্লোবসে সেরা ছবির পুরস্কার জিতেছে 'Hamnet'।"
+  },
+  {
+    "id": 152,
+    "orig": "মার্চ 2026",
+    "topic": "খেলাধুলা",
+    "q": "ICC পুরুষদের T20 বিশ্বকাপ 2026-এর ফাইনালে ভারত কোন দলকে হারিয়েছে?",
+    "opts": [
+      "অস্ট্রেলিয়া",
+      "ইংল্যান্ড",
+      "নিউজিল্যান্ড",
+      "দক্ষিণ আফ্রিকা"
+    ],
+    "ans": 2,
+    "exp": "আহমেদাবাদে ফাইনালে নিউজিল্যান্ডকে 96 রানে হারিয়ে ভারত T20 বিশ্বকাপ 2026 চ্যাম্পিয়ন হয়েছে।"
+  },
+  {
+    "id": 153,
+    "orig": "এপ্রিল 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "চেতক স্ক্রিন অ্যাওয়ার্ডস 2026-এ সেরা ছবি কোনটি?",
+    "opts": [
+      "12th Fail",
+      "Laapataa Ladies",
+      "Chhaava",
+      "Homebound"
+    ],
+    "ans": 3,
+    "exp": "চেতক স্ক্রিন অ্যাওয়ার্ডস 2026-এ সেরা ছবি Homebound এবং সেরা পরিচালক আদিত্য ধর।"
+  },
+  {
+    "id": 154,
+    "orig": "নভেম্বর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "ভারতের সংবিধান দিবস (Constitution Day) কোন তারিখে পালিত হয়?",
+    "opts": [
+      "26 নভেম্বর",
+      "26 জানুয়ারি",
+      "24 নভেম্বর",
+      "15 আগস্ট"
+    ],
+    "ans": 0,
+    "exp": "1949 সালের 26 নভেম্বর সংবিধান গৃহীত হওয়ার স্মরণে প্রতি বছর 26 নভেম্বর ভারতের সংবিধান দিবস পালিত হয়।"
+  },
+  {
+    "id": 155,
+    "orig": "আগস্ট 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "ভ্যালু-অ্যাডেড তিলাপিয়া মাছ রপ্তানিকারী ভারতের প্রথম ইনল্যান্ড রাজ্য কোনটি?",
+    "opts": [
+      "ঝাড়খণ্ড",
+      "ছত্তিশগড়",
+      "মধ্যপ্রদেশ",
+      "বিহার"
+    ],
+    "ans": 1,
+    "exp": "ছত্তিশগড় ভ্যালু-অ্যাডেড তিলাপিয়া রপ্তানিকারী প্রথম ইনল্যান্ড রাজ্য হয়েছে।"
+  },
+  {
+    "id": 156,
+    "orig": "মার্চ 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "ভারতীয় বায়ুসেনার 'বায়ুশক্তি 26' (Vayu Shakti 26) মহড়া কোথায় অনুষ্ঠিত হয়েছে?",
+    "opts": [
+      "হিন্ডন, উত্তরপ্রদেশ",
+      "পোখরান, রাজস্থান",
+      "যোধপুর, রাজস্থান",
+      "আম্বালা, হরিয়ানা"
+    ],
+    "ans": 1,
+    "exp": "রাজস্থানের পোখরানে ভারতীয় বায়ুসেনার বায়ুশক্তি 26 মহড়া অনুষ্ঠিত হয়েছে।"
+  },
+  {
+    "id": 157,
+    "orig": "মে 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "ভারত এবং UAE কত ক্ষমতার সুপার কম্পিউটার ক্লাস্টার গড়ে তুলবে?",
+    "opts": [
+      "8 ExaFLOP",
+      "10 ExaFLOP",
+      "4 ExaFLOP",
+      "6 ExaFLOP"
+    ],
+    "ans": 0,
+    "exp": "ভারত ও UAE যৌথভাবে 8 ExaFLOP ক্ষমতার সুপার কম্পিউটার ক্লাস্টার গড়ে তুলবে।"
+  },
+  {
+    "id": 158,
+    "orig": "আগস্ট 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "UPI (Unified Payments Interface) কবে চালু হয়?",
+    "opts": [
+      "15 আগস্ট 2015",
+      "11 এপ্রিল 2016",
+      "8 নভেম্বর 2016",
+      "25 আগস্ট 2016"
+    ],
+    "ans": 3,
+    "exp": "2016 সালের 25 আগস্ট ভারতে UPI পরিষেবা চালু হয়।"
+  },
+  {
+    "id": 159,
+    "orig": "মার্চ 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালে NCBC-র চেয়ারপার্সন পদে কে দায়িত্ব নিয়েছেন?",
+    "opts": [
+      "বিজয় সাম্পলা",
+      "সাধ্বী নিরঞ্জন জ্যোতি",
+      "ভগবান লাল সাহনি",
+      "হংসরাজ গঙ্গারাম আহির"
+    ],
+    "ans": 1,
+    "exp": "2026 সালে ন্যাশনাল কমিশন ফর ব্যাকওয়ার্ড ক্লাসেস (NCBC)-এর চেয়ারপার্সন হয়েছেন সাধ্বী নিরঞ্জন জ্যোতি।"
+  },
+  {
+    "id": 160,
+    "orig": "অক্টোবর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের এশিয়ান গেমসে ভারতের স্থান কত?",
+    "opts": [
+      "4র্থ",
+      "5ম",
+      "6ষ্ঠ",
+      "3য়"
+    ],
+    "ans": 0,
+    "exp": "2026 এশিয়ান গেমসে ভারত মোট 85টি পদক (21টি সোনা, 27টি রুপো ও 37টি ব্রোঞ্জ) জিতে 4র্থ স্থানে রয়েছে।"
+  },
+  {
+    "id": 161,
+    "orig": "মার্চ 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "Oscars 2026-এ সেরা অভিনেতার পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "টিমোথি শালামে",
+      "সিলিয়ান মারফি",
+      "অ্যাড্রিয়েন ব্রডি",
+      "মাইকেল বি জর্ডন"
+    ],
+    "ans": 3,
+    "exp": "'Sinners' ছবিতে অভিনয়ের জন্য মাইকেল বি জর্ডন সেরা অভিনেতার অস্কার জিতেছেন।"
+  },
+  {
+    "id": 162,
+    "orig": "মে 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "US Federal Reserve-এর নতুন চেয়ারম্যান কে হয়েছেন?",
+    "opts": [
+      "জ্যানেট ইয়েলেন",
+      "ক্রিস্টোফার ওয়ালার",
+      "কেভিন ওয়ার্শ",
+      "জেরোম পাওয়েল"
+    ],
+    "ans": 2,
+    "exp": "কেভিন ওয়ার্শ US Federal Reserve-এর নতুন চেয়ারম্যান হয়েছেন।"
+  },
+  {
+    "id": 163,
+    "orig": "এপ্রিল 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "Census 2027-এর ব্র্যান্ড অ্যাম্বাসেডর কে হয়েছেন?",
+    "opts": [
+      "অমিতাভ বচ্চন",
+      "নীরজ চোপড়া",
+      "সুদর্শন পট্টনায়েক",
+      "পঙ্কজ ত্রিপাঠী"
+    ],
+    "ans": 2,
+    "exp": "প্রখ্যাত বালুশিল্পী সুদর্শন পট্টনায়েক Census 2027-এর ব্র্যান্ড অ্যাম্বাসেডর নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 164,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 এশিয়ান গেমসের উদ্বোধনে ভারতের মহিলা পতাকাবাহক কে ছিলেন?",
+    "opts": [
+      "মনু ভাকের",
+      "নিখাত জারিন",
+      "পি ভি সিন্ধু",
+      "লভলিনা বরগোহাঁই"
+    ],
+    "ans": 0,
+    "exp": "2026 এশিয়ান গেমসের উদ্বোধনে ভারতের মহিলা পতাকাবাহক ছিলেন মনু ভাকের এবং পুরুষ পতাকাবাহক ছিলেন পবন সেহরাওয়াত।"
+  },
+  {
+    "id": 165,
+    "orig": "জুলাই 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম হাইড্রোজেন ফুয়েল সেল ট্রেন কোন রুটে চলবে?",
+    "opts": [
+      "হাওড়া – বর্ধমান",
+      "জিন্দ – সোনিপত",
+      "আহমেদাবাদ – সুরাট",
+      "দিল্লি – মিরাট"
+    ],
+    "ans": 1,
+    "exp": "হরিয়ানার জিন্দ-সোনিপত রুটে ভারতের প্রথম হাইড্রোজেন ফুয়েল সেল ট্রেন চলবে।"
+  },
+  {
+    "id": 166,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "UPI Tap to Pay-তে কত টাকার নিচে PIN লাগে না?",
+    "opts": [
+      "2,000 টাকা",
+      "5,000 টাকা",
+      "1,000 টাকা",
+      "10,000 টাকা"
+    ],
+    "ans": 1,
+    "exp": "UPI Tap to Pay পরিষেবায় 5,000 টাকার নিচে লেনদেনের জন্য PIN লাগে না।"
+  },
+  {
+    "id": 167,
+    "orig": "জুলাই 2026",
+    "topic": "খেলাধুলা",
+    "q": "FIFA World Cup 2026-এ গোল্ডেন বল (Golden Ball) কে পেয়েছেন?",
+    "opts": [
+      "লামিনে ইয়ামাল",
+      "লিওনেল মেসি",
+      "রদ্রি",
+      "কিলিয়ান এমবাপে"
+    ],
+    "ans": 2,
+    "exp": "FIFA World Cup 2026-এ সেরা খেলোয়াড়ের গোল্ডেন বল পুরস্কার পেয়েছেন স্পেনের রদ্রি।"
+  },
+  {
+    "id": 168,
+    "orig": "আগস্ট 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের কমনওয়েলথ গেমস (CWG) পদক তালিকায় ভারতের স্থান কত?",
+    "opts": [
+      "4র্থ",
+      "5ম",
+      "3য়",
+      "6ষ্ঠ"
+    ],
+    "ans": 0,
+    "exp": "স্কটল্যান্ডের গ্লাসগোতে অনুষ্ঠিত CWG 2026-এ ভারত 13টি সোনা, 17টি রুপো ও 9টি ব্রোঞ্জ সহ মোট 39টি পদক জিতে 4র্থ স্থানে রয়েছে।"
+  },
+  {
+    "id": 169,
+    "orig": "এপ্রিল 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "এপ্রিল 2026-এ RBI-এর রেপো রেট কত ছিল?",
+    "opts": [
+      "5.25%",
+      "5.00%",
+      "6.00%",
+      "5.50%"
+    ],
+    "ans": 0,
+    "exp": "এপ্রিল 2026-এ RBI-এর রেপো রেট ছিল 5.25%।"
+  },
+  {
+    "id": 170,
+    "orig": "মে 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "আর কে আনন্দ এবং সুপর্ণা শর্মা কোন বিভাগে পুলিৎজার পুরস্কার (Pulitzer Prize) পেয়েছেন?",
+    "opts": [
+      "Investigative Reporting",
+      "Illustrated Reporting and Commentary",
+      "Feature Photography",
+      "International Reporting"
+    ],
+    "ans": 1,
+    "exp": "আর কে আনন্দ এবং সুপর্ণা শর্মা Illustrated Reporting and Commentary বিভাগে পুলিৎজার পুরস্কার পেয়েছেন।"
+  },
+  {
+    "id": 171,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "জাতীয় গণিত দিবস (22 ডিসেম্বর) কার স্মরণে পালিত হয়?",
+    "opts": [
+      "সত্যেন্দ্রনাথ বসু",
+      "শ্রীনিবাস রামানুজন",
+      "সি ভি রমন",
+      "আর্যভট্ট"
+    ],
+    "ans": 1,
+    "exp": "প্রতি বছর 22 ডিসেম্বর মহান গণিতবিদ শ্রীনিবাস রামানুজনের স্মরণে National Mathematics Day পালিত হয়।"
+  },
+  {
+    "id": 172,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "উজবেকিস্তান সফরে ভারতের সঙ্গে কিসের দীর্ঘমেয়াদী সরবরাহ নিয়ে চুক্তি হয়েছে?",
+    "opts": [
+      "ইউরেনিয়াম",
+      "লিথিয়াম",
+      "অপরিশোধিত তেল",
+      "প্রাকৃতিক গ্যাস"
+    ],
+    "ans": 0,
+    "exp": "পারমাণবিক শক্তির জন্য উজবেকিস্তানের সঙ্গে দীর্ঘমেয়াদী ইউরেনিয়াম সরবরাহের চুক্তি হয়েছে।"
+  },
+  {
+    "id": 173,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "ডিসেম্বর 2026-এ WHO কোন দেশকে 48তম ম্যালেরিয়া-মুক্ত দেশ হিসেবে ঘোষণা করেছে?",
+    "opts": [
+      "নেপাল",
+      "শ্রীলঙ্কা",
+      "মালদ্বীপ",
+      "ভুটান"
+    ],
+    "ans": 3,
+    "exp": "WHO ভুটানকে 48তম ম্যালেরিয়া-মুক্ত দেশ হিসেবে স্বীকৃতি দিয়েছে। ভুটানের রাজধানী থিম্পু ও মুদ্রা গুলট্রাম।"
+  },
+  {
+    "id": 174,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "Tata Sons-এর চেয়ারম্যান পদে কে পুনরায় নিযুক্ত হয়েছেন?",
+    "opts": [
+      "নোয়েল টাটা",
+      "সিদ্ধার্থ শর্মা",
+      "এন চন্দ্রশেখরন",
+      "রাজেশ গোপীনাথন"
+    ],
+    "ans": 2,
+    "exp": "এন চন্দ্রশেখরন আরও 5 বছরের জন্য Tata Sons-এর চেয়ারম্যান পদে পুনর্নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 175,
+    "orig": "জুন 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "SpaceX-এর IPO-র পর বিশ্বের প্রথম ট্রিলিয়নিয়ার (Trillionaire) কে হয়েছেন?",
+    "opts": [
+      "মার্ক জুকারবার্গ",
+      "জেফ বেজোস",
+      "এলন মাস্ক",
+      "বার্নার্ড আর্নল্ট"
+    ],
+    "ans": 2,
+    "exp": "SpaceX-এর IPO লঞ্চের পর এলন মাস্ক বিশ্বের প্রথম ট্রিলিয়নিয়ার হয়েছেন।"
+  },
+  {
+    "id": 176,
+    "orig": "জুন 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "'অপারেশন অ্যাস্টার্ট' (Operation Astarte) কোন দেশকে সাহায্যের জন্য চালু হয়েছে?",
+    "opts": [
+      "ভেনেজুয়েলা",
+      "হাইতি",
+      "মায়ানমার",
+      "সুদান"
+    ],
+    "ans": 0,
+    "exp": "ভেনেজুয়েলাকে সাহায্যের জন্য অপারেশন অ্যাস্টার্ট চালু করা হয়েছে।"
+  },
+  {
+    "id": 177,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম ভার্চুয়াল জু (Virtual Zoo) কোথায় চালু হয়েছে?",
+    "opts": [
+      "ভোপাল",
+      "ইন্দোর",
+      "জয়পুর",
+      "লখনউ"
+    ],
+    "ans": 1,
+    "exp": "ইন্দোরের কমলা নেহরু প্রাণী সংগ্রহালয়ে ভারতের প্রথম ভার্চুয়াল জু চালু হয়েছে।"
+  },
+  {
+    "id": 178,
+    "orig": "মে 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "International Big Cat Alliance (IBCA)-র 26তম সদস্য দেশ কোনটি?",
+    "opts": [
+      "আর্মেনিয়া",
+      "বাংলাদেশ",
+      "কেনিয়া",
+      "সৌদি আরব"
+    ],
+    "ans": 3,
+    "exp": "সৌদি আরব IBCA-র 26তম সদস্য দেশ হিসেবে যোগ দিয়েছে।"
+  },
+  {
+    "id": 179,
+    "orig": "এপ্রিল 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "RBI কোন পেমেন্টস ব্যাংকের লাইসেন্স বাতিল করেছে?",
+    "opts": [
+      "Jio Payments Bank",
+      "Paytm Payments Bank",
+      "Airtel Payments Bank",
+      "Fino Payments Bank"
+    ],
+    "ans": 1,
+    "exp": "RBI Paytm Payments Bank-এর লাইসেন্স বাতিল করেছে।"
+  },
+  {
+    "id": 180,
+    "orig": "জুলাই 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "Semicon India 2.0 প্রকল্পের আর্থিক বরাদ্দ কত?",
+    "opts": [
+      "1 লক্ষ 50,000 কোটি টাকা",
+      "1 লক্ষ কোটি টাকা",
+      "1 লক্ষ 27,500 কোটি টাকা",
+      "76,000 কোটি টাকা"
+    ],
+    "ans": 2,
+    "exp": "দেশের চিপ ডিজাইন ও উৎপাদন বাড়াতে Semicon 2.0 প্রকল্পে 1 লক্ষ 27,500 কোটি টাকা বরাদ্দ করা হয়েছে।"
+  },
+  {
+    "id": 181,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "খেলাধুলা",
+    "q": "Australian Open 2026-এর মহিলা সিঙ্গেলস খেতাব কে জিতেছেন?",
+    "opts": [
+      "ইগা সিওনটেক",
+      "আরিনা সাবালেঙ্কা",
+      "এলেনা রিবাকিনা",
+      "ম্যাডিসন কিস"
+    ],
+    "ans": 2,
+    "exp": "এলেনা রিবাকিনা Australian Open 2026-এর মহিলা সিঙ্গেলস জিতেছেন।"
+  },
+  {
+    "id": 182,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "2027 সালের প্রজাতন্ত্র দিবসের (26 জানুয়ারি) প্রধান অতিথি হিসেবে কাকে আমন্ত্রণ জানানো হয়েছে?",
+    "opts": [
+      "ইমানুয়েল ম্যাক্রোঁ",
+      "অনুরা কুমারা দিসানায়েকে",
+      "রনিল বিক্রমাসিংহে",
+      "প্রাবোও সুবিয়ান্তো"
+    ],
+    "ans": 1,
+    "exp": "শ্রীলঙ্কার রাষ্ট্রপতি অনুরা কুমারা দিসানায়েকে 2027 সালের প্রজাতন্ত্র দিবসের প্রধান অতিথি হিসেবে আমন্ত্রিত হয়েছেন।"
+  },
+  {
+    "id": 183,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "2026 সালে ইন্দিরা গান্ধী শান্তি পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "আজিম প্রেমজি",
+      "গ্রাসা ম্যাকেল",
+      "শিব নাদার",
+      "রতন টাটা"
+    ],
+    "ans": 0,
+    "exp": "2026 সালে ইন্দিরা গান্ধী শান্তি পুরস্কার (পুরস্কার মূল্য 1 কোটি টাকা) পেয়েছেন আজিম প্রেমজি। (2025 সালে পেয়েছিলেন গ্রাসা ম্যাকেল)।"
+  },
+  {
+    "id": 184,
+    "orig": "মে 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "ধোলেরা চিপ কারখানার জন্য Tata Electronics কোন সংস্থার সঙ্গে চুক্তি করেছে?",
+    "opts": [
+      "NVIDIA",
+      "Intel",
+      "TSMC",
+      "ASML"
+    ],
+    "ans": 3,
+    "exp": "গুজরাটের ধোলেরা চিপ কারখানার জন্য Tata Electronics ডাচ সংস্থা ASML-এর সঙ্গে চুক্তি করেছে।"
+  },
+  {
+    "id": 185,
+    "orig": "নভেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "শান্তি, নিরস্ত্রীকরণ ও উন্নয়নের জন্য 2025 সালের ইন্দিরা গান্ধী শান্তি পুরস্কার কে পেয়েছেন?",
+    "opts": [
+      "গ্রাসা ম্যাকেল",
+      "অ্যাঞ্জেলা মার্কেল",
+      "আজিম প্রেমজি",
+      "আন্তোনিও গুতেরেস"
+    ],
+    "ans": 0,
+    "exp": "নিউ দিল্লিতে সোনিয়া গান্ধী গ্রাসা ম্যাকেলের হাতে 2025 সালের ইন্দিরা গান্ধী শান্তি পুরস্কার (1 কোটি টাকা) তুলে দেন।"
+  },
+  {
+    "id": 186,
+    "orig": "জানুয়ারি 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "দাভোসে WEF-এর বার্ষিক সভা 2026-এর থিম কী ছিল?",
+    "opts": [
+      "A Spirit of Dialogue",
+      "Cooperation in a Fragmented World",
+      "Collaboration for the Intelligent Age",
+      "Rebuilding Trust"
+    ],
+    "ans": 0,
+    "exp": "দাভোসে অনুষ্ঠিত WEF বার্ষিক সভা 2026-এর থিম ছিল 'A Spirit of Dialogue'।"
+  },
+  {
+    "id": 187,
+    "orig": "মে 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের 18তম রেলওয়ে জোন South Coast Railway-র সদর দপ্তর কোথায়?",
+    "opts": [
+      "তিরুপতি",
+      "বিজয়ওয়াড়া",
+      "গুন্টুর",
+      "বিশাখাপত্তনম"
+    ],
+    "ans": 3,
+    "exp": "সাউথ কোস্ট রেলওয়ে জোনের সদর দপ্তর অন্ধ্রপ্রদেশের বিশাখাপত্তনমে অবস্থিত।"
+  },
+  {
+    "id": 188,
+    "orig": "আগস্ট 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "প্রধানমন্ত্রী জন ধন যোজনা (PMJDY) কবে শুরু হয়?",
+    "opts": [
+      "2 অক্টোবর 2014",
+      "28 আগস্ট 2014",
+      "15 আগস্ট 2014",
+      "28 আগস্ট 2015"
+    ],
+    "ans": 1,
+    "exp": "2014 সালের 28 আগস্ট PMJDY চালু হয়; এই প্রকল্পে 59 কোটি 9 লক্ষ মানুষের ব্যাংক অ্যাকাউন্ট খোলা হয়েছে।"
+  },
+  {
+    "id": 189,
+    "orig": "মার্চ 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "ভারত-জাপান দ্বিপাক্ষিক মুদ্রা বিনিময় (Currency Swap) চুক্তির পরিমাণ কত?",
+    "opts": [
+      "50 বিলিয়ন ডলার",
+      "60 বিলিয়ন ডলার",
+      "100 বিলিয়ন ডলার",
+      "75 বিলিয়ন ডলার"
+    ],
+    "ans": 3,
+    "exp": "ভারত ও জাপানের মধ্যে দ্বিপাক্ষিক মুদ্রা বিনিময় চুক্তির পরিমাণ 75 বিলিয়ন মার্কিন ডলার।"
+  },
+  {
+    "id": 190,
+    "orig": "জানুয়ারি 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "জানুয়ারি 2026-এ NIA-র ডিরেক্টর জেনারেল (DG) পদে কে নিযুক্ত হয়েছেন?",
+    "opts": [
+      "রাকেশ আগরওয়াল",
+      "দিনকর গুপ্তা",
+      "সদানন্দ দাতে",
+      "প্রবীণ সুদ"
+    ],
+    "ans": 0,
+    "exp": "জানুয়ারি 2026-এ রাকেশ আগরওয়াল NIA-র ডিরেক্টর জেনারেল নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 191,
+    "orig": "মে 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "2026 সালের ইবোলা প্রাদুর্ভাব কোন স্ট্রেনের (Strain) সঙ্গে যুক্ত?",
+    "opts": [
+      "সুদান (Sudan)",
+      "রেস্টন (Reston)",
+      "বুন্দিবুগিও (Bundibugyo)",
+      "জাইরে (Zaire)"
+    ],
+    "ans": 2,
+    "exp": "2026 সালের প্রাদুর্ভাব বুন্দিবুগিও ইবোলা স্ট্রেনের সঙ্গে যুক্ত।"
+  },
+  {
+    "id": 192,
+    "orig": "অক্টোবর 2026",
+    "topic": "খেলাধুলা",
+    "q": "2026 সালের এশিয়ান গেমসে ভারত কোন খেলায় সবচেয়ে বেশি পদক পেয়েছে?",
+    "opts": [
+      "আর্চারি",
+      "শুটিং",
+      "অ্যাথলেটিক্স",
+      "রেসলিং"
+    ],
+    "ans": 2,
+    "exp": "2026 এশিয়ান গেমসে ভারত মোট 85টি পদকের মধ্যে সর্বাধিক 24টি পদক পেয়েছে অ্যাথলেটিক্সে।"
+  },
+  {
+    "id": 193,
+    "orig": "জুন 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "ভারত থেকে ITLOS-এর বিচারপতি কে নির্বাচিত হয়েছেন?",
+    "opts": [
+      "হরীশ সালভে",
+      "ড. বীমাল প্যাটেল",
+      "দলবীর ভান্ডারী",
+      "নীরু চাড্ডা"
+    ],
+    "ans": 1,
+    "exp": "ভারত থেকে ITLOS-এর বিচারপতি নির্বাচিত হয়েছেন ড. বীমাল প্যাটেল।"
+  },
+  {
+    "id": 194,
+    "orig": "জুলাই 2026",
+    "topic": "খেলাধুলা",
+    "q": "FIFA World Cup 2026-এ গোল্ডেন বুট (Golden Boot) কে পেয়েছেন?",
+    "opts": [
+      "ভিনিসিয়াস জুনিয়র",
+      "কিলিয়ান এমবাপে",
+      "জুলিয়ান আলভারেজ",
+      "হ্যারি কেন"
+    ],
+    "ans": 1,
+    "exp": "ফ্রান্সের কিলিয়ান এমবাপে মোট 10টি গোল করে FIFA World Cup 2026-এ গোল্ডেন বুট জিতেছেন।"
+  },
+  {
+    "id": 195,
+    "orig": "মে 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "ভারতের প্রথম চালু হওয়া PM MITRA Park কোথায় অবস্থিত?",
+    "opts": [
+      "বিরুধুনগর, তামিলনাড়ু",
+      "নভসারি, গুজরাট",
+      "ধার, মধ্যপ্রদেশ",
+      "ওয়ারাঙ্গল, তেলেঙ্গানা"
+    ],
+    "ans": 3,
+    "exp": "তেলেঙ্গানার ওয়ারাঙ্গালে ভারতের প্রথম PM MITRA পার্ক চালু হয়েছে।"
+  },
+  {
+    "id": 196,
+    "orig": "জুলাই 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "RBI-এর নতুন Integrated Ombudsman Scheme কবে কার্যকর হয়েছে?",
+    "opts": [
+      "1 জুলাই 2026",
+      "1 জানুয়ারি 2026",
+      "1 এপ্রিল 2026",
+      "15 আগস্ট 2026"
+    ],
+    "ans": 0,
+    "exp": "1 জুলাই 2026 থেকে কার্যকর এই স্কিমে সর্বোচ্চ 30 লক্ষ টাকা পর্যন্ত আর্থিক ক্ষতিপূরণ দেওয়া হয়।"
+  },
+  {
+    "id": 197,
+    "orig": "এপ্রিল 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "প্রধানমন্ত্রী নরেন্দ্র মোদি কোথায় Kaynes Semicon কারখানার উদ্বোধন করেছেন?",
+    "opts": [
+      "ধোলেরা, গুজরাট",
+      "হোসুর, তামিলনাড়ু",
+      "নয়ডা, উত্তরপ্রদেশ",
+      "সানন্দ, গুজরাট"
+    ],
+    "ans": 3,
+    "exp": "31 মার্চ 2026-এ গুজরাটের সানন্দে Kaynes Semicon কারখানার উদ্বোধন করা হয়। India Semiconductor Mission 2021 সালে শুরু হয়।"
+  },
+  {
+    "id": 198,
+    "orig": "এপ্রিল 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "BMC-র প্রথম মহিলা মিউনিসিপ্যাল কমিশনার কে হয়েছেন?",
+    "opts": [
+      "সুজাতা সৌনিক",
+      "ইকবাল সিং চাহাল",
+      "মনীষা ম্হাইসকর",
+      "অশ্বিনী ভিদে"
+    ],
+    "ans": 3,
+    "exp": "অশ্বিনী ভিদে বৃহন্মুম্বাই মিউনিসিপ্যাল কর্পোরেশন (BMC)-এর প্রথম মহিলা কমিশনার হয়েছেন।"
+  },
+  {
+    "id": 199,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "Corruption Perceptions Index (CPI) 2025-এ ভারতের স্থান কত?",
+    "opts": [
+      "96তম",
+      "93তম",
+      "91তম",
+      "85তম"
+    ],
+    "ans": 2,
+    "exp": "39 স্কোর নিয়ে CPI 2025-এ ভারতের স্থান 91তম; শীর্ষে রয়েছে ডেনমার্ক।"
+  },
+  {
+    "id": 200,
+    "orig": "মে 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "মে 2026-এ তামিলনাড়ুর মুখ্যমন্ত্রী কে হয়েছেন?",
+    "opts": [
+      "জোসেফ বিজয়",
+      "এম কে স্টালিন",
+      "এদাপ্পাদি পালানিস্বামী",
+      "উদয়নিধি স্টালিন"
+    ],
+    "ans": 0,
+    "exp": "তামিলাগা ভেট্রি কাজাগাম (TVK) দলের প্রধান জোসেফ বিজয় (বিজয় থালাপতি) তামিলনাড়ুর মুখ্যমন্ত্রী হয়েছেন।"
+  },
+  {
+    "id": 201,
+    "orig": "মে 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "পশ্চিমবঙ্গের প্রথম BJP মুখ্যমন্ত্রী কে হয়েছেন?",
+    "opts": [
+      "শুভেন্দু অধিকারী",
+      "দিলীপ ঘোষ",
+      "শমীক ভট্টাচার্য",
+      "সুকান্ত মজুমদার"
+    ],
+    "ans": 0,
+    "exp": "শুভেন্দু অধিকারী পশ্চিমবঙ্গের প্রথম BJP মুখ্যমন্ত্রী হয়েছেন এবং 18তম বিধানসভার স্পিকার হয়েছেন রথীন্দ্র বসু।"
+  },
+  {
+    "id": 202,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "সেপ্টেম্বর 2026-এ Bloomberg-এর তথ্য অনুযায়ী এশিয়ার ধনীতম ব্যক্তি কে হয়েছেন?",
+    "opts": [
+      "মুকেশ আম্বানি",
+      "ঝং শানশান",
+      "ঝাং ইমিং",
+      "গৌতম আদানি"
+    ],
+    "ans": 2,
+    "exp": "ByteDance-এর প্রতিষ্ঠাতা ঝাং ইমিং Bloomberg-এর তথ্য অনুযায়ী এশিয়ার ধনীতম ব্যক্তি হয়েছেন।"
+  },
+  {
+    "id": 203,
+    "orig": "জুলাই 2026",
+    "topic": "খেলাধুলা",
+    "q": "FIFA World Cup 2026-এ কোন দেশ চ্যাম্পিয়ন হয়েছে?",
+    "opts": [
+      "ফ্রান্স",
+      "স্পেন",
+      "আর্জেন্টিনা",
+      "ইংল্যান্ড"
+    ],
+    "ans": 1,
+    "exp": "ফাইনালে অতিরিক্ত সময়ে আর্জেন্টিনাকে 1-0 গোলে হারিয়ে স্পেন FIFA World Cup 2026 চ্যাম্পিয়ন হয়েছে।"
+  },
+  {
+    "id": 204,
+    "orig": "মে 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের কোন রাজ্য প্রথম ক্যাবিনেট স্তরের AI দপ্তর তৈরি করেছে?",
+    "opts": [
+      "তেলেঙ্গানা",
+      "কেরালা",
+      "কর্ণাটক",
+      "তামিলনাড়ু"
+    ],
+    "ans": 1,
+    "exp": "কেরালা প্রথম রাজ্য হিসেবে ক্যাবিনেট স্তরের AI দপ্তর তৈরি করেছে।"
+  },
+  {
+    "id": 205,
+    "orig": "অক্টোবর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "RBI-এর Monetary Policy Committee (MPC)-র সভাপতি কাকে করা হয়েছে?",
+    "opts": [
+      "শক্তিকান্ত দাস",
+      "সঞ্জয় মালহোত্রা",
+      "মাইকেল পাত্র",
+      "টি রবি শঙ্কর"
+    ],
+    "ans": 1,
+    "exp": "RBI গভর্নর সঞ্জয় মালহোত্রা RBI-এর MPC-র সভাপতি হিসেবে দায়িত্ব পালন করছেন।"
+  },
+  {
+    "id": 206,
+    "orig": "মার্চ 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "আমেরিকা মহাদেশে প্রথম কোন দেশ কুষ্ঠ রোগ (Leprosy) নির্মূল করেছে?",
+    "opts": [
+      "আর্জেন্টিনা",
+      "চিলি",
+      "ব্রাজিল",
+      "উরুগুয়ে"
+    ],
+    "ans": 1,
+    "exp": "আমেরিকা মহাদেশে প্রথম দেশ হিসেবে চিলি কুষ্ঠ রোগ নির্মূল করেছে।"
+  },
+  {
+    "id": 207,
+    "orig": "মার্চ 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "তামিলনাড়ুর প্রথম ডার্ক স্কাই পার্ক (Dark Sky Park) কোথায় চালু হয়েছে?",
+    "opts": [
+      "নীলগিরি",
+      "কোদাইকানাল",
+      "ইয়েরকাউড",
+      "কল্লি হিলস"
+    ],
+    "ans": 3,
+    "exp": "তামিলনাড়ুর কল্লি হিলসে রাজ্যের প্রথম ডার্ক স্কাই পার্ক চালু হয়েছে।"
+  },
+  {
+    "id": 208,
+    "orig": "মার্চ 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "'টাইমলেস ট্রাইবাল' (Timeless Tribal) ব্র্যান্ড কোন মন্ত্রক চালু করেছে?",
+    "opts": [
+      "জনজাতি বিষয়ক মন্ত্রক",
+      "বস্ত্র মন্ত্রক",
+      "বাণিজ্য মন্ত্রক",
+      "সংস্কৃতি মন্ত্রক"
+    ],
+    "ans": 0,
+    "exp": "আদিবাসী কারিগরদের আয় বাড়ানোর লক্ষ্যে জনজাতি বিষয়ক মন্ত্রক এই ব্র্যান্ড চালু করেছে।"
+  },
+  {
+    "id": 209,
+    "orig": "জুলাই 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "Exam Reform Task Force-এর চেয়ারম্যান কে হয়েছেন?",
+    "opts": [
+      "ভি কামাকোটি",
+      "নন্দন নীলেকানি",
+      "এস সোমনাথ",
+      "অনিতা কারওয়াল"
+    ],
+    "ans": 1,
+    "exp": "পরীক্ষার স্বচ্ছতা বজায় রাখতে গঠিত Exam Reform Task Force-এর চেয়ারম্যান হয়েছেন Infosys-এর সহ-প্রতিষ্ঠাতা নন্দন নীলেকানি।"
+  },
+  {
+    "id": 210,
+    "orig": "অক্টোবর 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "প্রতি বছর কোন তারিখে নোবেল পুরস্কার প্রদান করা হয়?",
+    "opts": [
+      "24 অক্টোবর",
+      "10 ডিসেম্বর",
+      "10 অক্টোবর",
+      "1 ডিসেম্বর"
+    ],
+    "ans": 1,
+    "exp": "আলফ্রেড নোবেলের মৃত্যুবার্ষিকী উপলক্ষে 1901 সাল থেকে প্রতি বছর 10 ডিসেম্বর নোবেল পুরস্কার প্রদান করা হয়।"
+  },
+  {
+    "id": 211,
+    "orig": "নভেম্বর 2026",
+    "topic": "খেলাধুলা",
+    "q": "দ্বিতীয় মেয়াদের জন্য কে পুনরায় ICC-এর চেয়ারম্যান নিযুক্ত হয়েছেন?",
+    "opts": [
+      "রজার বিনি",
+      "জয় শাহ",
+      "সৌরভ গঙ্গোপাধ্যায়",
+      "গ্রেগ বার্কলে"
+    ],
+    "ans": 1,
+    "exp": "জয় শাহ বিনা প্রতিদ্বন্দ্বিতায় 2 বছরের জন্য পুনরায় ICC-এর চেয়ারম্যান (পঞ্চম ভারতীয় প্রধান) নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 212,
+    "orig": "অক্টোবর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "অক্টোবর 2026-এর MPC বৈঠকের পর RBI-এর রেপো রেট কত ছিল?",
+    "opts": [
+      "6.00%",
+      "5.50%",
+      "5.25%",
+      "5.75%"
+    ],
+    "ans": 1,
+    "exp": "অক্টোবর 2026-এর MPC বৈঠকের পর রেপো রেট ছিল 5.50%।"
+  },
+  {
+    "id": 213,
+    "orig": "জানুয়ারি 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "বিশ্বের প্রথম আইনত বাধ্যতামূলক 'High Seas Treaty' কবে কার্যকর হয়েছে?",
+    "opts": [
+      "1 জানুয়ারি 2026",
+      "15 জানুয়ারি 2026",
+      "17 জানুয়ারি 2026",
+      "26 জানুয়ারি 2026"
+    ],
+    "ans": 2,
+    "exp": "17 জানুয়ারি 2026 থেকে বিশ্বের প্রথম আইনত বাধ্যতামূলক High Seas Treaty কার্যকর হয়েছে।"
+  },
+  {
+    "id": 214,
+    "orig": "জানুয়ারি 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "NITI Aayog-এর Export Preparedness Index 2024-এ বড় রাজ্যগুলির মধ্যে শীর্ষে কোন রাজ্য?",
+    "opts": [
+      "তামিলনাড়ু",
+      "মহারাষ্ট্র",
+      "কর্ণাটক",
+      "গুজরাট"
+    ],
+    "ans": 1,
+    "exp": "NITI Aayog-এর Export Preparedness Index 2024-এ বড় রাজ্যগুলির মধ্যে শীর্ষস্থানে রয়েছে মহারাষ্ট্র।"
+  },
+  {
+    "id": 215,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "ভারতের প্রথম সম্পূর্ণ বীমাভুক্ত (Fully Insured) জেলা কোনটি?",
+    "opts": [
+      "সুরাট, গুজরাট",
+      "আলওয়ার, রাজস্থান",
+      "ইন্দোর, মধ্যপ্রদেশ",
+      "কোচি, কেরালা"
+    ],
+    "ans": 1,
+    "exp": "রাজস্থানের আলওয়ার ভারতের প্রথম সম্পূর্ণ বীমাভুক্ত জেলা হয়েছে।"
+  },
+  {
+    "id": 216,
+    "orig": "নভেম্বর 2026",
+    "topic": "অর্থনীতি ও ব্যাংকিং",
+    "q": "প্রথম 'TIME100 Next India' তালিকা প্রকাশে TIME-এর সহযোগী সংস্থা কোনটি?",
+    "opts": [
+      "Infosys",
+      "Adani",
+      "Reliance",
+      "Tata"
+    ],
+    "ans": 2,
+    "exp": "100 জন উদীয়মান প্রভাবশালীকে সম্মান জানাতে প্রকাশিত TIME100 Next India তালিকায় TIME-এর সহযোগী সংস্থা Reliance।"
+  },
+  {
+    "id": 217,
+    "orig": "জুন 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "QS World University Rankings 2027-এ ভারতের সেরা প্রতিষ্ঠান কোনটি?",
+    "opts": [
+      "IIT Bombay",
+      "IIT Madras",
+      "IISc Bengaluru",
+      "IIT Delhi"
+    ],
+    "ans": 3,
+    "exp": "বিশ্বে 118তম স্থানে থেকে IIT Delhi ভারতে প্রথম হয়েছে (বিশ্ব তালিকায় প্রথম MIT)।"
+  },
+  {
+    "id": 218,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "CRPF-এর CoBRA বাহিনীর প্রথম মহিলা প্রধান কে হয়েছেন?",
+    "opts": [
+      "কিরণ বেদী",
+      "রশ্মি শুক্লা",
+      "সংযুক্তা পরাশর",
+      "নীনা সিং"
+    ],
+    "ans": 2,
+    "exp": "সংযুক্তা পরাশর CRPF-এর CoBRA বাহিনীর প্রথম মহিলা প্রধান নিযুক্ত হয়েছেন।"
+  },
+  {
+    "id": 219,
+    "orig": "জুন 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "প্রধানমন্ত্রী মোদির ফ্রান্স সফরে কয়টি প্রধান ফলাফল (Key Outcomes) ঘোষিত হয়েছে?",
+    "opts": [
+      "13টি",
+      "8টি",
+      "10টি",
+      "15টি"
+    ],
+    "ans": 0,
+    "exp": "মোট 13টি প্রধান ফলাফল ঘোষিত হয়েছে, যার মধ্যে India-France Innovation Roadmap 2030 অন্যতম।"
+  },
+  {
+    "id": 220,
+    "orig": "জুলাই 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "ধর্মেন্দ্র প্রধানের পদত্যাগের পর শিক্ষামন্ত্রকের অতিরিক্ত দায়িত্ব কে নিয়েছেন?",
+    "opts": [
+      "পীযূষ গোয়েল",
+      "ভূপেন্দ্র যাদব",
+      "প্রহ্লাদ যোশী",
+      "অশ্বিনী বৈষ্ণব"
+    ],
+    "ans": 2,
+    "exp": "ধর্মেন্দ্র প্রধানের পদত্যাগের পর প্রহ্লাদ যোশী শিক্ষামন্ত্রকের অতিরিক্ত দায়িত্ব গ্রহণ করেছেন।"
+  },
+  {
+    "id": 221,
+    "orig": "জানুয়ারি 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "WEF-এর Global Risks Report 2026 অনুযায়ী 2026 সালে সংকটের সবচেয়ে সম্ভাব্য কারণ কী?",
+    "opts": [
+      "ভুল তথ্য ও অপপ্রচার",
+      "চরম আবহাওয়া",
+      "সাইবার আক্রমণ",
+      "ভূ-অর্থনৈতিক সংঘাত (Geo-economic Confrontation)"
+    ],
+    "ans": 3,
+    "exp": "ওয়ার্ল্ড ইকোনমিক ফোরামের (WEF) রিপোর্ট অনুযায়ী 2026 সালে সংকটের সবচেয়ে সম্ভাব্য কারণ ভূ-অর্থনৈতিক সংঘাত।"
+  },
+  {
+    "id": 222,
+    "orig": "এপ্রিল 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "2026 সালে মঙ্গোলিয়ার নতুন প্রধানমন্ত্রী কে হয়েছেন?",
+    "opts": [
+      "উখনাগিন খুরেলসুখ",
+      "উচরাল ন্যাম-ওসর",
+      "লুভসাননামসরাইন ওয়ুন-এরদেনে",
+      "গম্বোজাভিন জানদানশাতার"
+    ],
+    "ans": 1,
+    "exp": "উচরাল ন্যাম-ওসর 2026 সালে মঙ্গোলিয়ার নতুন প্রধানমন্ত্রী হয়েছেন।"
+  },
+  {
+    "id": 223,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "'মৎস্য 6000' (Matsya 6000) কোন মিশনের অংশ?",
+    "opts": [
+      "গগনযান মিশন",
+      "Deep Ocean Mission",
+      "জল জীবন মিশন",
+      "কোয়ান্টাম মিশন"
+    ],
+    "ans": 1,
+    "exp": "মৎস্য 6000 হলো Deep Ocean Mission (সমুদ্রযান প্রকল্প)-এর অংশ, যা 3 জন মানুষকে গভীর সমুদ্রে বহন করতে সক্ষম।"
+  },
+  {
+    "id": 224,
+    "orig": "আগস্ট 2026",
+    "topic": "খেলাধুলা",
+    "q": "CWG 2026-এ কোন খেলায় ভারত সবচেয়ে বেশি পদক পেয়েছে?",
+    "opts": [
+      "ভারোত্তোলন",
+      "বক্সিং",
+      "কুস্তি",
+      "অ্যাথলেটিক্স"
+    ],
+    "ans": 1,
+    "exp": "CWG 2026-এ ভারত বক্সিংয়ে সর্বাধিক 10টি পদক (যার মধ্যে 7টি সোনা) জিতেছে।"
+  },
+  {
+    "id": 225,
+    "orig": "সেপ্টেম্বর 2026",
+    "topic": "পুরস্কার ও সম্মাননা",
+    "q": "দাদাসাহেব ফালকে পুরস্কার 2024-এর জন্য কে নির্বাচিত হয়েছেন?",
+    "opts": [
+      "শান্তনু মৈত্র",
+      "মিথুন চক্রবর্তী",
+      "মোহনলাল",
+      "অনন্ত নাগ"
+    ],
+    "ans": 3,
+    "exp": "প্রবীণ অভিনেতা অনন্ত নাগ দাদাসাহেব ফালকে পুরস্কার 2024-এর জন্য নির্বাচিত হয়েছেন।"
+  },
+  {
+    "id": 226,
+    "orig": "জুন 2026",
+    "topic": "নিয়োগ ও ব্যক্তিত্ব",
+    "q": "সিদ্দারামাইয়ার পর কর্ণাটকের 18তম মুখ্যমন্ত্রী কে হয়েছেন?",
+    "opts": [
+      "সতীশ জারকিহোলি",
+      "জি পরমেশ্বরা",
+      "ডি কে শিবকুমার",
+      "এম বি পাটিল"
+    ],
+    "ans": 2,
+    "exp": "সিদ্দারামাইয়ার পর কর্ণাটকের 18তম মুখ্যমন্ত্রী হয়েছেন ডি কে শিবকুমার।"
+  },
+  {
+    "id": 227,
+    "orig": "ফেব্রুয়ারি 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "প্রধানমন্ত্রীর নতুন কার্যালয়ের নাম কী রাখা হয়েছে?",
+    "opts": [
+      "লোককল্যাণ ভবন",
+      "কর্তব্য ভবন",
+      "সেবা তীর্থ",
+      "বিকাশ তীর্থ"
+    ],
+    "ans": 2,
+    "exp": "প্রধানমন্ত্রীর নতুন কার্যালয়ের নাম রাখা হয়েছে সেবা তীর্থ।"
+  },
+  {
+    "id": 228,
+    "orig": "মে 2026",
+    "topic": "খেলাধুলা",
+    "q": "কামি রিতা শেরপা মোট কতবার এভারেস্ট জয় করেছেন?",
+    "opts": [
+      "31 বার",
+      "32 বার",
+      "33 বার",
+      "30 বার"
+    ],
+    "ans": 1,
+    "exp": "কামি রিতা শেরপা মোট 32 বার এভারেস্ট জয় করে বিশ্ব রেকর্ড গড়েছেন (মহিলাদের মধ্যে লাখপা শেরপা 11 বার)।"
+  },
+  {
+    "id": 229,
+    "orig": "মে 2026",
+    "topic": "সূচক ও রিপোর্ট",
+    "q": "World Press Freedom Index 2026-এ ভারতের স্থান কত?",
+    "opts": [
+      "161তম",
+      "151তম",
+      "157তম",
+      "159তম"
+    ],
+    "ans": 2,
+    "exp": "180টি দেশের মধ্যে World Press Freedom Index 2026-এ ভারতের স্থান 157তম।"
+  },
+  {
+    "id": 230,
+    "orig": "আগস্ট 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "কেরালার নতুন সরকারি নাম কী রাখা হয়েছে?",
+    "opts": [
+      "মালাবার",
+      "কেরালাভূমি",
+      "কেরালাম (Keralam)",
+      "দক্ষিণ কেরালা"
+    ],
+    "ans": 2,
+    "exp": "25 আগস্ট 2026 থেকে কেরালার নতুন সরকারি নাম 'কেরালাম' কার্যকর হয়েছে।"
+  },
+  {
+    "id": 231,
+    "orig": "জানুয়ারি 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "ভারতের প্রথম সম্পূর্ণ কাগজবিহীন (Fully Paperless) জেলা আদালত কোথায় অবস্থিত?",
+    "opts": [
+      "ওয়ানাড, কেরালা",
+      "গান্ধীনগর, গুজরাট",
+      "কল্লাম, কেরালা",
+      "পুনে, মহারাষ্ট্র"
+    ],
+    "ans": 0,
+    "exp": "কেরালার ওয়ানাডে ভারতের প্রথম সম্পূর্ণ কাগজবিহীন জেলা আদালত চালু হয়েছে।"
+  },
+  {
+    "id": 232,
+    "orig": "এপ্রিল 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "NASA-র Artemis II মিশনের কমান্ডার কে ছিলেন?",
+    "opts": [
+      "ভিক্টর গ্লোভার",
+      "ক্রিস্টিনা কোচ",
+      "জেরেমি হ্যানসেন",
+      "রিড ওয়াইজম্যান"
+    ],
+    "ans": 3,
+    "exp": "NASA-র Artemis II মিশনের কমান্ডার ছিলেন রিড ওয়াইজম্যান।"
+  },
+  {
+    "id": 233,
+    "orig": "নভেম্বর 2026",
+    "topic": "প্রকল্প ও যোজনা",
+    "q": "'বিস্তার' (VISTAR) প্রকল্প কোন মন্ত্রক বাস্তবায়ন করবে?",
+    "opts": [
+      "গ্রামীণ উন্নয়ন মন্ত্রক",
+      "অর্থ মন্ত্রক",
+      "MoSPI (পরিসংখ্যান ও কর্মসূচি রূপায়ণ মন্ত্রক)",
+      "শিক্ষা মন্ত্রক"
+    ],
+    "ans": 2,
+    "exp": "সরকারি পরিসংখ্যান ব্যবস্থার আধুনিকীকরণে 2026-27 থেকে 2030-31 সালের জন্য 4,371.10 কোটি টাকা বরাদ্দে MoSPI এই প্রকল্প বাস্তবায়ন করবে।"
+  },
+  {
+    "id": 234,
+    "orig": "নভেম্বর 2026",
+    "topic": "আন্তর্জাতিক",
+    "q": "Cambridge Dictionary-র 2026 সালের বর্ষসেরা শব্দ (Word of the Year) কোনটি?",
+    "opts": [
+      "Wholesome",
+      "Human",
+      "Agent",
+      "Analog"
+    ],
+    "ans": 1,
+    "exp": "AI-এর যুগে মানুষের সৃজনশীলতাকে গুরুত্ব দিয়ে Cambridge Dictionary 'Human' শব্দটিকে 2026 সালের বর্ষসেরা শব্দ বেছে নিয়েছে।"
+  },
+  {
+    "id": 235,
+    "orig": "ডিসেম্বর 2026",
+    "topic": "বিজ্ঞান ও প্রতিরক্ষা",
+    "q": "কোন সংস্থা প্রথমবার রকেট ও তার বুস্টার দুটোই সম্পূর্ণভাবে ধরতে (Full Catch) সফল হয়েছে?",
+    "opts": [
+      "Blue Origin",
+      "SpaceX",
+      "ISRO",
+      "NASA"
+    ],
+    "ans": 1,
+    "exp": "এলন মাস্কের সংস্থা SpaceX স্টারশিপের 16তম উড়ানে রকেট ও বুস্টার দুটোই সম্পূর্ণভাবে ধরতে সফল হয়েছে।"
+  },
+  {
+    "id": 236,
+    "orig": "জানুয়ারি 2026",
+    "topic": "পরিবেশ ও দিবস",
+    "q": "কোন রাজ্য 'ব্যাসিলাস সাবটিলিস' (Bacillus subtilis)-কে রাজ্য অণুজীব (State Microbe) ঘোষণা করেছে?",
+    "opts": [
+      "তামিলনাড়ু",
+      "গোয়া",
+      "কেরালা",
+      "কর্ণাটক"
+    ],
+    "ans": 2,
+    "exp": "কেরালা সরকার ব্যাসিলাস সাবটিলিসকে রাজ্য অণুজীব হিসেবে ঘোষণা করেছে।"
+  },
+  {
+    "id": 237,
+    "orig": "অক্টোবর 2026",
+    "topic": "জাতীয় সংবাদ",
+    "q": "সুখনা লেকের (Sukhna Lake) সঙ্গে কোন স্থপতির নাম যুক্ত রয়েছে?",
+    "opts": [
+      "বালকৃষ্ণ দোশী",
+      "লে কর্বুজিয়ে",
+      "চার্লস কোরিয়া",
+      "এডউইন লুটিয়েনস"
+    ],
+    "ans": 1,
+    "exp": "1958 সালে নির্মিত কৃত্রিম হ্রদ সুখনা লেকের নকশার সঙ্গে স্থপতি লে কর্বুজিয়ের নাম যুক্ত।"
+  }
+];
+
+const STORAGE_KEY = "camarathon2_quiz_state_v1";
+const KEYS = ["A", "B", "C", "D"];
+
+let state = {
+  answers: {},
+  topic: "All",
+  status: "all",
+  search: "",
+  elapsedSec: 0
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && typeof parsed === "object") {
+      state = { ...state, ...parsed, answers: parsed.answers || {} };
+    }
+  }
+} catch (_) {}
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+const quizStream = document.getElementById("quizStream");
+const gearBtn = document.getElementById("gearBtn");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const settingsDrawer = document.getElementById("settingsDrawer");
+const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+const topicPills = document.getElementById("topicPills");
+const statusPills = document.getElementById("statusPills");
+const searchInput = document.getElementById("searchInput");
+const openAnalysisBtn = document.getElementById("openAnalysisBtn");
+const analysisModal = document.getElementById("analysisModal");
+const closeAnalysisBtn = document.getElementById("closeAnalysisBtn");
+const analysisBody = document.getElementById("analysisBody");
+const timerDisplay = document.getElementById("timerDisplay");
+const timerToggleBtn = document.getElementById("timerToggleBtn");
+const timerResetBtn = document.getElementById("timerResetBtn");
+const resetReqBtn = document.getElementById("resetReqBtn");
+const resetConfirmBox = document.getElementById("resetConfirmBox");
+const resetYesBtn = document.getElementById("resetYesBtn");
+const resetNoBtn = document.getElementById("resetNoBtn");
+
+const TOPICS = ["All", ...Array.from(new Set(QUESTIONS.map(q => q.topic)))];
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getFilteredQuestions() {
+  const qStr = state.search.trim().toLowerCase();
+  return QUESTIONS.filter(item => {
+    if (state.topic !== "All" && item.topic !== state.topic) return false;
+    const chosen = state.answers[item.id];
+    const isAnswered = chosen !== undefined;
+    if (state.status === "unattempted" && isAnswered) return false;
+    if (state.status === "correct" && (!isAnswered || chosen !== item.ans)) return false;
+    if (state.status === "wrong" && (!isAnswered || chosen === item.ans)) return false;
+    if (qStr) {
+      const hay = [item.orig, item.topic, item.q, item.exp, ...item.opts].join(" ").toLowerCase();
+      if (!hay.includes(qStr)) return false;
+    }
+    return true;
+  });
+}
+
+function renderQuestions() {
+  const list = getFilteredQuestions();
+  if (list.length === 0) {
+    quizStream.innerHTML = `
+      <div class="empty-state">
+        <div>কোনো প্রশ্ন পাওয়া যায়নি।</div>
+        <button id="clearFiltersBtn" class="empty-reset-btn">সব প্রশ্ন দেখুন</button>
+      </div>`;
+    const btn = document.getElementById("clearFiltersBtn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        state.topic = "All";
+        state.status = "all";
+        state.search = "";
+        searchInput.value = "";
+        persist();
+        syncControls();
+        renderQuestions();
+      });
+    }
+    return;
+  }
+
+  quizStream.innerHTML = list.map(item => {
+    const chosen = state.answers[item.id];
+    const answered = chosen !== undefined;
+
+    const optsHtml = item.opts.map((optText, idx) => {
+      let cls = "opt-btn";
+      let mark = "";
+      if (answered) {
+        if (idx === item.ans) {
+          cls += " is-correct";
+          mark = "✓";
+        } else if (idx === chosen) {
+          cls += " is-wrong";
+          mark = "✕";
+        }
+      }
+      return `
+        <button class="${cls}" data-qid="${item.id}" data-idx="${idx}" ${answered ? "disabled" : ""}>
+          <span class="opt-key">${KEYS[idx]}</span>
+          <span class="opt-content"><span class="opt-label">${escapeHtml(optText)}</span></span>
+          ${mark ? `<span class="opt-mark">${mark}</span>` : ""}
+        </button>`;
+    }).join("");
+
+    return `
+      <article class="q-card" data-card-id="${item.id}">
+        <div class="q-meta">
+          <div class="q-num-group">
+            <span class="q-num">Q${item.id}</span>
+            <span class="q-orig">${escapeHtml(item.orig)}</span>
+          </div>
+          <span class="q-pattern-tag">${escapeHtml(item.topic)}</span>
+        </div>
+        <div class="q-text">${escapeHtml(item.q)}</div>
+        <div class="options-list">
+          ${optsHtml}
+        </div>
+        <div class="exp-box ${answered ? "visible" : ""}">
+          <div class="exp-label">ব্যাখ্যা</div>
+          <div class="exp-body">${escapeHtml(item.exp)}</div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+quizStream.addEventListener("click", (e) => {
+  const btn = e.target.closest(".opt-btn");
+  if (!btn || btn.disabled) return;
+  const qid = Number(btn.dataset.qid);
+  const idx = Number(btn.dataset.idx);
+  if (state.answers[qid] !== undefined) return;
+  state.answers[qid] = idx;
+  persist();
+  updateStats();
+  renderQuestions();
+});
+
+function updateStats() {
+  const total = QUESTIONS.length;
+  let attempted = 0, correct = 0, wrong = 0;
+  for (const q of QUESTIONS) {
+    const c = state.answers[q.id];
+    if (c !== undefined) {
+      attempted++;
+      if (c === q.ans) correct++;
+      else wrong++;
+    }
+  }
+  const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+  document.getElementById("stAttempted").textContent = `${attempted}/${total}`;
+  document.getElementById("stAccuracy").textContent = `${acc}%`;
+  document.getElementById("stCorrect").textContent = String(correct);
+  document.getElementById("stWrong").textContent = String(wrong);
+}
+
+function renderTopicPills() {
+  topicPills.innerHTML = TOPICS.map(t => {
+    const count = t === "All" ? QUESTIONS.length : QUESTIONS.filter(q => q.topic === t).length;
+    const active = state.topic === t ? " active" : "";
+    return `<button class="pill-btn${active}" data-topic="${escapeHtml(t)}">${escapeHtml(t)} (${count})</button>`;
+  }).join("");
+}
+
+function syncControls() {
+  renderTopicPills();
+  statusPills.querySelectorAll(".pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.status === state.status);
+  });
+  searchInput.value = state.search;
+  updateStats();
+}
+
+function openDrawer() {
+  settingsDrawer.classList.add("open");
+  drawerBackdrop.classList.add("open");
+  updateStats();
+}
+function closeDrawer() {
+  settingsDrawer.classList.remove("open");
+  drawerBackdrop.classList.remove("open");
+  resetConfirmBox.classList.remove("open");
+}
+
+gearBtn.addEventListener("click", openDrawer);
+closeDrawerBtn.addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+
+topicPills.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pill-btn");
+  if (!btn) return;
+  state.topic = btn.dataset.topic;
+  persist();
+  syncControls();
+  renderQuestions();
+});
+
+statusPills.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pill-btn");
+  if (!btn) return;
+  state.status = btn.dataset.status;
+  persist();
+  syncControls();
+  renderQuestions();
+});
+
+searchInput.addEventListener("input", () => {
+  state.search = searchInput.value;
+  persist();
+  renderQuestions();
+});
+
+let timerInterval = null;
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+function renderTimer() {
+  timerDisplay.textContent = formatTime(state.elapsedSec);
+}
+timerToggleBtn.addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerToggleBtn.textContent = "Start";
+  } else {
+    timerInterval = setInterval(() => {
+      state.elapsedSec++;
+      renderTimer();
+      persist();
+    }, 1000);
+    timerToggleBtn.textContent = "Pause";
+  }
+});
+timerResetBtn.addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerToggleBtn.textContent = "Start";
+  }
+  state.elapsedSec = 0;
+  renderTimer();
+  persist();
+});
+
+resetReqBtn.addEventListener("click", () => {
+  resetConfirmBox.classList.toggle("open");
+});
+resetNoBtn.addEventListener("click", () => {
+  resetConfirmBox.classList.remove("open");
+});
+resetYesBtn.addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerToggleBtn.textContent = "Start";
+  }
+  state.answers = {};
+  state.elapsedSec = 0;
+  state.topic = "All";
+  state.status = "all";
+  state.search = "";
+  persist();
+  renderTimer();
+  syncControls();
+  renderQuestions();
+  resetConfirmBox.classList.remove("open");
+});
+
+function renderAnalysisModal() {
+  const chapters = TOPICS.filter(t => t !== "All").map(topic => {
+    const qs = QUESTIONS.filter(q => q.topic === topic);
+    let attempted = 0, correct = 0, wrong = 0;
+    qs.forEach(q => {
+      const c = state.answers[q.id];
+      if (c !== undefined) {
+        attempted++;
+        if (c === q.ans) correct++;
+        else wrong++;
+      }
+    });
+    const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : null;
+    return { topic, total: qs.length, attempted, correct, wrong, acc };
+  });
+
+  const attemptedChapters = chapters.filter(c => c.attempted > 0);
+  let strongest = null, weakest = null;
+  if (attemptedChapters.length > 0) {
+    strongest = [...attemptedChapters].sort((a, b) => (b.acc - a.acc) || (b.correct - a.correct))[0];
+    weakest = [...attemptedChapters].sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+  }
+
+  const hlHtml = `
+    <div class="highlights-row">
+      <div class="hl-card">
+        <div class="hl-label">Strongest Topic</div>
+        <div class="hl-topic">${strongest ? escapeHtml(strongest.topic) : "—"}</div>
+        <div class="hl-sub green">${strongest ? `${strongest.acc}% accuracy (${strongest.correct}/${strongest.attempted})` : "Attempt questions to unlock"}</div>
+      </div>
+      <div class="hl-card">
+        <div class="hl-label">Needs Focus</div>
+        <div class="hl-topic">${weakest ? escapeHtml(weakest.topic) : "—"}</div>
+        <div class="hl-sub red">${weakest ? `${weakest.acc}% accuracy (${weakest.wrong} wrong)` : "Attempt questions to unlock"}</div>
+      </div>
+    </div>`;
+
+  const rowsHtml = chapters.map(ch => {
+    const gPct = (ch.correct / ch.total) * 100;
+    const rPct = (ch.wrong / ch.total) * 100;
+    const accText = ch.acc === null ? "Not attempted" : `${ch.acc}% acc`;
+    return `
+      <div class="chapter-row">
+        <div class="ch-top">
+          <span class="ch-name">${escapeHtml(ch.topic)}</span>
+          <span class="ch-nums">${ch.correct}✓ · ${ch.wrong}✕ · ${ch.attempted}/${ch.total} (${accText})</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-green" style="width:${gPct.toFixed(1)}%"></div>
+          <div class="bar-red" style="width:${rPct.toFixed(1)}%"></div>
+        </div>
+        <div class="ch-actions">
+          <button class="ch-btn" data-jump-topic="${escapeHtml(ch.topic)}" data-jump-status="all">Practice</button>
+          ${ch.wrong > 0 ? `<button class="ch-btn wrong-jump" data-jump-topic="${escapeHtml(ch.topic)}" data-jump-status="wrong">Review Wrong (${ch.wrong})</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  analysisBody.innerHTML = hlHtml + rowsHtml;
+}
+
+openAnalysisBtn.addEventListener("click", () => {
+  closeDrawer();
+  renderAnalysisModal();
+  analysisModal.classList.add("open");
+});
+
+closeAnalysisBtn.addEventListener("click", () => {
+  analysisModal.classList.remove("open");
+});
+
+analysisModal.addEventListener("click", (e) => {
+  if (e.target === analysisModal) {
+    analysisModal.classList.remove("open");
+    return;
+  }
+  const jumpBtn = e.target.closest("[data-jump-topic]");
+  if (!jumpBtn) return;
+  state.topic = jumpBtn.dataset.jumpTopic;
+  state.status = jumpBtn.dataset.jumpStatus;
+  state.search = "";
+  persist();
+  syncControls();
+  renderQuestions();
+  analysisModal.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeDrawer();
+    analysisModal.classList.remove("open");
+  }
+});
+
+renderTimer();
+syncControls();
+renderQuestions();
+</script>
+</body>
+</html>
