@@ -1,6 +1,5 @@
 package com.exampro.app
 
-import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -44,7 +43,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
-    private lateinit var progressBar: ProgressBar
+    private lateinit var spinner: ProgressBar
+    // Shown only if a page is still loading after a moment, so quick pages don't flicker
+    private val showSpinner = Runnable { spinner.visibility = View.VISIBLE }
     private lateinit var subPageBar: LinearLayout
     private lateinit var homeSettingsBtn: TextView
     private lateinit var defaultUserAgent: String
@@ -112,19 +113,13 @@ class MainActivity : AppCompatActivity() {
         }
         rootContainer.addView(homeSettingsBtn)
 
-        progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
+        spinner = ProgressBar(this).apply {
             visibility = View.GONE
             elevation = dp(10).toFloat()
-            progressTintList = ColorStateList.valueOf(Color.WHITE)
-            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#262626"))
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                dp(2)
-            ).apply { gravity = Gravity.TOP }
+            indeterminateTintList = ColorStateList.valueOf(Color.WHITE)
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(40)).apply { gravity = Gravity.CENTER }
         }
-        rootContainer.addView(progressBar)
+        rootContainer.addView(spinner)
 
         setContentView(rootContainer)
         applySystemInsets()
@@ -157,6 +152,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        spinner.removeCallbacks(showSpinner)
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()
@@ -195,30 +191,20 @@ class MainActivity : AppCompatActivity() {
             textZoom = 100
         }
 
+        // App feel: no edge glow or scrollbars, and no long-press selection on the home screen
+        wv.overScrollMode = View.OVER_SCROLL_NEVER
+        wv.isVerticalScrollBarEnabled = false
+        wv.isHorizontalScrollBarEnabled = false
+        wv.setOnLongClickListener { chromeIsHome == true }
+        wv.isHapticFeedbackEnabled = false
+
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(wv, true)
 
         wv.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                when {
-                    newProgress in 1..99 -> {
-                        progressBar.animate().cancel()
-                        progressBar.alpha = 1f
-                        progressBar.visibility = View.VISIBLE
-                        ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, newProgress)
-                            .setDuration(180).start()
-                    }
-                    newProgress >= 100 -> {
-                        ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, 100)
-                            .setDuration(140).start()
-                        progressBar.animate().alpha(0f).setStartDelay(160).setDuration(240)
-                            .withEndAction {
-                                progressBar.visibility = View.GONE
-                                progressBar.progress = 0
-                            }.start()
-                    }
-                }
+                if (newProgress >= 100) hideSpinner()
             }
         }
 
@@ -272,11 +258,14 @@ class MainActivity : AppCompatActivity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 view?.animate()?.alpha(0.9f)?.setDuration(100)?.start()
+                spinner.removeCallbacks(showSpinner)
+                spinner.postDelayed(showSpinner, 200)
                 applyPageSettings(url, allowReload = true)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                hideSpinner()
                 view?.animate()?.alpha(1f)?.setDuration(220)?.start()
                 updateNavigationChrome(url)
                 pageSettings.stripTimePillStyling(view)
@@ -289,6 +278,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun hideSpinner() {
+        spinner.removeCallbacks(showSpinner)
+        spinner.visibility = View.GONE
     }
 
     // ───────────────────────────── Per-Page Application ─────────────────────────────
